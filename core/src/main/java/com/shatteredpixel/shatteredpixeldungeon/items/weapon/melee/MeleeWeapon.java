@@ -491,6 +491,7 @@ public class MeleeWeapon extends Weapon {
 		public void gainCharge( float charge ){
 			if (charges < chargeCap()) {
 				partialCharge += charge;
+				partialCharge = com.shatteredpixel.shatteredpixeldungeon.hacks.HackSafety.partial( partialCharge ); //SHD: no endless loop at absurd levels
 				while (partialCharge >= 1f) {
 					charges++;
 					partialCharge--;

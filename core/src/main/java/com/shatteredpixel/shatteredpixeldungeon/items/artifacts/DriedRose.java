@@ -314,6 +314,7 @@ public class DriedRose extends Artifact {
 		if (ghost == null){
 			if (charge < chargeCap) {
 				partialCharge += 4*amount;
+				partialCharge = com.shatteredpixel.shatteredpixeldungeon.hacks.HackSafety.partial( partialCharge ); //SHD: no endless loop at absurd levels
 				while (partialCharge >= 1f){
 					charge++;
 					partialCharge--;
@@ -418,6 +419,7 @@ public class DriedRose extends Artifact {
 					partialCharge += (ghost.HT / 500f) * RingOfEnergy.artifactChargeMultiplier(target);
 					updateQuickslot();
 					
+					partialCharge = com.shatteredpixel.shatteredpixeldungeon.hacks.HackSafety.partial( partialCharge ); //SHD: no endless loop at absurd levels
 					while (partialCharge > 1) {
 						ghost.HP++;
 						partialCharge--;
@@ -438,6 +440,7 @@ public class DriedRose extends Artifact {
 					&& Regeneration.regenOn()) {
 				//500 turns to a full charge
 				partialCharge += (1/5f * RingOfEnergy.artifactChargeMultiplier(target));
+				partialCharge = com.shatteredpixel.shatteredpixeldungeon.hacks.HackSafety.partial( partialCharge ); //SHD: no endless loop at absurd levels
 				while (partialCharge > 1){
 					charge++;
 					partialCharge--;

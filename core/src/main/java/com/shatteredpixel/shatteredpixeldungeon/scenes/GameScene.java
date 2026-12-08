@@ -262,8 +262,8 @@ public class GameScene extends PixelScene {
 
 			@Override
 			protected NoosaScript script() {
-				//SHD: water with reflections while shader effects are on (Settings, Display)
-				if (com.watabou.noosa.PostFx.shadersReady()) {
+				//SHD: water with reflections while they are on (Settings, Display)
+				if (com.watabou.noosa.PostFx.reflectionsReady()) {
 					com.watabou.noosa.WaterScript ws = com.watabou.noosa.WaterScript.get();
 					ws.prepare();
 					return ws;
@@ -842,7 +842,7 @@ public class GameScene extends PixelScene {
 		fx.drawBloom();
 	}
 
-	//a glowing effect (beams, lightning, magic missiles, fire): it gets a glow while shader effects are on
+	//a glowing effect (beams, lightning, magic missiles, fire): it gets a glow while glow is on
 	public static void addBloomObject( Gizmo g ) {
 		GameScene s = scene;
 		if (s != null) s.fx.addBloom( g );
@@ -923,7 +923,7 @@ public class GameScene extends PixelScene {
 	public synchronized void update() {
 		lastOffset = null;
 
-		if (com.watabou.noosa.PostFx.shaders) fx.updateScreen( Game.elapsed ); //SHD
+		if (com.watabou.noosa.PostFx.screenFx) fx.updateScreen( Game.elapsed ); //SHD
 
 		if (updateItemDisplays){
 			updateItemDisplays = false;
@@ -1154,7 +1154,7 @@ public class GameScene extends PixelScene {
 	
 	private void addBlobSprite( final Blob gas ) {
 		if (gas.emitter == null) {
-			BlobEmitter e = new BlobEmitter( gas ); //SHD: fire and magic glow while shader effects are on
+			BlobEmitter e = new BlobEmitter( gas ); //SHD: fire and magic glow while glow is on
 			gases.add( e );
 			if (gas instanceof com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire
 					|| gas instanceof com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Inferno

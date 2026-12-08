@@ -184,6 +184,7 @@ public class HolyTome extends Artifact {
 	public void directCharge(float amount){
 		if (charge < chargeCap) {
 			partialCharge += amount;
+			partialCharge = com.shatteredpixel.shatteredpixeldungeon.hacks.HackSafety.partial( partialCharge ); //SHD: no endless loop at absurd levels
 			while (partialCharge >= 1f) {
 				charge++;
 				partialCharge--;
@@ -215,6 +216,7 @@ public class HolyTome extends Artifact {
 		if (charge < chargeCap) {
 			if (!isEquipped(target)) amount *= 0.75f*target.pointsInTalent(Talent.LIGHT_READING)/3f;
 			partialCharge += 0.25f*amount;
+			partialCharge = com.shatteredpixel.shatteredpixeldungeon.hacks.HackSafety.partial( partialCharge ); //SHD: no endless loop at absurd levels
 			while (partialCharge >= 1f) {
 				charge++;
 				partialCharge--;
@@ -299,6 +301,7 @@ public class HolyTome extends Artifact {
 					partialCharge += chargeToGain;
 				}
 
+				partialCharge = com.shatteredpixel.shatteredpixeldungeon.hacks.HackSafety.partial( partialCharge ); //SHD: no endless loop at absurd levels
 				while (partialCharge >= 1) {
 					charge++;
 					partialCharge -= 1;

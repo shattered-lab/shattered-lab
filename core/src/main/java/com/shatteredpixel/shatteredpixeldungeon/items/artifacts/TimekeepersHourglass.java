@@ -181,6 +181,7 @@ public class TimekeepersHourglass extends Artifact {
 	public void charge(Hero target, float amount) {
 		if (charge < chargeCap && !cursed && target.buff(MagicImmune.class) == null){
 			partialCharge += 0.25f*amount;
+			partialCharge = com.shatteredpixel.shatteredpixeldungeon.hacks.HackSafety.partial( partialCharge ); //SHD: no endless loop at absurd levels
 			while (partialCharge >= 1){
 				partialCharge--;
 				charge++;
@@ -262,6 +263,7 @@ public class TimekeepersHourglass extends Artifact {
 				chargeGain *= RingOfEnergy.artifactChargeMultiplier(target);
 				partialCharge += chargeGain;
 
+				partialCharge = com.shatteredpixel.shatteredpixeldungeon.hacks.HackSafety.partial( partialCharge ); //SHD: no endless loop at absurd levels
 				while (partialCharge >= 1) {
 					partialCharge --;
 					charge ++;

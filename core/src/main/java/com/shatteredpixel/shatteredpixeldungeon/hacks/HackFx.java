@@ -1,9 +1,10 @@
 /*
  * Shattered Lab
  * Switches for the optional effects, all off by default:
- * 3D sound and echo (Settings, Audio), dynamic light and shader effects (Settings, Display).
- * Sound: audio/SpatialSound and audio/RoomAcoustics from Warped Pixel Dungeon by gabriwar.
- * Light and shaders: com.watabou.noosa.PostFx and scenes/SceneFx, after Reforged Pixel Dungeon by DenySilver.
+ * 3D sound and echo (Audio Settings); dynamic light (off, partial, full), glow, water reflections,
+ * screen effects and colour saturation (Display Settings).
+ * Sound: audio/SpatialSound and audio/RoomAcoustics from Warped Pixel Dungeon by GabriWar.
+ * Light and shaders: com.watabou.noosa.PostFx and scenes/SceneFx, after Forged Pixel Dungeon by DenySilver.
  */
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks;
@@ -15,20 +16,52 @@ import com.watabou.noosa.PostFx;
 
 public class HackFx {
 
-	private static final String KEY_SOUND   = "shd_fx_sound";
-	private static final String KEY_LIGHT   = "shd_fx_light";
-	private static final String KEY_SHADERS = "shd_fx_shaders";
+	private static final String KEY_SOUND       = "shd_fx_sound";
+	private static final String KEY_LIGHTING    = "shd_fx_lighting";
+	private static final String KEY_GLOW        = "shd_fx_glow";
+	private static final String KEY_REFLECTIONS = "shd_fx_reflections";
+	private static final String KEY_SCREEN      = "shd_fx_screen";
+	private static final String KEY_COLOUR      = "shd_fx_colour";
+
+	//the two switches of 1.2: "dynamic light" became full light, "shader effects" became glow,
+	//reflections, screen effects and the saturation boost that came with them
+	private static final String OLD_LIGHT   = "shd_fx_light";
+	private static final String OLD_SHADERS = "shd_fx_shaders";
+
+	//colour saturation steps of the slider; 1.0 (step 2) leaves the picture as it is
+	public static final float[] COLOURS = { 0.6f, 0.8f, 1f, 1.1f, 1.25f, 1.5f };
+	public static final int COLOUR_NORMAL = 2;
+
+	private static boolean oldShaders(){
+		return SPDSettings.getBoolean( OLD_SHADERS, false );
+	}
 
 	public static boolean sound(){
 		return SPDSettings.getBoolean( KEY_SOUND, false );
 	}
 
-	public static boolean light(){
-		return SPDSettings.getBoolean( KEY_LIGHT, false );
+	public static int lighting(){
+		return SPDSettings.getInt( KEY_LIGHTING, SPDSettings.getBoolean( OLD_LIGHT, false ) ? 2 : 0, 0, 2 );
 	}
 
-	public static boolean shaders(){
-		return SPDSettings.getBoolean( KEY_SHADERS, false );
+	public static boolean glow(){
+		return SPDSettings.getBoolean( KEY_GLOW, oldShaders() );
+	}
+
+	public static boolean reflections(){
+		return SPDSettings.getBoolean( KEY_REFLECTIONS, oldShaders() );
+	}
+
+	public static boolean screen(){
+		return SPDSettings.getBoolean( KEY_SCREEN, oldShaders() );
+	}
+
+	public static int colour(){
+		return SPDSettings.getInt( KEY_COLOUR, oldShaders() ? 3 : COLOUR_NORMAL, 0, COLOURS.length - 1 );
+	}
+
+	private static void applyPicture(){
+		PostFx.configure( lighting(), glow(), reflections(), screen(), COLOURS[colour()] );
 	}
 
 	//at boot: only what is switched on gets loaded or created
@@ -37,8 +70,7 @@ public class HackFx {
 			SpatialSound.on = true;
 			RoomAcoustics.enable( true );
 		}
-		PostFx.light( light() );
-		PostFx.shaders( shaders() );
+		applyPicture();
 	}
 
 	public static void sound( boolean value ){
@@ -48,13 +80,28 @@ public class HackFx {
 		if (value) RoomAcoustics.preview();
 	}
 
-	public static void light( boolean value ){
-		SPDSettings.put( KEY_LIGHT, value );
-		PostFx.light( value );
+	public static void lighting( int value ){
+		SPDSettings.put( KEY_LIGHTING, Math.max( 0, Math.min( 2, value ) ) );
+		applyPicture();
 	}
 
-	public static void shaders( boolean value ){
-		SPDSettings.put( KEY_SHADERS, value );
-		PostFx.shaders( value );
+	public static void glow( boolean value ){
+		SPDSettings.put( KEY_GLOW, value );
+		applyPicture();
+	}
+
+	public static void reflections( boolean value ){
+		SPDSettings.put( KEY_REFLECTIONS, value );
+		applyPicture();
+	}
+
+	public static void screen( boolean value ){
+		SPDSettings.put( KEY_SCREEN, value );
+		applyPicture();
+	}
+
+	public static void colour( int value ){
+		SPDSettings.put( KEY_COLOUR, Math.max( 0, Math.min( COLOURS.length - 1, value ) ) );
+		applyPicture();
 	}
 }

@@ -167,6 +167,7 @@ public class SandalsOfNature extends Artifact {
 		if (cursed || target.buff(MagicImmune.class) != null) return;
 		if (charge < chargeCap) {
 			partialCharge += 2*amount;
+			partialCharge = com.shatteredpixel.shatteredpixeldungeon.hacks.HackSafety.partial( partialCharge ); //SHD: no endless loop at absurd levels
 			while (partialCharge >= 1f){
 				charge++;
 				partialCharge--;
@@ -276,6 +277,7 @@ public class SandalsOfNature extends Artifact {
 				float chargeGain = (3f + 2*level())/6f;
 				chargeGain *= RingOfEnergy.artifactChargeMultiplier(target);
 				partialCharge += Math.max(0, chargeGain);
+				partialCharge = com.shatteredpixel.shatteredpixeldungeon.hacks.HackSafety.partial( partialCharge ); //SHD: no endless loop at absurd levels
 				while (partialCharge >= 1){
 					charge++;
 					partialCharge--;

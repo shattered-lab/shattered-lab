@@ -1,7 +1,11 @@
-//Shattered Lab screen pass: glow plus screen colour (low health, invisibility, mind vision,
+//Shattered Lab screen pass: glow, colour saturation and screen effects (low health, invisibility, mind vision,
 //poison, starving, teleport, the amulet's curse)
 #ifdef GL_ES
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 #endif
 varying vec2 v_texCoords;
 uniform sampler2D u_texture;
@@ -19,8 +23,19 @@ uniform float u_seed;
 uniform float u_vignette;
 uniform vec3 u_vignetteColor;
 
+//film grain without sin(): the sin() hash breaks into stripes and blocks at the low float precision
+//of phone GPUs. Hash by Dave Hoskins, as used in Forged Pixel Dungeon by DenySilver; grain cells are
+//2x2 pixels on phones so it reads the same at their high pixel density
 float rand(vec2 co) {
-    return fract(sin(dot(co, vec2(12.9898, 78.233)) + u_seed) * 43758.5453);
+#ifdef GL_ES
+    vec3 coord = floor(gl_FragCoord.xyx / 2.0);
+#else
+    vec3 coord = gl_FragCoord.xyx;
+#endif
+    vec3 p3 = fract(coord * 0.1031);
+    p3 += fract(u_seed * vec3(0.1031, 0.1030, 0.0973));
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
 }
 
 void main() {

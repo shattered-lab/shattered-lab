@@ -184,6 +184,7 @@ public abstract class Wand extends Item {
 
 	public void gainCharge( float amt, boolean overcharge ){
 		partialCharge += amt;
+		partialCharge = com.shatteredpixel.shatteredpixeldungeon.hacks.HackSafety.partial( partialCharge ); //SHD: no endless loop at absurd levels
 		while (partialCharge >= 1) {
 			if (overcharge) curCharges = Math.min(maxCharges+(int)amt, curCharges+1);
 			else curCharges = Math.min(maxCharges, curCharges+1);
@@ -825,6 +826,7 @@ public abstract class Wand extends Item {
 			if (curCharges < maxCharges && target.buff(MagicImmune.class) == null)
 				recharge();
 			
+			partialCharge = com.shatteredpixel.shatteredpixeldungeon.hacks.HackSafety.partial( partialCharge ); //SHD: no endless loop at absurd levels
 			while (partialCharge >= 1 && curCharges < maxCharges) {
 				partialCharge--;
 				curCharges++;
@@ -864,6 +866,7 @@ public abstract class Wand extends Item {
 		public void gainCharge(float charge){
 			if (curCharges < maxCharges) {
 				partialCharge += charge;
+				partialCharge = com.shatteredpixel.shatteredpixeldungeon.hacks.HackSafety.partial( partialCharge ); //SHD: no endless loop at absurd levels
 				while (partialCharge >= 1f) {
 					curCharges++;
 					partialCharge--;

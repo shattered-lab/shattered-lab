@@ -46,7 +46,7 @@ public class WaterScript extends NoosaScriptNoLighting {
 		Camera camera = Camera.main;
 		float zoom = camera != null ? camera.zoom : 1f;
 		uTileUV.value1f( (16f * zoom) / (float) Gdx.graphics.getHeight() );
-		uTime.value1f( Game.timeTotal % 1000f );
+		uTime.value1f( Game.timeTotal % 628.3185f ); //whole periods of the waves, no jump
 		uScreenSize.value2f( (float) Gdx.graphics.getWidth(), (float) Gdx.graphics.getHeight() );
 	}
 

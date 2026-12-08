@@ -67,10 +67,23 @@ public class GitHubUpdates extends UpdateService {
 			@Override
 			public void handleHttpResponse(Net.HttpResponse httpResponse) {
 				try {
+					//SHD: GitHub answers rate limits (60 an hour per IP, often shared on mobile networks) and
+					//outages with an error object, not a list of releases: just try again later, no report
+					if (httpResponse.getStatus().getStatusCode() != 200){
+						callback.onConnectionFailed();
+						return;
+					}
+
 					Bundle latestRelease = null;
 					int latestVersionCode = Game.versionCode;
 
-					for (Bundle b : Bundle.read( httpResponse.getResultAsStream() ).getBundleArray()){
+					Bundle[] releases = Bundle.read( httpResponse.getResultAsStream() ).getBundleArray();
+					if (releases == null){
+						callback.onConnectionFailed();
+						return;
+					}
+
+					for (Bundle b : releases){
 						Matcher m = versionCodePattern.matcher(b.getString("body"));
 
 						if (m.find()){
@@ -133,7 +146,7 @@ public class GitHubUpdates extends UpdateService {
 				if (t instanceof SSLProtocolException){
 					callback.onNoUpdateFound();
 				} else {
-					Game.reportException(t);
+					//SHD: no internet or GitHub unreachable is not a bug, keep it out of the crash reports
 					callback.onConnectionFailed();
 				}
 			}

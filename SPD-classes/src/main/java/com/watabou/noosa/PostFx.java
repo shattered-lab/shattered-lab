@@ -1,12 +1,11 @@
 /*
  * Shattered Lab
- * Optional post effects for the game scene: dynamic light and shader effects
- * (glow, water reflections, screen effects). Both are off by default.
+ * Optional post effects for the game scene, each with its own switch and all off by default:
+ * dynamic light (off, partial, full), glow, water reflections, screen effects and colour saturation.
  *
- * Based on the lighting and post processing in Reforged Pixel Dungeon by DenySilver
- * (GPLv3, https://github.com/DenySilver/reforged-pixel-dungeon), reworked so that nothing
- * is created while both switches are off, and any GL error turns the effects off
- * instead of crashing the game.
+ * Based on the lighting and post processing in Forged Pixel Dungeon (formerly Reforged Pixel Dungeon)
+ * by DenySilver (GPLv3, https://github.com/DenySilver/forged-pixel-dungeon), reworked so that only
+ * what is switched on is created, and any GL error turns the effects off instead of crashing the game.
  */
 
 package com.watabou.noosa;
@@ -24,9 +23,14 @@ import com.watabou.glwrap.Quad;
 
 public class PostFx {
 
-	//the switches, set from the settings at boot and when changed
-	public static volatile boolean light = false;
-	public static volatile boolean shaders = false;
+	//the switches, set from the settings at boot and when changed (configure)
+	//lighting: 0 off, 1 partial (the hero, torches, candles), 2 full (also monsters, fire, magic)
+	public static volatile int lighting = 0;
+	public static volatile boolean glow = false;
+	public static volatile boolean reflections = false;
+	public static volatile boolean screenFx = false;
+	//the player's colour saturation, 1 = as the game draws it
+	public static volatile float colour = 1f;
 
 	//set after an error: the effects stay off until a switch is changed again
 	private static boolean failed = false;
@@ -34,28 +38,35 @@ public class PostFx {
 	//frames drawn with the effects (the test stand checks it)
 	public static int frames = 0;
 
-	public static void light( boolean value ){
-		light = value;
+	public static void configure( int lighting, boolean glow, boolean reflections, boolean screenFx, float colour ){
+		PostFx.lighting = Math.max( 0, Math.min( 2, lighting ) );
+		PostFx.glow = glow;
+		PostFx.reflections = reflections;
+		PostFx.screenFx = screenFx;
+		PostFx.colour = colour;
 		failed = false;
-		if (!light && !shaders) release();
+		if (!wanted()) release();
 	}
 
-	public static void shaders( boolean value ){
-		shaders = value;
-		failed = false;
-		if (!light && !shaders) release();
+	private static boolean wanted(){
+		return lighting > 0 || glow || reflections || screenFx || Math.abs( colour - 1f ) > 0.001f;
+	}
+
+	//the last screen pass (glow, screen effects, saturation) is needed
+	private static boolean finalPass(){
+		return glow || screenFx || Math.abs( colour - 1f ) > 0.001f;
 	}
 
 	public static boolean active(){
-		return (light || shaders) && !failed;
+		return wanted() && !failed;
 	}
 
-	//shader effects are on and ready to draw (the water reflection asks this every frame)
-	public static boolean shadersReady(){
-		return shaders && !failed && reflection != null;
+	//water reflections are on and ready to draw (the water asks this every frame)
+	public static boolean reflectionsReady(){
+		return reflections && !failed && reflection != null;
 	}
 
-	//screen colour, set by the game scene every frame while shader effects are on
+	//screen effects, set by the game scene every frame while they are on
 	public static float saturation = 1f;
 	public static float tintR = 1f, tintG = 1f, tintB = 1f, tintAmount = 0f;
 	public static float noise = 0f;
@@ -88,11 +99,11 @@ public class PostFx {
 	private static ShaderProgram lightmapShader, thresholdShader, blurShader, finalShader;
 	private static SpriteBatch batch;
 	private static int builtW = -1, builtH = -1;
-	private static boolean builtShaders = false;
+	private static String builtFor = "";
 
-	//the reflection texture for the water shader, null while shader effects are off
+	//the reflection texture for the water shader, null while reflections are off
 	public static Texture reflectionTexture(){
-		return shadersReady() ? reflection.getColorBufferTexture() : null;
+		return reflectionsReady() ? reflection.getColorBufferTexture() : null;
 	}
 
 	//drops every GL object: on a resize, when both switches go off, and after an error
@@ -111,7 +122,7 @@ public class PostFx {
 		if (batch != null) try { batch.dispose(); } catch (Exception ignored) {}
 		batch = null;
 		builtW = builtH = -1;
-		builtShaders = false;
+		builtFor = "";
 		//disposing unbinds libGDX's buffers and program, and with them noosa's quad indices:
 		//without these, the next normal frame draws from no index buffer and the GPU driver crashes
 		if (had) {
@@ -136,29 +147,34 @@ public class PostFx {
 		return p;
 	}
 
+	//creates only what the switches need
 	private static void build( int w, int h ){
-		if (w != builtW || h != builtH || shaders != builtShaders) {
+		boolean lit = lighting > 0, fin = finalPass();
+		String want = (lit ? "L" : "") + (glow ? "G" : "") + (reflections ? "R" : "") + (fin ? "F" : "");
+		if (w != builtW || h != builtH || !want.equals( builtFor )) {
 			release();
 			ShaderProgram.pedantic = false;
 			batch = new SpriteBatch( 4 );
 			batch.disableBlending();
 			batch.getProjectionMatrix().setToOrtho2D( 0, 0, w, h );
-			lightmapShader = shader( "lightmap.frag" );
 			world = fbo( w, h );
-			lightMap = fbo( w / 2, h / 2 );
-			if (shaders) {
+			if (lit) {
+				lightmapShader = shader( "lightmap.frag" );
+				lightMap = fbo( w / 2, h / 2 );
+				if (fin) base = fbo( w, h );
+			}
+			if (reflections) reflection = fbo( w / 2, h / 2 );
+			if (glow) {
 				thresholdShader = shader( "threshold.frag" );
 				blurShader = shader( "blur.frag" );
-				finalShader = shader( "final.frag" );
-				base = fbo( w, h );
-				reflection = fbo( w / 2, h / 2 );
 				bloomMask = fbo( w / 2, h / 2 );
 				ping = fbo( w / 2, h / 2 );
 				pong = fbo( w / 2, h / 2 );
 			}
+			if (fin) finalShader = shader( "final.frag" );
 			builtW = w;
 			builtH = h;
-			builtShaders = shaders;
+			builtFor = want;
 			//creating framebuffers binds their textures and buffers behind noosa's back
 			restoreNoosa();
 		}
@@ -230,8 +246,10 @@ public class PostFx {
 		try {
 			build( w, h );
 
+			boolean lit = lighting > 0, fin = finalPass();
+
 			//reflections first: the water in the world pass samples them
-			if (shaders) {
+			if (reflections) {
 				begin( reflection, 0, 0, 0, 0 );
 				scene.drawReflections();
 				end( reflection );
@@ -242,7 +260,7 @@ public class PostFx {
 			scene.drawWorld();
 			end( world );
 
-			if (light) {
+			if (lit) {
 				begin( lightMap, 0.05f, 0.07f, 0.12f, 1f );
 				Gdx.gl.glEnable( GL20.GL_BLEND );
 				Gdx.gl.glBlendFunc( GL20.GL_ONE, GL20.GL_ONE );
@@ -251,7 +269,7 @@ public class PostFx {
 				end( lightMap );
 			}
 
-			if (shaders) {
+			if (glow) {
 				begin( bloomMask, 0, 0, 0, 1 );
 				scene.drawBloomObjects();
 				end( bloomMask );
@@ -259,9 +277,10 @@ public class PostFx {
 
 			restoreNoosa();
 
-			if (light) {
+			FrameBuffer src = world;
+			if (lit) {
 				//world times light, straight to the screen or into the base for the screen pass
-				if (shaders) begin( base, 0, 0, 0, 1 );
+				if (fin) begin( base, 0, 0, 0, 1 );
 				else {
 					Gdx.gl.glClearColor( 0, 0, 0, 1 );
 					Gdx.gl.glClear( GL20.GL_COLOR_BUFFER_BIT );
@@ -273,12 +292,13 @@ public class PostFx {
 				lightmapShader.setUniformi( "u_lightmap", 1 );
 				batch.draw( world.getColorBufferTexture(), 0, 0, w, h, 0, 0, 1, 1 );
 				batch.end();
-				if (shaders) end( base );
+				if (fin) {
+					end( base );
+					src = base;
+				}
 			}
 
-			if (shaders) {
-				FrameBuffer src = light ? base : world;
-
+			if (glow) {
 				//glow: the bright parts of glowing objects, blurred
 				ping.begin();
 				blit( bloomMask.getColorBufferTexture(), thresholdShader, w, h );
@@ -299,29 +319,38 @@ public class PostFx {
 				batch.draw( pong.getColorBufferTexture(), 0, 0, w, h, 0, 0, 1, 1 );
 				batch.end();
 				ping.end();
+			}
 
-				//the screen pass: world (lit), glow and screen colour
+			if (fin) {
+				//the screen pass: world (lit), glow, screen effects and saturation
+				boolean fx = screenFx;
 				Gdx.gl.glClearColor( 0, 0, 0, 1 );
 				Gdx.gl.glClear( GL20.GL_COLOR_BUFFER_BIT );
-				ping.getColorBufferTexture().bind( 1 );
+				(glow ? ping : src).getColorBufferTexture().bind( 1 );
 				Gdx.gl.glActiveTexture( GL20.GL_TEXTURE0 );
 				batch.setShader( finalShader );
 				batch.begin();
 				finalShader.setUniformi( "u_bloom", 1 );
-				finalShader.setUniformf( "u_bloomIntensity", bloom );
-				finalShader.setUniformf( "u_fisheye", fisheye );
-				finalShader.setUniformf( "u_distortion", distortion );
-				finalShader.setUniformf( "u_time", Game.timeTotal % 1000f );
-				finalShader.setUniformf( "u_chromatic", chromatic + teleportFlash );
-				finalShader.setUniformf( "u_saturation", saturation );
+				finalShader.setUniformf( "u_bloomIntensity", glow ? bloom : 0f );
+				finalShader.setUniformf( "u_fisheye", fx ? fisheye : 0f );
+				finalShader.setUniformf( "u_distortion", fx ? distortion : 0f );
+				//wrapped at a whole number of the waves' periods, so they never jump
+				finalShader.setUniformf( "u_time", Game.timeTotal % 62.831853f );
+				finalShader.setUniformf( "u_chromatic", fx ? chromatic + teleportFlash : 0f );
+				finalShader.setUniformf( "u_saturation", colour * (fx ? saturation : 1f) );
 				finalShader.setUniformf( "u_tint", tintR, tintG, tintB );
-				finalShader.setUniformf( "u_tintAmount", tintAmount );
-				finalShader.setUniformf( "u_noise", noise );
-				finalShader.setUniformf( "u_seed", Game.timeTotal % 100f );
-				finalShader.setUniformf( "u_vignette", Math.max( vignette, starvingFlash ) );
+				finalShader.setUniformf( "u_tintAmount", fx ? tintAmount : 0f );
+				finalShader.setUniformf( "u_noise", fx ? noise : 0f );
+				finalShader.setUniformf( "u_seed", (float)(Math.random() * 100.0) );
+				finalShader.setUniformf( "u_vignette", fx ? Math.max( vignette, starvingFlash ) : 0f );
 				finalShader.setUniformf( "u_vignetteColor", vignette > 0f ? vignetteR : 0f, 0f, 0f );
 				batch.draw( src.getColorBufferTexture(), 0, 0, w, h, 0, 0, 1, 1 );
 				batch.end();
+			} else if (!lit) {
+				//only water reflections: the world as it is
+				Gdx.gl.glClearColor( 0, 0, 0, 1 );
+				Gdx.gl.glClear( GL20.GL_COLOR_BUFFER_BIT );
+				blit( world.getColorBufferTexture(), null, w, h );
 			}
 
 			restoreNoosa();

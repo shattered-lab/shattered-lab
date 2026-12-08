@@ -1,11 +1,11 @@
 /*
  * Shattered Lab
  * The game scene's side of the optional post effects (PostFx, Settings, Display):
- * dynamic light sources, reflections for the water, glowing objects and screen colour.
- * Nothing here runs while both switches are off.
+ * dynamic light sources, reflections for the water, glowing objects and screen effects.
+ * Each part runs only while its own switch is on.
  *
- * Based on the lighting in Reforged Pixel Dungeon by DenySilver
- * (GPLv3, https://github.com/DenySilver/reforged-pixel-dungeon).
+ * Based on the lighting in Forged Pixel Dungeon (formerly Reforged Pixel Dungeon) by DenySilver
+ * (GPLv3, https://github.com/DenySilver/forged-pixel-dungeon).
  */
 
 package com.shatteredpixel.shatteredpixeldungeon.scenes;
@@ -92,7 +92,7 @@ class SceneFx {
 	private final ArrayList<Gizmo> bloom = new ArrayList<>();
 
 	void addBloom( Gizmo g ){
-		if (g == null || !PostFx.shaders) return;
+		if (g == null || !PostFx.glow) return;
 		synchronized (bloom) {
 			if (!bloom.contains( g )) bloom.add( g );
 		}
@@ -205,6 +205,9 @@ class SceneFx {
 				}
 			}
 		}
+
+		//partial light stops here: the hero, torches and candles only
+		if (PostFx.lighting < 2) return;
 
 		//glowing characters, and burning ones
 		if (mobs != null) {

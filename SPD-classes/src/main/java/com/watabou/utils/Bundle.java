@@ -330,9 +330,18 @@ public class Bundle {
 		}
 	}
 
+	//SHD: JSON has no Infinity or NaN. Items at absurd levels (a ring of elements at -5130) made a buff's
+	//duration infinite, and that value was dropped from the save: keep it as the largest finite float instead
+	private static float finite( float value ){
+		if (Float.isNaN( value )) return 0f;
+		if (value == Float.POSITIVE_INFINITY) return Float.MAX_VALUE;
+		if (value == Float.NEGATIVE_INFINITY) return -Float.MAX_VALUE;
+		return value;
+	}
+
 	public void put( String key, float value ) {
 		try {
-			data.put( key, value );
+			data.put( key, finite( value ) ); //SHD
 		} catch (JSONException e) {
 			Game.reportException(e);
 		}
@@ -413,7 +422,7 @@ public class Bundle {
 		try {
 			JSONArray jsonArray = new JSONArray();
 			for (int i=0; i < array.length; i++) {
-				jsonArray.put( i, array[i] );
+				jsonArray.put( i, finite( array[i] ) ); //SHD
 			}
 			data.put( key, jsonArray );
 		} catch (JSONException e) {

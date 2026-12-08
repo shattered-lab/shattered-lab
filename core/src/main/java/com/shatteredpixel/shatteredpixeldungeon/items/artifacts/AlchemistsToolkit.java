@@ -162,6 +162,7 @@ public class AlchemistsToolkit extends Artifact {
 	public void charge(Hero target, float amount) {
 		if (target.buff(MagicImmune.class) != null) return;
 		partialCharge += 0.25f*amount;
+		partialCharge = com.shatteredpixel.shatteredpixeldungeon.hacks.HackSafety.partial( partialCharge ); //SHD: no endless loop at absurd levels
 		while (partialCharge >= 1){
 			partialCharge--;
 			charge++;
@@ -249,6 +250,7 @@ public class AlchemistsToolkit extends Artifact {
 			partialCharge += chargeGain;
 
 			//charge is in increments of 1 energy.
+			partialCharge = com.shatteredpixel.shatteredpixeldungeon.hacks.HackSafety.partial( partialCharge ); //SHD: no endless loop at absurd levels
 			while (partialCharge >= 1) {
 				charge++;
 				partialCharge -= 1;

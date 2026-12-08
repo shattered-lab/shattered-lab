@@ -103,6 +103,7 @@ public class TalismanOfForesight extends Artifact {
 		if (cursed || target.buff(MagicImmune.class) != null) return;
 		if (charge < chargeCap){
 			partialCharge += 2*amount;
+			partialCharge = com.shatteredpixel.shatteredpixeldungeon.hacks.HackSafety.partial( partialCharge ); //SHD: no endless loop at absurd levels
 			while (partialCharge >= 1f){
 				charge++;
 				partialCharge--;
@@ -286,6 +287,7 @@ public class TalismanOfForesight extends Artifact {
 				chargeGain *= RingOfEnergy.artifactChargeMultiplier(target);
 				partialCharge += chargeGain;
 
+				partialCharge = com.shatteredpixel.shatteredpixeldungeon.hacks.HackSafety.partial( partialCharge ); //SHD: no endless loop at absurd levels
 				while (partialCharge >= 1){
 					partialCharge--;
 					charge++;
