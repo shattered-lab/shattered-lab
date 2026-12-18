@@ -46,7 +46,7 @@ public class Blindweed extends Plant {
 	public void activate( Char ch ) {
 		
 		if (ch != null) {
-			if (ch instanceof Hero && ((Hero) ch).subClass == HeroSubClass.WARDEN){
+			if (ch instanceof Hero && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isSub(((Hero) ch).subClass, HeroSubClass.WARDEN)){ //SHD: the Rat King is all eight first subclasses
 				Buff.affect(ch, Invisibility.class, Invisibility.DURATION/2f);
 			} else {
 				Buff.prolong(ch, Blindness.class, Blindness.DURATION);

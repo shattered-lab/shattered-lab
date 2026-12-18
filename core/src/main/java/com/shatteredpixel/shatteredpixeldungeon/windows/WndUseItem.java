@@ -59,7 +59,7 @@ public class WndUseItem extends WndInfoItem {
 						hide();
 						if (owner != null && owner.parent != null) owner.hide();
 						if (Dungeon.hero.isAlive() && Dungeon.hero.belongings.contains(item)) {
-							item.execute(Dungeon.hero, action);
+							if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.allowed(Dungeon.hero,item)) item.execute(Dungeon.hero, action); //SHD: Antiworld tainted rogue
 						}
 						Item.updateQuickslot();
 						if (action.equals(item.defaultAction()) && item.usesTargeting && owner == null) {
@@ -70,6 +70,7 @@ public class WndUseItem extends WndInfoItem {
 				btn.setSize(btn.reqWidth(), BUTTON_HEIGHT);
 				buttons.add(btn);
 				add(btn);
+				if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.allowed(Dungeon.hero,item) || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.actionBanned(item, action)) btn.enable(false); //SHD
 
 				if (action.equals(item.defaultAction())) {
 					btn.textColor(TITLE_COLOR);

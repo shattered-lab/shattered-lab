@@ -35,7 +35,7 @@ import java.util.HashMap;
 
 public class GamesInProgress {
 	
-	public static final int MAX_SLOTS = HeroClass.values().length;
+	public static final int MAX_SLOTS = 6; //SHD: was HeroClass.values().length, kept at the game's 6 classes so pack classes don't add save slots
 	
 	//null means we have loaded info and it is empty, no entry means unknown.
 	private static HashMap<Integer, Info> slotStates = new HashMap<>();

@@ -105,6 +105,7 @@ public abstract class RegularLevel extends Level {
 	protected boolean build() {
 		
 		builder = builder();
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.LevelSize.tune(builder); //SHD
 		
 		ArrayList<Room> initRooms = initRooms();
 		Random.shuffle(initRooms);
@@ -127,27 +128,30 @@ public abstract class RegularLevel extends Level {
 		initRooms.add( roomExit = ExitRoom.createExit());
 
 		//force max standard rooms and multiple by 1.5x for large levels
-		int standards = standardRooms(feeling == Feeling.LARGE);
+		int standards = standardRooms(feeling == Feeling.LARGE || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.LevelSize.forceMax()); //SHD
 		if (feeling == Feeling.LARGE){
 			standards = (int)Math.ceil(standards * 1.5f);
 		}
+		standards = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.LevelSize.standards(standards); //SHD
+		standards = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.AntiworldRules.generationCount(standards); //SHD
 		for (int i = 0; i < standards; i++) {
 			StandardRoom s;
 			do {
 				s = StandardRoom.createRoom();
-			} while (!s.setSizeCat( standards-i ));
+			} while (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.LevelSize.setSizeCat(s, standards, i)); //SHD
 			i += s.sizeFactor()-1;
 			initRooms.add(s);
 		}
 		
-		if (Dungeon.shopOnLevel())
+		if (Dungeon.shopOnLevel() || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.AntiworldRules.crookedShop()) //SHD
 			initRooms.add(new ShopRoom());
 
 		//force max special rooms and add one more for large levels
-		int specials = specialRooms(feeling == Feeling.LARGE);
+		int specials = specialRooms(feeling == Feeling.LARGE || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.LevelSize.forceMax()); //SHD
 		if (feeling == Feeling.LARGE){
 			specials++;
 		}
+		specials = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.AntiworldRules.generationCount(specials); //SHD
 		SpecialRoom.initForFloor();
 		for (int i = 0; i < specials; i++) {
 			SpecialRoom s = SpecialRoom.createRoom();
@@ -162,6 +166,7 @@ public abstract class RegularLevel extends Level {
 			initRooms.add(SecretRoom.createRoom());
 		}
 		
+		com.shatteredpixel.shatteredpixeldungeon.hacks.branches.Branches.mainRooms(initRooms); //SHD
 		return initRooms;
 	}
 	
@@ -213,13 +218,15 @@ public abstract class RegularLevel extends Level {
 		if (feeling == Feeling.LARGE){
 			mobs = (int)Math.ceil(mobs * 1.33f);
 		}
-		return mobs;
+		mobs = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.FloorFeelings.mobs(feeling, mobs); //SHD
+		mobs = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.mobCount(mobs); //SHD
+		return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.AntiworldRules.generationCount(mobs); //SHD
 	}
 	
 	@Override
 	protected void createMobs() {
 		//on floor 1, 8 pre-set mobs are created so the player can get level 2.
-		int mobsToSpawn = Dungeon.depth == 1 ? 8 : mobLimit();
+		int mobsToSpawn = Dungeon.depth == 1 ? com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.mobCount(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.AntiworldRules.generationCount(8)) : mobLimit(); //SHD
 
 		ArrayList<Room> stdRooms = new ArrayList<>();
 		for (Room room : rooms) {
@@ -385,7 +392,7 @@ public abstract class RegularLevel extends Level {
 		
 		for (int i=0; i < nItems; i++) {
 
-			Item toDrop = Generator.random();
+			Item toDrop = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.meatCube(Generator.random()); //SHD: Antiworld meat cube
 			if (toDrop == null) continue;
 
 			int cell = randomDropCell();
@@ -586,7 +593,7 @@ public abstract class RegularLevel extends Level {
 		//lore pages
 		//TODO a fair bit going on here, I might want to refactor/externalize this in the future
 		Random.pushGenerator( Random.Long() );
-			if (Document.ADVENTURERS_GUIDE.allPagesFound()){
+			if (Document.ADVENTURERS_GUIDE.allPagesFound() || com.shatteredpixel.shatteredpixeldungeon.hacks.branches.Branches.independentLore()){ //SHD
 
 				int region = 1+(Dungeon.depth-1)/5;
 
@@ -600,6 +607,7 @@ public abstract class RegularLevel extends Level {
 					case 5: regionDoc = Document.HALLS_KING; break;
 				}
 
+				regionDoc = com.shatteredpixel.shatteredpixeldungeon.hacks.branches.Branches.loreDoc(regionDoc); //SHD
 				if (regionDoc != null && !regionDoc.allPagesFound()) {
 
 					Dungeon.LimitedDrops limit = limitedDocs.get(regionDoc);
@@ -698,6 +706,7 @@ public abstract class RegularLevel extends Level {
 		limitedDocs.put(Document.CAVES_EXPLORER, Dungeon.LimitedDrops.LORE_CAVES);
 		limitedDocs.put(Document.CITY_WARLOCK, Dungeon.LimitedDrops.LORE_CITY);
 		limitedDocs.put(Document.HALLS_KING, Dungeon.LimitedDrops.LORE_HALLS);
+		limitedDocs.put(Document.LABS_MEDIC, Dungeon.LimitedDrops.LORE_LABS); //SHD
 	}
 	
 	public ArrayList<Room> rooms() {

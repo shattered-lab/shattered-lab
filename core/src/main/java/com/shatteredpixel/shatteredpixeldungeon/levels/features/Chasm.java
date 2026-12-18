@@ -97,6 +97,8 @@ public class Chasm implements Hero.Doom {
 	}
 	
 	public static void heroFall( int pos ) {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.forge.ForgeBossLevel.heroFall(pos)) return; //SHD: Antiworld Forge of Wishes, the molten metal kills instead
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.heroFall(pos)) return; //SHD
 		
 		jumpConfirmed = false;
 				

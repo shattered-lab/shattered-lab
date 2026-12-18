@@ -66,6 +66,7 @@ public class Freezing extends Blob {
 	}
 	
 	public static void freeze( int cell ){
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.ColdTerrain.freeze(cell); //SHD
 		Char ch = Actor.findChar( cell );
 		if (ch != null && !ch.isImmune(Freezing.class)) {
 			if (ch.buff(Frost.class) != null){

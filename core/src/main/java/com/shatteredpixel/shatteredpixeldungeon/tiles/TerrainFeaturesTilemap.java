@@ -41,7 +41,7 @@ public class TerrainFeaturesTilemap extends DungeonTilemap {
 	private SparseArray<Trap> traps;
 
 	public TerrainFeaturesTilemap(SparseArray<Plant> plants, SparseArray<Trap> traps) {
-		super(Assets.Environment.TERRAIN_FEATURES);
+		super(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.SaucerAssets.terrainFeatures(plants)); //SHD: append only the two new plants
 
 		this.plants = plants;
 		this.traps = traps;
@@ -54,16 +54,17 @@ public class TerrainFeaturesTilemap extends DungeonTilemap {
 	}
 
 	protected int getTileVisual(int pos, int tile, boolean flat){
-		if (traps.get(pos) != null){
-			Trap trap = traps.get(pos);
+		Trap trap = traps == null ? null : traps.get(pos); //SHD: use one render snapshot per cell
+		if (trap != null){ //SHD
 			if (!trap.visible)
 				return -1;
 			else
 				return (trap.active ? trap.color : Trap.BLACK) + (trap.shape * 16);
 		}
 
-		if (plants.get(pos) != null){
-			return plants.get(pos).image + 7*16;
+		Plant plant = plants == null ? null : plants.get(pos); //SHD: an actor can remove the seedling during the tween
+		if (plant != null){ //SHD
+			return plant.image + 7*16; //SHD
 		}
 
 		int stage = (Dungeon.depth-1)/5;
@@ -149,6 +150,8 @@ public class TerrainFeaturesTilemap extends DungeonTilemap {
 	}
 
 	public static Image getPlantVisual( Plant plant ){
+		Image extra = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.SaucerAssets.plantVisual(plant); //SHD
+		if (extra != null) return extra; //SHD
 		if (instance == null) instance = new TerrainFeaturesTilemap(null, null);
 
 		RectF uv = instance.tileset.get(plant.image + 7*16);

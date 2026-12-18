@@ -127,7 +127,7 @@ public class Shockwave extends ArmorAbility {
 											|| (ch instanceof Mimic && ch.alignment == Char.Alignment.NEUTRAL);
 									damage = hero.attackProc(ch, damage);
 									ch.damage(damage, hero);
-									if (hero.subClass == HeroSubClass.GLADIATOR && wasEnemy){
+									if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isSub(hero.subClass, HeroSubClass.GLADIATOR) && wasEnemy){ //SHD: the Rat King is all eight first subclasses
 										Buff.affect( hero, Combo.class ).hit( ch );
 									}
 								} else {

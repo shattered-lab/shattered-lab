@@ -155,6 +155,7 @@ public class ChaliceOfBlood extends Artifact {
 			hero.sprite.emitter().burst( ShadowParticle.CURSE, 4+(damage/10) );
 		}
 
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.enhanced(this)) damage = Math.max(1, (damage+1)/2); //SHD
 		hero.damage(damage, this);
 
 		if (!hero.isAlive()) {

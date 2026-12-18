@@ -211,23 +211,25 @@ public class Tengu extends Mob {
 	@Override
 	public void die( Object cause ) {
 		
-		if (Dungeon.hero.subClass == HeroSubClass.NONE) {
-			Dungeon.level.drop( new TengusMask(), pos ).sprite.drop();
+		if (arenaRewardAllowed() && Dungeon.hero.subClass == HeroSubClass.NONE) { //SHD
+			Dungeon.level.drop( arenaMask(), pos ).sprite.drop(); //SHD
 		}
 		
 		GameScene.bossSlain();
 		super.die( cause );
 		
-		Badges.validateBossSlain();
-		if (Statistics.qualifiedForBossChallengeBadge){
-			Badges.validateBossChallengeCompleted();
-		}
-		Statistics.bossScores[1] += 2000;
-		
-		LloydsBeacon beacon = Dungeon.hero.belongings.getItem(LloydsBeacon.class);
-		if (beacon != null) {
-			beacon.upgrade();
-		}
+		if (arenaRewardAllowed()) { //SHD
+			Badges.validateBossSlain(); //SHD
+			if (Statistics.qualifiedForBossChallengeBadge){ //SHD
+				Badges.validateBossChallengeCompleted(); //SHD
+			} //SHD
+			Statistics.bossScores[1] += 2000; //SHD
+
+			LloydsBeacon beacon = Dungeon.hero.belongings.getItem(LloydsBeacon.class); //SHD
+			if (beacon != null) { //SHD
+				beacon.upgrade(); //SHD
+			} //SHD
+		} //SHD
 		
 		yell( Messages.get(this, "defeated") );
 	}
@@ -237,7 +239,15 @@ public class Tengu extends Mob {
 		return new Ballistica( pos, enemy.pos, Ballistica.PROJECTILE).collisionPos == enemy.pos;
 	}
 	
+	@Override protected boolean act(){ if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.HardBosses.tengu(this)) { jump(); spend(TICK); return true; } return super.act(); } //SHD
+	protected boolean arenaRewardAllowed() { return true; } //SHD
+	protected com.shatteredpixel.shatteredpixeldungeon.items.Item arenaMask() { return new TengusMask(); } //SHD
+	protected boolean skipArenaJump() { return false; } //SHD
+	protected boolean arenaShocker() { return throwShocker(this, Dungeon.hero); } //SHD
+	protected void damageOutsidePrisonArena(int damage, Object cause) { super.damage(damage, cause); } //SHD
+
 	private void jump() {
+		if (skipArenaJump()) return; //SHD
 		
 		//in case tengu hasn't had a chance to act yet
 		if (fieldOfView == null || fieldOfView.length != Dungeon.level.length()){
@@ -522,7 +532,7 @@ public class Tengu extends Mob {
 						abilityUsed = throwFire(Tengu.this, Dungeon.hero);
 						break;
 					case SHOCKER_ABILITY:
-						abilityUsed = throwShocker(Tengu.this, Dungeon.hero);
+						abilityUsed = arenaShocker(); //SHD
 						//if Tengu cannot use his shocker ability second, use fire instead.
 						if (abilitiesUsed == 1 && !abilityUsed){
 							abilityToUse = FIRE_ABILITY;

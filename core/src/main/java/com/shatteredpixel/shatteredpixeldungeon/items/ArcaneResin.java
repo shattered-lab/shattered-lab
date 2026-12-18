@@ -190,7 +190,7 @@ public class ArcaneResin extends Item {
 			int level = w.level() - w.resinBonus;
 			int quantity = 2*(level+1);
 
-			if (Dungeon.hero.heroClass != HeroClass.MAGE && Dungeon.hero.hasTalent(Talent.WAND_PRESERVATION)){
+			if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isClass(Dungeon.hero.heroClass, HeroClass.MAGE) && Dungeon.hero.hasTalent(Talent.WAND_PRESERVATION)){ //SHD: the Rat King counts as all four first classes
 				quantity += Dungeon.hero.pointsInTalent(Talent.WAND_PRESERVATION);
 			}
 			return quantity;

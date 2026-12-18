@@ -142,7 +142,7 @@ public class Dungeon {
 		LORE_PRISON,
 		LORE_CAVES,
 		LORE_CITY,
-		LORE_HALLS;
+		LORE_HALLS, LORE_LABS; //SHD
 
 		public int count = 0;
 
@@ -234,6 +234,7 @@ public class Dungeon {
 
 		initialVersion = version = Game.versionCode;
 		challenges = SPDSettings.challenges();
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.ModRules.startRun(); //SHD
 		mobsToChampion = 1;
 
 		Actor.clear();
@@ -260,7 +261,7 @@ public class Dungeon {
 		QuickSlotButton.reset();
 		Toolbar.swappedQuickslots = false; Toolbar.quickslotPage = 0; //SHD
 		
-		depth = 0; //SHD: the run starts in the library
+		depth = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.NormalGame.startDepth(); //SHD: the run starts in the library (floor 1 in a normal game)
 		branch = 0;
 		generatedLevels.clear();
 
@@ -356,13 +357,14 @@ public class Dungeon {
 				default:
 					level = new DeadEndLevel();
 			}
+			level = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.AltBosses.pick(depth, level); //SHD
 		} else if (branch == 1) {
 			switch (depth) {
 				case 11:
 				case 12:
 				case 13:
 				case 14:
-					level = new MiningLevel();
+					level = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.RegionRule.dinosaur() ? new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.dinosaur.ResinCaveLevel() : new MiningLevel(); //SHD: Resin Caves branch
 					break;
 				case 16:
 				case 17:
@@ -374,7 +376,7 @@ public class Dungeon {
 					level = new DeadEndLevel();
 			}
 		} else {
-			level = new DeadEndLevel();
+			level = com.shatteredpixel.shatteredpixeldungeon.hacks.branches.Branches.newLevel(depth, branch); //SHD
 		}
 
 		//dead end levels get cleared, don't count as generated
@@ -399,6 +401,7 @@ public class Dungeon {
 		Statistics.qualifiedForBossRemainsBadge = false;
 		
 		level.create();
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.afterGeneration(level); //SHD
 		
 		if (branch == 0) Statistics.qualifiedForNoKilling = !bossLevel() && depth != 0; //SHD: the library does not count for "Pacifist"
 		Statistics.qualifiedForBossChallengeBadge = false;
@@ -419,7 +422,7 @@ public class Dungeon {
 	}
 
 	public static long seedForDepth(int depth, int branch){
-		int lookAhead = depth;
+		int lookAhead = depth + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.EndlessCycles.seedShift(); //SHD
 		lookAhead += 30*branch; //Assumes depth is always 1-30, and branch is always 0 or higher
 
 		Random.pushGenerator( seed );
@@ -430,6 +433,7 @@ public class Dungeon {
 			long result = Random.Long();
 
 		Random.popGenerator();
+		result = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tarot.AntiworldTarot.seed(depth, branch, result); //SHD: Antiworld tarot Death makes the floor anew
 		return result;
 	}
 	
@@ -442,22 +446,24 @@ public class Dungeon {
 	}
 	
 	public static boolean bossLevel( int depth ) {
-		return depth == 5 || depth == 10 || depth == 15 || depth == 20 || depth == 25;
+		return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.BossRush.bossLevel(depth, depth == 5 || depth == 10 || depth == 15 || depth == 20 || depth == 25); //SHD
 	}
 
 	//value used for scaling of damage values and other effects.
 	//is usually the dungeon depth, but can be set to 26 when ascending
 	public static int scalingDepth(){
 		if (Dungeon.hero != null && Dungeon.hero.buff(AscensionChallenge.class) != null){
-			return 26;
+			return 26 + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.depthBonus(); //SHD
 		} else {
-			return depth;
+			return depth + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.EndlessCycles.depthBonus() + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.depthBonus(); //SHD
 		}
 	}
 
 	public static boolean interfloorTeleportAllowed(){
 		if (Dungeon.level.locked
 				|| Dungeon.level instanceof MiningLevel || Dungeon.level instanceof VaultLevel
+				|| com.shatteredpixel.shatteredpixeldungeon.hacks.branches.Branches.noTeleport() //SHD
+				|| com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.noTeleport() //SHD
 				|| (Dungeon.hero != null && Dungeon.hero.belongings.getItem(Amulet.class) != null)){
 			return false;
 		}
@@ -489,10 +495,12 @@ public class Dungeon {
 		}
 
 		Mob.restoreAllies( level, pos );
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.thuntress.Colony.followersArrived(level); //SHD
 
 		Actor.init();
 
 		level.addRespawner();
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.Flood.occupy(level, hero); //SHD
 		
 		for(Mob m : level.mobs){
 			if (m.pos == hero.pos && !Char.hasProp(m, Char.Property.IMMOVABLE)){
@@ -638,6 +646,7 @@ public class Dungeon {
 			bundle.put( DAILY_REPLAY, dailyReplay );
 			bundle.put( LAST_PLAYED, lastPlayed = Game.realTime);
 			bundle.put( CHALLENGES, challenges );
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.ModRules.store( bundle ); //SHD
 			bundle.put( MOBS_TO_CHAMPION, mobsToChampion );
 			bundle.put( HERO, hero );
 			bundle.put( DEPTH, depth );
@@ -746,6 +755,7 @@ public class Dungeon {
 		Toolbar.swappedQuickslots = false; Toolbar.quickslotPage = 0; //SHD
 
 		Dungeon.challenges = bundle.getInt( CHALLENGES );
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.ModRules.restore( bundle ); //SHD
 		Dungeon.mobsToChampion = bundle.getFloat( MOBS_TO_CHAMPION );
 		
 		Dungeon.level = null;
@@ -903,6 +913,7 @@ public class Dungeon {
 	public static void observe(){
 		int dist = Math.max(Dungeon.hero.viewDistance, 8);
 		dist *= 1f + 0.25f*Dungeon.hero.pointsInTalent(Talent.FARSIGHT);
+		dist *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.viewDistance(Dungeon.hero); //SHD: pack class talents
 
 		if (Dungeon.hero.buff(MagicalSight.class) != null){
 			dist = Math.max( dist, MagicalSight.DISTANCE );
@@ -1057,6 +1068,7 @@ public class Dungeon {
 
 		if (chars) {
 			for (Char c : Actor.chars()) {
+				com.shatteredpixel.shatteredpixeldungeon.hacks.MultiCellBody.block(ch, c, level, vis, passable); //SHD: visible body cells also block paths
 				if (vis[c.pos]) {
 					passable[c.pos] = false;
 				}

@@ -21,6 +21,23 @@ public class ShdChanges {
 	}
 
 	public static void addAllChanges(ArrayList<ChangeInfo> changeInfos){
+		ChangeInfo v20 = new ChangeInfo(m("title20"), true, m("intro20"));
+		v20.hardlight(0x66FF66);
+		changeInfos.add(v20);
+		v20.addButton(new ChangeButton(new ItemSprite(ItemSpriteSheet.CHEST), m("packs20"), m("packs20_desc")));
+		v20.addButton(new ChangeButton(Icons.get(Icons.TALENT), m("heroes20"), m("heroes20_desc")));
+		v20.addButton(new ChangeButton(Icons.get(Icons.STAIRS), m("places20"), m("places20_desc")));
+		v20.addButton(new ChangeButton(new ItemSprite(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sandbox.items.SandboxSheet.RING_TIME), m("items20"), m("items20_desc")));
+		v20.addButton(new ChangeButton(new ItemSprite(ItemSpriteSheet.RAT_SKULL), m("mobs20"), m("mobs20_desc")));
+		v20.addButton(new ChangeButton(new ItemSprite(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.pets.PetSheet.EGG), m("pets20"), m("pets20_desc")));
+		v20.addButton(new ChangeButton(new ItemSprite(ItemSpriteSheet.HACK_GRIMOIRE), m("rules20"), m("rules20_desc")));
+		v20.addButton(new ChangeButton(Icons.get(Icons.ENTER), m("normal20"), m("normal20_desc")));
+		v20.addButton(new ChangeButton(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.ui.TcIcons.get(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.ui.TcIcons.CHALLENGE_GOLD_OOZE), m("toocruel20"), m("toocruel20_desc")));
+		v20.addButton(new ChangeButton(new ItemSprite(ItemSpriteSheet.ARTIFACT_SPELLBOOK), m("library20"), m("library20_desc")));
+		v20.addButton(new ChangeButton(new ItemSprite(ItemSpriteSheet.HACK_SCROLL_DEGRADE), m("degrade20"), m("degrade20_desc")));
+		v20.addButton(new ChangeButton(FeedbackIcons.bubble(), m("contact20"), m("contact20_desc")));
+		v20.addButton(new ChangeButton(new ItemSprite(ItemSpriteSheet.AMULET), m("fixes20"), m("fixes20_desc")));
+
 		ChangeInfo v121 = new ChangeInfo(m("title121"), true, m("intro121"));
 		v121.hardlight(0x66FF66);
 		changeInfos.add(v121);

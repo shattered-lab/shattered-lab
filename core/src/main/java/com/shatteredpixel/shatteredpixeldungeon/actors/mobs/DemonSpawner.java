@@ -107,7 +107,7 @@ public class DemonSpawner extends Mob {
 			}
 
 			if (!candidates.isEmpty()) {
-				RipperDemon spawn = new RipperDemon();
+				RipperDemon spawn = this instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.shadow.ShadowMobs.Spawner ? new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.shadow.ShadowMobs.Ripper() : new RipperDemon(); //SHD
 
 				spawn.pos = Random.element( candidates );
 				spawn.state = spawn.HUNTING;

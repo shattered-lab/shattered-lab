@@ -144,7 +144,7 @@ public class SewerLevel extends RegularLevel {
 	
 	@Override
 	public boolean activateTransition(Hero hero, LevelTransition transition) {
-		if (false && transition.type == LevelTransition.Type.SURFACE){ //SHD: going up leads to the library
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.NormalGame.surfaceAbove() && transition.type == LevelTransition.Type.SURFACE){ //SHD: going up leads to the library (out of the dungeon in a normal game)
 			if (hero.belongings.getItem( Amulet.class ) == null) {
 				Game.runOnRenderThread(new Callback() {
 					@Override

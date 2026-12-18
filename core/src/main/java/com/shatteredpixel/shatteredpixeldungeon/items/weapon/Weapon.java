@@ -436,7 +436,7 @@ abstract public class Weapon extends KindOfWeapon {
 				n++;
 			}
 		}
-		level(n);
+		level(n + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.EndlessCycles.itemLevels()); //SHD
 
 		//we use a separate RNG here so that variance due to things like parchment scrap
 		//does not affect levelgen
@@ -580,8 +580,10 @@ abstract public class Weapon extends KindOfWeapon {
 					&& ((Hero)attacker).pointsInTalent(Talent.STRIKING_WAVE) == 4){
 				multi += 0.2f;
 			}
+			if (attacker.buff(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.Wrath.SeaOfBladesTracker.class) != null) multi *= attacker.buff(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.Wrath.SeaOfBladesTracker.class).procModifier(attacker); //SHD: Wrath Sea of Blades proc scaling
+			multi += com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.alchemy.AlchemyHooks.procBonus(attacker); //SHD
 
-			return multi;
+			return multi * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.enchant(attacker); //SHD: Antiworld Cursed Dagger
 		}
 
 		public String name() {
@@ -628,6 +630,8 @@ abstract public class Weapon extends KindOfWeapon {
 		@SuppressWarnings("unchecked")
 		public static Enchantment randomCommon( Class<? extends Enchantment> ... toIgnore ) {
 			ArrayList<Class<?>> enchants = new ArrayList<>(Arrays.asList(common));
+			if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.ModRules.on(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.AntiworldRules.HARD)) enchants.add(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.HardLight.class); //SHD
+			enchants.addAll(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.PackLoot.magic(Weapon.Enchantment.class, com.shatteredpixel.shatteredpixeldungeon.hacks.packs.ContentPack.Magic.COMMON)); //SHD
 			enchants.removeAll(Arrays.asList(toIgnore));
 			if (enchants.isEmpty()) {
 				return random();
@@ -639,6 +643,7 @@ abstract public class Weapon extends KindOfWeapon {
 		@SuppressWarnings("unchecked")
 		public static Enchantment randomUncommon( Class<? extends Enchantment> ... toIgnore ) {
 			ArrayList<Class<?>> enchants = new ArrayList<>(Arrays.asList(uncommon));
+			enchants.addAll(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.PackLoot.magic(Weapon.Enchantment.class, com.shatteredpixel.shatteredpixeldungeon.hacks.packs.ContentPack.Magic.UNCOMMON)); //SHD
 			enchants.removeAll(Arrays.asList(toIgnore));
 			if (enchants.isEmpty()) {
 				return random();
@@ -650,6 +655,7 @@ abstract public class Weapon extends KindOfWeapon {
 		@SuppressWarnings("unchecked")
 		public static Enchantment randomRare( Class<? extends Enchantment> ... toIgnore ) {
 			ArrayList<Class<?>> enchants = new ArrayList<>(Arrays.asList(rare));
+			enchants.addAll(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.PackLoot.magic(Weapon.Enchantment.class, com.shatteredpixel.shatteredpixeldungeon.hacks.packs.ContentPack.Magic.RARE)); //SHD
 			enchants.removeAll(Arrays.asList(toIgnore));
 			if (enchants.isEmpty()) {
 				return random();
@@ -661,6 +667,7 @@ abstract public class Weapon extends KindOfWeapon {
 		@SuppressWarnings("unchecked")
 		public static Enchantment randomCurse( Class<? extends Enchantment> ... toIgnore ){
 			ArrayList<Class<?>> enchants = new ArrayList<>(Arrays.asList(curses));
+			enchants.addAll(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.PackLoot.magic(Weapon.Enchantment.class, com.shatteredpixel.shatteredpixeldungeon.hacks.packs.ContentPack.Magic.CURSE)); //SHD
 			enchants.removeAll(Arrays.asList(toIgnore));
 			if (enchants.isEmpty()) {
 				return random();

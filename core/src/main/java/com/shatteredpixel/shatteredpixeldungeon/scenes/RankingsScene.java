@@ -234,6 +234,7 @@ public class RankingsScene extends PixelScene {
 			
 			if (rec.win) {
 				shield.copy( new ItemSprite(ItemSpriteSheet.AMULET, null) );
+				com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.abyss.AbyssBranch.rankingIcon(rec, shield); //SHD
 				position.hardlight( TEXT_WIN[odd] );
 				desc.hardlight( TEXT_WIN[odd] );
 				depth.hardlight( TEXT_WIN[odd] );

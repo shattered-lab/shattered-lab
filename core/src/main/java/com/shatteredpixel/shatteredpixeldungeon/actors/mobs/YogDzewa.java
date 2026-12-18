@@ -222,7 +222,7 @@ public class YogDzewa extends Mob {
 					}
 
 					if (hit( this, ch, true )) {
-						if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)) {
+						if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.BossRush.rushFloor()) { //SHD: Boss rush Yog-Dzewa (Magic Ling)
 							ch.damage(Random.NormalIntRange(30, 50), new Eye.DeathGaze());
 						} else {
 							ch.damage(Random.NormalIntRange(20, 30), new Eye.DeathGaze());
@@ -418,7 +418,7 @@ public class YogDzewa extends Mob {
 
 			addFist((YogFist)Reflection.newInstance(fistSummons.remove(0)));
 
-			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)){
+			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.BossRush.rushFloor()){ //SHD: Boss rush Yog-Dzewa
 				addFist((YogFist)Reflection.newInstance(challengeSummons.remove(0)));
 			}
 
@@ -433,7 +433,7 @@ public class YogDzewa extends Mob {
 
 		LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);
 		if (lock != null && !isImmune(src.getClass()) && !isInvulnerable(src.getClass())){
-			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES))   lock.addTime(dmgTaken/3f);
+			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.BossRush.rushFloor())   lock.addTime(dmgTaken/3f); //SHD: Boss rush Yog-Dzewa
 			else                                                    lock.addTime(dmgTaken/2f);
 		}
 
@@ -521,6 +521,7 @@ public class YogDzewa extends Mob {
 	@SuppressWarnings("unchecked")
 	@Override
 	public void die( Object cause ) {
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.AntiworldRules.challengeBurst(); //SHD
 
 		Bestiary.skipCountingEncounters = true;
 		for (Mob mob : (Iterable<Mob>)Dungeon.level.mobs.clone()) {

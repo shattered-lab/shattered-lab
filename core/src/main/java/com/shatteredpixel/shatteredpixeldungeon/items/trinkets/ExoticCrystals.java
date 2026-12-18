@@ -50,6 +50,7 @@ public class ExoticCrystals extends Trinket {
 	}
 
 	public static float consumableExoticChance( int level ){
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.exoticGoods()) return 1f; //SHD
 		if (level == -1){
 			return 0f;
 		} else {

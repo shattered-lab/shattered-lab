@@ -227,6 +227,8 @@ public class Potion extends Item {
 	
 	@Override
 	public void execute( final Hero hero, String action ) {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.ghost(hero)) return; //SHD: Antiworld tainted rogue
+		if (AC_DRINK.equals(action) && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.MechanicalClass.blockUse(hero)) return; //SHD: robot item restrictions
 
 		super.execute( hero, action );
 		
@@ -286,12 +288,15 @@ public class Potion extends Item {
 	}
 	
 	protected void drink( Hero hero ) {
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.AdventurerHooks.beforeDrink(hero, isKnown(), mustThrowPots.contains(getClass())); //SHD: the Adventurer's safe potion talent
 		
 		detach( hero.belongings.backpack );
 		
 		hero.spend( TIME_TO_DRINK );
 		hero.busy();
-		apply( hero );
+		boolean shdFull = hero.HP >= hero.HT; apply( hero ); com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.onPotionDrunk(hero, this, mustThrowPots.contains(getClass()), shdFull); //SHD: was apply( hero ); pack class talents (the Antiworld tainted warrior)
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.drank(this, hero); //SHD
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.ExpPerks.onDrink(this, hero); //SHD
 		
 		Sample.INSTANCE.play( Assets.Sounds.DRINK );
 		
@@ -301,6 +306,7 @@ public class Potion extends Item {
 			Catalog.countUse(getClass());
 			if (Random.Float() < talentChance) {
 				Talent.onPotionUsed(curUser, curUser.pos, talentFactor);
+				com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.medic.MedicHooks.recycle(curUser, this); //SHD: medic talent potion recycling
 			}
 		}
 	}
@@ -323,6 +329,7 @@ public class Potion extends Item {
 				Catalog.countUse(getClass());
 				if (Random.Float() < talentChance) {
 					Talent.onPotionUsed(curUser, cell, talentFactor);
+					com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.medic.MedicHooks.recycle(curUser, this); //SHD: medic talent potion recycling
 				}
 			}
 			

@@ -254,6 +254,7 @@ public class AboutScene extends PixelScene {
 		freesound.setRect(transifex.left()-10, transifex.bottom() + 8, colWidth+20, 0);
 		content.add(freesound);
 
+		com.shatteredpixel.shatteredpixeldungeon.hacks.LabCredits.addTop(content, colWidth, insets.top); //SHD
 		content.setSize( fullWidth, freesound.bottom()+10 + insets.bottom );
 
 		list.setRect( 0, 0, w, h );

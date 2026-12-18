@@ -68,6 +68,8 @@ public class Food extends Item {
 	
 	@Override
 	public void execute( Hero hero, String action ) {
+		if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.canEat(hero) || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.ghost(hero) && !AC_EAT.equals(action)) return; //SHD: Antiworld tainted rogue
+		if (AC_EAT.equals(action) && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.MechanicalClass.blockUse(hero)) return; //SHD: robot item restrictions
 
 		super.execute( hero, action );
 
@@ -86,7 +88,7 @@ public class Food extends Item {
 			
 			hero.spend( eatingTime() );
 
-			Talent.onFoodEaten(hero, energy, this);
+			Talent.onFoodEaten(hero, energy * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.foodFactor(this), this); //SHD: Antiworld category Y meat
 			
 			Statistics.foodEaten++;
 			Badges.validateFoodEaten();
@@ -99,12 +101,14 @@ public class Food extends Item {
 	}
 
 	protected float eatingTime(){
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.ghost(Dungeon.hero) && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.rider(Dungeon.hero)) return 7f; //SHD: Antiworld tainted rogue
 		if (Dungeon.hero.hasTalent(Talent.IRON_STOMACH)
 			|| Dungeon.hero.hasTalent(Talent.ENERGIZING_MEAL)
 			|| Dungeon.hero.hasTalent(Talent.MYSTICAL_MEAL)
 			|| Dungeon.hero.hasTalent(Talent.INVIGORATING_MEAL)
 			|| Dungeon.hero.hasTalent(Talent.FOCUSED_MEAL)
-			|| Dungeon.hero.hasTalent(Talent.ENLIGHTENING_MEAL)){
+			|| Dungeon.hero.hasTalent(Talent.ENLIGHTENING_MEAL)
+			|| com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.quickMeal(Dungeon.hero)){ //SHD: pack class talents
 			return TIME_TO_EAT - 2;
 		} else {
 			return TIME_TO_EAT;
@@ -112,7 +116,7 @@ public class Food extends Item {
 	}
 	
 	protected void satisfy( Hero hero ){
-		float foodVal = energy;
+		float foodVal = energy * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.foodFactor(this) * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.foodFactor(hero,this); //SHD: Antiworld meat talents
 		if (Dungeon.isChallenged(Challenges.NO_FOOD)){
 			foodVal /= 3f;
 		}
@@ -124,6 +128,8 @@ public class Food extends Item {
 		}
 
 		Buff.affect(hero, Hunger.class).satisfy(foodVal);
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.perkMeat(hero,this); //SHD: Antiworld tainted rogue
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.ExpPerks.onEat(hero); //SHD
 	}
 	
 	@Override

@@ -114,6 +114,8 @@ public abstract class Wand extends Item {
 	
 	@Override
 	public void execute( Hero hero, String action ) {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.ghost(hero)) return; //SHD: Antiworld tainted rogue
+		if (AC_ZAP.equals(action) && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.MechanicalClass.blockUse(hero)) return; //SHD: robot item restrictions
 
 		super.execute( hero, action );
 
@@ -136,6 +138,7 @@ public abstract class Wand extends Item {
 	}
 
 	public abstract void onZap(Ballistica attack);
+	public final void magicBloodEffect(Hero h, int target, Callback done) { curUser=h; curItem=this; Ballistica ray=new Ballistica(h.pos,target,collisionProperties(target)); fx(ray,()->{onZap(ray); done.call();}); } //SHD
 
 	public abstract void onHit( MagesStaff staff, Char attacker, Char defender, int damage);
 
@@ -215,7 +218,7 @@ public abstract class Wand extends Item {
 		}
 
 		if (target != Dungeon.hero &&
-				Dungeon.hero.subClass == HeroSubClass.WARLOCK &&
+				com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isSub(Dungeon.hero.subClass, HeroSubClass.WARLOCK) && //SHD: the Rat King is all eight first subclasses
 				//standard 1 - 0.92^x chance, plus 7%. Starts at 15%
 				Random.Float() > (Math.pow(0.92f, (wandLevel*chargesUsed)+1) - 0.07f)){
 			SoulMark.prolong(target, SoulMark.class, SoulMark.DURATION + wandLevel);
@@ -307,7 +310,7 @@ public abstract class Wand extends Item {
 			desc += "\n\n" + Messages.get(Wand.class, "not_cursed");
 		}
 
-		if (Dungeon.hero != null && Dungeon.hero.subClass == HeroSubClass.BATTLEMAGE){
+		if (Dungeon.hero != null && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isSub(Dungeon.hero.subClass, HeroSubClass.BATTLEMAGE)){ //SHD: the Rat King is all eight first subclasses
 			desc += "\n\n" + Messages.get(this, "bmage_desc");
 		}
 
@@ -538,6 +541,7 @@ public abstract class Wand extends Item {
 			if (removed) new Flare( 6, 32 ).color(0xFF4CD2, true).show( Dungeon.hero.sprite, 2f );
 		}
 
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.wandUsed(curUser, this); //SHD
 		Invisibility.dispel();
 		updateQuickslot();
 
@@ -560,7 +564,7 @@ public abstract class Wand extends Item {
 		curCharges += n;
 		
 		//30% chance to be cursed
-		if (Random.Float() < 0.3f) {
+		if (Random.Float() < 0.3f * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.curseFactor()) { //SHD: Antiworld ring of epoch
 			cursed = true;
 		}
 
@@ -728,14 +732,14 @@ public abstract class Wand extends Item {
 							&& curWand.charger != null && curWand.charger.target == curUser){
 
 						//regular. If hero owns wand but it isn't in belongings it must be in the staff
-						if (curUser.heroClass == HeroClass.MAGE && !curUser.belongings.contains(curWand)){
+						if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isClass(curUser.heroClass, HeroClass.MAGE) && !curUser.belongings.contains(curWand)){ //SHD: the Rat King counts as all four first classes
 							//grants 3/5 shielding
 							int shieldToGive = 1 + 2 * Dungeon.hero.pointsInTalent(Talent.BACKUP_BARRIER);
 							Buff.affect(Dungeon.hero, Barrier.class).setShield(shieldToGive);
 							Dungeon.hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(shieldToGive), FloatingText.SHIELDING);
 
 						//metamorphed. Triggers if wand is highest level hero has
-						} else if (curUser.heroClass != HeroClass.MAGE) {
+						} else if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isClass(curUser.heroClass, HeroClass.MAGE)) { //SHD: the Rat King counts as all four first classes
 							boolean highest = true;
 							for (Item i : curUser.belongings.getAllItems(Wand.class)){
 								if (i.level() > curWand.level()){
@@ -847,7 +851,7 @@ public abstract class Wand extends Item {
 			missingCharges = Math.max(0, missingCharges);
 
 			float turnsToCharge = (float) (BASE_CHARGE_DELAY
-					+ (SCALING_CHARGE_ADDITION * Math.pow(scalingFactor, missingCharges)));
+					+ (SCALING_CHARGE_ADDITION * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.ExpPerks.wandFactor() * Math.pow(scalingFactor, missingCharges))); //SHD
 
 			if (Regeneration.regenOn())
 				partialCharge += (1f/turnsToCharge) * RingOfEnergy.wandChargeMultiplier(target);

@@ -7,6 +7,7 @@ package com.shatteredpixel.shatteredpixeldungeon.hacks;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.hacks.branches.Branches;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -21,8 +22,9 @@ import com.watabou.noosa.audio.Sample;
 
 public class WndLift extends Window {
 
-	private final int WIDTH = PixelScene.landscape() ? 150 : 120;
-	private static final int COLS = 5;
+	//landscape: a wider window with 3 rows of floors instead of 6, so it fits a phone held sideways
+	private final int WIDTH = PixelScene.landscape() ? Math.min(200, PixelScene.uiCamera.width - 20) : 120;
+	private final int COLS = PixelScene.landscape() ? 9 : 5;
 	private static final int BTN = 23;
 	private static final int GAP = 1;
 
@@ -68,12 +70,13 @@ public class WndLift extends Window {
 	}
 
 	public static void go(int depth){
-		if (!Dungeon.interfloorTeleportAllowed()){
+		if (!Branches.labTravelAllowed()){
 			GLog.w(Messages.get(WndLift.class, "preventing"));
 			return;
 		}
 		HackCheats.markUsed();
 		Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.toLibrary = depth == 0;
 		Level.beforeTransition();
 		Invisibility.dispel();
 		InterlevelScene.mode = InterlevelScene.Mode.RETURN;

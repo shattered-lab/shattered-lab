@@ -69,14 +69,14 @@ public class Corrosion extends Buff implements Hero.Doom, Buff.DOTbuff {
 	}
 
 	public void set(float duration, int damage, Class source) {
-		this.left = Math.max(duration, left);
+		this.left = Math.max(duration * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.debuffDuration(this), left); //SHD: was Math.max(duration, left); Antiworld beggar's longer debuffs
 		if (this.damage < damage) this.damage = damage;
 		this.source = source;
 		if (target != null) target.needsIncomingDOTUpdate = true;
 	}
 
 	public void extend( float duration ) {
-		left += duration;
+		left += duration * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.debuffDuration(this); //SHD: was left += duration; Antiworld beggar's longer debuffs
 		if (target != null) target.needsIncomingDOTUpdate = true;
 	}
 	

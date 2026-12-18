@@ -204,29 +204,37 @@ public class LibraryCatalog {
 		public final String key;
 		public final ArrayList<ArrayList<Maker>> rows = new ArrayList<>();
 
-		Section(String key){
+		public Section(String key){
 			this.key = key;
 		}
 
-		Section row(Maker... makers){
+		public Section row(Maker... makers){
 			rows.add(new ArrayList<>(Arrays.asList(makers)));
 			return this;
 		}
 
 		@SafeVarargs
-		final Section rowOf(Class<? extends Item>... classes){
+		public final Section rowOf(Class<? extends Item>... classes){
 			ArrayList<Maker> r = new ArrayList<>();
 			for (Class<? extends Item> c : classes) r.add(of(c));
 			rows.add(r);
 			return this;
 		}
 
-		Section rowArr(Class<?>[] classes){
+		public Section rowArr(Class<?>[] classes){
 			ArrayList<Maker> r = new ArrayList<>();
 			for (Class<?> c : classes) r.add(of((Class<? extends Item>) c));
 			rows.add(r);
 			return this;
 		}
+	}
+
+	//whether a content pack is on. A pack's shelves may stand in a room of another pack of the same mod,
+	//among items of their kind, while that pack is on; they stay in their own room while it is off.
+	public static boolean packOn(String id){
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.ContentPack p =
+				com.shatteredpixel.shatteredpixeldungeon.hacks.packs.Packs.byId(id);
+		return p != null && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.Packs.enabled(p);
 	}
 
 	public static Maker of(final Class<? extends Item> cls){
@@ -246,7 +254,7 @@ public class LibraryCatalog {
 		return item;
 	}
 
-	private static Maker enchanted(final Class<?> enchant, final boolean curse){
+	public static Maker enchanted(final Class<?> enchant, final boolean curse){
 		return new Maker() {
 			@Override
 			public Item make() {
@@ -259,7 +267,7 @@ public class LibraryCatalog {
 		};
 	}
 
-	private static Maker inscribed(final Class<?> glyph, final boolean curse){
+	public static Maker inscribed(final Class<?> glyph, final boolean curse){
 		return new Maker() {
 			@Override
 			public Item make() {

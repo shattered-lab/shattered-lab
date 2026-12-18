@@ -88,7 +88,7 @@ public class CavesLevel extends RegularLevel {
 
 	@Override
 	protected ArrayList<Room> initRooms() {
-		return Blacksmith.Quest.spawn(super.initRooms());
+		return this instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.dinosaur.DinosaurCavesLevel ? super.initRooms() : Blacksmith.Quest.spawn(super.initRooms()); //SHD: independent Scientist quest
 	}
 	
 	@Override
@@ -115,6 +115,8 @@ public class CavesLevel extends RegularLevel {
 	
 	@Override
 	public boolean activateTransition(Hero hero, LevelTransition transition) {
+		if (this instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.dinosaur.DinosaurCavesLevel && transition.destBranch==1 && transition.type==LevelTransition.Type.BRANCH_EXIT) return super.activateTransition(hero,transition); //SHD: Scientist portal is not a Blacksmith quest
+		if (transition.destBranch == com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.temple.TempleBranch.ID) return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.temple.TempleBranch.enter(this, transition); //SHD
 		if (transition.type == LevelTransition.Type.BRANCH_EXIT
 				&& (!Blacksmith.Quest.given() || Blacksmith.Quest.completed() || !Blacksmith.Quest.started())) {
 

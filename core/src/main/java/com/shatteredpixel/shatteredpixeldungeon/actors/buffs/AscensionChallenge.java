@@ -103,6 +103,10 @@ public class AscensionChallenge extends Buff {
 	}
 
 	public static float statModifier(Char ch){
+		return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.EndlessCycles.statMod(ch) * ascensionModifier(ch); //SHD: the cycles of the endless rule stack with the curse
+	}
+
+	private static float ascensionModifier(Char ch){
 		if (Dungeon.hero == null || Dungeon.hero.buff(AscensionChallenge.class) == null){
 			return 1;
 		}

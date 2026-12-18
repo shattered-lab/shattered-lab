@@ -134,6 +134,7 @@ public class HornOfPlenty extends Artifact {
 
 		Statistics.foodEaten++;
 
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.horn(this,hero,chargesToUse); //SHD
 		charge -= chargesToUse;
 		Talent.onArtifactUsed(hero);
 
@@ -148,7 +149,8 @@ public class HornOfPlenty extends Artifact {
 				|| Dungeon.hero.hasTalent(Talent.MYSTICAL_MEAL)
 				|| Dungeon.hero.hasTalent(Talent.INVIGORATING_MEAL)
 				|| Dungeon.hero.hasTalent(Talent.FOCUSED_MEAL)
-				|| Dungeon.hero.hasTalent(Talent.ENLIGHTENING_MEAL)){
+				|| Dungeon.hero.hasTalent(Talent.ENLIGHTENING_MEAL)
+				|| com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.quickMeal(Dungeon.hero)){ //SHD: pack class talents
 			hero.spend(Food.TIME_TO_EAT - 2);
 		} else {
 			hero.spend(Food.TIME_TO_EAT);

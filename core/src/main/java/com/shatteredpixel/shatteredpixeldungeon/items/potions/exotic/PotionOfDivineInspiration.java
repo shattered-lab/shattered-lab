@@ -64,7 +64,7 @@ public class PotionOfDivineInspiration extends ExoticPotion {
 		}
 
 		boolean[] enabled = new boolean[5];
-		enabled[1] = enabled[2] = enabled[3] = enabled[4] = true;
+		enabled[1] = enabled[2] = enabled[3] = true; enabled[4] = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.hasTalentTier(hero, 4); //SHD: was enabled[1] = enabled[2] = enabled[3] = enabled[4] = true; the Antiworld crown has no tier 4 talents
 
 		DivineInspirationTracker tracker = hero.buff(DivineInspirationTracker.class);
 
@@ -109,6 +109,7 @@ public class PotionOfDivineInspiration extends ExoticPotion {
 						curItem.detach(curUser.belongings.backpack);
 					}
 					identifiedByUse = false;
+					com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.onPotionDrunk(curUser, PotionOfDivineInspiration.this, false, curUser.HP >= curUser.HT); //SHD: pack class talents (the Antiworld tainted warrior)
 
 					curUser.busy();
 					curUser.sprite.operate(curUser.pos);

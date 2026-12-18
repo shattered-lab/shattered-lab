@@ -45,7 +45,8 @@ public class Regeneration extends Buff {
 	
 	@Override
 	public boolean act() {
-		if (target.isAlive()) {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.ghost(target)) { spend(TICK); return true; } //SHD: Antiworld tainted rogue
+		if (target.isAlive() && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.MechanicalHunterAPI.robot(target)) { //SHD: robots repair rather than regenerate
 
 			//if other trinkets ever get buffs like this should probably make the buff attaching
 			// behaviour more like wands/rings/artifacts
@@ -53,7 +54,7 @@ public class Regeneration extends Buff {
 				Buff.affect(Dungeon.hero, ChaoticCenser.CenserGasTracker.class);
 			}
 
-			if (regenOn() && target.HP < regencap() && !((Hero)target).isStarving()) {
+			if (regenOn() && target.HP < regencap() && !((Hero)target).isStarving() && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.noRegen()) { //SHD
 				boolean chaliceCursed = false;
 				int chaliceLevel = -1;
 				if (target.buff(MagicImmune.class) == null) {
@@ -76,6 +77,7 @@ public class Regeneration extends Buff {
 						delay /= RingOfEnergy.artifactChargeMultiplier(target);
 					}
 				}
+				delay /= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.medic.MedicHooks.regenFactor(target); //SHD: medic talent strong healpower
 
 				//salt cube is turned off while regen is disabled.
 				if (target.buff(LockedFloor.class) == null) {
@@ -91,6 +93,7 @@ public class Regeneration extends Buff {
 						target.HP = regencap();
 						((Hero) target).resting = false;
 					}
+					com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.extras.artifacts.MedicKit.regenCharge(target); //SHD: first aid kit artifact
 				}
 
 			}

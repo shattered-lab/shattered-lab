@@ -78,7 +78,8 @@ public class AmuletScene extends PixelScene {
 		btnExit = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(this, "exit") ) {
 			@Override
 			protected void onClick() {
-				Dungeon.win( Amulet.class );
+				if (com.shatteredpixel.shatteredpixeldungeon.hacks.AmuletConfirm.ask(this)) return; //SHD: ask first, this ends the run and deletes its save
+				Dungeon.win( com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.abyss.AbyssBranch.winCause(Amulet.class) ); //SHD
 				Dungeon.deleteGame( GamesInProgress.curSlot, true );
 				Badges.saveGlobal();
 				btnExit.enable(false);

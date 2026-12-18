@@ -38,6 +38,7 @@ public class PotionOfInvisibility extends Potion {
 
 	@Override
 	public void apply( Hero hero ) {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.PotionHysteria.flip(this, hero)) return; //SHD
 		identify();
 		Buff.prolong( hero, Invisibility.class, Invisibility.DURATION );
 		GLog.i( Messages.get(this, "invisible") );

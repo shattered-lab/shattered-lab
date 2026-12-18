@@ -51,7 +51,7 @@ public abstract class RegularPainter extends Painter {
 	private int waterSmoothness;
 	
 	public RegularPainter setWater(float fill, int smoothness){
-		waterFill = fill;
+		waterFill = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.waterFill(fill); //SHD
 		waterSmoothness = smoothness;
 		return this;
 	}
@@ -60,7 +60,7 @@ public abstract class RegularPainter extends Painter {
 	private int grassSmoothness;
 	
 	public RegularPainter setGrass(float fill, int smoothness){
-		grassFill = fill;
+		grassFill = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.grassFill(fill); //SHD
 		grassSmoothness = smoothness;
 		return this;
 	}
@@ -70,7 +70,7 @@ public abstract class RegularPainter extends Painter {
 	private float[] trapChances;
 	
 	public RegularPainter setTraps(int num, Class<?>[] classes, float[] chances){
-		nTraps = num;
+		nTraps = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.trapCount(num); //SHD
 		trapClasses = (Class<? extends Trap>[]) classes;
 		trapChances = chances;
 		return this;
@@ -274,6 +274,12 @@ public abstract class RegularPainter extends Painter {
 					}
 				}
 
+				//SHD: suspicious key trinket hides some ordinary doors
+				//(the chance is checked first: without the key no random number is drawn, so seeds stay vanilla)
+				float shdHide = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.extras.trinkets.SuspiciousKey.doorHideChance();
+				if (shdHide > 0 && (d.type == Room.Door.Type.REGULAR || d.type == Room.Door.Type.UNLOCKED || d.type == Room.Door.Type.BARRICADE)
+						&& Random.Float() < shdHide) d.type = Room.Door.Type.HIDDEN;
+
 				switch (d.type) {
 					case EMPTY:
 						l.map[door] = Terrain.EMPTY;
@@ -472,7 +478,7 @@ public abstract class RegularPainter extends Painter {
 		float revealInc = 0;
 
 		//5x traps on traps level feeling, but the extra traps are all visible
-		for (int i = 0; i < (l.feeling == Level.Feeling.TRAPS ? 5*nTraps : nTraps); i++) {
+		for (int i = 0; i < com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.FloorFeelings.traps(l.feeling, l.feeling == Level.Feeling.TRAPS ? 5*nTraps : nTraps); i++) { //SHD
 
 			Trap trap = Reflection.newInstance(trapClasses[Random.chances( trapChances )]);
 

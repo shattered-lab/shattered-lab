@@ -193,6 +193,7 @@ public class BossHealthBar extends Component {
 				int shield = boss.shielding();
 				int incomingDOT = boss.incomingDOT();
 				int max = boss.HT;
+				if (boss instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.reactor.ReactorMobs.Survivor && Dungeon.level instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.reactor.ReactorLevel.Arena) { health = ((com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.reactor.ReactorLevel.Arena) Dungeon.level).totalHealth(); max = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.reactor.ReactorLevel.Arena.TOTAL_HP; shield=0; incomingDOT=0; } //SHD
 
 				float healthPercent = health/(float)max;
 				float shieldPercent = shield/(float)max;

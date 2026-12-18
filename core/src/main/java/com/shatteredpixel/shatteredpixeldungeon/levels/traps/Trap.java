@@ -107,6 +107,7 @@ public abstract class Trap implements Bundlable {
 	public abstract void activate();
 
 	public void disarm(){
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.trapDisarm(this)) return; //SHD
 		active = false;
 		Dungeon.level.disarmTrap(pos);
 	}

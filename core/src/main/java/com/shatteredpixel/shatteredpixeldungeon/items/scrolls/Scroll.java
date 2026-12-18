@@ -171,6 +171,8 @@ public abstract class Scroll extends Item {
 	
 	@Override
 	public void execute( Hero hero, String action ) {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.ghost(hero)) return; //SHD: Antiworld tainted rogue
+		if (AC_READ.equals(action) && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.MechanicalClass.blockUse(hero)) return; //SHD: robot item restrictions
 
 		super.execute( hero, action );
 

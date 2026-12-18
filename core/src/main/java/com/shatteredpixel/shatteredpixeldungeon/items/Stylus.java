@@ -129,11 +129,12 @@ public class Stylus extends Item {
 
 		@Override
 		public boolean itemSelectable(Item item) {
-			return item instanceof Armor;
+			return item instanceof Armor || item instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.knight.KnightsShield; //SHD: the knight's shield
 		}
 
 		@Override
 		public void onSelect( Item item ) {
+			if (item instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.knight.KnightsShield){ ((com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.knight.KnightsShield)item).stylus(Stylus.this); return; } //SHD: the knight's shield
 			if (item != null) {
 				Stylus.this.inscribe( (Armor)item );
 			}

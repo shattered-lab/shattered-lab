@@ -480,7 +480,7 @@ public enum Icons {
 			case CLERIC:
 				return new ItemSprite(ItemSpriteSheet.ARTIFACT_TOME);
 			default:
-				return null;
+				return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.icon(cl); //SHD: pack classes
 		}
 	}
 

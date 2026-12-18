@@ -125,6 +125,7 @@ public class BrokenSeal extends Item {
 	//outgoing is either the seal itself as an item, or an armor the seal is affixed to
 	public void affixToArmor(Armor armor, Item outgoing){
 		if (armor != null) {
+			if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses.UpgradeLimit.allowsSealTransfer(armor, level())) return; //SHD
 			if (!armor.cursedKnown){
 				GLog.w(Messages.get(BrokenSeal.class, "unknown_armor"));
 
@@ -366,7 +367,7 @@ public class BrokenSeal extends Item {
 
 		public synchronized int maxShield() {
 			//metamorphed iron will logic
-			if (((Hero)target).heroClass != HeroClass.WARRIOR && ((Hero) target).hasTalent(Talent.IRON_WILL)){
+			if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isClass(((Hero)target).heroClass, HeroClass.WARRIOR) && ((Hero) target).hasTalent(Talent.IRON_WILL)){ //SHD: the Rat King counts as all four first classes
 				return ((Hero) target).pointsInTalent(Talent.IRON_WILL);
 			}
 

@@ -175,7 +175,7 @@ public class TrinketCatalyst extends Item {
 
 			//roll new trinkets if trinkets were not already rolled
 			while (cata.rolledTrinkets.size() < NUM_TRINKETS){
-				cata.rolledTrinkets.add((Trinket) Generator.random(Generator.Category.TRINKET));
+				{ Trinket t = (Trinket) Generator.random(Generator.Category.TRINKET); if (!com.shatteredpixel.shatteredpixeldungeon.Challenges.isItemBlocked(t)) cata.rolledTrinkets.add(t); } //SHD
 			}
 
 			for (int i = 0; i < NUM_TRINKETS; i++){
@@ -212,7 +212,7 @@ public class TrinketCatalyst extends Item {
 						WndTrinket.this.hide();
 
 						Item result = item;
-						if (result instanceof RandomTrinket){
+						while (result instanceof RandomTrinket || com.shatteredpixel.shatteredpixeldungeon.Challenges.isItemBlocked(result)){ //SHD
 							result = Generator.random(Generator.Category.TRINKET);
 						}
 

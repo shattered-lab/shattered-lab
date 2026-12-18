@@ -87,7 +87,7 @@ import java.util.ArrayList;
 public class AlchemyScene extends PixelScene {
 
 	//max of 3 inputs, and 3 potential recipe outputs
-	private static final InputButton[] inputs = new InputButton[3];
+	private static InputButton[] inputs = new InputButton[3]; //SHD
 	private static final CombineButton[] combines = new CombineButton[3];
 	private static final OutputSlot[] outputs = new OutputSlot[3];
 
@@ -180,6 +180,7 @@ public class AlchemyScene extends PixelScene {
 		align(title);
 		add(title);
 		
+		if (inputs.length != (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.isMage(Dungeon.hero)?6:3)) inputs=new InputButton[com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.isMage(Dungeon.hero)?6:3]; //SHD
 		int pw = Math.min(50 + w/2, 150);
 		int left = (int)(insets.left) + (w - pw)/2;
 
@@ -222,7 +223,7 @@ public class AlchemyScene extends PixelScene {
 		NinePatch inputBG = Chrome.get(Chrome.Type.TOAST_TR);
 		inputBG.x = left + 6;
 		inputBG.y = pos;
-		inputBG.size(BTN_SIZE+8, 3*BTN_SIZE + 4 + 8);
+		inputBG.size(inputs.length>3 ? 50 : BTN_SIZE+8, 3*BTN_SIZE + 4 + 8); //SHD
 		add(inputBG);
 
 		pos += 4;
@@ -239,10 +240,11 @@ public class AlchemyScene extends PixelScene {
 						inputs[i].item(item);
 					}
 				}
-				inputs[i].setRect(left + 10, pos, BTN_SIZE, BTN_SIZE);
+				inputs[i].setRect(inputs.length>3?left+9+(i/3)*22:left+10, inputs.length>3&&i>=3?pos-3*(BTN_SIZE+2):pos, inputs.length>3?21:BTN_SIZE, BTN_SIZE); //SHD
 				add(inputs[i]);
 				pos += BTN_SIZE + 2;
 			}
+			if (inputs.length > 3) pos -= 3*(BTN_SIZE+2); //SHD
 		}
 
 		Button invSelector = new Button(){
@@ -308,7 +310,7 @@ public class AlchemyScene extends PixelScene {
 												if (item != null && inputs[0] != null) {
 													for (int i = 0; i < inputs.length; i++) {
 														if (inputs[i].item() == null) {
-															if (item instanceof LiquidMetal || item instanceof MissileWeapon){
+															if (item instanceof LiquidMetal || item instanceof MissileWeapon || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.wholeStack(item)){ //SHD: Antiworld category Y meat
 																inputs[i].item(item.detachAll(Dungeon.hero.belongings.backpack));
 															} else {
 																inputs[i].item(item.detach(Dungeon.hero.belongings.backpack));
@@ -382,7 +384,7 @@ public class AlchemyScene extends PixelScene {
 		lastIngredients.clear();
 		lastRecipe = null;
 
-		for (int i = 0; i < inputs.length; i++){
+		for (int i = 0; i < combines.length; i++){ //SHD
 			combines[i] = new CombineButton(i);
 			combines[i].enable(false);
 
@@ -391,7 +393,7 @@ public class AlchemyScene extends PixelScene {
 
 			if (i == 0){
 				//first ones are always visible
-				combines[i].setRect(left + (pw-30)/2f, inputs[1].top()+5, 30, inputs[1].height()-10);
+				combines[i].setRect(left + (inputs.length>3?Math.max(56,(pw-30)/2f):(pw-30)/2f), inputs[1].top()+5, 30, inputs[1].height()-10); //SHD
 				outputs[i].setRect(left + pw - BTN_SIZE - 10, inputs[1].top(), BTN_SIZE, BTN_SIZE);
 			} else {
 				combines[i].visible = false;
@@ -579,7 +581,7 @@ public class AlchemyScene extends PixelScene {
 				if (item != null && inputs[0] != null) {
 					for (int i = 0; i < inputs.length; i++) {
 						if (inputs[i].item() == null) {
-							if (item instanceof LiquidMetal || item instanceof MissileWeapon){
+							if (item instanceof LiquidMetal || item instanceof MissileWeapon || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.wholeStack(item)){ //SHD: Antiworld category Y meat
 								inputs[i].item(item.detachAll(Dungeon.hero.belongings.backpack));
 							} else {
 								inputs[i].item(item.detach(Dungeon.hero.belongings.backpack));
@@ -640,11 +642,11 @@ public class AlchemyScene extends PixelScene {
 
 		//positions and enables active buttons
 		boolean promptToAddEnergy = false;
-		for (int i = 0; i < recipes.size(); i++){
+		for (int i = 0; i < recipes.size() && i < outputs.length; i++){ //SHD
 
 			Recipe recipe = recipes.get(i);
 
-			int cost = recipe.cost(ingredients);
+			int cost = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.potionCost(Dungeon.hero,recipe,ingredients); //SHD
 
 			outputs[i].visible = true;
 			outputs[i].setRect(outputs[0].left(), top, BTN_SIZE, BTN_SIZE);
@@ -692,7 +694,7 @@ public class AlchemyScene extends PixelScene {
 		Item result = null;
 		
 		if (recipe != null){
-			int cost = recipe.cost(ingredients);
+			int cost = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.potionCost(Dungeon.hero,recipe,ingredients); //SHD
 			if (toolkit != null){
 				cost = toolkit.consumeEnergy(cost);
 			}
@@ -716,6 +718,7 @@ public class AlchemyScene extends PixelScene {
 			align(energyAdd);
 			
 			result = recipe.brew(ingredients);
+			if (result != null) com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.crafted(Dungeon.hero,cost); //SHD
 		}
 		
 		if (result != null){

@@ -99,6 +99,7 @@ public class Item implements Bundlable {
 	public boolean bones = false;
 
 	public int customNoteID = -1;
+	public boolean shdReinforced; //SHD
 	
 	public static final Comparator<Item> itemComparator = new Comparator<Item>() {
 		@Override
@@ -111,6 +112,7 @@ public class Item implements Bundlable {
 		ArrayList<String> actions = new ArrayList<>();
 		actions.add( AC_DROP );
 		actions.add( AC_THROW );
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.itemActions(hero, this, actions); //SHD: pack class actions
 		return actions;
 	}
 
@@ -123,7 +125,9 @@ public class Item implements Bundlable {
 	}
 
 	public boolean doPickUp(Hero hero, int pos) {
+		if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.canInteract(hero)) return false; //SHD: Antiworld tainted rogue
 		if (collect( hero.belongings.backpack )) {
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.pickedUp(this); //SHD
 			
 			GameScene.pickUp( this, pos );
 			Sample.INSTANCE.play( Assets.Sounds.ITEM );
@@ -155,11 +159,14 @@ public class Item implements Bundlable {
 	}
 	
 	public void execute( Hero hero, String action ) {
+		if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.allowed(hero,this)) return; //SHD: Antiworld tainted rogue
 
 		com.watabou.utils.CrashReports.breadcrumb("item " + getClass().getSimpleName() + " " + action + " lvl=" + level()); //SHD
 		GameScene.cancel();
 		curUser = hero;
 		curItem = this;
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.actionBanned(this, action)) return; //SHD
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.itemExecute(hero, this, action); //SHD: pack class actions
 		
 		if (action.equals( AC_DROP )) {
 			
@@ -387,9 +394,9 @@ public class Item implements Bundlable {
 		//only the hero can be affected by Degradation
 		if (Dungeon.hero != null && Dungeon.hero.buff( Degrade.class ) != null
 			&& (isEquipped( Dungeon.hero ) || Dungeon.hero.belongings.contains( this ))) {
-			return Degrade.reduceLevel(level());
+			return Degrade.reduceLevel(level()) + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.SubclassBonuses.bonus(this) + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.extras.spells.UpgradeDust.boost(this); //SHD
 		} else {
-			return level();
+			return level() + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.SubclassBonuses.bonus(this) + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.extras.spells.UpgradeDust.boost(this); //SHD
 		}
 	}
 
@@ -438,7 +445,7 @@ public class Item implements Bundlable {
 	}
 
 	public int buffedVisiblyUpgraded() {
-		return levelKnown ? buffedLvl() : 0;
+		return levelKnown ? buffedLvl() - com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.SubclassBonuses.bonus(this) : 0; //SHD
 	}
 	
 	public boolean visiblyCursed() {
@@ -599,6 +606,8 @@ public class Item implements Bundlable {
 		}
 		bundle.put( KEPT_LOST, keptThoughLostInvent );
 		if (customNoteID != -1)     bundle.put(CUSTOM_NOTE_ID, customNoteID);
+		if (shdReinforced) bundle.put("shd_reinforced", true); //SHD
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.storeItem(this, bundle); //SHD
 	}
 	
 	@Override
@@ -625,6 +634,8 @@ public class Item implements Bundlable {
 
 		keptThoughLostInvent = bundle.getBoolean( KEPT_LOST );
 		if (bundle.contains(CUSTOM_NOTE_ID))    customNoteID = bundle.getInt(CUSTOM_NOTE_ID);
+		shdReinforced = bundle.getBoolean("shd_reinforced"); //SHD
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.restoreItem(this, bundle); //SHD
 	}
 
 	public int targetingPos( Hero user, int dst ){
@@ -640,6 +651,7 @@ public class Item implements Bundlable {
 	}
 	
 	public void cast( final Hero user, final int dst ) {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.ghost(user)) return; //SHD: Antiworld ghosts cannot throw items
 		
 		final int cell = throwPos( user, dst );
 		user.sprite.zap( cell );
@@ -662,7 +674,7 @@ public class Item implements Bundlable {
 						public void call() {
 							curUser = user;
 							Item i = Item.this.detach(user.belongings.backpack);
-							if (i != null) i.onThrow(cell);
+							if (i != null) { i.onThrow(cell); com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.onThrown(user, i, enemy, cell); } //SHD: was if (i != null) i.onThrow(cell); pack class talents (the Antiworld power throw)
 							if (curUser.hasTalent(Talent.IMPROVISED_PROJECTILES)
 									&& !(Item.this instanceof MissileWeapon)
 									&& curUser.buff(Talent.ImprovisedProjectileCooldown.class) == null){

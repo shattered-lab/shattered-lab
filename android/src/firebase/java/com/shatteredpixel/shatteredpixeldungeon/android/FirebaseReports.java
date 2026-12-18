@@ -18,6 +18,7 @@ public class FirebaseReports extends CrashReports {
 	public FirebaseReports(){
 		//throws IllegalStateException if FirebaseApp did not start (no google_app_id etc.)
 		crashlytics = FirebaseCrashlytics.getInstance();
+		FeedbackSender.install();
 	}
 
 	@Override

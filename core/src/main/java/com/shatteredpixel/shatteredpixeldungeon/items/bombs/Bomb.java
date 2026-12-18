@@ -120,7 +120,7 @@ public class Bomb extends Item {
 	@Override
 	protected void onThrow( int cell ) {
 		if (!Dungeon.level.pit[ cell ] && lightingFuse) {
-			Actor.addDelayed(fuse = createFuse().ignite(this), 2);
+			Actor.addDelayed(fuse = createFuse().ignite(this), com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.MechanicalClass.slowFuse()?1:2); //SHD: Tank fuse
 		}
 		super.onThrow( cell );
 	}
@@ -128,6 +128,7 @@ public class Bomb extends Item {
 	@Override
 	public boolean doPickUp(Hero hero, int pos) {
 		if (fuse != null) {
+			if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.litBombLocked()) return false; //SHD
 			GLog.w( Messages.get(this, "snuff_fuse") );
 			fuse.snuff();
 			fuse = null;
@@ -143,6 +144,7 @@ public class Bomb extends Item {
 		}
 
 		Sample.INSTANCE.play( Assets.Sounds.BLAST );
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.MechanicalClass.blastTerrain(cell,explosionRange()); //SHD: Tank destruction
 
 		if (explodesDestructively()) {
 
@@ -153,6 +155,8 @@ public class Bomb extends Item {
 				CellEmitter.center(cell).burst(BlastParticle.FACTORY, 30);
 			}
 			
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.barber.Catacombs.blast(cell, explosionRange()); //SHD: Antiworld Barber Catacombs, a blast breaks cracked masonry
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.SaucerTerrain.blast(cell, explosionRange()); //SHD: only Saucer fixtures
 			boolean terrainAffected = false;
 			boolean[] explodable = new boolean[Dungeon.level.length()];
 			BArray.not( Dungeon.level.solid, explodable);
@@ -162,7 +166,7 @@ public class Bomb extends Item {
 				if (PathFinder.distance[i] != Integer.MAX_VALUE) {
 					affectedCells.add(i);
 					Char ch = Actor.findChar(i);
-					if (ch != null) {
+					if (ch != null && !affectedChars.contains(ch)) { //SHD: body cells damage one actor once
 						affectedChars.add(ch);
 					}
 				}
@@ -197,7 +201,7 @@ public class Bomb extends Item {
 				dmg -= ch.drRoll();
 
 				if (dmg > 0) {
-					ch.damage(dmg, this);
+					ch.damage(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.Cannon.boost(this,dmg), this); //SHD: Tank cannon payload
 				}
 				
 				if (ch == Dungeon.hero && !ch.isAlive()) {
@@ -281,6 +285,7 @@ public class Bomb extends Item {
 		}
 
 		protected Bomb bomb;
+		private float shdFuseProgress; //SHD: Tank distance-sensitive fuse
 
 		public Fuse ignite(Bomb bomb){
 			this.bomb = bomb;
@@ -299,6 +304,7 @@ public class Bomb extends Item {
 			//look for our bomb, remove it from its heap, and blow it up.
 			for (Heap heap : Dungeon.level.heaps.valueList()) {
 				if (heap.items.contains(bomb)) {
+				if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.MechanicalClass.slowFuse()) { shdFuseProgress += com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.MechanicalClass.fuseRate(heap.pos); if (shdFuseProgress < 2) { spend(1); return true; } } //SHD: Tank distance-sensitive fuse
 
 					trigger(heap);
 					return true;
@@ -339,6 +345,7 @@ public class Bomb extends Item {
 
 		@Override
 		public boolean doPickUp(Hero hero, int pos) {
+			if (fuse != null && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.litBombLocked()) return false; //SHD
 			Bomb bomb = new Bomb();
 			bomb.quantity(2);
 			if (bomb.doPickUp(hero, pos)) {

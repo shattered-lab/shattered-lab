@@ -316,6 +316,7 @@ public class TalentsPane extends ScrollPane {
 				random.setRect(width - 16, y-2, 16, 14);
 			}
 
+			if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.TalentRows.layout(buttons, x, width, title.bottom() + 4)){ height = buttons.get(buttons.size()-1).bottom() - y; return; } //SHD: two rows for 7+ talents (pack classes)
 			float gap = (width - buttons.size()*TalentButton.WIDTH)/(buttons.size()+1);
 			left = x + gap;
 			for (TalentButton btn : buttons){

@@ -41,6 +41,7 @@ public class WndInfoArmorAbility extends WndTitledMessage {
 		ArrayList<LinkedHashMap<Talent, Integer>> talentList = new ArrayList<>();
 		Talent.initArmorTalents(ability, talentList);
 
+		if (talentList.size() < 4 || talentList.get(3).isEmpty()) return; //SHD: OmniAbility has no talents before first roll
 		Ratmogrify.useRatroicEnergy = ability instanceof Ratmogrify;
 		TalentsPane.TalentTierPane talentPane = new TalentsPane.TalentTierPane(talentList.get(3), 4, TalentButton.Mode.INFO);
 		talentPane.title.text( Messages.titleCase(Messages.get(WndHeroInfo.class, "talents")));

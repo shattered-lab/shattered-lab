@@ -303,7 +303,7 @@ public class TimekeepersHourglass extends Artifact {
 
 				//shouldn't punish the player for going into stasis frequently
 				Hunger hunger = Buff.affect(target, Hunger.class);
-				if (hunger != null && !hunger.isStarving()) {
+				if (hunger != null && !hunger.isStarving() && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.enhanced(TimekeepersHourglass.this)) { //SHD
 					hunger.satisfy(5 * usedCharge);
 				}
 
@@ -361,7 +361,7 @@ public class TimekeepersHourglass extends Artifact {
 		ArrayList<Integer> presses = new ArrayList<>();
 
 		public void processTime(float time){
-			turnsToCost -= time;
+			turnsToCost -= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.enhanced(TimekeepersHourglass.this) ? time/com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.TaintedMageRules.hourglassSpeed(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.primary(TimekeepersHourglass.this)) : time; //SHD
 
 			//use 1/1,000 to account for rounding errors
 			while (turnsToCost < -0.001f){

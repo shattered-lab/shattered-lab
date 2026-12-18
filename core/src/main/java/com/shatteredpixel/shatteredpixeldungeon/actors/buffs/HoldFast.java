@@ -54,7 +54,7 @@ public class HoldFast extends Buff {
 	public int armorBonus(){
 		if (pos == target.pos && target instanceof Hero){
 			int max = 0;
-			if (((Hero) target).heroClass == HeroClass.WARRIOR){
+			if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isClass(((Hero) target).heroClass, HeroClass.WARRIOR)){ //SHD: the Rat King counts as all four first classes
 				max = 6;
 			} else {
 				Armor armor = ((Hero) target).belongings.armor();
@@ -63,7 +63,7 @@ public class HoldFast extends Buff {
 				}
 			}
 			int block = Random.NormalIntRange(((Hero) target).pointsInTalent(Talent.HOLD_FAST), 2*((Hero) target).pointsInTalent(Talent.HOLD_FAST));
-			return Math.min(block, max);
+			return Math.min(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.ExpPerks.holdFastBlock(block), max); //SHD
 		} else {
 			detach();
 			return 0;

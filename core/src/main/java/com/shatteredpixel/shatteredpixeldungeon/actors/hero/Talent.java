@@ -200,7 +200,151 @@ public enum Talent {
 	//universal T4
 	HEROIC_ENERGY(26, 4), //See icon() and title() for special logic for this one
 	//Ratmogrify T4
-	RATSISTANCE(215, 4), RATLOMACY(216, 4), RATFORCEMENTS(217, 4);
+	RATSISTANCE(215, 4), RATLOMACY(216, 4), RATFORCEMENTS(217, 4),
+
+	//SHD: talents of pack classes (hacks/packs/classes), appended only and never renamed: saves store the name.
+	//Icons from 1000 are on the class's own sheet.
+	//Samurai (pack rearranged_samurai) T1
+	BASIC_PRACTICE(1000), MASTERS_INTUITION(1001), DRAWING_ENHANCE(1002), PARRING(1003), ADRENALINE_SURGE(1004),
+	//Samurai T2
+	CRITICAL_MEAL(1005), INSCRIBED_LETHALITY(1006), UNEXPECTED_SLASH(1007), DRAGONS_EYE(1008), WEAPON_MASTERY(1009), CRITICAL_THROW(1010),
+	//Samurai T3
+	QUICK_SHEATHING(1011, 3), LETHAL_POWER(1012, 3),
+	//Slasher T3
+	MIND_FOCUSING(1013, 3), STORED_POWER(1014, 3), ARCANE_POWER(1015, 3), ENERGY_COLLECT(1016, 3), ENERGY_SAVING(1017, 3), WIND_BLAST(1018, 3),
+	//Master T3
+	ENHANCED_CRIT(1019, 3), POWERFUL_SLASH(1020, 3), STATIC_PREPARATION(1021, 3), ACCELERATION(1022, 3), INNER_EYE(1023, 3), DYNAMIC_PREPARATION(1024, 3),
+	//Slayer T3
+	FASTER_THAN_LIGHT(1025, 3), AFTERIMAGE(1026, 3), QUICK_RECOVER(1027, 3), HASTE_EVASION(1028, 3), ACCELERATED_LETHALITY(1029, 3), STABLE_BARRIER(1030, 3),
+	//Awake T4
+	AWAKE_LIMIT(1031, 4), AWAKE_DURATION(1032, 4), INSURANCE(1033, 4),
+	//Shadow Blade T4
+	DOUBLE_BLADE_PRACTICE(1034, 4), CRITICAL_SHADOW(1035, 4), HERBAL_SHADOW(1036, 4),
+	//Kunai T4
+	KUNAI_OF_DOOM(1037, 4), MYSTICAL_KUNAI(1038, 4), CORROSIVE_KUNAI(1039, 4),
+	//Rat King (pack rkpd2_rat_king) T1, each standing for talents of the first four classes
+	ROYAL_PRIVILEGE(2000), ROYAL_INTUITION(2001), KINGS_WISDOM(2002), NOBLE_CAUSE(2003),
+	//Rat King T2
+	ROYAL_MEAL(2004), RESTORATION(2005), POWER_WITHIN(2006), KINGS_VISION(2007), PURSUIT(2008),
+	//King T3, one per subclass of the first four classes
+	RK_BERSERKER(2009, 3), RK_GLADIATOR(2010, 3), RK_BATTLEMAGE(2011, 3), RK_WARLOCK(2012, 3),
+	RK_ASSASSIN(2013, 3), RK_FREERUNNER(2014, 3), RK_SNIPER(2015, 3), RK_WARDEN(2016, 3),
+	//Wrath T4 (pack rkpd2_rat_king)
+	AFTERSHOCK(2018, 4), RAT_BLAST(2019, 4), SMOKE_AND_MIRRORS(2020, 4),
+	SEA_OF_BLADES(2021, 4),
+	//Archer (pack rearranged_archer) T1, icons from 5000 (the fork's row 11 of its talent sheet)
+	FORCE_SAVING(5000), ARCHERS_INTUITION(5001), LEG_SWEEP(5002), SURVIVAL_TECHNIQUE(5003), DEXTERITY(5004),
+	//Archer T2
+	FIGHTING_MEAL(5005), FULLY_POTION(5006), NATURE_FRIENDLY(5007), PUSHBACK(5008), ARCHERS_FORESIGHT(5009), POWERFUL_CRIT(5010),
+	//Archer T3
+	MAKESHIFT_BOW(5011, 3), FOLLOWUP_SHOOT(5012, 3),
+	//Bowmaster T3
+	FASTSHOT(5013, 3), EXPANDED_POWER(5014, 3), MOVING_FOCUS(5015, 3), BOTTLE_EXPANSION(5016, 3), SPECTRE_ARROW(5017, 3), UNENCUMBERED_STEP(5018, 3),
+	//Juggler T3
+	HABITUAL_HAND(5019, 3), SWIFT_JUGGLING(5020, 3), SKILLFUL_JUGGLING(5021, 3), FOCUS_MAINTAIN(5022, 3), FANCY_PERFORMANCE(5023, 3), TOUR_PERFORMANCE(5024, 3),
+	//Sharpshooter T3
+	HURRICANE(5025, 3), PERFECT_SHOT(5026, 3), FOCUS_SHOT(5027, 3), BULLSEYE(5028, 3), RANGED_LETHALITY(5029, 3), CHANNELING(5030, 3),
+	//Dash T4
+	LONGRANGE_DASH(5031, 4), DUST_SPREAD(5032, 4), KINETIC_DASH(5033, 4),
+	//Hunt T4
+	CHASE(5034, 4), CHILL_BACK(5035, 4), CANNOT_ESCAPE(5036, 4),
+	//Snipe T4
+	ENHANCED_ARROW(5037, 4), ACCURATE_SNIPE(5038, 4), KNOCKING_ARROW(5039, 4),
+	//Knight (pack rearranged_knight) T1
+	TOUGH_MEAL(3000), KNIGHTS_INTUITION(3001), KINETIC_BATTLE(3002), HARD_SHIELD(3003), WAR_CRY(3004),
+	//Knight T2
+	IMPREGNABLE_MEAL(3005), SMITHING_SPELL(3006), ARMOR_ADAPTION(3007), CHIVALRY(3008), PROTECTION(3009), FLAG_OF_CONQUEST(3010),
+	//Knight T3
+	CRAFTMANS_SKILLS(3011, 3), TACKLE(3012, 3),
+	//Death Knight T3
+	ARMY_OF_DEATH(3013, 3), DEATHS_CHILL(3014, 3), OVERCOME(3015, 3), RESENTMENT(3016, 3), UNDEAD(3017, 3), DEATHS_FEAR(3018, 3),
+	//Horseman T3
+	SHOCKWAVE(3019, 3), ARMORED_HORSE(3020, 3), DASH_ENHANCE(3021, 3), BUFFER(3022, 3), PARKOUR(3023, 3), PILOTING(3024, 3),
+	//Crusader T3
+	HOLY_SHIELD(3025, 3), PRAY_FOR_DEAD(3026, 3), GODS_JUDGEMENT(3027, 3), CLEANSING_PRAY(3028, 3), PUNISHMENT(3029, 3), ANTI_DEMON(3030, 3),
+	//Holy Barrier T4
+	BUFFER_BARRIER(3031, 4), HOLY_LIGHT(3032, 4), BLESSING(3033, 4),
+	//Combat Stimulant T4
+	BURDEN_RELIEF(3034, 4), LASTING_PACK(3035, 4), TIME_STOP(3036, 4),
+	//Unstable Ankh T4
+	BLESSED_ANKH(3037, 4), ANKH_ENHANCE(3038, 4), COMPLETE_ANKH(3039, 4),
+	//Gunner (pack rearranged_gunner) T1
+	RELOADING_MEAL(4000), GUNNERS_INTUITION(4001), SPEEDY_MOVE(4002), SAFE_RELOAD(4003), CLOSE_COMBAT(4004),
+	//Gunner T2
+	INFINITE_BULLET_MEAL(4005), INSCRIBED_BULLET(4006), MIND_VISION(4007), CAMOUFLAGE(4008), LARGER_MAGAZINE(4009), BULLET_COLLECT(4010),
+	//Gunner T3
+	STREET_BATTLE(4011, 3), FAST_RELOAD(4012, 3),
+	//Outlaw T3
+	ROLLING(4013, 3), PERFECT_FOCUSING(4014, 3), HONORABLE_SHOT(4015, 3), BULLET_TIME(4016, 3), INEVITABLE_DEATH(4017, 3), HEADSHOT(4018, 3),
+	//Gunslinger T3
+	QUICK_RELOAD(4019, 3), MOVING_SHOT(4020, 3), ELEMENTAL_BULLET(4021, 3), IMPROVISATION(4022, 3), SOUL_BULLET(4023, 3), LIGHT_MOVEMENT(4024, 3),
+	//Specialist T3
+	STEALTH_MASTER(4025, 3), SKILLFUL_RUNNER(4026, 3), STEALTH(4027, 3), INTO_THE_SHADOW(4028, 3), RANGED_SNIPING(4029, 3), TELESCOPE(4030, 3),
+	//Riot T4
+	HASTE_MOVE(4031, 4), SHOT_CONCENTRATION(4032, 4), ROUND_PRESERVE(4033, 4),
+	//Reinforced Armor T4
+	BAYONET(4034, 4), TACTICAL_SIGHT(4035, 4), PLATE_ADD(4036, 4),
+	//First Aid Kit T4
+	ADDITIONAL_MEDS(4037, 4), THERAPEUTIC_BANDAGE(4038, 4), FASTER_HEALING(4039, 4),
+	//Medic (pack rearranged_medic) T1
+	SCAR_ATTACK(7000), DOCTORS_INTUITION(7001), FINISH_ATTACK(7002), FIRST_AID_TREAT(7003), BREAKTHROUGH(7004),
+	//Medic T2
+	HEALING_MEAL(7005), RECYCLING(7006), HIGH_POWER(7007), RADIATION(7008), STRONG_HEALPOWER(7009), DIET(7010),
+	//Medic T3
+	STRONG_NEXUS(7011, 3), TARGET_SET(7012, 3),
+	//Savior T3
+	RECRUIT(7013, 3), DELAYED_HEALING(7014, 3), APPEASE(7015, 3), ADRENALINE(7016, 3), STIMPACK(7017, 3), MEDICAL_RAY(7018, 3),
+	//Therapist T3
+	OINTMENT(7019, 3), COMPRESS_BANDAGE(7020, 3), ANTIBIOTICS(7021, 3), QUICK_PREPARE(7022, 3), SPLINT(7023, 3), DEFIBRILLATOR(7024, 3),
+	//Medical Officer T3
+	MOVE_CMD(7025, 3), STIMPACK_CMD(7026, 3), ENGINEER_CMD(7027, 3), PROMOTE_CMD(7028, 3), EXPLOSION_CMD(7029, 3), CAS_CMD(7030, 3),
+	//Regenerator T4
+	HEALING_AMP(7031, 4), SHIELD_GEN(7032, 4), DURABLE_GEN(7033, 4),
+	//Angel Wing T4
+	LIGHT_LIKE_FEATHER(7034, 4), ANGELS_BLESS(7035, 4), HEALING_WING(7036, 4),
+	//Gamma Ray Emission T4
+	TRANSMOG_BIAS(7037, 4), IMPRINTING_EFFECT(7038, 4), SHEEP_TRANSMOG(7039, 4),
+	//SHD: Adventurer (pack rearranged_adventurer) T1
+	HARVEST_BERRY(6000), SAFE_POTION(6001), ROOT(6002), PROTECTIVE_SLASH(6003), KINETIC_ATTACK(6004),
+	//Adventurer T2
+	NATURES_MEAL(6005), PHARMACEUTICS(6006), HERB_EXTRACTION(6007), FIREWATCH(6008), ROPE_REBOUND(6009), WEAKENING_POISON(6010),
+	//Adventurer T3
+	LONG_MACHETE(6011, 3), BLOOMING_WEAPON(6012, 3),
+	//Engineer T3
+	BARRICADE(6013, 3), WIRE(6014, 3), WATCHTOWER(6015, 3), CANNON(6016, 3), MACHINEGUN(6017, 3), MORTAR(6018, 3),
+	//Explorer T3
+	JUNGLE_EXPLORE(6019, 3), DURABLE_ROPE(6020, 3), LASSO(6021, 3), ROPE_COLLECTOR(6022, 3), ROPE_MASTER(6023, 3), VINE_BIND(6024, 3),
+	//Researcher T3
+	BIOLOGY_PROJECT(6025, 3), RAPID_GROWTH(6026, 3), BIO_ENERGY(6027, 3), WATER_ABSORB(6028, 3), POWERFUL_ACID(6029, 3), STICKY_OOZE(6030, 3),
+	//Sprout T4
+	JUNGLE(6031, 4), FOREST(6032, 4), REGROWTH(6033, 4),
+	//Treasure Map T4
+	LONG_LUCK(6034, 4), FORESIGHT(6035, 4), GOLD_HUNTER(6036, 4),
+	//Root T4
+	POISONOUS_ROOT(6037, 4), ROOT_SPREAD(6038, 4), ROOT_ARMOR(6039, 4),
+	//SHD: Tainted Warrior (pack antiworld_tainted_warrior) T1
+	HEAL_MEAL(8000), COOL_HEALTH(8001), WARRIOR_INTUITION(8002),
+	//Tainted Warrior T2
+	TAINTED_IRON_STOMACH(8003), HEAVY_CRUSH(8004), POWER_THROW(8005), LIQUID_ARMOR(8006),
+	//Weightlifter T3
+	REAL_WEIGHT(8007, 3), COOL_WEIGHTS(8008, 3), ETERNAL_STRENGTH(8009, 3),
+	//Sumo T3
+	MASS(8010, 3), OVERWHELMING_FORCE(8011, 3), STEEL_VEINS(8012, 3),
+	//SHD: Heretic (pack antiworld_heretic) T1
+	CURSED_CHARMS(13000, 3), BLIGHT(13001, 3), BLOOD_FOR_BLOOD(13002, 3),
+	//Heretic T2
+	BLOODY_LIGHT(13003, 1), CURSED_PAIN(13004, 1), EXSANGUINATION(13005, 1),
+	//Doomed T3
+	LIBERATION(13006, 1), PERMANENT_CHARMS(13007, 4), ENCHANTED(13008, 3),
+	//Beggar T3
+	FOREVER_BIG(13009, 3), BEGGAR_DEVOUR(13010, 3), MEAT_PAIN(13011, 3), //SHD
+	CURSED_DAGGER(10000, 2), THIEF_KNOWLEDGE(10001, 2), HIDING_SHADOWS(10002, 2), FRIGHTENING_CLOAK(10003, 2), SURPRISE_EFFECT(10004, 2), DIVE_SHADOWS(10005, 2), AEROSOLS(10006, 2), LORD_RINGS(10007, 2), QUIET_STEPS(10008, 2), BLOOD_MAGIC(10009, 3), DEMONIC_ENTITY(10010, 3), SELF_DESTRUCTION(10011, 3), DEVOURER(10012, 4), MEAT_LOVER(10013, 3), GHOST_RIDER(10014, 1), //SHD
+	MUSHROOM_STRENGTH(11000, 3), SPORE_POP(11001, 2), SPORE_SHIELD(11002, 1), DESTROY_MUSHROOMS(11003, 1), HIVE_POWER(11004, 3), SWARM_BOOST(11005, 2), BAG_BOMB(11006, 3), MUSHROOM_BOOST(11007, 1), RAKING(11008, 1), THEY_GROW(11009, 3), THEY_GROW_INSIDE(11010, 1), THEY_SPRAY(11011, 1), //SHD
+	MAGIC_BLOOD(9000,1), MAGIC_LUNCH(9001,1), CONSTANT_SUPPLY(9002,2), IMPROVED_SNACK(9003,2), MIRACLE_SPELLS(9004,1), MAGIC_SMOLDER(9005,2), RESIN_BREWING(9006,1), LIQUID_CHARGES(9007,1), MANA_FROM_ARTIFACTS(9008,3), ARTIFACT_POWER(9009,3), POWER_FROM_ARTIFACT(9010,3), ALCHEMICAL_TRIAD(9011,3), DEADLY_POTIONS(9012,3), GAS_WORKER(9013,3), //SHD
+	//SHD: Mechanical Hunter
+	ROBOTO_JUMP(12000), STEEL_HOOVES(12001), COMBAT_CLEAVER(12002), CHOP_CABBAGE(12003), BURN(12004), BYTECODE(12005), //SHD
+	AMMUNITION(12006,3), DESTRUCTION(12007,2), SLOW_TICKING(12008,1), BLACK_PANTHER(12009,2), POGO(12010,1), SELF_HEALING(12011,2); //SHD
+
 
 	public static class ImprovisedProjectileCooldown extends FlavourBuff{
 		public int icon() { return BuffIndicator.TIME; }
@@ -450,6 +594,7 @@ public enum Talent {
 				return 218;
 			}
 			HeroClass cls = Dungeon.hero != null ? Dungeon.hero.heroClass : GamesInProgress.selectedClass;
+			if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.of(cls) != null) return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.heroicEnergyIcon(cls); //SHD: pack classes
 			switch (cls){
 				case WARRIOR: default:
 					return 26;
@@ -495,8 +640,9 @@ public enum Talent {
 	}
 
 	public static void onTalentUpgraded( Hero hero, Talent talent ){
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.onTalentUpgraded(hero, talent); //SHD: pack class talents
 		//for metamorphosis
-		if (talent == IRON_WILL && hero.heroClass != HeroClass.WARRIOR){
+		if (talent == IRON_WILL && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isClass(hero.heroClass, HeroClass.WARRIOR)){ //SHD: the Rat King counts as all four first classes
 			Buff.affect(hero, BrokenSeal.WarriorShield.class);
 		}
 
@@ -535,7 +681,7 @@ public enum Talent {
 			Buff.affect(hero, Talent.ProtectiveShadowsTracker.class);
 		}
 
-		if (talent == LIGHT_CLOAK && hero.heroClass == HeroClass.ROGUE){
+		if (talent == LIGHT_CLOAK && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isClass(hero.heroClass, HeroClass.ROGUE)){ //SHD: the Rat King counts as all four first classes
 			for (Item item : Dungeon.hero.belongings.backpack){
 				if (item instanceof CloakOfShadows){
 					if (!hero.belongings.lostInventory() || item.keptThroughLostInventory()) {
@@ -585,6 +731,7 @@ public enum Talent {
 	public static class NatureBerriesDropped extends CounterBuff{{revivePersists = true;}};
 
 	public static void onFoodEaten( Hero hero, float foodVal, Item foodSource ){
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.onFoodEaten(hero, foodVal, foodSource); //SHD: pack class talents
 		if (hero.hasTalent(HEARTY_MEAL)){
 			//4/6 HP healed, when hero is below 33% health (with a little rounding up)
 			if (hero.HP/(float)hero.HT < 0.334f) {
@@ -709,6 +856,8 @@ public enum Talent {
 	}
 
 	public static void onPotionUsed( Hero hero, int cell, float factor ){
+	com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.archer.ArcherClass.potionUsed(hero, cell, factor); //SHD: fully potion
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.AdventurerHooks.onPotionUsed(hero, factor); //SHD: the Adventurer's pharmaceutics talent
 		if (hero.hasTalent(LIQUID_WILLPOWER)){
 			// 6.5/10% of max HP
 			int shieldToGive = Math.round( factor * hero.HT * (0.030f + 0.035f*hero.pointsInTalent(LIQUID_WILLPOWER)));
@@ -760,6 +909,7 @@ public enum Talent {
 	}
 
 	public static void onScrollUsed( Hero hero, int pos, float factor, Class<?extends Item> cls ){
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.onScrollUsed(hero, factor); //SHD: pack class talents
 		if (hero.hasTalent(INSCRIBED_POWER)){
 			// 2/3 empowered wand zaps
 			Buff.affect(hero, ScrollEmpower.class).reset((int) (factor * (1 + hero.pointsInTalent(INSCRIBED_POWER))));
@@ -802,6 +952,7 @@ public enum Talent {
 	}
 
 	public static void onArtifactUsed( Hero hero ){
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.artifactUsed(hero); //SHD
 		if (hero.hasTalent(ENHANCED_RINGS)){
 			Buff.prolong(hero, EnhancedRings.class, 3f*hero.pointsInTalent(ENHANCED_RINGS));
 		}
@@ -830,6 +981,7 @@ public enum Talent {
 	}
 
 	public static void onItemEquipped( Hero hero, Item item ){
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.onItemEquipped(hero, item); //SHD: pack class talents
 		boolean identify = false;
 		if (hero.pointsInTalent(VETERANS_INTUITION) == 2 && item instanceof Armor){
 			identify = true;
@@ -860,6 +1012,7 @@ public enum Talent {
 	}
 
 	public static void onItemCollected( Hero hero, Item item ){
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.onItemCollected(hero, item); //SHD: pack class talents
 		if (hero.pointsInTalent(THIEFS_INTUITION) == 2){
 			if (item instanceof Ring) ((Ring) item).setKnown();
 		}
@@ -922,6 +1075,7 @@ public enum Talent {
 			}
 		}
 
+		dmg = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.attackProc(hero, enemy, dmg); //SHD: pack class talents and buffs
 		return dmg;
 	}
 
@@ -971,6 +1125,8 @@ public enum Talent {
 		while (talents.size() < MAX_TALENT_TIERS){
 			talents.add(new LinkedHashMap<>());
 		}
+
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.classTalents(cls, talents, replacements)) return; //SHD: pack classes
 
 		ArrayList<Talent> tierTalents = new ArrayList<>();
 
@@ -1075,6 +1231,8 @@ public enum Talent {
 		while (talents.size() < MAX_TALENT_TIERS){
 			talents.add(new LinkedHashMap<>());
 		}
+
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.subclassTalents(cls, talents)) return; //SHD: subclasses of pack classes
 
 		ArrayList<Talent> tierTalents = new ArrayList<>();
 

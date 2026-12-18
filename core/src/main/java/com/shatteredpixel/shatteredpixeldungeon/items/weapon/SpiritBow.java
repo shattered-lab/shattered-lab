@@ -100,6 +100,7 @@ public class SpiritBow extends Weapon {
 
 	@Override
 	public int proc(Char attacker, Char defender, int damage) {
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.spiritBowUsed(SpiritBow.this); //SHD
 
 		if (attacker.buff(NaturesPower.naturesPowerTracker.class) != null && !sniperSpecial){
 

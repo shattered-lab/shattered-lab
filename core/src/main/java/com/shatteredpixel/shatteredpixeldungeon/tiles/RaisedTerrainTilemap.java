@@ -30,7 +30,7 @@ import java.util.HashSet;
 public class RaisedTerrainTilemap extends DungeonTilemap {
 	
 	public RaisedTerrainTilemap() {
-		super(Assets.Environment.RAISED_TERRAIN);
+		super(Dungeon.level instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.spider.SpiderNestLevel ? com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.spider.WarpedSpider.DIR + "raised_spidernest.png" : Assets.Environment.RAISED_TERRAIN); //SHD
 		skipCells.clear();
 		map( Dungeon.level.map, Dungeon.level.width() );
 	}
@@ -47,7 +47,7 @@ public class RaisedTerrainTilemap extends DungeonTilemap {
 		}
 
 		int region = (Dungeon.depth-1)/5;
-		int regionOffset = region*4;
+		int regionOffset = Dungeon.level instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.spider.SpiderNestLevel ? 0 : region*4; //SHD
 
 		if (tile == Terrain.HIGH_GRASS){
 			if (DungeonTileSheet.getVisualWithAlts(DungeonTileSheet.RAISED_HIGH_GRASS, pos) == DungeonTileSheet.RAISED_HIGH_GRASS_ALT){

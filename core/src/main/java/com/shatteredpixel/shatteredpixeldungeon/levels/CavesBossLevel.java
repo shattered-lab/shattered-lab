@@ -329,6 +329,11 @@ public class CavesBossLevel extends Level {
 		PixelScene.shake( 3, 0.7f );
 		Sample.INSTANCE.play( Assets.Sounds.ROCKS );
 
+		spawnArenaBoss(); //SHD
+		Game.runOnRenderThread(this::playArenaMusic); //SHD
+	} //SHD
+
+	protected void spawnArenaBoss() { //SHD: region bosses supply their own boss actor.
 		DM300 boss = new DM300();
 		boss.state = boss.WANDERING;
 		do {
@@ -336,20 +341,15 @@ public class CavesBossLevel extends Level {
 		} while (!openSpace[boss.pos] || map[boss.pos] == Terrain.EMPTY_SP || Actor.findChar(boss.pos) != null);
 		GameScene.add( boss );
 
-		Game.runOnRenderThread(new Callback() {
-			@Override
-			public void call() {
-				Music.INSTANCE.play(Assets.Music.CAVES_BOSS, true);
-			}
-		});
+	} //SHD
 
-	}
+	protected void playArenaMusic() { Music.INSTANCE.play(Assets.Music.CAVES_BOSS, true); } //SHD
 
 	@Override
 	public void unseal() {
 		super.unseal();
 
-		blobs.get(PylonEnergy.class).fullyClear();
+		if (blobs.get(PylonEnergy.class) != null) blobs.get(PylonEnergy.class).fullyClear(); //SHD: region bosses have no energized mine pylons.
 
 		set( entrance(), Terrain.ENTRANCE );
 		int i = gate.top*width();
@@ -671,6 +671,7 @@ public class CavesBossLevel extends Level {
 
 		@Override
 		public Tilemap create() {
+			if (Dungeon.level instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.dinosaur.DinosaurBossLevel) texture = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.dinosaur.DinosaurBossLevel.ARENA; //SHD
 			Tilemap v = super.create();
 			int[] data = new int[tileW*tileH];
 			int entryPos = 0;
@@ -729,6 +730,7 @@ public class CavesBossLevel extends Level {
 
 		@Override
 		public Tilemap create() {
+			if (Dungeon.level instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.dinosaur.DinosaurBossLevel) texture = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.dinosaur.DinosaurBossLevel.ARENA; //SHD
 			Tilemap v = super.create();
 			int[] data = new int[tileW*tileH];
 			int entryPos = 0;
@@ -768,6 +770,7 @@ public class CavesBossLevel extends Level {
 
 		@Override
 		public Tilemap create() {
+			if (Dungeon.level instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.dinosaur.DinosaurBossLevel) texture = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.dinosaur.DinosaurBossLevel.ARENA; //SHD
 			Tilemap v = super.create();
 			int[] data = new int[tileW*tileH];
 			int entryPos = 0;
@@ -798,6 +801,7 @@ public class CavesBossLevel extends Level {
 
 		@Override
 		public Tilemap create() {
+			if (Dungeon.level instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.dinosaur.DinosaurBossLevel) texture = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.dinosaur.DinosaurBossLevel.ARENA; //SHD
 			Tilemap v = super.create();
 			updateState( );
 

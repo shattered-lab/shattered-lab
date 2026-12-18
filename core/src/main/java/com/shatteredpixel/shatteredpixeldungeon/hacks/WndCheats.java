@@ -19,11 +19,15 @@ import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 
 public class WndCheats extends Window {
 
-	private final int WIDTH = PixelScene.landscape() ? 150 : 120;
+	//landscape: toggles and buttons side by side, two columns of this width, so the window fits a
+	//phone held sideways
+	private final boolean WIDE = PixelScene.landscape();
+	private final int WIDTH = WIDE ? Math.min(150, (PixelScene.uiCamera.width - 20) / 2) : 120;
 	private static final int BTN_H = 18;
 	private static final int GAP = 2;
 
 	private float pos;
+	private float left;
 
 	public WndCheats(){
 		super();
@@ -32,9 +36,11 @@ public class WndCheats extends Window {
 
 		RenderedTextBlock title = PixelScene.renderTextBlock(Messages.get(this, "title"), 9);
 		title.hardlight(TITLE_COLOR);
-		title.setPos((WIDTH - title.width())/2f, 2);
+		int fullWidth = WIDE ? 2 * WIDTH + 4 : WIDTH;
+		title.setPos((fullWidth - title.width())/2f, 2);
 		add(title);
-		pos = title.bottom() + 4;
+		final float top = title.bottom() + 4;
+		pos = top;
 
 		check("god", c.god, new Toggle(){ public void set(boolean v){ c.god = v; }});
 		check("oneshot", c.oneShot, new Toggle(){ public void set(boolean v){ c.oneShot = v; }});
@@ -50,7 +56,13 @@ public class WndCheats extends Window {
 		}});
 		check("talents", c.infTalents, new Toggle(){ public void set(boolean v){ c.infTalents = v; }});
 
-		pos += 2;
+		float togglesBottom = pos;
+		if (WIDE){
+			left = WIDTH + 4;
+			pos = top;
+		} else {
+			pos += 2;
+		}
 		button(Messages.get(this, "heal"), new Runnable(){ public void run(){
 			Hero h = Dungeon.hero;
 			h.HP = h.HT;
@@ -67,7 +79,7 @@ public class WndCheats extends Window {
 			startAscension();
 		}});
 
-		resize(WIDTH, (int) pos);
+		resize(fullWidth, (int) Math.max(pos, togglesBottom));
 	}
 
 	private static void levelUp(int times){
@@ -107,7 +119,7 @@ public class WndCheats extends Window {
 			}
 		};
 		cb.checked(value);
-		cb.setRect(0, pos, WIDTH, BTN_H);
+		cb.setRect(left, pos, WIDTH, BTN_H);
 		add(cb);
 		pos += BTN_H + GAP;
 	}
@@ -120,7 +132,7 @@ public class WndCheats extends Window {
 				r.run();
 			}
 		};
-		b.setRect(0, pos, WIDTH, BTN_H);
+		b.setRect(left, pos, WIDTH, BTN_H);
 		add(b);
 		pos += BTN_H + GAP;
 	}

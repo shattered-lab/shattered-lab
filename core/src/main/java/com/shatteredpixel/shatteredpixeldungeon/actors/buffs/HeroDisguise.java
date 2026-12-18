@@ -58,7 +58,7 @@ public class HeroDisguise extends FlavourBuff {
 		if (target instanceof Hero && target.sprite instanceof HeroSprite){
 			if (cls == null) {
 				do {
-					cls = Random.oneOf(HeroClass.values());
+					cls = Random.oneOf(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.VANILLA); //SHD: the game's own classes, so pack classes don't change the random pick
 				} while (cls == ((Hero) target).heroClass);
 			}
 

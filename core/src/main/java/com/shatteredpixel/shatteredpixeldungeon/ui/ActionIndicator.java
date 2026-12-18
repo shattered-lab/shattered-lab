@@ -141,6 +141,7 @@ public class ActionIndicator extends Tag {
 		}
 	}
 
+	@Override protected boolean onLongClick() { return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKingActions.cycle(); } //SHD: a long press shows the King's next action
 	@Override
 	protected String hoverText() {
 		String text = (action == null ? null : action.actionName());
@@ -153,7 +154,7 @@ public class ActionIndicator extends Tag {
 
 	public static void setAction(Action action){
 		synchronized (ActionIndicator.class) {
-			ActionIndicator.action = action;
+			ActionIndicator.action = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKingActions.offer(action); //SHD: the King keeps every action he has
 			refresh();
 		}
 	}
@@ -164,8 +165,9 @@ public class ActionIndicator extends Tag {
 
 	public static void clearAction(Action action){
 		synchronized (ActionIndicator.class) {
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKingActions.drop(action); //SHD: the King keeps every action he has
 			if (action == null || ActionIndicator.action == action) {
-				ActionIndicator.action = null;
+				ActionIndicator.action = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKingActions.next(); //SHD
 			}
 		}
 	}

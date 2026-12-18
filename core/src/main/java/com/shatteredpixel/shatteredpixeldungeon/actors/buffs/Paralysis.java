@@ -49,7 +49,7 @@ public class Paralysis extends FlavourBuff {
 	}
 	
 	public void processDamage( int damage ){
-		if (target == null) return;
+		if (target == null || target.buff(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.Wrath.StunHold.class) != null) return; //SHD: Wrath Aftershock stun holds during Wrath
 		ParalysisResist resist = target.buff(ParalysisResist.class);
 		if (resist == null){
 			resist = Buff.affect(target, ParalysisResist.class);

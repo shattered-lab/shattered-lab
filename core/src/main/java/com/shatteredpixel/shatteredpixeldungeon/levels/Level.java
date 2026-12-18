@@ -131,7 +131,8 @@ public abstract class Level implements Bundlable {
 		DARK,
 		LARGE,
 		TRAPS,
-		SECRETS;
+		SECRETS,
+		BIGTRAP, DIEDROOM, SKYCITY; //SHD: the feelings of the Many floors rule, see FloorFeelings
 
 		public String title(){
 			return Messages.get(this, name()+"_title");
@@ -224,7 +225,7 @@ public abstract class Level implements Bundlable {
 		if (!Dungeon.bossLevel() && Dungeon.branch == 0
 				&& !(this instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.LibraryLevel)) { //SHD
 
-			addItemToSpawn(Generator.random(Generator.Category.FOOD));
+			if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.permanentFloorFood()) addItemToSpawn(Generator.random(Generator.Category.FOOD)); //SHD: Antiworld Ghost Rider
 
 			if (Dungeon.posNeeded()) {
 				Dungeon.LimitedDrops.STRENGTH_POTIONS.count++;
@@ -240,6 +241,7 @@ public abstract class Level implements Bundlable {
 					addItemToSpawn(new ScrollOfUpgrade());
 				}
 			}
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.AntiworldRules.hardSupplies(this); //SHD
 			if (Dungeon.asNeeded()) {
 				Dungeon.LimitedDrops.ARCANE_STYLI.count++;
 				addItemToSpawn( new Stylus() );
@@ -276,7 +278,7 @@ public abstract class Level implements Bundlable {
 						break;
 					case 4:
 						feeling = Feeling.LARGE;
-						addItemToSpawn(Generator.random(Generator.Category.FOOD));
+						if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.permanentFloorFood()) addItemToSpawn(Generator.random(Generator.Category.FOOD)); //SHD: Antiworld Ghost Rider
 						break;
 					case 5:
 						feeling = Feeling.TRAPS;
@@ -297,6 +299,8 @@ public abstract class Level implements Bundlable {
 							feeling = Feeling.NONE;
 						}
 				}
+				feeling = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.FloorFeelings.roll(feeling); //SHD
+				if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.FloorFeelings.bonusItem(feeling)) addItemToSpawn(Generator.random()); //SHD
 			}
 		}
 		
@@ -321,6 +325,14 @@ public abstract class Level implements Bundlable {
 		
 		createMobs();
 		createItems();
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.MechanicalHunterAPI.afterGeneration(this); //SHD: robot floor supplies
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mobs.AntiworldMobs.afterGeneration(this); //SHD: Antiworld monsters placed with the floor
+		//SHD: mutations also for monsters that rooms place themselves (piranhas, mimics, statues)
+		for (com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob m : mobs.toArray(new com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob[0]))
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.MutatedCreatures.roll(m);
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.postCreate(this); //SHD
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.SproutedHooks.postCreate(this); //SHD
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.AntiworldRules.afterGeneration(this); //SHD
 
 		Random.popGenerator();
 	}
@@ -541,6 +553,7 @@ public abstract class Level implements Bundlable {
 
 		Mob m = Reflection.newInstance(mobsToSpawn.remove(0));
 		ChampionEnemy.rollForChampion(m);
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.MutatedCreatures.roll(m); //SHD
 		return m;
 	}
 
@@ -593,6 +606,7 @@ public abstract class Level implements Bundlable {
 
 	//returns true if we immediately transition, false otherwise
 	public boolean activateTransition(Hero hero, LevelTransition transition){
+		if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.transitionAllowed(this, hero, transition)) return false; //SHD
 		if (locked){
 			return false;
 		}
@@ -611,6 +625,7 @@ public abstract class Level implements Bundlable {
 
 	//some buff effects have special logic or are cancelled from the hero before transitioning levels
 	public static void beforeTransition(){
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.beforeTransition(); //SHD
 
 		//time freeze effects need to resolve their pressed cells before transitioning
 		TimekeepersHourglass.timeFreeze timeFreeze = Dungeon.hero.buff(TimekeepersHourglass.timeFreeze.class);
@@ -728,7 +743,7 @@ public abstract class Level implements Bundlable {
 
 	public Mob findMob( int pos ){
 		for (Mob mob : mobs){
-			if (mob.pos == pos){
+			if (mob.pos == pos || com.shatteredpixel.shatteredpixeldungeon.hacks.MultiCellBody.at(mob, this, pos)){ //SHD
 				return mob;
 			}
 		}
@@ -765,6 +780,7 @@ public abstract class Level implements Bundlable {
 		} else {
 			cooldown = TIME_TO_RESPAWN;
 		}
+		cooldown = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.respawnCooldown(this, cooldown); //SHD
 		return cooldown / DimensionalSundial.spawnMultiplierAtCurrentTime();
 	}
 
@@ -820,6 +836,7 @@ public abstract class Level implements Bundlable {
 	}
 	
 	public void addItemToSpawn( Item item ) {
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.guaranteed(this, item); //SHD
 		if (item != null) {
 			itemsToSpawn.add( item );
 		}
@@ -1003,6 +1020,7 @@ public abstract class Level implements Bundlable {
 	}
 	
 	public Heap drop( Item item, int cell ) {
+		item = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.substitute(item); //SHD
 
 		if (item == null || Challenges.isItemBlocked(item)){
 
@@ -1023,7 +1041,7 @@ public abstract class Level implements Bundlable {
 			heap.pos = cell;
 			heap.drop(item);
 			if (map[cell] == Terrain.CHASM || (Dungeon.level != null && pit[cell])) {
-				Dungeon.dropToChasm( item );
+				if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.chasmDrop(this, heap, item)) Dungeon.dropToChasm( item ); //SHD
 				GameScene.discard( heap );
 			} else {
 				heaps.put( cell, heap );
@@ -1074,6 +1092,7 @@ public abstract class Level implements Bundlable {
 		plants.put( pos, plant );
 		
 		GameScene.plantSeed( pos );
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.AdventurerHooks.plantGrown(pos); //SHD: the Adventurer's rooted talent
 
 		for (Char ch : Actor.chars()){
 			if (ch instanceof WandOfRegrowth.Lotus
@@ -1152,6 +1171,7 @@ public abstract class Level implements Bundlable {
 	}
 	
 	public int fallCell( boolean fallIntoPit ) {
+		Integer tcCell = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.fallCell(this, fallIntoPit); if (tcCell != null) return tcCell; //SHD
 		int result;
 		do {
 			result = randomRespawnCell( null );
@@ -1162,6 +1182,9 @@ public abstract class Level implements Bundlable {
 	}
 	
 	public void occupyCell( Char ch ){
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.Flood.occupy(this, ch); //SHD
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.reactor.ReactorLiquids.entered(this,ch); //SHD
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.ghost(ch)) { if (map[ch.pos] == Terrain.DOOR) Door.enter(ch.pos); return; } //SHD: Antiworld ghosts only open doors
 		if (!ch.isImmune(Web.class) && Blob.volumeAt(ch.pos, Web.class) > 0){
 			blobs.get(Web.class).clear(ch.pos);
 			Web.affectChar( ch );
@@ -1320,6 +1343,7 @@ public abstract class Level implements Bundlable {
 		
 		boolean sighted = c.buff( Blindness.class ) == null && c.buff( Shadows.class ) == null
 						&& c.isAlive();
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.eyesClosed(c)) sighted = false; //SHD: pack class (samurai sheathing)
 		if (sighted) {
 			boolean[] blocking = null;
 
@@ -1329,7 +1353,7 @@ public abstract class Level implements Bundlable {
 
 			//grass is see-through by some specific entities, but not during the fungi quest
 			if (!(Dungeon.level instanceof  MiningLevel) || Blacksmith.Quest.Type() != Blacksmith.Quest.FUNGI){
-				if ((c instanceof Hero && ((Hero) c).subClass == HeroSubClass.WARDEN)
+				if ((c instanceof Hero && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isSub(((Hero) c).subClass, HeroSubClass.WARDEN)) //SHD: the Rat King is all eight first subclasses
 						|| c instanceof YogFist.SoiledFist || c instanceof GnollGeomancer) {
 					if (blocking == null) {
 						System.arraycopy(Dungeon.level.losBlocking, 0, modifiableBlocking, 0, modifiableBlocking.length);
@@ -1359,6 +1383,7 @@ public abstract class Level implements Bundlable {
 				}
 			}
 
+			blocking = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.blocking(this, c, modifiableBlocking, blocking); //SHD
 			if (blocking == null){
 				blocking = Dungeon.level.losBlocking;
 			}
@@ -1366,6 +1391,7 @@ public abstract class Level implements Bundlable {
 			float viewDist = c.viewDistance;
 			if (c instanceof Hero){
 				viewDist *= 1f + 0.25f*((Hero) c).pointsInTalent(Talent.FARSIGHT);
+				viewDist *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.viewDistance((Hero) c); //SHD: pack class talents
 				viewDist *= EyeOfNewt.visionRangeMultiplier();
 			}
 			
@@ -1447,6 +1473,7 @@ public abstract class Level implements Bundlable {
 					}
 				}
 				mindVisRange = Math.max(mindVisRange, EyeOfNewt.mindVisionRange());
+				mindVisRange = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.mindVisionRange((Hero) c, mindVisRange); //SHD: pack class talents
 			}
 
 			if (mindVisRange >= 1) {
@@ -1504,6 +1531,7 @@ public abstract class Level implements Bundlable {
 					BArray.or(heroMindFov, m.fieldOfView, heroMindFov);
 				}
 			}
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.AdventurerHooks.towerVision(this, heroMindFov); //SHD: the Adventurer's Engineer sees through his watchtowers
 
 			for (RevealedArea a : c.buffs(RevealedArea.class)){
 				if (Dungeon.depth != a.depth || Dungeon.branch != a.branch) continue;

@@ -79,6 +79,9 @@ public abstract class ConnectionRoom extends Room {
 	}
 	
 	public static ConnectionRoom createRoom(){
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.paradox()) return Reflection.newInstance(rooms.get(Random.Int(rooms.size()))); //SHD
+		if (Dungeon.depth > 26) return Reflection.newInstance(rooms.get(Random.Int(rooms.size()))); //SHD
+		{ ConnectionRoom shd = com.shatteredpixel.shatteredpixeldungeon.hacks.branches.Branches.connectionRoom(); if (shd != null) return shd; } //SHD: a branch's own corridors (Antiworld Rat City)
 		return Reflection.newInstance(rooms.get(Random.chances(chances[Dungeon.depth])));
 	}
 }

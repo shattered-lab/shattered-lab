@@ -210,6 +210,7 @@ public class RipperDemon extends Mob {
 						leapPos = -1;
 						sprite.idle();
 						Dungeon.level.occupyCell(RipperDemon.this);
+						if (RipperDemon.this instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.shadow.ShadowMobs.Ripper) ((com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.shadow.ShadowMobs.Ripper) RipperDemon.this).afterLeap(); //SHD
 						next();
 					}
 				});

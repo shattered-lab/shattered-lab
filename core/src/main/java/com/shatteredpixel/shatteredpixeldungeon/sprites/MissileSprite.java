@@ -171,7 +171,11 @@ public class MissileSprite extends ItemSprite implements Tweener.Listener {
 				|| item instanceof TenguSprite.TenguShuriken){
 			speed *= 1.5f;
 		}
-		
+		if (item instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.guns.Gun.Bullet){ //SHD: gun shots fly straight and fast
+			angularSpeed = 0; speed *= ((com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.guns.Gun.Bullet) item).flightSpeed(); //SHD
+		}
+
+		if (item instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.medic.MedicShot){ angularSpeed = 0; speed *= ((com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.medic.MedicShot) item).flightSpeed(); } //SHD: medic soldier and building shots
 		PosTweener tweener = new PosTweener( this, to, d.length() / speed );
 		tweener.listener = this;
 		parent.add( tweener );

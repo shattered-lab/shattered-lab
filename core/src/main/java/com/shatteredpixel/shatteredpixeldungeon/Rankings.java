@@ -251,9 +251,11 @@ public enum Rankings {
 
 		Statistics.totalScore = Statistics.progressScore + Statistics.treasureScore + Statistics.exploreScore
 					+ Statistics.totalBossScore + Statistics.totalQuestScore;
+		Statistics.totalScore += com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.abyss.AbyssBranch.chaosScore(); //SHD
 
 		Statistics.totalScore *= Statistics.winMultiplier * Statistics.chalMultiplier;
 
+		Statistics.totalScore = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.AntiworldRules.score(Statistics.totalScore); //SHD
 		return Statistics.totalScore;
 	}
 
@@ -296,6 +298,7 @@ public enum Rankings {
 				belongings.backpack.items.remove(item);
 			}
 		}
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.abyss.AbyssBranch.saveRanking(rec, allItems, belongings); //SHD
 
 		//remove all buffs (ones tied to equipment will be re-applied)
 		for(Buff b : Dungeon.hero.buffs()){
@@ -522,6 +525,7 @@ public enum Rankings {
 		}
 
 		private String descOriginal(){ //SHD
+			String abyss = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.abyss.AbyssBranch.rankingDesc(this); if (abyss != null) return abyss; //SHD
 			if (win){
 				if (ascending){
 					return Messages.get(this, "ascended");

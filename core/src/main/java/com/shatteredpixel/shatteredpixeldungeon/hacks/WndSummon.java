@@ -38,6 +38,19 @@ public class WndSummon extends WndPick {
 		this(build());
 	}
 
+	public WndSummon(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.ContentPack pack){
+		this(build(pack));
+	}
+
+	private static Object[] build(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.ContentPack pack){
+		ArrayList<WndPick.Entry> entries = new ArrayList<>();
+		ArrayList<Class<? extends Mob>> classes = new ArrayList<>();
+		entries.add(new WndPick.Entry(pack.title()));
+		classes.add(null);
+		for (Class<? extends Mob> c : pack.mobs()) addMob(c,entries,classes);
+		return new Object[]{entries,classes};
+	}
+
 	private WndSummon(Object[] built){
 		super(Messages.get(WndSummon.class, "title"), (ArrayList<WndPick.Entry>) built[0]);
 		this.classes = (ArrayList<Class<? extends Mob>>) built[1];
@@ -62,6 +75,14 @@ public class WndSummon extends WndPick {
 				if (NPC.class.isAssignableFrom(c)) continue;
 				addMob((Class<? extends Mob>) c, entries, classes);
 			}
+		}
+		//monsters of enabled content packs
+		for (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.ContentPack p
+				: com.shatteredpixel.shatteredpixeldungeon.hacks.packs.Packs.active()){
+			if (p.mobs().isEmpty()) continue;
+			entries.add(new WndPick.Entry(p.title()));
+			classes.add(null);
+			for (Class<? extends Mob> c : p.mobs()) addMob(c, entries, classes);
 		}
 		return new Object[]{entries, classes};
 	}

@@ -69,6 +69,7 @@ public class HeavyBoomerang extends MissileWeapon {
 
 	@Override
 	protected void rangedHit(Char enemy, int cell) {
+		MissileWeapon tcMis = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.rerollMissile(this); if (tcMis != this){ Dungeon.level.drop(tcMis, cell).sprite.drop(); return; } //SHD
 		decrementDurability();
 		if (durability > 0){
 			Buff.append(Dungeon.hero, CircleBack.class).setup(this, cell, Dungeon.hero.pos, Dungeon.depth, Dungeon.branch);

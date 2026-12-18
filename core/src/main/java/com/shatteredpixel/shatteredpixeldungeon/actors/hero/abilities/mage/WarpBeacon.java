@@ -189,6 +189,7 @@ public class WarpBeacon extends ArmorAbility {
 							InterlevelScene.returnPos = tracker.pos;
 							Game.switchScene( InterlevelScene.class );
 						}
+						if (hero.armorAbility instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.OmniAbility) tracker.detach(); //SHD: OmniAbility single-use warp beacon
 
 					} else if (index == 1){
 						hero.buff(WarpBeaconTracker.class).detach();

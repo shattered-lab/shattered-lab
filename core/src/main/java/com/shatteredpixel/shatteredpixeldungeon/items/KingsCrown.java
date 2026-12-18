@@ -62,12 +62,15 @@ public class KingsCrown extends Item {
 	
 	@Override
 	public void execute( Hero hero, String action ) {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.ghost(hero) && (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.rogue(hero) || !AC_WEAR.equals(action))) return; //SHD: Antiworld tainted rogue
 
 		super.execute( hero, action );
 
 		if (action.equals(AC_WEAR)) {
 
 			curUser = hero;
+			if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.isMage(hero)) { GameScene.show(new WndChooseAbility(this,null,hero)); return; } //SHD
+			if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.MechanicalHunterAPI.robot(hero)) { GameScene.show(new WndChooseAbility(this, null, hero)); return; } //SHD: robot uses crown from soldering iron
 			if (hero.belongings.armor() != null){
 				GameScene.show( new WndChooseAbility(this, hero.belongings.armor(), hero));
 			} else {
@@ -120,6 +123,8 @@ public class KingsCrown extends Item {
 		}
 
 		hero.armorAbility = ability;
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageCrown.installed(hero); //SHD
+		if (ability instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.RobotCrown) com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.MechanicalHunterAPI.state(hero).crownCharge=50f; //SHD: armorless robot crown charge
 		Talent.initArmorTalents(hero);
 
 		hero.sprite.operate( hero.pos );

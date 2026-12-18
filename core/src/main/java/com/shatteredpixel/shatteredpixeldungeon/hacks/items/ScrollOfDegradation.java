@@ -10,6 +10,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.InventoryScroll;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 
@@ -44,6 +45,12 @@ public class ScrollOfDegradation extends InventoryScroll {
 		curUser.updateHT(false);
 		curUser.sprite.emitter().burst(ShadowParticle.UP, 8);
 		GLog.w(Messages.get(this, "degraded", item.name(), item.level()));
+
+		ScrollOfDegradation next = curUser.belongings.getItem(ScrollOfDegradation.class);
+		if (next != null) {
+			curItem = next;
+			GameScene.selectItem(next.itemSelector);
+		}
 	}
 
 	@Override

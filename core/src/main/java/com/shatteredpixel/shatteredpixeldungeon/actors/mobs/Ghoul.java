@@ -75,6 +75,7 @@ public class Ghoul extends Mob {
 	public int drRoll() {
 		return super.drRoll() + Random.NormalIntRange(0, 4);
 	}
+	@Override public void damage( int dmg, Object src ) { super.damage( com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.mobs_rare.GhoulPlus.ghoulDamage( this, dmg ), src ); } //SHD: ghouls near a ghoul mound take 30% more damage
 
 	@Override
 	public float spawningWeight() {

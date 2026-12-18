@@ -59,7 +59,7 @@ public class Fire extends Blob {
 
 					burn( cell );
 
-					fire = cur[cell] - 1;
+					fire = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.ColdTerrain.fireNext(cur[cell]); //SHD
 					if (fire <= 0 && flamable[cell]) {
 
 						Dungeon.level.destroy( cell );
@@ -69,13 +69,14 @@ public class Fire extends Blob {
 
 					}
 
-				} else if (freeze == null || freeze.volume <= 0 || freeze.cur[cell] <= 0) {
+				} else if ((freeze == null || freeze.volume <= 0 || freeze.cur[cell] <= 0) && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.eternalFlames()) { //SHD
 
 					if (flamable[cell]
 							&& (cur[cell-1] > 0
 							|| cur[cell+1] > 0
 							|| cur[cell-Dungeon.level.width()] > 0
 							|| cur[cell+Dungeon.level.width()] > 0)) {
+						if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.ColdTerrain.spreadFire(cell)) { off[cell] = 0; continue; } //SHD
 						fire = 4;
 						burn( cell );
 						area.union(i, j);
@@ -87,6 +88,7 @@ public class Fire extends Blob {
 					fire = 0;
 				}
 
+				if (cur[cell] > 0 && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.eternalFlames()) fire = 4; //SHD
 				volume += (off[cell] = fire);
 			}
 		}
@@ -96,7 +98,13 @@ public class Fire extends Blob {
 		}
 	}
 	
+	@Override public void seed(com.shatteredpixel.shatteredpixeldungeon.levels.Level level,int cell,int amount) { //SHD: Gehenna's fire lasts twice as long.
+		super.seed(level,cell,(level instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.gehenna.GehennaLevel || level instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.gehenna.GehennaBossLevel) ? amount*2 : amount); //SHD
+	} //SHD
+
 	public static void burn( int pos ) {
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.dinosaur.DinosaurTerrain.melt(Dungeon.level,pos,true); //SHD: melt amber and fossils
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.ColdTerrain.melt(pos); //SHD
 		Char ch = Actor.findChar( pos );
 		if (ch != null && !ch.isImmune(Fire.class)) {
 			Buff.affect( ch, Burning.class ).reignite( ch );

@@ -70,6 +70,7 @@ public class Torch extends Item {
 			Catalog.countUse(getClass());
 			
 			Buff.affect(hero, Light.class, Light.DURATION);
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.abyss.AbyssBranch.torch(hero); //SHD
 			Sample.INSTANCE.play(Assets.Sounds.BURNING);
 			
 			Emitter emitter = hero.sprite.centerEmitter();

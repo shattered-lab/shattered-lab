@@ -83,6 +83,11 @@ public class HackCheats extends Buff {
 
 	public static void onLevelSwitch(Level level){
 		if (revealMap()) reveal(level);
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.BossRush.onLevelSwitch(level);
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.SproutedHooks.onLevelSwitch(level);
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.onLevelSwitch(level);
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.bonus.AntiworldBonus.onLevelSwitch(level);
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.thuntress.Colony.arrive(level);
 	}
 
 	@Override

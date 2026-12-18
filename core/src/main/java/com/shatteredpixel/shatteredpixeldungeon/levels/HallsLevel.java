@@ -189,7 +189,7 @@ public class HallsLevel extends RegularLevel {
 	@Override
 	public Group addVisuals() {
 		super.addVisuals();
-		addHallsVisuals( this, visuals );
+		if (!(this instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.shadow.ShadowZoneLevel)) addHallsVisuals( this, visuals ); //SHD
 		return visuals;
 	}
 	

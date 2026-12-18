@@ -68,6 +68,9 @@ public class Terrain {
 	public static final int MINE_CRYSTAL    = 35;
 	public static final int MINE_BOULDER    = 36;
 
+	public static final int SAUCER_GLASS=49, SAUCER_METAL=50, SAUCER_PANEL=51, SAUCER_GARDEN=52, SAUCER_REMAINS=53; //SHD
+	public static final int ALIEN_SHELF = 48; //SHD: solid steel fixture in the alien branch
+
 	public static final int WATER		    = 29;
 	
 	public static final int PASSABLE		= 0x01;
@@ -81,6 +84,11 @@ public class Terrain {
 	
 	public static final int[] flags = new int[256];
 	static {
+		flags[SAUCER_GLASS] = flags[SAUCER_GARDEN] = SOLID; //SHD
+		flags[SAUCER_METAL] = flags[SAUCER_PANEL] = SOLID | LOS_BLOCKING; //SHD
+		flags[SAUCER_REMAINS] = PASSABLE; //SHD
+		flags[ALIEN_SHELF] = SOLID | LOS_BLOCKING; //SHD
+		for (int t=com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.reactor.ReactorLiquids.ELECTRO;t<=com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.reactor.ReactorLiquids.REMAINS;t++) flags[t]=PASSABLE; //SHD
 		flags[CHASM]		= AVOID	| PIT;
 		flags[EMPTY]		= PASSABLE;
 		flags[GRASS]		= PASSABLE | FLAMABLE;
@@ -125,6 +133,7 @@ public class Terrain {
 		flags[REGION_DECO_ALT] = flags[STATUE_SP];
 		flags[MINE_CRYSTAL] = SOLID;
 		flags[MINE_BOULDER] = SOLID;
+		flags[40] = PASSABLE; flags[41] = SOLID | LOS_BLOCKING | FLAMABLE; flags[42] = SOLID; //SHD: Antiworld cold terrain
 
 	}
 

@@ -105,6 +105,7 @@ abstract public class KindOfWeapon extends EquipableItem {
 	
 	@Override
 	public boolean doEquip( Hero hero ) {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.refuseEquip(hero,this)) return false; //SHD
 
 		isSwiftEquipping = false;
 		if (hero.belongings.contains(this) && hero.hasTalent(Talent.SWIFT_EQUIP)){
@@ -265,6 +266,7 @@ abstract public class KindOfWeapon extends EquipableItem {
 	
 	public boolean canReach( Char owner, int target){
 		int reach = reachFactor(owner);
+		reach += com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.AdventurerHooks.ropeReach(owner); //SHD: the Adventurer's Explorer reaches farther with his vine ropes
 		if (Dungeon.level.distance( owner.pos, target ) > reach){
 			return false;
 		} else {

@@ -71,6 +71,7 @@ public abstract class AllyBuff extends Buff {
 			AscensionChallenge.processEnemyKill(enemy);
 
 			int exp = hero.lvl <= enemy.maxLvl ? enemy.EXP : 0;
+			exp = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.NoExperience.mobExp(enemy, exp); //SHD
 			if (exp > 0) {
 				hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(exp), FloatingText.EXPERIENCE);
 			}

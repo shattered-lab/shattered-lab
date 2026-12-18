@@ -106,6 +106,7 @@ public class SupporterScene extends PixelScene {
 
 		link.setPos(left, msg.bottom()+GAP);
 		align(link);
+		com.shatteredpixel.shatteredpixeldungeon.hacks.LabSupport.addStar(this, msg, link, insets.top, h); //SHD
 
 	}
 

@@ -69,6 +69,8 @@ public class Challenges {
 	}
 
 	public static boolean isItemBlocked( Item item ){
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.itemBlocked(item)) return true; //SHD
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.itemBlocked(item)) return true; //SHD: items a pack class never finds (the Antiworld tainted warrior's strength and upgrades)
 
 		if (Dungeon.isChallenged(NO_HERBALISM) && item instanceof Dewdrop){
 			return true;

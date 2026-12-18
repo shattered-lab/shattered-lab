@@ -28,7 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
-import com.shatteredpixel.shatteredpixeldungeon.effects.BannerSprites;
+import com.shatteredpixel.shatteredpixeldungeon.hacks.LabTitle; //SHD
 import com.shatteredpixel.shatteredpixeldungeon.effects.Fireball;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -40,7 +40,8 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.ExitButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.IconButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.StyledButton;
-import com.shatteredpixel.shatteredpixeldungeon.ui.TitleBackground;
+import com.shatteredpixel.shatteredpixeldungeon.hacks.Feedback; //SHD
+import com.shatteredpixel.shatteredpixeldungeon.hacks.LabMenu; //SHD
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndSettings;
@@ -70,6 +71,7 @@ public class TitleScene extends PixelScene {
 
 	private StyledButton btnPlay;
 	private StyledButton btnSupport;
+	private StyledButton btnFeedback; //SHD
 	private StyledButton btnRankings;
 	private StyledButton btnJournal;
 	private StyledButton btnNews;
@@ -98,19 +100,20 @@ public class TitleScene extends PixelScene {
 
 		RectF insets = getCommonInsets();
 
-		TitleBackground BG = new TitleBackground( w, h );
+		LabMenu BG = new LabMenu(w, h, insets, landscape()); //SHD
 		add( BG );
 
 		w -= insets.left + insets.right;
 		h -= insets.top + insets.bottom;
 
-		title = BannerSprites.get( landscape() ? BannerSprites.Type.TITLE_LAND : BannerSprites.Type.TITLE_PORT);
+		title = LabTitle.get(landscape(), false); //SHD
 		add( title );
 
-		float topRegion = Math.max(title.height - 6, h*0.45f);
+		float topRegion = BG.buttonTop; //SHD
 
-		title.x = insets.left + (w - title.width()) / 2f;
-		title.y = insets.top + 2 + (topRegion - title.height()) / 2f;
+		title.scale.set(BG.titleScale); //SHD
+		title.x = BG.titleCenter - title.width() / 2f; //SHD
+		title.y = BG.titleY; //SHD
 
 		align(title);
 
@@ -122,7 +125,7 @@ public class TitleScene extends PixelScene {
 			rightFB = placeTorch(title.x + title.width - 16, title.y + 70);
 		}
 
-		signs = new Image(BannerSprites.get( landscape() ? BannerSprites.Type.TITLE_GLOW_LAND : BannerSprites.Type.TITLE_GLOW_PORT)){
+		signs = new Image(LabTitle.get(landscape(), true)){ //SHD
 			private float time = 0;
 			@Override
 			public void update() {
@@ -138,7 +141,8 @@ public class TitleScene extends PixelScene {
 				Blending.setNormalMode();
 			}
 		};
-		signs.x = title.x + (title.width() - signs.width())/2f;
+		signs.scale.set(title.scale); //SHD
+		signs.x = title.x; //SHD
 		signs.y = title.y;
 		add( signs );
 
@@ -171,7 +175,8 @@ public class TitleScene extends PixelScene {
 		btnPlay.icon(Icons.get(Icons.ENTER));
 		add(btnPlay);
 
-		btnSupport = new SupportButton(GREY_TR, Messages.get(this, "support"));
+		btnFeedback = Feedback.button(this, GREY_TR); //SHD
+		btnSupport = new SupportButton(GREY_TR, btnFeedback == null ? Messages.get(this, "support") : Feedback.label("support")); //SHD
 		add(btnSupport);
 
 		btnRankings = new StyledButton(GREY_TR,Messages.get(this, "rankings")){
@@ -219,7 +224,7 @@ public class TitleScene extends PixelScene {
 		GAP = Math.max(GAP, 2);
 
 		float buttonAreaWidth = landscape() ? PixelScene.MIN_WIDTH_L-6 : PixelScene.MIN_WIDTH_P-2;
-		float btnAreaLeft = insets.left + (w - buttonAreaWidth) / 2f;
+		float btnAreaLeft = BG.buttonCenter - buttonAreaWidth / 2f; //SHD
 		if (landscape()) {
 			btnPlay.setRect(btnAreaLeft, insets.top + topRegion+GAP, (buttonAreaWidth/2)-1, BTN_HEIGHT);
 			align(btnPlay);
@@ -241,6 +246,8 @@ public class TitleScene extends PixelScene {
 			btnSettings.setRect(btnNews.left(), btnNews.bottom()+GAP, btnRankings.width(), BTN_HEIGHT);
 			btnAbout.setRect(btnSettings.right()+2, btnSettings.top(), btnSettings.width(), BTN_HEIGHT);
 		}
+
+		Feedback.layout(btnFeedback, btnPlay, btnSupport, btnRankings, btnJournal, btnNews, landscape()); //SHD
 
 		version = new BitmapText( "v" + Game.version, pixelFont);
 		version.measure();
@@ -334,6 +341,7 @@ public class TitleScene extends PixelScene {
 		btnSettings.alpha(alpha);
 		btnAbout.alpha(alpha);
 
+		Feedback.fade(btnFeedback, alpha); //SHD
 		version.alpha(alpha);
 		btnFade.icon().alpha(alpha);
 		if (btnExit != null){
@@ -349,7 +357,7 @@ public class TitleScene extends PixelScene {
 		fb.y = y - fb.height();
 
 		align(fb);
-		add( fb );
+		fb.visible = fb.active = false; //SHD
 		return fb;
 	}
 
@@ -486,7 +494,7 @@ public class TitleScene extends PixelScene {
 	private static class SupportButton extends StyledButton{
 
 		public SupportButton( Chrome.Type type, String label ){
-			super(type, label);
+			super(type, label, Feedback.sender == null ? 9 : 8); //SHD
 			icon(Icons.get(Icons.GOLD));
 			textColor(Window.TITLE_COLOR);
 		}

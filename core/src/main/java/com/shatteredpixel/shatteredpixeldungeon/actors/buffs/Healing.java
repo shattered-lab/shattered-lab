@@ -49,6 +49,7 @@ public class Healing extends Buff {
 	
 	@Override
 	public boolean act(){
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.ghost(target)) { spend(TICK); return true; } //SHD: Antiworld tainted rogue
 
 		if (target.HP < target.HT) {
 			target.HP = (int)Math.min(target.HT, (long)target.HP + healingThisTick()); //SHD: no int overflow at huge HP
@@ -88,6 +89,7 @@ public class Healing extends Buff {
 	}
 
 	public void setHeal(int amount, float percentPerTick, int flatPerTick, boolean applyVialEffect){
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.MazeTreasure.hasHeart(target)){ amount = (int)Math.min(Integer.MAX_VALUE, 2L*amount); percentPerTick *= 2; flatPerTick = (int)Math.min(Integer.MAX_VALUE, 2L*flatPerTick); } //SHD
 		if (applyVialEffect && VialOfBlood.delayBurstHealing()){
 			amount = Math.round(amount*VialOfBlood.totalHealMultiplier());
 			bloodVialLimitingLevel = VialOfBlood.bloodVialLevel();

@@ -100,19 +100,22 @@ public class TengusMask extends Item {
 		curUser.busy();
 		
 		curUser.subClass = way;
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.AlchemistGunAPI.onSubclass(curUser); //SHD
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.subclassPicked(curUser); //SHD
 		Talent.initSubclassTalents(curUser);
 
-		if (way == HeroSubClass.ASSASSIN && curUser.invisible > 0){
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isSub(way, HeroSubClass.ASSASSIN) && curUser.invisible > 0){ //SHD: the Rat King is all eight first subclasses
 			Buff.affect(curUser, Preparation.class);
 		}
 		
 		curUser.sprite.operate( curUser.pos );
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.archer.ArcherClass.chosen(curUser, way); //SHD: the sharpshooter
 		Sample.INSTANCE.play( Assets.Sounds.MASTERY );
 		
 		Emitter e = curUser.sprite.centerEmitter();
 		e.pos(e.x-2, e.y-6, 4, 4);
 		e.start(Speck.factory(Speck.MASK), 0.05f, 20);
-		GLog.p( Messages.get(this, "used"));
+		GLog.p( Messages.get(this, way == HeroSubClass.KING ? "used_rk" : "used")); //SHD: the Rat King's own line (pack texts)
 		
 	}
 }

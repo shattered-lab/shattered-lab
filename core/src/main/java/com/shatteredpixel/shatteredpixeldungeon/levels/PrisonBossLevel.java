@@ -405,6 +405,11 @@ public class PrisonBossLevel extends Level {
 		return visuals;
 	}
 	
+	protected Tengu createArenaBoss() { return new Tengu(); } //SHD
+	protected Trap createArenaTrap() { return new TenguDartTrap(); } //SHD
+	protected void arenaFightMusic() { Music.INSTANCE.play(Assets.Music.PRISON_BOSS, true); } //SHD
+	protected void prepareArenaPause(Tengu boss) {} //SHD
+
 	public void progress(){
 		switch (state){
 			case START:
@@ -460,13 +465,14 @@ public class PrisonBossLevel extends Level {
 				Game.runOnRenderThread(new Callback() {
 					@Override
 					public void call() {
-						Music.INSTANCE.play(Assets.Music.PRISON_BOSS, true);
+						arenaFightMusic(); //SHD
 					}
 				});
 				break;
 				
 			case FIGHT_START:
 				
+				prepareArenaPause(tengu); //SHD: clear the regional attack when its room is torn down.
 				clearEntities( tenguCell ); //clear anything not in tengu's cell
 				
 				setMapPause();
@@ -596,7 +602,7 @@ public class PrisonBossLevel extends Level {
 	
 	@Override
 	protected void createMobs() {
-		tengu = new Tengu(); //We want to keep track of tengu independently of other mobs, he's not always in the level.
+		tengu = createArenaBoss(); //SHD: native Tengu or regional variant persists even between fight phases.
 	}
 	
 	public Actor addRespawner() {
@@ -713,7 +719,7 @@ public class PrisonBossLevel extends Level {
 						&& Dungeon.level.plants.get(cell) == null
 						&& Actor.findChar(cell) == null) {
 					Level.set(cell, Terrain.SECRET_TRAP);
-					setTrap(new TenguDartTrap().hide(), cell);
+					setTrap(createArenaTrap().hide(), cell); //SHD
 					CellEmitter.get(cell).burst(Speck.factory(Speck.LIGHT), 2);
 				}
 			}

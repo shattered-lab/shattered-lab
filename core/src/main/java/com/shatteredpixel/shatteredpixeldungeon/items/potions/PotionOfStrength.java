@@ -41,7 +41,9 @@ public class PotionOfStrength extends Potion {
 	
 	@Override
 	public void apply( Hero hero ) {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.PotionHysteria.flip(this, hero)) return; //SHD
 		identify();
+		if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.strengthPotion(hero)) return; //SHD: the Antiworld tainted warrior gains no strength from it
 
 		hero.STR++;
 		hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, "1", FloatingText.STRENGTH);

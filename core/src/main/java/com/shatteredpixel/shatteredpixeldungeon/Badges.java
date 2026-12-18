@@ -645,7 +645,7 @@ public class Badges {
 		}
 
 		for (Document doc : Document.values()){
-			if (!doc.isLoreDoc()) {
+			if (!doc.isLoreDoc() && doc != Document.LABS_MEDIC) { //SHD
 				for (String page : doc.pageNames()){
 					if (doc.isPageFound(page)) totalSeen++;
 					totalThings++;
@@ -856,7 +856,7 @@ public class Badges {
 			local.add( badge );
 			displayBadge( badge );
 			
-			if (badge == Badge.BOSS_SLAIN_1) {
+			if (badge == Badge.BOSS_SLAIN_1 && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.packHero()) { //SHD: pack classes have no class badges, but still get the remains badge below
 				badge = firstBossClassBadges.get(Dungeon.hero.heroClass);
 				if (badge == null) return;
 				local.add( badge );
@@ -876,7 +876,7 @@ public class Badges {
 						displayBadge( badge );
 					}
 				}
-			} else if (badge == Badge.BOSS_SLAIN_3) {
+			} else if (badge == Badge.BOSS_SLAIN_3 && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.packHero()) { //SHD: as above
 
 				badge = thirdBossSubclassBadges.get(Dungeon.hero.subClass);
 				if (badge == null) return;
@@ -956,7 +956,7 @@ public class Badges {
 				badge = Badge.MASTERY_CLERIC;
 				break;
 		}
-		
+		if (badge == null) return; //SHD: pack classes have no mastery badge
 		unlock(badge);
 	}
 
@@ -1355,6 +1355,7 @@ public class Badges {
 
 		if (badge == Badge.BOSS_SLAIN_1_ALL_CLASSES){
 			for (HeroClass cls : HeroClass.values()){
+				if (!firstBossClassBadges.containsKey(cls)) continue; //SHD: pack classes aren't part of it
 				result += "\n";
 				if (isUnlocked(firstBossClassBadges.get(cls)))  result += "_" + Messages.titleCase(cls.title()) + "_";
 				else                                            result += Messages.titleCase(cls.title());
@@ -1365,6 +1366,7 @@ public class Badges {
 		} else if (badge == Badge.VICTORY_ALL_CLASSES) {
 
 			for (HeroClass cls : HeroClass.values()){
+				if (!victoryClassBadges.containsKey(cls)) continue; //SHD: pack classes aren't part of it
 				result += "\n";
 				if (isUnlocked(victoryClassBadges.get(cls)))    result += "_" + Messages.titleCase(cls.title()) + "_";
 				else                                            result += Messages.titleCase(cls.title());
@@ -1375,7 +1377,7 @@ public class Badges {
 		} else if (badge == Badge.BOSS_SLAIN_3_ALL_SUBCLASSES){
 
 			for (HeroSubClass cls : HeroSubClass.values()){
-				if (cls == HeroSubClass.NONE) continue;
+				if (!thirdBossSubclassBadges.containsKey(cls)) continue; //SHD: was cls == NONE; pack subclasses aren't part of it either
 				result += "\n";
 				if (isUnlocked(thirdBossSubclassBadges.get(cls)))   result += "_" + Messages.titleCase(cls.title()) + "_";
 				else                                                result += Messages.titleCase(cls.title()) ;

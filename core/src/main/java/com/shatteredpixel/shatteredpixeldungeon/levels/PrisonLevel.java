@@ -82,14 +82,17 @@ public class PrisonLevel extends RegularLevel {
 
 	@Override
 	protected ArrayList<Room> initRooms() {
-		return Wandmaker.Quest.spawnRoom(super.initRooms());
+		return questRooms(super.initRooms()); //SHD
 	}
 
 	@Override
 	protected void createMobs() {
-		Wandmaker.Quest.spawnWandmaker(this, roomEntrance);
+		spawnQuestWandmaker(); //SHD
 		super.createMobs();
 	}
+
+	protected ArrayList<Room> questRooms(ArrayList<Room> rooms) { return Wandmaker.Quest.spawnRoom(rooms); } //SHD
+	protected void spawnQuestWandmaker() { Wandmaker.Quest.spawnWandmaker(this, roomEntrance); } //SHD
 
 	@Override
 	protected int standardRooms(boolean forceMax) {

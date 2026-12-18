@@ -74,11 +74,11 @@ public class RingOfEnergy extends Ring {
 	public static float artifactChargeMultiplier( Char target ){
 		float bonus = (float)Math.pow(1.175, getBuffedBonus(target, Energy.class));
 
-		if (target instanceof Hero && ((Hero) target).heroClass != HeroClass.ROGUE && ((Hero) target).hasTalent(Talent.LIGHT_CLOAK)){
+		if (target instanceof Hero && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isClass(((Hero) target).heroClass, HeroClass.ROGUE) && ((Hero) target).hasTalent(Talent.LIGHT_CLOAK)){ //SHD: the Rat King counts as all four first classes
 			bonus *= 1f + (0.2f * ((Hero) target).pointsInTalent(Talent.LIGHT_CLOAK)/3f);
 		}
 
-		return bonus;
+		return bonus * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.recharge(target); //SHD
 	}
 
 	public static float armorChargeMultiplier( Char target ){

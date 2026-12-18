@@ -58,7 +58,7 @@ public abstract class TargetedSpell extends Spell {
 	}
 
 	protected void onSpellused(){
-		detach( curUser.belongings.backpack );
+		consumeMageCast(curUser); //SHD
 		Invisibility.dispel();
 		updateQuickslot();
 		curUser.spendAndNext( timeToCast() );

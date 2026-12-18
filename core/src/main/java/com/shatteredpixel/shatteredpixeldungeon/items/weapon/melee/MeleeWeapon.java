@@ -88,6 +88,7 @@ public class MeleeWeapon extends Weapon {
 		if (isEquipped(hero) && hero.heroClass == HeroClass.DUELIST){
 			actions.add(AC_ABILITY);
 		}
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.archer.ArcherClass.scrapAction(this, hero, actions); //SHD: the archer scraps spare melee weapons
 		return actions;
 	}
 
@@ -103,6 +104,7 @@ public class MeleeWeapon extends Weapon {
 	@Override
 	public void execute(Hero hero, String action) {
 		super.execute(hero, action);
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.archer.ArcherClass.scrapExecute(this, hero, action); //SHD: the archer scraps spare melee weapons
 
 		if (action.equals(AC_ABILITY)){
 			usesTargeting = false;
@@ -171,7 +173,7 @@ public class MeleeWeapon extends Weapon {
 		hero.belongings.abilityWeapon = this;
 		Charger charger = Buff.affect(hero, Charger.class);
 
-		charger.partialCharge -= abilityChargeUse(hero, target);
+		if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tarot.AntiworldTarot.empressPays(hero, this)) charger.partialCharge -= abilityChargeUse(hero, target); //SHD: was charger.partialCharge -= abilityChargeUse(hero, target); Antiworld Empress
 		while (charger.partialCharge < 0 && charger.charges > 0) {
 			charger.charges--;
 			charger.partialCharge++;
@@ -297,7 +299,7 @@ public class MeleeWeapon extends Weapon {
 		if (owner instanceof Hero) {
 			int exStr = ((Hero)owner).STR() - STRReq();
 			if (exStr > 0) {
-				damage += Hero.heroDamageIntRange( 0, exStr );
+				damage += com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.excessStrDamage((Hero)owner, exStr); //SHD: was damage += Hero.heroDamageIntRange( 0, exStr ); pack class talents (the Antiworld real weight)
 			}
 		}
 		return damage;
@@ -365,6 +367,7 @@ public class MeleeWeapon extends Weapon {
 		if (Dungeon.hero != null && Dungeon.hero.heroClass == HeroClass.DUELIST && !(this instanceof MagesStaff)){
 			info += "\n\n" + abilityInfo();
 		}
+		info += com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.weaponInfo(this); //SHD: pack classes (the samurai's critical hit chance)
 		
 		return info;
 	}

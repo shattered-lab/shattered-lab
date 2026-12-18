@@ -220,7 +220,7 @@ public class WandOfFireblast extends DamageWand {
 
 		cone = new ConeAOE( bolt,
 				maxDist,
-				30 + 20*chargesPerCast(),
+				this instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.dinosaur.FocusedFireWand ? ((com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.dinosaur.FocusedFireWand)this).coneAngle() : 30 + 20*chargesPerCast(), //SHD: focused Resin quest flame
 				Ballistica.STOP_TARGET | Ballistica.STOP_SOLID | Ballistica.IGNORE_SOFT_SOLID);
 
 		//cast to cells at the tip, rather than all cells, better performance.

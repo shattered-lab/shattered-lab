@@ -56,7 +56,7 @@ public class Belongings implements Iterable<Item> {
 			image = ItemSpriteSheet.BACKPACK;
 		}
 		public int capacity(){
-			int cap = super.capacity();
+			int cap = super.capacity() + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.BigBackpack.extra(); //SHD
 			for (Item item : items){
 				if (item instanceof Bag){
 					cap++;
@@ -210,6 +210,7 @@ public class Belongings implements Iterable<Item> {
 		secondWep = (KindOfWeapon) bundle.get(SECOND_WEP);
 		if (secondWep() != null)    secondWep().activate(owner);
 
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageSlots.restoreEquipment(owner); //SHD
 		bundleRestoring = false;
 	}
 
@@ -425,7 +426,7 @@ public class Belongings implements Iterable<Item> {
 		
 		private Iterator<Item> backpackIterator = backpack.iterator();
 		
-		private Item[] equipped = {weapon, armor, artifact, misc, ring, secondWep};
+		private Item[] equipped = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageSlots.extend(owner,new Item[]{weapon, armor, artifact, misc, ring, secondWep}); //SHD
 		private int backpackIndex = equipped.length;
 		
 		@Override
@@ -450,11 +451,13 @@ public class Belongings implements Iterable<Item> {
 				}
 			}
 			
+            if (equipped.length > 6 && index == backpackIndex) index++; //SHD
 			return backpackIterator.next();
 		}
 
 		@Override
 		public void remove() {
+			if (index > 6 && index <= backpackIndex && equipped[index-1] != null) { com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageSlots.removed(owner,equipped[index-1]); equipped[index-1]=null; return; } //SHD
 			switch (index) {
 			case 0:
 				equipped[0] = weapon = null;

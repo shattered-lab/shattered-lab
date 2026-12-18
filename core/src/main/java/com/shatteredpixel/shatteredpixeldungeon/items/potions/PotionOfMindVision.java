@@ -38,6 +38,7 @@ public class PotionOfMindVision extends Potion {
 
 	@Override
 	public void apply( Hero hero ) {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.PotionHysteria.flip(this, hero)) return; //SHD
 		identify();
 		Buff.prolong( hero, MindVision.class, MindVision.DURATION );
 		SpellSprite.show(hero, SpellSprite.VISION, 1, 0.77f, 0.9f);

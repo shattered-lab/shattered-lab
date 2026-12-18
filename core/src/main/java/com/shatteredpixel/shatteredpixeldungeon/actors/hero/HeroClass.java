@@ -89,7 +89,29 @@ public enum HeroClass {
 	ROGUE( HeroSubClass.ASSASSIN, HeroSubClass.FREERUNNER ),
 	HUNTRESS( HeroSubClass.SNIPER, HeroSubClass.WARDEN ),
 	DUELIST( HeroSubClass.CHAMPION, HeroSubClass.MONK ),
-	CLERIC( HeroSubClass.PRIEST, HeroSubClass.PALADIN );
+	CLERIC( HeroSubClass.PRIEST, HeroSubClass.PALADIN ),
+
+	//SHD: classes of content packs (hacks/packs/classes), appended only and never renamed: saves store the name
+	SAMURAI( HeroSubClass.SLASHER, HeroSubClass.MASTER, HeroSubClass.SLAYER ),
+	RAT_KING( HeroSubClass.KING ),
+	//Re-ARranged archer (pack rearranged_archer)
+	ARCHER( HeroSubClass.BOWMASTER, HeroSubClass.JUGGLER, HeroSubClass.SHARPSHOOTER ),
+	//Re-ARranged Knight (pack rearranged_knight)
+	KNIGHT( HeroSubClass.DEATHKNIGHT, HeroSubClass.HORSEMAN, HeroSubClass.CRUSADER ),
+	//Gunner (pack rearranged_gunner)
+	GUNNER( HeroSubClass.OUTLAW, HeroSubClass.GUNSLINGER, HeroSubClass.SPECIALIST ),
+	//pack rearranged_medic
+	MEDIC( HeroSubClass.SAVIOR, HeroSubClass.THERAPIST, HeroSubClass.MEDICALOFFICER ),
+	//SHD: Adventurer (pack rearranged_adventurer)
+	ADVENTURER( HeroSubClass.ENGINEER, HeroSubClass.EXPLORER, HeroSubClass.RESEARCHER ),
+	//SHD: Tainted Warrior (pack antiworld_tainted_warrior)
+	TAINTED_WARRIOR( HeroSubClass.WEIGHTLIFTER, HeroSubClass.SUMO ),
+	//SHD: Heretic, the tainted cleric (pack antiworld_heretic)
+	TAINTED_CLERIC( HeroSubClass.BEGGAR, HeroSubClass.DOOMED ), //SHD
+	TAINTED_ROGUE( HeroSubClass.BLOODIED, HeroSubClass.POSSIBLE ), //SHD
+	TAINTED_HUNTRESS( HeroSubClass.MYCELIUM_MOTHER, HeroSubClass.BLIGHTED_QUEEN ), //SHD
+	TAINTED_MAGE( HeroSubClass.JEWELER, HeroSubClass.ALCHEMIST ), //SHD
+	TAINTED_DUELIST( HeroSubClass.TANK, HeroSubClass.VIAL_MASTER ); //SHD: Mechanical Hunter
 
 	private HeroSubClass[] subClasses;
 
@@ -140,6 +162,8 @@ public enum HeroClass {
 			case CLERIC:
 				initCleric( hero );
 				break;
+
+			default: com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.initHero( this, hero ); break; //SHD: pack classes
 		}
 
 		if (SPDSettings.quickslotWaterskin()) {
@@ -279,6 +303,7 @@ public enum HeroClass {
 	}
 
 	public ArmorAbility[] armorAbilities(){
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.of(this) != null) return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.armorAbilities(this); //SHD: pack classes
 		switch (this) {
 			case WARRIOR: default:
 				return new ArmorAbility[]{new HeroicLeap(), new Shockwave(), new Endure()};
@@ -296,6 +321,7 @@ public enum HeroClass {
 	}
 
 	public String spritesheet() {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.of(this) != null) return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.spritesheet(this); //SHD: pack classes
 		switch (this) {
 			case WARRIOR: default:
 				return Assets.Sprites.WARRIOR;
@@ -313,6 +339,7 @@ public enum HeroClass {
 	}
 
 	public String splashArt(){
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.of(this) != null) return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.splashArt(this); //SHD: pack classes
 		switch (this) {
 			case WARRIOR: default:
 				return Assets.Splashes.WARRIOR;

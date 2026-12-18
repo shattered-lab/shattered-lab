@@ -48,7 +48,7 @@ public class PotionOfLiquidFlame extends Potion {
 		}
 
 		for (int offset : PathFinder.NEIGHBOURS9){
-			if (!Dungeon.level.solid[cell+offset]) {
+			if (!Dungeon.level.solid[cell+offset] || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.ColdTerrain.iceBlock(cell+offset)) { //SHD
 
 				GameScene.add(Blob.seed(cell + offset, 2, Fire.class));
 

@@ -211,6 +211,7 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 				}
 			}
 		}
+		duration *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.debuffDuration(this); //SHD: Antiworld beggar's longer debuffs
 		if (left < duration) {
 			left = duration;
 			ch.needsIncomingDOTUpdate = true;

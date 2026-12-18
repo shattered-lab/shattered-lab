@@ -58,7 +58,7 @@ public class RingOfHaste extends Ring {
 	}
 	
 	public static float speedMultiplier( Char target ){
-		return (float)Math.pow(1.15, getBuffedBonus(target, Haste.class));
+		return (float)Math.pow(1.15, getBuffedBonus(target, Haste.class)) * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sandbox.items.RingOfTime.speedMultiplier(target); //SHD: ring of time (Sandbox), 1 without it
 	}
 	
 	public class Haste extends RingBuff {

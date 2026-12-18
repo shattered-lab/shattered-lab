@@ -52,7 +52,7 @@ public class HeroSprite extends CharSprite {
 	public HeroSprite() {
 		super();
 		
-		texture( Dungeon.hero.heroClass.spritesheet() );
+		texture( com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.texture(Dungeon.hero) ); //SHD: Antiworld tainted rogue
 		updateArmor();
 		
 		link( Dungeon.hero );
@@ -68,6 +68,8 @@ public class HeroSprite extends CharSprite {
 		updateArmor();
 	}
 	
+	public void setRogueFormTexture() { texture(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.texture(Dungeon.hero)); tiers = null; updateArmor(); alpha(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.spriteAlpha(Dungeon.hero)); } //SHD
+
 	public void updateArmor() {
 
 		TextureFilm film = new TextureFilm( tiers(), Dungeon.hero.tier(), FRAME_WIDTH, FRAME_HEIGHT );
@@ -94,6 +96,8 @@ public class HeroSprite extends CharSprite {
 
 		read = new Animation( 20, false );
 		read.frames( film, 19, 20, 20, 20, 20, 20, 20, 20, 20, 19 );
+		com.watabou.noosa.MovieClip.Animation[] shd = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.heroAnimations( texture, Dungeon.hero.tier() ); //SHD: pack classes with frames of their own
+		if (shd != null){ idle = shd[0]; run = shd[1]; die = shd[2]; attack = shd[3]; zap = shd[4]; operate = shd[5]; fly = shd[6]; read = shd[7]; } //SHD
 		
 		if (Dungeon.hero.isAlive())
 			idle();
@@ -183,6 +187,7 @@ public class HeroSprite extends CharSprite {
 	}
 	
 	public static Image avatar( HeroClass cl, int armorTier ) {
+		Image shd = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.heroStill( cl, armorTier ); if (shd != null) return shd; //SHD: pack classes with frames of their own
 		
 		RectF patch = tiers().get( armorTier );
 		Image avatar = new Image( cl.spritesheet() );

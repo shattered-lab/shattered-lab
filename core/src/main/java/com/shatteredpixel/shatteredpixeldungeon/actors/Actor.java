@@ -27,6 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.TargetedCell;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite; //SHD
 import com.watabou.noosa.Game;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
@@ -237,6 +238,7 @@ public abstract class Actor implements Bundlable {
 		}
 	}
 
+    public static boolean isCurrentOrIdle(Actor actor){return current==null||current==actor;} //SHD
 	public static boolean processing(){
 		return current != null;
 	}
@@ -247,6 +249,24 @@ public abstract class Actor implements Bundlable {
 	
 	public static boolean keepActorThreadAlive = true;
 	
+	//SHD: movement animations usually notify on completion, but a killed or
+	//detached character can lose that animation and its completion notification. //SHD
+	private static synchronized boolean stillScheduled(Actor actor){ //SHD
+		return all.contains(actor); //SHD
+	} //SHD
+
+	private static void awaitMovement(Char ch) throws InterruptedException { //SHD
+		CharSprite sprite = ch.sprite; //SHD
+		if (sprite == null) return; //SHD
+		while (sprite.isMoving && ch.sprite == sprite && ch.isAlive() && stillScheduled(ch)){ //SHD
+			//Never acquire Actor.class while holding the sprite's monitor: render //SHD
+			//callbacks can already acquire the actor lock from inside that monitor. //SHD
+			synchronized (sprite){ //SHD
+				if (sprite.isMoving) sprite.wait(50L); //SHD
+			} //SHD
+		} //SHD
+	} //SHD
+
 	public static void process() {
 		
 		boolean doNext;
@@ -272,30 +292,26 @@ public abstract class Actor implements Bundlable {
 				}
 			}
 
-			if  (current != null) {
+			Actor acting = current; //SHD: do not reread the volatile across render callbacks
+			if (acting != null) { //SHD
 
-				now = current.time;
-				Actor acting = current;
-
-				if (acting instanceof Char && ((Char) acting).sprite != null) {
-					// If it's character's turn to act, but its sprite
-					// is moving, wait till the movement is over
+				now = acting.time; //SHD
+				if (acting instanceof Char){ //SHD
 					try {
-						synchronized (((Char)acting).sprite) {
-							if (((Char)acting).sprite.isMoving) {
-								((Char) acting).sprite.wait();
-							}
-						}
+						awaitMovement((Char)acting); //SHD
 					} catch (InterruptedException e) {
 						interrupted = true;
 					}
 				}
-				
+
 				interrupted = interrupted || Thread.interrupted();
 				
 				if (interrupted){
 					doNext = false;
 					current = null;
+				} else if (acting instanceof Char && !stillScheduled(acting)){ //SHD: removed while waiting; still-registered phase actors retain their turn
+					acting.next(); //SHD
+					doNext = Dungeon.hero != null && Dungeon.hero.isAlive(); //SHD
 				} else {
 					doNext = acting.act();
 					if (doNext && (Dungeon.hero == null || !Dungeon.hero.isAlive())) {
@@ -383,11 +399,13 @@ public abstract class Actor implements Bundlable {
 	}
 	
 	public static synchronized Char findChar( int pos ) {
+		Char footprint = null; //SHD: prefer real cell centres over secondary body cells
 		for (Char ch : chars){
 			if (ch.pos == pos)
 				return ch;
+			if (footprint == null && com.shatteredpixel.shatteredpixeldungeon.hacks.MultiCellBody.at(ch, Dungeon.level, pos)) footprint = ch; //SHD
 		}
-		return null;
+		return footprint != null ? footprint : com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.jasg.JasgMobs.targetAt(pos); //SHD: JASG sub-cell collision
 	}
 
 	public static synchronized Actor findById( int id ) {

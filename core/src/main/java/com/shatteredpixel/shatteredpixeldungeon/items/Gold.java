@@ -61,6 +61,7 @@ public class Gold extends Item {
 
 		Catalog.setSeen(getClass());
 		Statistics.itemTypesDiscovered.add(getClass());
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.BossRush.pickUpGold(this, hero, pos)) return true; //SHD: Boss rush coupons
 
 		Dungeon.gold += quantity;
 		Statistics.goldCollected += quantity;
@@ -72,6 +73,7 @@ public class Gold extends Item {
 		
 		Sample.INSTANCE.play( Assets.Sounds.GOLD, 1, 1, Random.Float( 0.9f, 1.1f ) );
 		updateQuickslot();
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.AdventurerHooks.goldPickedUp(hero); //SHD: the Adventurer's gold hunter talent
 		
 		return true;
 	}

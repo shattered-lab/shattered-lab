@@ -289,6 +289,7 @@ public class GameScene extends PixelScene {
 		
 		tiles = new DungeonTerrainTilemap();
 		terrain.add( tiles );
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.Flood.active(Dungeon.level)) { tiles.tint(0x398CBD, .3f); water.tint(0x398CBD, .3f); } //SHD
 
 		customTiles = new Group();
 		terrain.add(customTiles);
@@ -495,6 +496,7 @@ public class GameScene extends PixelScene {
 		StatusPane.buffBarRowAdjusts = buffBarRowAdjusts;
 		status.setRect(insets.left, uiSize > 0 ? uiCamera.height-39-insets.bottom : screentop, uiCamera.width - insets.left - insets.right, 0 );
 		add(status);
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.TemporalAnomaly.attach(this, uiCamera, insets.left + 5, screentop + 29); //SHD
 
 		if (uiSize < 2 && largeInsetTop != 0) {
 			SkinnedBlock bar = new SkinnedBlock(uiCamera.width, largeInsetTop, TextureCache.createSolid(0x88000000));
@@ -689,6 +691,7 @@ public class GameScene extends PixelScene {
 				Random.popGenerator();
 			}
 
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.archer.ArcherClass.foresight(); //SHD: the archer's foresight shows traps
 			boolean unspentTalents = false;
 			for (int i = 1; i <= Dungeon.hero.talents.size(); i++){
 				if (Dungeon.hero.talentPointsAvailable(i) > 0){
@@ -733,6 +736,7 @@ public class GameScene extends PixelScene {
 					Notes.add(Notes.Landmark.SECRETS_FLOOR);
 					break;
 			}
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.FloorFeelings.announce(Dungeon.level.feeling); //SHD
 
 			for (Mob mob : Dungeon.level.mobs) {
 				if (!mob.buffs(ChampionEnemy.class).isEmpty()) {
@@ -750,6 +754,8 @@ public class GameScene extends PixelScene {
 			} else {
 				DimensionalSundial.sundialWarned = false;
 			}
+
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.extras.ExtrasHooks.onSwitchLevel(); //SHD: magical compass and crystal ball trinkets
 
 			InterlevelScene.mode = InterlevelScene.Mode.NONE;
 
@@ -942,6 +948,7 @@ public class GameScene extends PixelScene {
 		super.update();
 
 		if (notifyDelay > 0) notifyDelay -= Game.elapsed;
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.Flood.animate(Dungeon.level); //SHD
 
 		if (!Emitter.freezeEmitters) {
 			waterOfs -= 5 * Game.elapsed;
@@ -978,6 +985,7 @@ public class GameScene extends PixelScene {
 			}
 		}
 
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.reactor.ReactorClock.frame(com.badlogic.gdx.Gdx.graphics.getDeltaTime(), showingWindow(), this, uiCamera); //SHD
 		if (Dungeon.hero.ready && Dungeon.hero.paralysed == 0) {
 			log.newLine();
 		}
@@ -1170,7 +1178,7 @@ public class GameScene extends PixelScene {
 	
 	private synchronized void addMobSprite( Mob mob ) {
 		CharSprite sprite = mob.sprite();
-		sprite.visible = sprite.visibleOutOfFFOV || Dungeon.level.heroFOV[mob.pos];
+		sprite.visible = sprite.visibleOutOfFFOV || Dungeon.level.heroFOV[mob.pos] || com.shatteredpixel.shatteredpixeldungeon.hacks.MultiCellBody.visible(mob, Dungeon.level, Dungeon.level.heroFOV); //SHD
 		mobs.add( sprite );
 		sprite.link( mob );
 		sortMobSprites();
@@ -1610,7 +1618,7 @@ public class GameScene extends PixelScene {
 						//TODO can probably migrate this to Charsprite.visibleOutOfFFOV
 						mob.sprite.visible = true;
 					} else {
-						mob.sprite.visible = mob.sprite.visibleOutOfFFOV || Dungeon.level.heroFOV[mob.pos];
+						mob.sprite.visible = mob.sprite.visibleOutOfFFOV || Dungeon.level.heroFOV[mob.pos] || com.shatteredpixel.shatteredpixeldungeon.hacks.MultiCellBody.visible(mob, Dungeon.level, Dungeon.level.heroFOV); //SHD
 					}
 				}
 				if (mob instanceof Ghoul){
@@ -1702,6 +1710,7 @@ public class GameScene extends PixelScene {
 	
 	public static void bossSlain() {
 		if (Dungeon.hero.isAlive()) {
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.bossSlain(); //SHD
 			Banner bossSlain = new Banner( BannerSprites.get( BannerSprites.Type.BOSS_SLAIN ) );
 			bossSlain.show( 0xFFFFFF, 0.3f, 5f );
 			scene.showBanner( bossSlain );

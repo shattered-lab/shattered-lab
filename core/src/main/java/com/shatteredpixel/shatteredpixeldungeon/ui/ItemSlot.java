@@ -161,6 +161,7 @@ public class ItemSlot extends Button {
 				itemIcon.x = x + width - itemIcon.width() - margin.right;
 				itemIcon.y = y + margin.top;
 			}
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.OmniAbility.layoutSlotIcon(item, itemIcon, x, y, height); //SHD: OmniAbility held icon
 			PixelScene.align(itemIcon);
 		}
 		
@@ -301,6 +302,7 @@ public class ItemSlot extends Button {
 			level.text( null );
 		}
 
+		if (itemIcon == null) itemIcon = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.OmniAbility.slotIcon(this, item, level); //SHD: OmniAbility held icon
 		layout();
 	}
 	

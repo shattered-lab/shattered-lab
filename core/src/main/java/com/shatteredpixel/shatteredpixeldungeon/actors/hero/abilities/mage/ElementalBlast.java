@@ -158,6 +158,12 @@ public class ElementalBlast extends ArmorAbility {
 			GLog.w(Messages.get(this, "no_staff"));
 			return;
 		}
+		//SHD: a content pack wand blasts like the vanilla wand it extends, else like magic missile
+		while (!effectTypes.containsKey(wandCls) && Wand.class.isAssignableFrom(wandCls.getSuperclass())
+				&& wandCls.getSuperclass() != Wand.class){
+			wandCls = (Class<? extends Wand>) wandCls.getSuperclass();
+		}
+		if (!effectTypes.containsKey(wandCls)) wandCls = WandOfMagicMissile.class;
 
 		int aoeSize = 4 + hero.pointsInTalent(Talent.BLAST_RADIUS);
 

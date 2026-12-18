@@ -54,6 +54,8 @@ public class Amulet extends Item {
 			actions.clear();
 		} else {
 			actions.add(AC_END);
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.EndlessCycles.addAction(hero, actions); //SHD
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.abyss.AbyssBranch.addAction(hero, actions); //SHD
 		}
 		return actions;
 	}
@@ -62,6 +64,8 @@ public class Amulet extends Item {
 	public void execute( Hero hero, String action ) {
 
 		super.execute( hero, action );
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.EndlessCycles.execute(hero, action)) return; //SHD
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.abyss.AbyssBranch.execute(hero, action)) return; //SHD
 
 		if (action.equals(AC_END)) {
 			showAmuletScene( false );

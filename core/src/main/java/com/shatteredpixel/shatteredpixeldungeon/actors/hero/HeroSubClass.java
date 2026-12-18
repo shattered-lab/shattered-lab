@@ -48,7 +48,29 @@ public enum HeroSubClass {
 	MONK(HeroIcon.MONK),
 
 	PRIEST(HeroIcon.PRIEST),
-	PALADIN(HeroIcon.PALADIN);
+	PALADIN(HeroIcon.PALADIN),
+
+	//SHD: subclasses of pack classes (hacks/packs/classes), appended only; icons from 1000 are on the class's own sheet
+	SLASHER(1000), MASTER(1001), SLAYER(1002),
+	KING(2000),
+	//Archer (pack rearranged_archer), icons from 5000
+	BOWMASTER(5000), JUGGLER(5001), SHARPSHOOTER(5002),
+	//Re-ARranged Knight (pack rearranged_knight)
+	DEATHKNIGHT(3000), HORSEMAN(3001), CRUSADER(3002),
+	//Gunner (pack rearranged_gunner)
+	OUTLAW(4000), GUNSLINGER(4001), SPECIALIST(4002),
+	//pack rearranged_medic
+	SAVIOR(7000), THERAPIST(7001), MEDICALOFFICER(7002),
+	//SHD: Adventurer (pack rearranged_adventurer)
+	ENGINEER(6000), EXPLORER(6001), RESEARCHER(6002),
+	//SHD: Tainted Warrior (pack antiworld_tainted_warrior)
+	WEIGHTLIFTER(8000), SUMO(8001),
+	//SHD: Heretic (pack antiworld_heretic): the game's priest and paladin icons, as in the fork
+	BEGGAR(HeroIcon.PRIEST), DOOMED(HeroIcon.PALADIN), //SHD
+	BLOODIED(10000), POSSIBLE(10001), //SHD
+	MYCELIUM_MOTHER(HeroIcon.WARDEN), BLIGHTED_QUEEN(HeroIcon.SNIPER), //SHD
+	JEWELER(9000), ALCHEMIST(9001), //SHD
+	TANK(HeroIcon.CHAMPION), VIAL_MASTER(HeroIcon.MONK); //SHD: Mechanical Hunter
 
 	int icon;
 

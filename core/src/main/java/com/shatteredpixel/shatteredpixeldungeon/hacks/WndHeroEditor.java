@@ -101,10 +101,11 @@ public class WndHeroEditor extends Window {
 	}
 
 	private static void pickClass(){
-		final HeroClass[] classes = HeroClass.values();
+		//the game's classes and the classes of packs that are on
+		final HeroClass[] classes = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.availableClasses();
 		ArrayList<WndPick.Entry> entries = new ArrayList<>();
 		for (HeroClass c : classes){
-			entries.add(new WndPick.Entry(HeroSprite.avatar(c, 1), Messages.titleCase(c.title())));
+			entries.add(new WndPick.Entry(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.selectIcon(c), Messages.titleCase(c.title()))); //in class armor, as on the hero select screen
 		}
 		GameScene.show(new WndPick(Messages.get(WndHeroEditor.class, "class"), entries){
 			@Override
@@ -119,6 +120,7 @@ public class WndHeroEditor extends Window {
 		Hero h = Dungeon.hero;
 		if (h.heroClass == c) return;
 		HackCheats.markUsed();
+		HeroClass was = h.heroClass;
 		h.heroClass = c;
 		h.subClass = HeroSubClass.NONE;
 		h.armorAbility = null;
@@ -130,6 +132,8 @@ public class WndHeroEditor extends Window {
 			MeleeWeapon.Charger ch = h.buff(MeleeWeapon.Charger.class);
 			if (ch != null) ch.detach();
 		}
+		//buffs and action buttons of pack classes (the samurai's sheathing and so on)
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.onClassSet(h, was, c);
 		if (h.sprite instanceof HeroSprite) ((HeroSprite) h.sprite).updateArmor();
 		GameScene.updateAvatar();
 		GLog.p(Messages.get(WndHeroEditor.class, "class_now", Messages.titleCase(c.title())));

@@ -58,7 +58,7 @@ public class RingOfFuror extends Ring {
 	}
 	
 	public static float attackSpeedMultiplier(Char target ){
-		return (float)Math.pow(1.09051, getBuffedBonus(target, Furor.class));
+		return (float)Math.pow(1.09051, getBuffedBonus(target, Furor.class)) * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sandbox.items.RingOfTime.attackSpeedMultiplier(target); //SHD: ring of time (Sandbox), 1 without it
 	}
 
 	public class Furor extends RingBuff {

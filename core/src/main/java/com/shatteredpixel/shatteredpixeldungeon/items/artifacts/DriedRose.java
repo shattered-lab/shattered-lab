@@ -233,7 +233,7 @@ public class DriedRose extends Artifact {
 	}
 	
 	public int ghostStrength(){
-		return 13 + level()/2;
+		return 13 + buffedLvl()/2 + (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.primary(this)?4:0); //SHD
 	}
 
 	@Override

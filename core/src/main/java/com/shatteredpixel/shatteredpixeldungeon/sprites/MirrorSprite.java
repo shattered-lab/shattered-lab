@@ -70,6 +70,8 @@ public class MirrorSprite extends MobSprite {
 		
 		attack = new Animation( 15, false );
 		attack.frames( film, 13, 14, 15, 0 );
+		com.watabou.noosa.MovieClip.Animation[] shd = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.heroAnimations( texture, tier ); //SHD: pack classes with frames of their own
+		if (shd != null){ idle = shd[0]; run = shd[1]; die = shd[2]; attack = shd[3]; } //SHD
 		
 		idle();
 	}

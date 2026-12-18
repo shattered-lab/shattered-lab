@@ -49,8 +49,7 @@ public class ElixirOfMight extends Elixir {
 	public void apply( Hero hero ) {
 		identify();
 		
-		hero.STR++;
-		hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, "1", FloatingText.STRENGTH);
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.strengthPotion(hero)) { hero.STR++; hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, "1", FloatingText.STRENGTH); } //SHD: was hero.STR++; and the status on the next line; the Antiworld tainted warrior gains no strength from it
 		
 		Buff.affect(hero, HTBoost.class).reset();
 		HTBoost boost = Buff.affect(hero, HTBoost.class);

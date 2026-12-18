@@ -44,7 +44,7 @@ public enum Document {
 	PRISON_WARDEN(ItemSpriteSheet.PRISON_PAGE, true),
 	CAVES_EXPLORER(ItemSpriteSheet.CAVES_PAGE, true),
 	CITY_WARLOCK(ItemSpriteSheet.CITY_PAGE, true),
-	HALLS_KING(ItemSpriteSheet.HALLS_PAGE, true);
+	HALLS_KING(ItemSpriteSheet.HALLS_PAGE, true), LABS_MEDIC(480002, true); //SHD
 	
 	Document( int sprite, boolean lore ){
 		pageIcon = null;
@@ -216,7 +216,7 @@ public enum Document {
 
 	private boolean loreDocument;
 	public boolean isLoreDoc(){
-		return loreDocument;
+		return loreDocument && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.labs.LabsStory.hidden(this); //SHD
 	}
 	
 	public String title(){
@@ -328,6 +328,7 @@ public enum Document {
 		HALLS_KING.pagesStates.put("new_king",                  debug ? READ : NOT_FOUND);
 		HALLS_KING.pagesStates.put("thing",                     debug ? READ : NOT_FOUND);
 		HALLS_KING.pagesStates.put(KING_ATTRITION,              debug ? NOT_FOUND : NOT_FOUND);
+		for (String p : new String[]{"suspicious","evidence","rebel","truth","almighty_power","salvation"}) LABS_MEDIC.pagesStates.put(p, debug ? READ : NOT_FOUND); //SHD
 
 	}
 	

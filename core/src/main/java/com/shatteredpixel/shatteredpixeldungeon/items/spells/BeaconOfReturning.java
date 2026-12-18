@@ -215,7 +215,7 @@ public class BeaconOfReturning extends Spell {
 			Notes.remove(Notes.Landmark.BEACON_LOCATION, tracker.returnDepth);
 			if (tracker.target != null) tracker.detach();
 		}
-		detach(hero.belongings.backpack);
+		consumeMageCast(hero); //SHD
 		Catalog.countUse(getClass());
 		if (Random.Float() < talentChance){
 			Talent.onScrollUsed(curUser, curUser.pos, talentFactor, getClass());

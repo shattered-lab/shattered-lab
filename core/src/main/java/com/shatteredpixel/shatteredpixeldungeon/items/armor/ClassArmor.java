@@ -118,9 +118,10 @@ abstract public class ClassArmor extends Armor {
 			case CLERIC:
 				classArmor = new ClericArmor();
 				break;
+			default: classArmor = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.classArmor(owner.heroClass); break; //SHD: pack classes
 		}
 		
-		classArmor.level(armor.trueLevel());
+		classArmor.level(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses.UpgradeLimit.transferredLevel(armor, classArmor, armor.trueLevel())); //SHD
 		classArmor.tier = armor.tier;
 		classArmor.augment = armor.augment;
 		classArmor.inscribe(armor.glyph);
@@ -163,8 +164,9 @@ abstract public class ClassArmor extends Armor {
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
-		if (isEquipped( hero )) {
+		if (isEquipped( hero ) || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.armorUnworn( hero )) { //SHD: the Rat King uses his crown unworn
 			actions.add( AC_ABILITY );
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.OmniAbility.addActions( hero, actions ); //SHD: OmniAbility active abilities
 		}
 		actions.add( AC_TRANSFER );
 		return actions;
@@ -173,9 +175,9 @@ abstract public class ClassArmor extends Armor {
 	@Override
 	public String actionName(String action, Hero hero) {
 		if (hero.armorAbility != null && action.equals(AC_ABILITY)){
-			return Messages.upperCase(hero.armorAbility.name());
+			return hero.armorAbility.actionName(); //SHD: OmniAbility action name
 		} else {
-			return super.actionName(action, hero);
+			return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.OmniAbility.actionLabel(action, hero, super.actionName(action, hero)); //SHD: OmniAbility active actions
 		}
 	}
 
@@ -184,8 +186,11 @@ abstract public class ClassArmor extends Armor {
 		return Messages.format( "%.0f%%", Math.floor(charge) );
 	}
 
+	@Override public void execute( Hero hero ) { if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.OmniAbility.executeDefault(this, hero)) super.execute(hero); } //SHD: OmniAbility quickslot menu
+
 	@Override
 	public void execute( Hero hero, String action ) {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.ghost(hero) && (!AC_ABILITY.equals(action) || !(hero.armorAbility instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueCrown))) return; //SHD: Antiworld tainted rogue
 
 		super.execute( hero, action );
 
@@ -193,10 +198,10 @@ abstract public class ClassArmor extends Armor {
 
 			if (hero.armorAbility == null){
 				GameScene.show(new WndChooseAbility(null, this, hero));
-			} else if (!isEquipped( hero )) {
+			} else if (!isEquipped( hero ) && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.armorUnworn( hero )) { //SHD
 				usesTargeting = false;
 				GLog.w( Messages.get(this, "not_equipped") );
-			} else if (charge < hero.armorAbility.chargeUse(hero)) {
+			} else if (charge < hero.armorAbility.chargeUse(hero) && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.supercharge( hero, this )) { //SHD: the Rat King supercharges instead
 				usesTargeting = false;
 				GLog.w( Messages.get(this, "low_charge") );
 			} else  {
@@ -204,6 +209,7 @@ abstract public class ClassArmor extends Armor {
 				hero.armorAbility.use(this, hero);
 			}
 			
+		} else if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.OmniAbility.executeAdditional(this, hero, action)) { //SHD: OmniAbility active actions
 		} else if (action.equals(AC_TRANSFER)){
 
 			GameScene.show(new WndOptions(new ItemSprite(ItemSpriteSheet.CROWN),
@@ -230,6 +236,7 @@ abstract public class ClassArmor extends Armor {
 								if (item == null || item == ClassArmor.this) return;
 
 								Armor armor = (Armor)item;
+								if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses.UpgradeLimit.allowsArmorTransfer(armor, ClassArmor.this, armor.checkSeal() == null && checkSeal() != null && checkSeal().level() > 0)) return; //SHD
 								armor.detach(hero.belongings.backpack);
 								if (hero.belongings.armor == armor){
 									hero.belongings.armor = null;
@@ -237,7 +244,7 @@ abstract public class ClassArmor extends Armor {
 										((HeroSprite) hero.sprite).updateArmor();
 									}
 								}
-								level(armor.trueLevel());
+								level(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses.UpgradeLimit.transferredLevel(armor, ClassArmor.this, armor.trueLevel())); //SHD
 								tier = armor.tier;
 								augment = armor.augment;
 								cursed = armor.cursed;

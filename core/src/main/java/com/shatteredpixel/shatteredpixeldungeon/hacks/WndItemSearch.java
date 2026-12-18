@@ -46,7 +46,9 @@ public class WndItemSearch {
 		final ArrayList<LibraryCatalog.Maker> makers = new ArrayList<>();
 		HashSet<String> seen = new HashSet<>();
 
-		for (LibraryCatalog.Section s : LibraryCatalog.allSections()){
+		ArrayList<LibraryCatalog.Section> sections = LibraryCatalog.allSections();
+		sections.addAll(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.Packs.activeSections()); //content packs
+		for (LibraryCatalog.Section s : sections){
 			for (ArrayList<LibraryCatalog.Maker> row : s.rows){
 				for (LibraryCatalog.Maker m : row){
 					Item sample = m.make();

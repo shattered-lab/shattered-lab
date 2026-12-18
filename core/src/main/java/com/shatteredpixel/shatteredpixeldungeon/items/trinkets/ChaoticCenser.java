@@ -94,6 +94,7 @@ public class ChaoticCenser extends Trinket {
 		@Override
 		public boolean act() {
 
+			if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.AlchemistGunAPI.alchemist(Dungeon.hero) && Dungeon.hero.pointsInTalent(com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent.GAS_WORKER)>=3) { spend(TICK); return true; } //SHD
 			int avgTurns = averageTurnsUntilGas();
 
 			if (avgTurns == -1){
@@ -148,6 +149,7 @@ public class ChaoticCenser extends Trinket {
 		}
 	}
 
+    public static void mageGunProc(Char target) { if (trinketLevel(ChaoticCenser.class) >= 0) { final int level=trinketLevel(ChaoticCenser.class); int kind=Random.chances(GAS_CAT_CHANCES[Math.min(level,GAS_CAT_CHANCES.length-1)]); HashMap<Class<? extends Blob>,Float> types=kind==1?UNCOMMON_GASSES:kind==2?RARE_GASSES:COMMON_GASSES; Class<? extends Blob> type=Random.element(types.keySet()); if(type==Regrowth.class&&!Regeneration.regenOn())type=SmokeScreen.class; GameScene.add(Blob.seed(target.pos,types.get(type).intValue(),type)); if(type==CorrosiveGas.class)((CorrosiveGas)Dungeon.level.blobs.get(type)).setStrength(2+Dungeon.scalingDepth()/5,ChaoticCenser.class); Sample.INSTANCE.play(Assets.Sounds.GAS); } } //SHD
 	private static boolean produceGas( Char target ){
 		int level = trinketLevel(ChaoticCenser.class);
 

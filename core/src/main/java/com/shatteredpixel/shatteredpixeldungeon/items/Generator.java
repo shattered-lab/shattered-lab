@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.PackLoot; //SHD
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClericArmor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClothArmor;
@@ -673,6 +674,8 @@ public class Generator {
 	}
 	
 	public static Item random() {
+		Item shdFree = PackLoot.rollFree(); //SHD: pack items that belong to no category
+		if (shdFree != null) return shdFree;
 		Category cat = Random.chances( categoryProbs );
 		if (cat == null){
 			usingFirstDeck = !usingFirstDeck;
@@ -680,6 +683,7 @@ public class Generator {
 			cat = Random.chances( categoryProbs );
 		}
 		categoryProbs.put( cat, categoryProbs.get( cat ) - 1);
+		cat = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.magicCategory(cat, defaultCatProbs); //SHD: Antiworld ring of magic
 
 		if (cat == Category.SEED) {
 			//We specifically use defaults for seeds here because, unlike other item categories
@@ -692,7 +696,7 @@ public class Generator {
 	}
 
 	public static Item randomUsingDefaults(){
-		return randomUsingDefaults(Random.chances( defaultCatProbs ));
+		return randomUsingDefaults(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.magicChances( defaultCatProbs )); //SHD: was Random.chances( defaultCatProbs ); Antiworld ring of magic
 	}
 	
 	public static Item random( Category cat ) {
@@ -704,11 +708,16 @@ public class Generator {
 			case MISSILE:
 				return randomMissile();
 			case ARTIFACT:
+				Item shdPack = PackLoot.roll(cat, 0); //SHD
+				if (shdPack != null) return shdPack;
 				Item item = randomArtifact();
 				//if we're out of artifacts, return a ring instead.
 				//do not use decks for that ring, as the # of artifacts genned can vary by gameplay
 				return item != null ? item : randomUsingDefaults(Category.RING);
 			default:
+				Item shdLoot = PackLoot.roll(cat, 0); //SHD
+				if (shdLoot != null) return shdLoot;
+
 				if (cat.defaultProbs != null && cat.seed != null){
 					Random.pushGenerator(cat.seed);
 					for (int i = 0; i < cat.dropped; i++) Random.Long();
@@ -744,6 +753,12 @@ public class Generator {
 	//overrides any deck systems and always uses default probs
 	// except for artifacts, which must always use a deck
 	public static Item randomUsingDefaults( Category cat ){
+		//SHD: weapons, missiles and armor roll pack loot further down, artifacts in random()
+		if (cat != Category.WEAPON && cat != Category.MISSILE && cat != Category.ARMOR
+				&& cat != Category.ARTIFACT && cat.defaultProbs != null){
+			Item shdLoot = PackLoot.roll(cat, 0);
+			if (shdLoot != null) return shdLoot;
+		}
 		if (cat == Category.WEAPON){
 			return randomWeapon(true);
 		} else if (cat == Category.MISSILE){
@@ -781,7 +796,10 @@ public class Generator {
 
 		floorSet = (int)GameMath.gate(0, floorSet, floorSetTierProbs.length-1);
 		
-		Armor a = (Armor)Reflection.newInstance(Category.ARMOR.classes[Random.chances(floorSetTierProbs[floorSet])]);
+		int shdTier = Random.chances(floorSetTierProbs[floorSet]);
+		Item shdPack = PackLoot.roll(Category.ARMOR, shdTier + 1); //SHD
+		if (shdPack instanceof Armor) return (Armor) shdPack;
+		Armor a = (Armor)Reflection.newInstance(Category.ARMOR.classes[shdTier]);
 		a.random();
 		return a;
 	}

@@ -68,6 +68,8 @@ public abstract class EquipableItem extends Item {
 
 	@Override
 	public void execute( Hero hero, String action ) {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.ghost(hero)) return; //SHD: Antiworld tainted rogue
+		if (AC_EQUIP.equals(action) && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.MechanicalClass.blockUse(hero)) return; //SHD: robot item restrictions
 
 		super.execute( hero, action );
 
@@ -123,7 +125,7 @@ public abstract class EquipableItem extends Item {
 
 	public boolean doUnequip( Hero hero, boolean collect, boolean single ) {
 
-		if (cursed
+		if (cursed && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.cursedGearWorks(hero) //SHD: was if (cursed; the Antiworld heretic takes off cursed gear
 				&& hero.buff(MagicImmune.class) == null
 				&& (!hero.belongings.lostInventory() || keptThroughLostInventory())) {
 			GLog.w(Messages.get(EquipableItem.class, "unequip_cursed"));

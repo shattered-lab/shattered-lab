@@ -99,7 +99,7 @@ public class QuickSlotButton extends Button {
 					Item item = select(slotNum);
 					if (Dungeon.hero.belongings.contains(item) && !GameScene.cancel()) {
 						GameScene.centerNextWndOnInvPane();
-						item.execute(Dungeon.hero);
+						if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.allowed(Dungeon.hero,item)) return; item.execute(Dungeon.hero); //SHD: Antiworld tainted rogue
 						if (item.usesTargeting) {
 							useTargeting();
 						}

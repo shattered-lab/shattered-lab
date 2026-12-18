@@ -48,5 +48,6 @@ public class PotionOfShielding extends ExoticPotion {
 			Buff.affect(hero, Barrier.class).setShield((int) (0.6f * hero.HT + 10));
 			hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString((int) (0.6f * hero.HT + 10)), FloatingText.SHIELDING );
 		}
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.shieldPotion(hero); //SHD
 	}
 }

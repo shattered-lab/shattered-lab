@@ -59,7 +59,7 @@ public class ScrollOfRetribution extends Scroll {
 		//calculate targets first, in case damaging/blinding a target affects hero vision
 		for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
 			if (Dungeon.level.heroFOV[mob.pos]) {
-				targets.add(mob);
+				if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.labs.Rebel.rejectsScroll(mob)) targets.add(mob); //SHD
 			}
 		}
 

@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 
 //buff whose only internal logic is to wait and detach after a time.
 public class FlavourBuff extends Buff {
+    public final void mageShorten(float time) { spend(-Math.min(time,Math.max(0,cooldown()))); } //SHD
 	
 	@Override
 	public boolean act() {

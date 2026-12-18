@@ -232,6 +232,7 @@ public class Armor extends EquipableItem {
 
 	@Override
 	public boolean doEquip( Hero hero ) {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.refuseEquip(hero,this)) return false; //SHD
 
 		// 15/25% chance
 		if (hero.heroClass != HeroClass.CLERIC && hero.hasTalent(Talent.HOLY_INTUITION)
@@ -260,7 +261,7 @@ public class Armor extends EquipableItem {
 			Talent.onItemEquipped(hero, this);
 			hero.spend( timeToEquip( hero ) );
 
-			if (Dungeon.hero.heroClass == HeroClass.WARRIOR && checkSeal() == null){
+			if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isClass(Dungeon.hero.heroClass, HeroClass.WARRIOR) && checkSeal() == null){ //SHD: the Rat King counts as all four first classes
 				BrokenSeal seal = oldArmor != null ? oldArmor.checkSeal() : null;
 				if (seal != null && (!cursed || (seal.getGlyph() != null && seal.getGlyph().curse()))){
 
@@ -383,7 +384,8 @@ public class Armor extends EquipableItem {
 			return 1 + tier + lvl + augment.defenseFactor(lvl);
 		}
 
-		int max = tier * (2 + lvl) + augment.defenseFactor(lvl);
+		int max = (tier - com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.extras.magic.Afterimage.tierPenalty(this)) * (2 + lvl) + augment.defenseFactor(lvl); //SHD: afterimage glyph
+		max = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.armorMax(this, lvl, max); //SHD: pack class talents and items
 		if (lvl > max){
 			return ((lvl - max)+1)/2;
 		} else {
@@ -427,6 +429,9 @@ public class Armor extends EquipableItem {
 			if (momentum != null){
 				evasion += momentum.evasionBonus(((Hero) owner).lvl, Math.max(0, -aEnc));
 			}
+
+			evasion = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.extras.magic.Afterimage.evasion(this, owner, evasion); //SHD: afterimage glyph
+			evasion = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.evasion(owner, this, evasion, Math.max(0, -aEnc)); //SHD: pack class buffs
 		}
 		
 		return evasion + augment.evasionFactor(buffedLvl());
@@ -479,7 +484,7 @@ public class Armor extends EquipableItem {
 
 				//the chance from +4/5, and then +6 can be set to 0% with metamorphed runic transference
 				int lossChanceStart = 4;
-				if (Dungeon.hero != null && Dungeon.hero.heroClass != HeroClass.WARRIOR && Dungeon.hero.hasTalent(Talent.RUNIC_TRANSFERENCE)){
+				if (Dungeon.hero != null && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isClass(Dungeon.hero.heroClass, HeroClass.WARRIOR) && Dungeon.hero.hasTalent(Talent.RUNIC_TRANSFERENCE)){ //SHD: the Rat King counts as all four first classes
 					lossChanceStart += 1+Dungeon.hero.pointsInTalent(Talent.RUNIC_TRANSFERENCE);
 				}
 
@@ -664,7 +669,7 @@ public class Armor extends EquipableItem {
 				n++;
 			}
 		}
-		level(n);
+		level(n + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.EndlessCycles.itemLevels()); //SHD
 
 		//we use a separate RNG here so that variance due to things like parchment scrap
 		//does not affect levelgen
@@ -880,6 +885,7 @@ public class Armor extends EquipableItem {
 		@SuppressWarnings("unchecked")
 		public static Glyph randomCommon( Class<? extends Glyph> ... toIgnore ){
 			ArrayList<Class<?>> glyphs = new ArrayList<>(Arrays.asList(common));
+			glyphs.addAll(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.PackLoot.magic(Armor.Glyph.class, com.shatteredpixel.shatteredpixeldungeon.hacks.packs.ContentPack.Magic.COMMON)); //SHD
 			glyphs.removeAll(Arrays.asList(toIgnore));
 			if (glyphs.isEmpty()) {
 				return random();
@@ -891,6 +897,7 @@ public class Armor extends EquipableItem {
 		@SuppressWarnings("unchecked")
 		public static Glyph randomUncommon( Class<? extends Glyph> ... toIgnore ){
 			ArrayList<Class<?>> glyphs = new ArrayList<>(Arrays.asList(uncommon));
+			glyphs.addAll(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.PackLoot.magic(Armor.Glyph.class, com.shatteredpixel.shatteredpixeldungeon.hacks.packs.ContentPack.Magic.UNCOMMON)); //SHD
 			glyphs.removeAll(Arrays.asList(toIgnore));
 			if (glyphs.isEmpty()) {
 				return random();
@@ -902,6 +909,7 @@ public class Armor extends EquipableItem {
 		@SuppressWarnings("unchecked")
 		public static Glyph randomRare( Class<? extends Glyph> ... toIgnore ){
 			ArrayList<Class<?>> glyphs = new ArrayList<>(Arrays.asList(rare));
+			glyphs.addAll(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.PackLoot.magic(Armor.Glyph.class, com.shatteredpixel.shatteredpixeldungeon.hacks.packs.ContentPack.Magic.RARE)); //SHD
 			glyphs.removeAll(Arrays.asList(toIgnore));
 			if (glyphs.isEmpty()) {
 				return random();
@@ -913,6 +921,7 @@ public class Armor extends EquipableItem {
 		@SuppressWarnings("unchecked")
 		public static Glyph randomCurse( Class<? extends Glyph> ... toIgnore ){
 			ArrayList<Class<?>> glyphs = new ArrayList<>(Arrays.asList(curses));
+			glyphs.addAll(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.PackLoot.magic(Armor.Glyph.class, com.shatteredpixel.shatteredpixeldungeon.hacks.packs.ContentPack.Magic.CURSE)); //SHD
 			glyphs.removeAll(Arrays.asList(toIgnore));
 			if (glyphs.isEmpty()) {
 				return random();

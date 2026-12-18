@@ -126,6 +126,7 @@ public class SandalsOfNature extends Artifact {
 		}
 		if (isEquipped( hero ) && !cursed) {
 			actions.add(AC_FEED);
+			if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.enhanced(this)) actions.add("SWITCH_MODE"); //SHD
 		}
 		if (isEquipped( hero )
 				&& !cursed
@@ -142,6 +143,7 @@ public class SandalsOfNature extends Artifact {
 
 		if (hero.buff(MagicImmune.class) != null) return;
 
+		if (action.equals("SWITCH_MODE") && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.enhanced(this) && !cursed) { com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.sandals(this,seedChargeReqs.keySet(),s->curSeedEffect=s); return; } //SHD
 		if (action.equals(AC_FEED)){
 
 			GameScene.selectItem(itemSelector);
@@ -351,7 +353,7 @@ public class SandalsOfNature extends Artifact {
 					Invisibility.dispel(curUser);
 
 					Plant plant = ((Plant.Seed) Reflection.newInstance(curSeedEffect)).couch(cell, null);
-					plant.activate(Actor.findChar(cell));
+					if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.primary(SandalsOfNature.this) && Actor.findChar(cell)==null) Dungeon.level.plant((Plant.Seed)Reflection.newInstance(curSeedEffect),cell); else plant.activate(Actor.findChar(cell)); //SHD
 					Sample.INSTANCE.play(Assets.Sounds.PLANT);
 					Sample.INSTANCE.playDelayed(Assets.Sounds.TRAMPLE, 0.25f, 1, Random.Float( 0.96f, 1.05f ) );
 

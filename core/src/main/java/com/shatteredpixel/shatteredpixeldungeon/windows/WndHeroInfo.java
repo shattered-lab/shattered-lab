@@ -77,6 +77,7 @@ public class WndHeroInfo extends WndTabbed {
 				tabIcon = new ItemSprite(ItemSpriteSheet.ARTIFACT_TOME, null);
 				break;
 		}
+		tabIcon = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.tabIcon(cl, tabIcon); //SHD: pack classes
 
 		int finalHeight = MIN_HEIGHT;
 
@@ -208,6 +209,7 @@ public class WndHeroInfo extends WndTabbed {
 							new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};
 					break;
 			}
+			icons = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.infoIcons(cls, icons); //SHD: pack classes
 			for (Image im : icons) {
 				add(im);
 			}

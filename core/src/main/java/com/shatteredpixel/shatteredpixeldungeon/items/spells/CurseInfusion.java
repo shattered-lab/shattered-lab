@@ -51,7 +51,7 @@ public class CurseInfusion extends InventorySpell {
 
 	@Override
 	protected boolean usableOnItem(Item item) {
-		return ((item instanceof EquipableItem && item.isUpgradable()) || item instanceof Wand || item instanceof SpiritBow);
+		return ((item instanceof EquipableItem && item.isUpgradable()) || item instanceof Wand || item instanceof SpiritBow || item instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.knight.KnightsShield); //SHD: the knight's shield
 	}
 
 	@Override
@@ -61,6 +61,7 @@ public class CurseInfusion extends InventorySpell {
 		Sample.INSTANCE.play(Assets.Sounds.CURSED);
 		
 		item.cursed = true;
+		if (item instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.knight.KnightsShield) ((com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.knight.KnightsShield)item).inscribe(true); //SHD: the knight's shield
 		if (item instanceof Weapon) {
 			Weapon w = (Weapon) item;
 			if (w.enchantment != null) {

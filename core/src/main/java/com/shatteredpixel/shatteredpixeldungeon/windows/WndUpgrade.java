@@ -373,7 +373,7 @@ public class WndUpgrade extends Window {
 					lossChance = Math.min(100, 10 * (int) Math.pow(2, levelFrom - 6));
 				} else {
 					lossChance = Math.min(100, 10 * (int) Math.pow(2, levelFrom - 4));
-					if (Dungeon.hero != null && Dungeon.hero.heroClass != HeroClass.WARRIOR && Dungeon.hero.hasTalent(Talent.RUNIC_TRANSFERENCE)){
+					if (Dungeon.hero != null && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isClass(Dungeon.hero.heroClass, HeroClass.WARRIOR) && Dungeon.hero.hasTalent(Talent.RUNIC_TRANSFERENCE)){ //SHD: the Rat King counts as all four first classes
 						if (levelFrom < 5+Dungeon.hero.pointsInTalent(Talent.RUNIC_TRANSFERENCE)){
 							lossChance = 0;
 						}
@@ -433,6 +433,7 @@ public class WndUpgrade extends Window {
 			protected void onClick() {
 				super.onClick();
 
+				if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses.UpgradeLimit.allows(toUpgrade)) { hide(); return; } //SHD
 				ScrollOfUpgrade.upgrade(Dungeon.hero);
 
 				Item upgraded = toUpgrade;
@@ -450,7 +451,7 @@ public class WndUpgrade extends Window {
 
 				hide();
 
-				if (moreUpgradeItem != null && toUpgrade.isUpgradable()){
+				if (moreUpgradeItem != null && toUpgrade.isUpgradable() && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.canUpgrade(toUpgrade) && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses.UpgradeLimit.allows(upgraded)){ //SHD
 					GameScene.show(new WndUpgrade(moreUpgradeItem, upgraded, false));
 				}
 			}

@@ -48,6 +48,8 @@ public class ShatteredPixelDungeon extends Game {
 	public ShatteredPixelDungeon( PlatformSupport platform ) {
 		super( sceneClass == null ? WelcomeScene.class : sceneClass, platform );
 
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.MagicLingBosses.restoreAliases(); //SHD
+
 		//pre-v3.3.0
 		com.watabou.utils.Bundle.addAlias(
 				com.shatteredpixel.shatteredpixeldungeon.items.keys.WornKey.class,

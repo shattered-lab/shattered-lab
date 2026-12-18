@@ -32,6 +32,8 @@ import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Journal;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ActionIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.CheckBox;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ExitButton;
@@ -89,10 +91,12 @@ public class HeroSelectScene extends PixelScene {
 	private StyledButton startBtn;
 	private IconButton infoButton;
 	private IconButton btnOptions;
+	private com.shatteredpixel.shatteredpixeldungeon.hacks.packs.PacksButton btnPacks; //SHD: the glowing content packs chest
 	private GameOptions optionsPane;
 	private IconButton btnExit;
 
 	private RectF insets;
+	private float packRow; //SHD: height of the pack class row in portrait (HeroSelectRows)
 
 	private static boolean heroWasRandomized = true;
 	private static boolean chalWasRandomized = false;
@@ -193,6 +197,7 @@ public class HeroSelectScene extends PixelScene {
 		add(infoButton);
 
 		for (HeroClass cl : HeroClass.values()){
+			if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.available(cl)) continue; //SHD: classes of packs that are off
 			HeroBtn button = new HeroBtn(cl);
 			add(button);
 			heroBtns.add(button);
@@ -232,6 +237,7 @@ public class HeroSelectScene extends PixelScene {
 		if(!SPDSettings.intro()){
 			add(btnOptions);
 		}
+		btnPacks = new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.PacksButton(startBtn, title, optionsPane); add(btnPacks); //SHD
 
 		if (false /*SHD*/){
 			Dungeon.challenges = 0;
@@ -281,6 +287,7 @@ public class HeroSelectScene extends PixelScene {
 				}
 			}
 
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.HeroSelectRows.landscape(heroBtns, insets.left, leftArea, title.bottom() + uiSpacing, btnHeight, HeroBtn.MIN_WIDTH + 15); //SHD: pack classes in a second row
 			heroName = renderTextBlock(9);
 			heroName.setPos(insets.left, heroBtns.get(heroBtns.size()-1).bottom()+5);
 			add(heroName);
@@ -338,6 +345,7 @@ public class HeroSelectScene extends PixelScene {
 				button.setRect(curX, curY, btnWidth, HeroBtn.HEIGHT + insets.bottom);
 				curX += btnWidth;
 			}
+			packRow = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.HeroSelectRows.portrait(heroBtns, insets.left, w, curY, HeroBtn.HEIGHT, HeroBtn.HEIGHT + insets.bottom, HeroBtn.MIN_WIDTH); //SHD: pack classes in a second row
 
 			//add a darkening bar along bottom
 			if (insets.bottom > 0){
@@ -349,9 +357,9 @@ public class HeroSelectScene extends PixelScene {
 				add(blocker);
 			}
 
-			title.setPos(insets.left + (w - title.width()) / 2f, insets.top + (h - HeroBtn.HEIGHT - title.height() - 4));
+			title.setPos(insets.left + (w - title.width()) / 2f, insets.top + (h - HeroBtn.HEIGHT - title.height() - 4) - packRow); //SHD: - packRow
 
-			btnOptions.setRect(heroBtns.get(0).left() + 16, Camera.main.height-HeroBtn.HEIGHT-16, 20, 21);
+			btnOptions.setRect(heroBtns.get(0).left() + 16, Camera.main.height-HeroBtn.HEIGHT-16 - packRow, 20, 21); //SHD: - packRow
 			optionsPane.setPos(heroBtns.get(0).left(), 0);
 		}
 
@@ -388,6 +396,7 @@ public class HeroSelectScene extends PixelScene {
 		add(fadeResetter);
 		resetFade();
 
+		if (GamesInProgress.selectedClass != null && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.available(GamesInProgress.selectedClass)) GamesInProgress.selectedClass = null; //SHD: its pack was switched off
 		if (GamesInProgress.selectedClass != null){
 			setSelectedHero(GamesInProgress.selectedClass);
 		}
@@ -396,6 +405,7 @@ public class HeroSelectScene extends PixelScene {
 			SPDSettings.victoryNagged(true);
 			add(new WndVictoryCongrats());
 		}
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.WndPacksIntro.showOnce(this); //SHD: once, the content packs introduction
 
 		fadeIn();
 
@@ -404,7 +414,8 @@ public class HeroSelectScene extends PixelScene {
 	private void updateOptionsColor(){
 		if (!SPDSettings.customSeed().isEmpty()){
 			btnOptions.icon().hardlight(1f, 1.5f, 0.67f);
-		} else if (SPDSettings.challenges() != 0){
+		} else if (SPDSettings.challenges() != 0
+				|| com.shatteredpixel.shatteredpixeldungeon.hacks.packs.ModRules.chosenCount() > 0){ //SHD
 			btnOptions.icon().hardlight(2f, 1.33f, 0.5f);
 		} else {
 			btnOptions.icon().resetColor();
@@ -463,7 +474,7 @@ public class HeroSelectScene extends PixelScene {
 			startBtn.text(Messages.titleCase(cl.title()));
 			startBtn.setSize(startBtn.reqWidth() + 8, 21);
 
-			startBtn.setPos((Camera.main.width - startBtn.width())/2f, (Camera.main.height - insets.bottom - HeroBtn.HEIGHT + 2 - startBtn.height()));
+			startBtn.setPos((Camera.main.width - startBtn.width())/2f, (Camera.main.height - insets.bottom - HeroBtn.HEIGHT + 2 - startBtn.height()) - packRow); //SHD: - packRow
 			PixelScene.align(startBtn);
 
 			infoButton.visible = infoButton.active = true;
@@ -521,6 +532,7 @@ public class HeroSelectScene extends PixelScene {
 		optionsPane.alpha(alpha);
 		btnOptions.enable(alpha != 0);
 		btnOptions.icon().alpha(alpha);
+		if (btnPacks != null) btnPacks.fade(alpha); //SHD
 		infoButton.enable(alpha != 0);
 		infoButton.icon().alpha(alpha);
 
@@ -574,7 +586,7 @@ public class HeroSelectScene extends PixelScene {
 
 			this.cl = cl;
 
-			icon(new Image(cl.spritesheet(), 0, 90, 12, 15));
+			icon(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.selectIcon(cl)); //SHD: pack classes with frames of their own
 
 		}
 
@@ -627,6 +639,7 @@ public class HeroSelectScene extends PixelScene {
 		private ArrayList<ColorBlock> spacers;
 
 		protected StyledButton challengeButton;
+		protected StyledButton rulesButton; //SHD
 
 		@Override
 		protected void createChildren() {
@@ -636,6 +649,9 @@ public class HeroSelectScene extends PixelScene {
 
 			buttons = new ArrayList<>();
 			spacers = new ArrayList<>();
+			{ StyledButton packsButton = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.WndPacksIntro.optionsButton(); add(packsButton); buttons.add(packsButton); } //SHD: content packs, first
+			{ StyledButton normalButton = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.NormalGame.optionsButton(() -> { if (rulesButton != null) rulesButton.text(Messages.get(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.WndModRules.class, "button", com.shatteredpixel.shatteredpixeldungeon.hacks.packs.ModRules.chosenCount())); updateOptionsColor(); GameOptions.this.layout(); }); add(normalButton); buttons.add(normalButton); } //SHD: normal game (no cheats, no library), second
+			{ StyledButton tcButton = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.WndModRules.tooCruelButton(); add(tcButton); buttons.add(tcButton); } //SHD: Too Cruel trials, third
 			StyledButton seedButton = new StyledButton(Chrome.Type.BLANK, Messages.get(HeroSelectScene.class, "custom_seed"), 6){
 				@Override
 				protected void onClick() {
@@ -821,6 +837,29 @@ public class HeroSelectScene extends PixelScene {
 			add(challengeButton);
 			buttons.add(challengeButton);
 
+			//SHD: mod rules (gameplay changes from other mods), chosen like challenges
+			rulesButton = new StyledButton(Chrome.Type.BLANK,
+					Messages.get(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.WndModRules.class, "button",
+							com.shatteredpixel.shatteredpixeldungeon.hacks.packs.ModRules.chosenCount()), 6){
+				@Override
+				protected void onClick() {
+					ShatteredPixelDungeon.scene().addToFront(new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.WndModRules(true){
+						@Override
+						public void onBackPressed() {
+							super.onBackPressed();
+							rulesButton.text(Messages.get(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.WndModRules.class, "button",
+									com.shatteredpixel.shatteredpixeldungeon.hacks.packs.ModRules.chosenCount()));
+							updateOptionsColor();
+							GameOptions.this.layout();
+						}
+					});
+				}
+			};
+			rulesButton.leftJustify = true;
+			rulesButton.icon(new ItemSprite(ItemSpriteSheet.HACK_GRIMOIRE));
+			add(rulesButton);
+			buttons.add(rulesButton);
+
 			int unlockedCount = 0;
 			for (HeroClass cls : HeroClass.values()){
 				if (cls.isUnlocked()) unlockedCount++;
@@ -937,7 +976,7 @@ public class HeroSelectScene extends PixelScene {
 						if (chkHero.checked()){
 							HeroClass randomCls;
 							do {
-								randomCls = Random.oneOf(HeroClass.values());
+								randomCls = Random.oneOf(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.availableClasses()); //SHD: classes of packs that are on
 							} while (!randomCls.isUnlocked());
 							setSelectedHero(randomCls);
 							GamesInProgress.randomizedClass = true;

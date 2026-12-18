@@ -73,6 +73,7 @@ public class Buff extends Actor {
 		this.target = target;
 
 		if (target.add( this )){
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.debuff(target, this); //SHD: Antiworld tainted rogue
 			if (target.sprite != null) fx( true );
 			return true;
 		} else {

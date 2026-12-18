@@ -45,7 +45,7 @@ public class Overgrowth extends Armor.Glyph {
 			Plant p = ((Plant.Seed) Generator.randomUsingDefaults(Generator.Category.SEED)).couch(defender.pos, null);
 			
 			//momentarily revoke warden benefits, otherwise this curse would be incredibly powerful
-			if (defender instanceof Hero && ((Hero) defender).subClass == HeroSubClass.WARDEN){
+			if (defender instanceof Hero && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isSub(((Hero) defender).subClass, HeroSubClass.WARDEN)){ //SHD: the Rat King is all eight first subclasses
 				((Hero) defender).subClass = HeroSubClass.NONE;
 				p.activate( defender );
 				((Hero) defender).subClass = HeroSubClass.WARDEN;

@@ -21,6 +21,9 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.sprites;
 
+import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.PackSheet; //SHD
+import com.watabou.noosa.TextureFilm; //SHD
+
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
@@ -225,6 +228,8 @@ public class ItemSprite extends MovieClip {
 				view( ItemSpriteSheet.CRYSTAL_CHEST, null ); break;
 			case TOMB:
 				view( ItemSpriteSheet.TOMB, null ); break;
+			case IRON_MAIDEN: view(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.gehenna.GehennaItems.maidenImage(), null); break; //SHD
+			case IMPOSSIBLE_CHEST: view(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.gehenna.GehennaItems.impossibleImage(), null); break; //SHD
 			case SKELETON:
 				view( ItemSpriteSheet.BONES, null ); break;
 			case REMAINS:
@@ -247,9 +252,17 @@ public class ItemSprite extends MovieClip {
 	}
 
 	public void frame( int image ){
-		frame( ItemSpriteSheet.film.get( image ));
+		//SHD: items of content packs are on their own sheets
+		PackSheet pack = PackSheet.of( image );
+		TextureFilm film = pack != null ? pack.film() : ItemSpriteSheet.film;
+		if (film.get( image ) == null){
+			pack = null; film = ItemSpriteSheet.film; image = ItemSpriteSheet.SOMETHING;
+		}
+		Object tx = pack != null ? pack.asset : Assets.Sprites.ITEMS;
+		if (texture != TextureCache.get( tx )) texture( tx );
+		frame( film.get( image ));
 
-		float height = ItemSpriteSheet.film.height( image );
+		float height = film.height( image );
 		//adds extra raise to very short items, so they are visible
 		if (height < 8f){
 			perspectiveRaise =  (5 + 8 - height) / 16f;
@@ -385,6 +398,8 @@ public class ItemSprite extends MovieClip {
 	}
 
 	public static int pick( int index, int x, int y ) {
+		PackSheet pack = PackSheet.of( index ); //SHD
+		if (pack != null) return pack.pixel( index, x, y );
 		SmartTexture tx = TextureCache.get( Assets.Sprites.ITEMS );
 		int rows = tx.width / SIZE;
 		int row = index / rows;

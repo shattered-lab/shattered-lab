@@ -221,7 +221,7 @@ public class StartScene extends PixelScene {
 				}
 				
 				if (hero == null){
-					hero = new Image(info.heroClass.spritesheet(), 0, 15*info.armorTier, 12, 15);
+					hero = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.slotImage(info.heroClass, info.armorTier); //SHD: pack classes with frames of their own
 					add(hero);
 					
 					steps = new Image(Icons.get(Icons.STAIRS));
@@ -234,10 +234,11 @@ public class StartScene extends PixelScene {
 					level = new BitmapText(PixelScene.pixelFont);
 					add(level);
 				} else {
-					hero.copy(new Image(info.heroClass.spritesheet(), 0, 15*info.armorTier, 12, 15));
+					hero.copy(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.slotImage(info.heroClass, info.armorTier)); //SHD
 					
 					classIcon.copy(Icons.get(info.heroClass));
 				}
+				com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.fitSlotName(info.heroClass, name, SLOT_WIDTH, hero, steps); //SHD: a long pack class name stops before the depth icon
 
 				long diff = Game.realTime - info.lastPlayed;
 				if (diff > 99L * 30 * 24 * 60 * 60_000){

@@ -152,7 +152,7 @@ public class Bleeding extends Buff implements Buff.DOTbuff {
 
 	@Override
 	public String desc() {
-		return Messages.get(this, "desc", Math.round(level));
+		return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.bleedingDesc(Messages.get(this, "desc", Math.round(level))); //SHD
 	}
 
 	@Override

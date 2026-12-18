@@ -50,7 +50,8 @@ public class GrimoireTag extends Tag {
 	@Override
 	protected void onClick() {
 		super.onClick();
-		if (Dungeon.hero != null && Dungeon.hero.ready && Dungeon.hero.isAlive()) {
+		if (Dungeon.hero != null && Dungeon.hero.ready && Dungeon.hero.isAlive()
+				&& !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.NormalGame.on()) {
 			GameScene.show(new WndHackMenu());
 		}
 	}
@@ -62,7 +63,9 @@ public class GrimoireTag extends Tag {
 
 	@Override
 	public void update() {
-		visible = Dungeon.hero != null && Dungeon.hero.isAlive();
+		//a normal game has no grimoire
+		visible = active = Dungeon.hero != null && Dungeon.hero.isAlive()
+				&& !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.NormalGame.on();
 		HackSelfTest.maybeRun();
 		super.update();
 	}

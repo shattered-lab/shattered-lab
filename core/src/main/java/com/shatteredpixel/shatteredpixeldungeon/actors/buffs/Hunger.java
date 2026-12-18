@@ -67,6 +67,8 @@ public class Hunger extends Buff implements Hero.Doom {
 				|| target.buff(WellFed.class) != null
 				|| SPDSettings.intro()
 				|| com.shatteredpixel.shatteredpixeldungeon.hacks.HackCheats.noHunger() //SHD
+				|| com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.noHunger(target) //SHD: pack class talents
+				|| com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.noHunger() //SHD
 				|| target.buff(ScrollOfChallenge.ChallengeArena.class) != null){
 			spend(TICK);
 			return true;
@@ -92,6 +94,8 @@ public class Hunger extends Buff implements Hero.Doom {
 				if (target.buff(Shadows.class) != null){
 					hungerDelay *= 1.5f;
 				}
+				hungerDelay *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.medic.MedicHooks.hungerFactor(target); //SHD: medic talent diet
+				hungerDelay *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.hungerDelay(target); //SHD: pack class stomachs (the Antiworld beggar)
 				hungerDelay /= SaltCube.hungerGainMultiplier();
 
 				float newLevel = level + (1f/hungerDelay);
@@ -137,6 +141,8 @@ public class Hunger extends Buff implements Hero.Doom {
 	}
 
 	public void affectHunger(float energy, boolean overrideLimits ) {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.noHunger()) return; //SHD
+		energy = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.hungerEnergy(target, energy); //SHD: pack class stomachs (the Antiworld beggar eats nothing)
 
 		if (energy < 0 && target.buff(WellFed.class) != null){
 			target.buff(WellFed.class).left += energy;

@@ -81,7 +81,7 @@ public class DM300 extends Mob {
 	{
 		spriteClass = DM300Sprite.class;
 
-		HP = HT = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 400 : 300;
+		HP = HT = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.BossRush.rushFloor() ? 850 : Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 400 : 300; //SHD: Boss rush DM-300 (Magic Ling)
 		EXP = 30;
 		defenseSkill = 15;
 
@@ -92,7 +92,7 @@ public class DM300 extends Mob {
 
 	@Override
 	public int damageRoll() {
-		return Random.NormalIntRange( 15, 25 );
+		return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.BossRush.rushFloor() ? Random.NormalIntRange(25, 50) : Random.NormalIntRange( 15, 25 ); //SHD: Boss rush DM-300
 	}
 
 	@Override
@@ -102,7 +102,7 @@ public class DM300 extends Mob {
 
 	@Override
 	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 10);
+		return super.drRoll() + (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.BossRush.rushFloor() ? Random.NormalIntRange(7, 10) : Random.NormalIntRange(0, 10)); //SHD: Boss rush DM-300
 	}
 
 	public int pylonsActivated = 0;
@@ -110,7 +110,7 @@ public class DM300 extends Mob {
 	public boolean chargeAnnounced = false;
 
 	private final int MIN_COOLDOWN = 5;
-	private final int MAX_COOLDOWN = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 7 : 9;
+	private final int MAX_COOLDOWN = (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.BossRush.rushFloor()) ? 7 : 9; //SHD: Boss rush DM-300
 
 	private int turnsSinceLastAbility = -1;
 	private int abilityCooldown = Random.NormalIntRange(MIN_COOLDOWN, MAX_COOLDOWN);
@@ -162,6 +162,7 @@ public class DM300 extends Mob {
 		if (paralysed > 0){
 			return super.act();
 		}
+		if (!supercharged && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.HardBosses.dm(this)) { spend(TICK); return true; } //SHD
 
 		//ability logic only triggers if DM is not supercharged
 		if (!supercharged){
@@ -375,7 +376,7 @@ public class DM300 extends Mob {
 
 		Ballistica trajectory = new Ballistica(pos, target.pos, Ballistica.STOP_TARGET);
 
-		int gasMulti = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 2 : 1;
+		int gasMulti = (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.BossRush.rushFloor()) ? 2 : 1; //SHD: Boss rush DM-300
 
 		//we delay the gas generation to just before the target acts, to prevent cases where partial turns can result in instant gas damage
 		Actor.addDelayed(new Actor() {
@@ -488,13 +489,13 @@ public class DM300 extends Mob {
 		if (dmgTaken > 0) {
 			LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);
 			if (lock != null && !isImmune(src.getClass()) && !isInvulnerable(src.getClass())){
-				if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES))   lock.addTime(dmgTaken/2f);
+				if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.BossRush.rushFloor())   lock.addTime(dmgTaken/2f); //SHD: Boss rush DM-300
 				else                                                    lock.addTime(dmgTaken);
 			}
 		}
 
 		int threshold;
-		if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)){
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.BossRush.rushFloor()) threshold = HT / 5 * (4 - pylonsActivated); else if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)){ //SHD: Boss rush DM-300
 			threshold = HT / 4 * (3 - pylonsActivated);
 		} else {
 			threshold = HT / 3 * (2 - pylonsActivated);
@@ -508,7 +509,7 @@ public class DM300 extends Mob {
 	}
 
 	public int totalPylonsToActivate(){
-		return Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 3 : 2;
+		return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.BossRush.rushFloor() ? 4 : Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 3 : 2; //SHD: Boss rush DM-300
 	}
 
 	@Override
@@ -525,7 +526,7 @@ public class DM300 extends Mob {
 		((CavesBossLevel)Dungeon.level).activatePylon();
 		pylonsActivated++;
 
-		spend(Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 2f : 3f);
+		spend((Dungeon.isChallenged(Challenges.STRONGER_BOSSES) || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.BossRush.rushFloor()) ? 2f : 3f); //SHD: Boss rush DM-300
 		yell(Messages.get(this, "charging"));
 		sprite.showStatus(CharSprite.POSITIVE, Messages.get(this, "invulnerable"));
 		((DM300Sprite)sprite).updateChargeState(true);
@@ -592,6 +593,7 @@ public class DM300 extends Mob {
 			Badges.validateBossChallengeCompleted();
 		}
 		Statistics.bossScores[2] += 3000;
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.BossRush.rushFloor()) Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.items.Generator.randomUsingDefaults(com.shatteredpixel.shatteredpixeldungeon.items.Generator.Category.RING), pos); //SHD: Boss rush DM-300 ring
 
 		LloydsBeacon beacon = Dungeon.hero.belongings.getItem(LloydsBeacon.class);
 		if (beacon != null) {
@@ -640,7 +642,7 @@ public class DM300 extends Mob {
 				}
 				Dungeon.level.cleanWalls();
 				Dungeon.observe();
-				spend(Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 2f : 3f);
+				spend((Dungeon.isChallenged(Challenges.STRONGER_BOSSES) || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.BossRush.rushFloor()) ? 2f : 3f); //SHD: Boss rush DM-300
 
 				bestpos = pos;
 				for (int i : PathFinder.NEIGHBOURS8){

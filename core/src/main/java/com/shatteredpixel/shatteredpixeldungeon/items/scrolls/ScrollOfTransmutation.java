@@ -79,11 +79,15 @@ public class ScrollOfTransmutation extends InventoryScroll {
 
 		//all regular or exotic potions. No brews or elixirs
 		} else if (item instanceof Potion){
-			return !(item instanceof Elixir || item instanceof Brew);
+			return !(item instanceof Elixir || item instanceof Brew)
+					//SHD: content pack potions have no exotic pair to turn into
+					&& (ExoticPotion.regToExo.containsKey(item.getClass()) || ExoticPotion.exoToReg.containsKey(item.getClass()));
 
 		//all regular or exotic scrolls, except itself (unless un-ided, in which case it was already consumed)
 		} else if (item instanceof Scroll) {
-			return item != this || item.quantity() > 1 || identifiedByUse;
+			return (item != this || item.quantity() > 1 || identifiedByUse)
+					//SHD: content pack scrolls have no exotic pair to turn into
+					&& (ExoticScroll.regToExo.containsKey(item.getClass()) || ExoticScroll.exoToReg.containsKey(item.getClass()));
 
 		//all non-unique artifacts (no holy tome or cloak of shadows, basically)
 		} else if (item instanceof Artifact) {
@@ -232,9 +236,9 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		Weapon n;
 		Generator.Category c;
 		if (w instanceof MeleeWeapon) {
-			c = Generator.wepTiers[((MeleeWeapon)w).tier - 1];
+			c = Generator.wepTiers[com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.tierIndex(((MeleeWeapon)w).tier)]; //SHD
 		} else {
-			c = Generator.misTiers[((MissileWeapon)w).tier - 1];
+			c = Generator.misTiers[com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.tierIndex(((MissileWeapon)w).tier)]; //SHD
 		}
 		
 		do {
@@ -243,7 +247,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 
 		n.level(0);
 		n.quantity(w.quantity());
-		int level = w.trueLevel();
+		int level = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses.UpgradeLimit.transferredLevel(w, n, w.trueLevel()); //SHD
 		if (level > 0) {
 			n.upgrade( level );
 		} else if (level < 0) {
@@ -278,7 +282,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		
 		n.level(0);
 		
-		int level = r.level();
+		int level = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses.UpgradeLimit.transferredLevel(r, n, r.level()); //SHD
 		if (level > 0) {
 			n.upgrade( level );
 		} else if (level < 0) {
@@ -340,7 +344,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		} while ( Challenges.isItemBlocked(n) || n.getClass() == w.getClass());
 		
 		n.level( 0 );
-		int level = w.trueLevel();
+		int level = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses.UpgradeLimit.transferredLevel(w, n, w.trueLevel()); //SHD
 		n.upgrade( level );
 
 		n.levelKnown = w.levelKnown;

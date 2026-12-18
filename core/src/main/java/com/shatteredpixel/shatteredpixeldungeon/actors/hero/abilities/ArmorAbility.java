@@ -39,12 +39,12 @@ public abstract class ArmorAbility implements Bundlable {
 
 	public void use( ClassArmor armor, Hero hero ){
 		if (targetingPrompt() == null){
-			activate(armor, hero, hero.pos);
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.OmniAbility.runActivate(this, armor, hero, hero.pos, () -> activate(armor, hero, hero.pos)); //SHD: OmniAbility roll after use
 		} else {
 			GameScene.selectCell(new CellSelector.Listener() {
 				@Override
 				public void onSelect(Integer cell) {
-					activate(armor, hero, cell);
+					com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.OmniAbility.runActivate(ArmorAbility.this, armor, hero, cell, () -> activate(armor, hero, cell)); //SHD: OmniAbility roll after use
 				}
 
 				@Override
@@ -117,4 +117,10 @@ public abstract class ArmorAbility implements Bundlable {
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 	}
+
+	public String actionName() { return Messages.upperCase(name()); } //SHD: OmniAbility
+	public boolean isTracked(Hero hero) { return false; } //SHD: OmniAbility
+	public boolean isActive(Hero hero) { return false; } //SHD: OmniAbility
+	@Override public boolean equals(Object other) { return other != null && getClass().equals(other.getClass()); } //SHD: OmniAbility
+	@Override public int hashCode() { return getClass().hashCode(); } //SHD: OmniAbility
 }

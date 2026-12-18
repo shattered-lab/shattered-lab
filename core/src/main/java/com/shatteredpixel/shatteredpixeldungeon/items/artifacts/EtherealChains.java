@@ -197,6 +197,7 @@ public class EtherealChains extends Artifact {
 
 						charge -= chargeUse;
 						Invisibility.dispel(hero);
+						com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.chains(EtherealChains.this,hero,enemy,chargeUse); //SHD
 						Talent.onArtifactUsed(hero);
 						updateQuickslot();
 

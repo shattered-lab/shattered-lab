@@ -175,6 +175,7 @@ public class Wandmaker extends NPC {
 				case CLERIC:
 					msg1 += Messages.get(this, "intro_cleric");
 					break;
+				default: msg1 += Messages.get(this, "intro_" + Dungeon.hero.heroClass.name().toLowerCase(java.util.Locale.ENGLISH)); break; //SHD: pack classes (key in the pack's texts)
 			}
 
 			msg1 += Messages.get(this, "intro_1");
@@ -335,7 +336,7 @@ public class Wandmaker extends NPC {
 				wand1.cursed = false;
 				wand1.upgrade();
 
-				wand2 = (Wand) Generator.random(Generator.Category.WAND);
+				wand2 = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.questWand(); if (wand2 == null) wand2 = (Wand) Generator.random(Generator.Category.WAND); //SHD: Antiworld nuclear warhead
 				ArrayList<Item> toUndo = new ArrayList<>();
 				while (wand2.getClass() == wand1.getClass()) {
 					toUndo.add(wand2);

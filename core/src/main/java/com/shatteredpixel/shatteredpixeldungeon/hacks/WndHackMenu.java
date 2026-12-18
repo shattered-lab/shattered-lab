@@ -25,6 +25,7 @@ public class WndHackMenu extends Window {
 
 	private static final int BTN_H = 22;
 	private static final int GAP = 2;
+	private static final int PACKS_GAP = 6;
 
 	private static class Entry {
 		final Image icon; final String key; final Runnable action;
@@ -37,12 +38,30 @@ public class WndHackMenu extends Window {
 		boolean wide = PixelScene.landscape();
 		int cols = wide ? 2 : 1;
 		int width = wide ? 250 : 130;
+		//landscape phones are short: lower buttons and a smaller gap keep the menu on the screen
+		int btnH = wide ? 18 : BTN_H;
+		int packsGap = wide ? 4 : PACKS_GAP;
 
 		IconTitle title = new IconTitle(new ItemSprite(ItemSpriteSheet.HACK_GRIMOIRE),
 				Messages.titleCase(new HackerGrimoire().name()));
 		title.setRect(0, 0, width, 0);
 		add(title);
 		float top = title.bottom() + 4;
+
+		//content packs come first, on a full-width row of their own, set apart from the cheats by a gap
+		RedButton packs = new RedButton(Messages.get(this, "packs"), 8){
+			@Override
+			protected void onClick() {
+				hide();
+				GameScene.show(new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.WndPacks());
+			}
+		};
+		packs.icon(new ItemSprite(ItemSpriteSheet.CHEST));
+		packs.leftJustify = true;
+		packs.textColor(TITLE_COLOR);
+		packs.setRect(0, top, width, btnH);
+		add(packs);
+		top = packs.bottom() + packsGap;
 
 		ArrayList<Entry> entries = new ArrayList<>();
 		entries.add(new Entry(Icons.get(Icons.MAGNIFY), "search", new Runnable(){ public void run(){ WndItemSearch.open(); }}));
@@ -70,11 +89,11 @@ public class WndHackMenu extends Window {
 			};
 			b.icon(e.icon);
 			b.leftJustify = true;
-			b.setRect(col * (bw + GAP), top + row * (BTN_H + GAP), bw, BTN_H);
+			b.setRect(col * (bw + GAP), top + row * (btnH + GAP), bw, btnH);
 			add(b);
 		}
 
 		int rows = (entries.size() + cols - 1) / cols;
-		resize(width, (int) (top + rows * (BTN_H + GAP)));
+		resize(width, (int) (top + rows * (btnH + GAP)));
 	}
 }

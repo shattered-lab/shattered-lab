@@ -139,7 +139,7 @@ public class UnstableSpellbook extends Artifact {
 	}
 
 	public void doReadEffect(Hero hero){
-		charge--;
+		if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.preserve(this)) charge--; //SHD
 
 		Scroll scroll;
 		do {

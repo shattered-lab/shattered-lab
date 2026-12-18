@@ -117,7 +117,7 @@ public class ForceCube extends MissileWeapon {
 		}
 
 		//if we're applying sniper's mark, prioritize giving it to the primary target of the attack
-		if (curUser.subClass == HeroSubClass.SNIPER && primaryTarget != null && primaryTarget.isActive()){
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isSub(curUser.subClass, HeroSubClass.SNIPER) && primaryTarget != null && primaryTarget.isActive()){ //SHD: the Rat King is all eight first subclasses
 			Actor.add(new Actor() {
 
 				{

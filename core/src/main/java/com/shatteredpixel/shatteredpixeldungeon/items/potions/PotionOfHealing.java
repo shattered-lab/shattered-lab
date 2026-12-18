@@ -74,6 +74,7 @@ public class PotionOfHealing extends Potion {
 	}
 	
 	public static void cure( Char ch ) {
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.cured(ch); //SHD: Antiworld VLCFA
 		Buff.detach( ch, Poison.class );
 		Buff.detach( ch, Cripple.class );
 		Buff.detach( ch, Weakness.class );

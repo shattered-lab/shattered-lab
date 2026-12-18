@@ -46,7 +46,7 @@ public class RatSkull extends Trinket {
 	}
 
 	public static float exoticChanceMultiplier(){
-		return exoticChanceMultiplier(trinketLevel(RatSkull.class));
+		return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.ratSkull(exoticChanceMultiplier(trinketLevel(RatSkull.class))); //SHD
 	}
 
 	public static float exoticChanceMultiplier( int level ){

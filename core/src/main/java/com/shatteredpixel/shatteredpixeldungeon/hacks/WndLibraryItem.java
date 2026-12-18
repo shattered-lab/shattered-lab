@@ -71,7 +71,12 @@ public class WndLibraryItem extends WndInfoItem {
 		Hero hero = Dungeon.hero;
 		Item item = maker.make();
 		if (item == null) return;
-		//dew does not stack in SPD (Dewdrop.quantity caps it at 1): x10/x100 go straight into the waterskin
+		//dew does not stack in SPD (Dewdrop.quantity caps it at 1): x10/x100 go straight into the Sprouted dew vial
+		//(sprouted_dew) or the waterskin
+		if (item instanceof Dewdrop && n > 1 && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.dew.SproutedDew.takeMany((Dewdrop) item, n)) {
+			HackCheats.markUsed();
+			return;
+		}
 		if (item instanceof Dewdrop && n > 1) {
 			Waterskin flask = hero.belongings.getItem(Waterskin.class);
 			if (flask != null && !flask.isFull()) {

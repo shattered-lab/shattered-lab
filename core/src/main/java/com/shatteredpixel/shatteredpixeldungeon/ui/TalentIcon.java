@@ -40,7 +40,7 @@ public class TalentIcon extends Image {
 
 		if (film == null) film = new TextureFilm(texture, SIZE, SIZE);
 
-		frame(film.get(icon));
+		if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.talentIcon(this, icon)) frame(film.get(icon)); //SHD: pack class icons
 	}
 
 }

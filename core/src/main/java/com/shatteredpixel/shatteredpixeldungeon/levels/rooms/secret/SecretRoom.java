@@ -84,7 +84,7 @@ public abstract class SecretRoom extends SpecialRoom {
 		}
 		
 		regionSecretsThisRun[region] -= (int)secrets;
-		return (int)secrets;
+		return (int)secrets + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.extras.trinkets.SuspiciousKey.additionalSecretRooms(); //SHD: suspicious key trinket
 	}
 	
 	public static SecretRoom createRoom(){

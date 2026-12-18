@@ -144,7 +144,7 @@ public class Artifact extends KindofMisc {
 	@Override
 	public int buffedLvl() {
 		//level isn't affected by buffs/debuffs
-		return level();
+		return level() + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.virtualLevel(this); //SHD
 	}
 
 	//transfers upgrades from another artifact, transfer level will equal the displayed level
@@ -231,7 +231,7 @@ public class Artifact extends KindofMisc {
 		//always +0
 		
 		//30% chance to be cursed
-		if (Random.Float() < 0.3f) {
+		if (Random.Float() < 0.3f * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.curseFactor()) { //SHD: Antiworld ring of epoch
 			cursed = true;
 		}
 		return this;
@@ -258,6 +258,8 @@ public class Artifact extends KindofMisc {
 
 	protected ArtifactBuff activeBuff() {return null; }
 	
+	public static Artifact mageSource() { return curItem instanceof Artifact ? (Artifact)curItem : null; } //SHD
+	public void mageCharge(float amount) { if (cursed || chargeCap<=0 || charge>=chargeCap) return; partialCharge+=amount; while(partialCharge>=1 && charge<chargeCap){charge++;partialCharge--;} Item.updateQuickslot(); } //SHD
 	public void charge(Hero target, float amount){
 		//do nothing by default;
 	}

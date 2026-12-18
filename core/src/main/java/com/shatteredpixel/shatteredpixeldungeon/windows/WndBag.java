@@ -104,7 +104,8 @@ public class WndBag extends WndTabbed {
 		slotHeight = PixelScene.landscape() ? SLOT_HEIGHT_L : SLOT_HEIGHT_P;
 
 		nCols = PixelScene.landscape() ? COLS_L : COLS_P;
-		nRows = (int)Math.ceil(25/(float)nCols); //we expect to lay out 25 slots in all cases
+		int[] shdFit = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.BigBackpack.windowFit(nCols, slotWidth, slotHeight, chrome.marginHor(), chrome.marginTop() + tabHeight()); //SHD: 25 slots, or the big backpack fitted to the screen
+		nCols = shdFit[0]; nRows = shdFit[1]; slotWidth = shdFit[2]; slotHeight = shdFit[3]; //SHD
 
 		int windowWidth = slotWidth * nCols + SLOT_MARGIN * (nCols - 1);
 		int windowHeight = TITLE_HEIGHT + slotHeight * nRows + SLOT_MARGIN * (nRows - 1);
@@ -415,6 +416,8 @@ public class WndBag extends WndTabbed {
 		} else if (bag instanceof PotionBandolier) {
 			return Icons.get( Icons.POTION_BANDOLIER );
 		} else if (bag instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.items.BagOfHolding) { //SHD
+			return new com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite( bag );
+		} else if (bag.image >= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.PackSheet.BASE) { //SHD: bags of content packs
 			return new com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite( bag );
 		} else {
 			return Icons.get( Icons.BACKPACK );

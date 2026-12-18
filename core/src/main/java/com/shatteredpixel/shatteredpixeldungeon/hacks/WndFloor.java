@@ -47,6 +47,7 @@ public class WndFloor extends Window {
 		pos = title.bottom() + 4;
 
 		button(Icons.get(Icons.SKULL), "kill", new Runnable(){ public void run(){ killAll(); }});
+		button(Icons.get(Icons.SKULL), "kill_allies", new Runnable(){ public void run(){ killAll(true); }});
 		button(Icons.get(Icons.MAGNIFY), "secrets", new Runnable(){ public void run(){ revealSecrets(); }});
 		button(new ItemSprite(ItemSpriteSheet.ARTIFACT_TALISMAN), "xray", new Runnable(){ public void run(){ xray(); }});
 		button(new ItemSprite(ItemSpriteSheet.POTION_CRIMSON), "freeze", new Runnable(){ public void run(){ freeze(); }});
@@ -90,22 +91,28 @@ public class WndFloor extends Window {
 		return b;
 	}
 
-	private static boolean isTarget(Mob m){
-		return m.alignment == Char.Alignment.ENEMY
+	//enemies, and with "allies too" also the hero's allies (summons, mirror images, the rose's ghost);
+	//never neutral characters (quest NPCs, shopkeepers), bosses or training dummies
+	private static boolean isTarget(Mob m, boolean allies){
+		return (m.alignment == Char.Alignment.ENEMY || (allies && m.alignment == Char.Alignment.ALLY))
 				&& !(m instanceof TrainingDummy)
 				&& !Char.hasProp(m, Char.Property.BOSS);
 	}
 
 	public static void killAll(){
+		killAll(false);
+	}
+
+	public static void killAll(boolean allies){
 		int n = 0;
 		for (Mob m : Dungeon.level.mobs.toArray(new Mob[0])){
-			if (isTarget(m) && m.isAlive()){
+			if (isTarget(m, allies) && m.isAlive()){
 				//ghouls revive each other while any one is alive: finish them off with no revive
 				m.die(m instanceof Ghoul ? Ghoul.GhoulLifeLink.class : Dungeon.hero);
 				n++;
 			}
 		}
-		GLog.p(Messages.get(WndFloor.class, "killed", n));
+		GLog.p(Messages.get(WndFloor.class, allies ? "killed_allies" : "killed", n));
 	}
 
 	public static void revealSecrets(){

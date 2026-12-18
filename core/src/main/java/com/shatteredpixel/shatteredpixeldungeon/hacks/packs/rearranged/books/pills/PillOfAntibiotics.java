@@ -1,0 +1,33 @@
+/*
+ * Shattered Lab, content pack "Re-ARranged: spellbooks & pills".
+ * PillOfAntibiotics: from Re-ARranged Pixel Dungeon (Hoto-Mocha, GPLv3), based on ARranged Pixel Dungeon.
+ */
+
+package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.books.pills;
+
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.books.BooksSheet;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AllyBuff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LostInventory;
+
+public class PillOfAntibiotics extends Pill {
+
+	{
+		image = BooksSheet.PILL_ANTIBIOTICS;
+	}
+
+	@Override
+	public void useEffect( Char appliedCh ) {
+		super.useEffect(appliedCh);
+		for (Buff buff : appliedCh.buffs()) {
+			if (buff.type == Buff.buffType.NEGATIVE
+					&& !(buff instanceof AllyBuff)
+					&& !(buff instanceof LostInventory)
+					&& !(buff instanceof Hunger)) {
+				buff.detach();
+			}
+		}
+	}
+}

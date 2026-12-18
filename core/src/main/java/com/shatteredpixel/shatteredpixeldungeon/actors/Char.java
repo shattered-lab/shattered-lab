@@ -298,9 +298,10 @@ public abstract class Char extends Actor {
 		c.move( oldPos );
 		
 		c.spend( 1 / c.speed() );
+		if (c == Dungeon.hero) com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.archer.ArcherClass.onStep(); //SHD: swapping places is a step too
 
 		if (c == Dungeon.hero){
-			if (Dungeon.hero.subClass == HeroSubClass.FREERUNNER){
+			if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isSub(Dungeon.hero.subClass, HeroSubClass.FREERUNNER)){ //SHD: the Rat King is all eight first subclasses
 				Buff.affect(Dungeon.hero, Momentum.class).gainStack();
 			}
 
@@ -377,14 +378,16 @@ public abstract class Char extends Actor {
 	}
 
 	final public boolean attack( Char enemy ){
-		return attack(enemy, 1f, 0f, 1f);
+		return attack(enemy, com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.attackMulti(this, enemy), 0f, 1f); //SHD: was 1f; pack class buffs (the samurai's awake)
 	}
 	
 	public boolean attack( Char enemy, float dmgMulti, float dmgBonus, float accMulti ) {
 
 		if (enemy == null) return false;
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.AdventurerHooks.ropeAttack(this, enemy); //SHD: the Adventurer's Explorer uses up vine ropes to reach farther
 		
 		boolean visibleFight = Dungeon.level.heroFOV[pos] || Dungeon.level.heroFOV[enemy.pos];
+		if (buff(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.medic.buffs.StimPack.class) != null){ accMulti *= 1.6f; dmgMulti *= 1.3f; } //SHD: medic stimpack
 
 		if (enemy.isInvulnerable(getClass())) {
 
@@ -400,13 +403,15 @@ public abstract class Char extends Actor {
 			return false;
 
 		} else if (hit( this, enemy, accMulti, false )) {
+			boolean shdRedirect = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.redirect(enemy); if (shdRedirect) enemy = Dungeon.hero; //SHD: pack class talents (the knight takes hits for allies)
 			
-			int dr = Math.round(enemy.drRoll() * AscensionChallenge.statModifier(enemy));
+			int dr = Math.round(enemy.drRoll() * AscensionChallenge.statModifier(enemy)) - com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.extras.trinkets.GrindStone.drRoll(); //SHD: grindstone trinket
+			dr = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.arms.AntiworldArms.defenderDr(enemy, dr); //SHD: Antiworld emperor's cloak
 			
 			if (this instanceof Hero){
 				Hero h = (Hero)this;
 				if (h.belongings.attackingWeapon() instanceof MissileWeapon
-						&& h.subClass == HeroSubClass.SNIPER
+						&& com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isSub(h.subClass, HeroSubClass.SNIPER) //SHD: the Rat King is all eight first subclasses
 						&& !Dungeon.level.adjacent(h.pos, enemy.pos)){
 					dr = 0;
 				}
@@ -414,7 +419,10 @@ public abstract class Char extends Actor {
 				if (h.buff(MonkEnergy.MonkAbility.UnarmedAbilityTracker.class) != null){
 					dr = 0;
 				}
+				dr = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.attackerDr(h, enemy, dr); //SHD: pack class buffs (armor piercing)
 			}
+			dr = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.guns.Gun.armorFactor(this, dr); //SHD: armor-piercing and hollow-point gun ammo
+			dr = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.abyss.AbyssBranch.armorDr(this, enemy, dr); //SHD
 
 			//we use a float here briefly so that we don't have to constantly round while
 			// potentially applying various multiplier effects
@@ -429,7 +437,7 @@ public abstract class Char extends Actor {
 				dmg = damageRoll();
 			}
 
-			dmg = dmg*dmgMulti;
+			dmg = dmg*dmgMulti*com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.AntiworldRules.enemyFactor(this); //SHD
 
 			//flat damage bonus is affected by multipliers
 			dmg += dmgBonus;
@@ -463,6 +471,8 @@ public abstract class Char extends Actor {
 			for (ChampionEnemy buff : buffs(ChampionEnemy.class)){
 				dmg *= buff.meleeDamageFactor();
 			}
+			dmg *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.Mutation.attackFactor(this); //SHD
+			dmg *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.attackFactor(this); //SHD: Antiworld wedding blessing and VLCFA
 
 			dmg *= AscensionChallenge.statModifier(this);
 
@@ -489,11 +499,15 @@ public abstract class Char extends Actor {
 			if (enemy.buff(MonkEnergy.MonkAbility.Meditate.MeditateResistance.class) != null){
 				dmg *= 0.2f;
 			}
+			if (enemy.buff(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.medic.buffs.PainKiller.class) != null) dmg *= 0.5f; //SHD: medic talent compressive bandage
 
 			if ( buff(Weakness.class) != null ){
 				dmg *= 0.67f;
 			}
+			if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.abyss.AbyssBranch.shrunk(enemy)) dmg *= 1.4f; //SHD
 
+			if (shdRedirect) dmg *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.redirectMulti(); //SHD
+			dmg = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.attackDamage(this, enemy, dmg); //SHD
 			int effectiveDamage = enemy.defenseProc( this, Math.round(dmg) );
 			//do not trigger on-hit logic if defenseProc returned a negative value
 			if (effectiveDamage >= 0) {
@@ -530,6 +544,7 @@ public abstract class Char extends Actor {
 
 			if (buff(FireImbue.class) != null)  buff(FireImbue.class).proc(enemy);
 			if (buff(FrostImbue.class) != null) buff(FrostImbue.class).proc(enemy);
+			if (buff(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.extras.spells.ElectricityImbue.ElectricityImbueBuff.class) != null) buff(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.extras.spells.ElectricityImbue.ElectricityImbueBuff.class).proc(enemy, (int)dmg); //SHD: electricity imbue spell
 
 			if (enemy.isAlive() && enemy.alignment != alignment && prep != null && prep.canKO(enemy)){
 				enemy.HP = 0;
@@ -637,7 +652,7 @@ public abstract class Char extends Actor {
 	}
 
 	public static boolean hit( Char attacker, Char defender, float accMulti, boolean magic ) {
-		float acuStat = attacker.attackSkill( defender );
+		float acuStat = attacker.attackSkill( defender ) * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.AntiworldRules.enemyFactor(attacker); //SHD
 		float defStat = defender.defenseSkill( attacker );
 
 		if (defender instanceof Hero && ((Hero) defender).damageInterrupt){
@@ -667,6 +682,7 @@ public abstract class Char extends Actor {
 		if (attacker.buff(Bless.class) != null) acuRoll *= 1.25f;
 		if (attacker.buff(  Hex.class) != null) acuRoll *= 0.8f;
 		if (attacker.buff( Daze.class) != null) acuRoll *= 0.5f;
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.abyss.AbyssBranch.shrunk(attacker)) acuRoll *= 0.6f; //SHD
 		for (ChampionEnemy buff : attacker.buffs(ChampionEnemy.class)){
 			acuRoll *= buff.evasionAndAccuracyFactor();
 		}
@@ -683,6 +699,7 @@ public abstract class Char extends Actor {
 		if (defender.buff(Bless.class) != null) defRoll *= 1.25f;
 		if (defender.buff(  Hex.class) != null) defRoll *= 0.8f;
 		if (defender.buff( Daze.class) != null) defRoll *= 0.5f;
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.abyss.AbyssBranch.shrunk(defender)) defRoll *= 0.8f; //SHD
 		for (ChampionEnemy buff : defender.buffs(ChampionEnemy.class)){
 			defRoll *= buff.evasionAndAccuracyFactor();
 		}
@@ -694,6 +711,7 @@ public abstract class Char extends Actor {
 			defRoll *= 1.01f + 0.02f*Dungeon.hero.pointsInTalent(Talent.BLESS);
 		}
 		defRoll *= FerretTuft.evasionMultiplier();
+		defRoll = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.defRoll(attacker, defender, defRoll); //SHD
 
 		if (acuRoll >= defRoll){
 			hitMissIcon = FloatingText.getHitReasonIcon(attacker, acuRoll, defender, defRoll);
@@ -722,6 +740,7 @@ public abstract class Char extends Actor {
 		int dr = 0;
 
 		dr += Random.NormalIntRange( 0 , Barkskin.currentLevel(this) );
+		dr += com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.drBonus(this); //SHD
 
 		return dr;
 	}
@@ -734,9 +753,11 @@ public abstract class Char extends Actor {
 	// atm attack is always post-armor and defence is already pre-armor
 	
 	public int attackProc( Char enemy, int damage ) {
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.Mutation.onAttack(this, enemy); //SHD
 		for (ChampionEnemy buff : buffs(ChampionEnemy.class)){
 			buff.onAttackProc( enemy );
 		}
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.attackProc(this, enemy, damage); //SHD
 		return damage;
 	}
 	
@@ -771,6 +792,7 @@ public abstract class Char extends Actor {
 			}
 		}
 
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.defenseProc(this, enemy, damage); //SHD
 		return damage;
 	}
 
@@ -798,6 +820,12 @@ public abstract class Char extends Actor {
 		speed *= Swiftness.speedBoost(this, glyphLevel(Swiftness.class));
 		speed *= Flow.speedBoost(this, glyphLevel(Flow.class));
 		speed *= Bulk.speedBoost(this, glyphLevel(Bulk.class));
+		speed *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.Mutation.speedFactor(this); //SHD
+		speed *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.AdventurerHooks.stickyOoze(this); //SHD: the Adventurer's sticky ooze talent
+		speed = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.speed(this, speed); //SHD
+		speed *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.ColdTerrain.speed(this); //SHD
+		if (!flying && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.dinosaur.DinosaurTerrain.resin(Dungeon.level, pos)) speed *= .7f; //SHD
+		speed *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.arms.Twilight.speedFactor(this); //SHD: Antiworld Twilight
 
 		return speed;
 	}
@@ -848,6 +876,7 @@ public abstract class Char extends Actor {
 	}
 	
 	public void damage( int dmg, Object src ) {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueCrown.blockedDamage(this, src) || src instanceof Hero && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.canAttack((Hero)src)) return; //SHD: Antiworld tainted rogue
 		
 		if (!isAlive() || dmg < 0) {
 			return;
@@ -958,6 +987,7 @@ public abstract class Char extends Actor {
 		} else {
 			damage *= resist( srcClass );
 		}
+		damage *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.damageFactor(this, src); //SHD
 
 		dmg = Math.round(damage);
 
@@ -966,6 +996,7 @@ public abstract class Char extends Actor {
 		for (ChampionEnemy buff : buffs(ChampionEnemy.class)){
 			dmg = (int) Math.ceil(dmg * buff.damageTakenFactor());
 		}
+		dmg = (int) Math.ceil(dmg * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.Mutation.damageTakenFactor(this)); //SHD
 		
 		//TODO improve this when I have proper damage source logic
 		if (AntiMagic.RESISTS.contains(src.getClass())){
@@ -979,6 +1010,7 @@ public abstract class Char extends Actor {
 		if (buff( Paralysis.class ) != null) {
 			buff( Paralysis.class ).processDamage(dmg);
 		}
+		if ((dmg = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.beforeShield(this, dmg, src)) < 0) return; //SHD
 
 		BrokenSeal.WarriorShield shield = buff(BrokenSeal.WarriorShield.class);
 		if (!(src instanceof Hunger)
@@ -1030,6 +1062,7 @@ public abstract class Char extends Actor {
 				}
 			}
 		}
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.damageTaken(this, dmg, shielded, src); //SHD
 
 		if (src instanceof Char && ((Char) src).buff(Kinetic.KineticTracker.class) != null){
 			int dmgToAdd = 0;
@@ -1056,7 +1089,7 @@ public abstract class Char extends Actor {
 
 			//special case for sniper when using ranged attacks
 			if (src == Dungeon.hero
-					&& Dungeon.hero.subClass == HeroSubClass.SNIPER
+					&& com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isSub(Dungeon.hero.subClass, HeroSubClass.SNIPER) //SHD: the Rat King is all eight first subclasses
 					&& !Dungeon.level.adjacent(Dungeon.hero.pos, pos)
 					&& Dungeon.hero.belongings.attackingWeapon() instanceof MissileWeapon){
 				icon = FloatingText.PHYS_DMG_NO_BLOCK;
@@ -1089,7 +1122,7 @@ public abstract class Char extends Actor {
 			}
 			hitMissIcon = -1;
 
-			sprite.showStatusWithIcon(CharSprite.NEGATIVE, Integer.toString(dmg + shielded), icon);
+			sprite.showStatusWithIcon(CharSprite.NEGATIVE, com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.damageText(this, src, Integer.toString(dmg + shielded)), icon); //SHD: pack classes mark critical hits
 		}
 
 		if (HP < 0) HP = 0;
@@ -1151,6 +1184,7 @@ public abstract class Char extends Actor {
 		if (buff(DeathMark.DeathMarkTracker.class) != null){
 			buff(DeathMark.DeathMarkTracker.class).detachOnDeath();
 		}
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.onDeath(this, src); //SHD
 		destroy();
 		if (src != Chasm.class) {
 			sprite.die();
@@ -1203,8 +1237,9 @@ public abstract class Char extends Actor {
 		if (buff( Speed.class ) != null) {
 			timeScale *= 2.0f;
 		}
+		timeScale *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.enemyTimeScale(this); //SHD: Antiworld ring of slowing
 		
-		super.spend( time / timeScale );
+		super.spend( time / (timeScale * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.AntiworldRules.enemyFactor(this)) ); //SHD
 	}
 	
 	public synchronized LinkedHashSet<Buff> buffs() {
@@ -1311,6 +1346,7 @@ public abstract class Char extends Actor {
 		float stealth = 0;
 
 		stealth += Obfuscation.stealthBoost(this, glyphLevel(Obfuscation.class));
+		stealth = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.stealth(this, stealth); //SHD: pack class talents
 
 		return stealth;
 	}
@@ -1338,6 +1374,7 @@ public abstract class Char extends Actor {
 			}
 		}
 
+		if (travelling && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.AlchemistEffects.canMove(this,step)) { sprite.interruptMotion(); sprite.place(pos); return; } //SHD
 		if (Dungeon.level.map[pos] == Terrain.OPEN_DOOR) {
 			Door.leave( pos );
 		}
@@ -1347,6 +1384,7 @@ public abstract class Char extends Actor {
 		} else {
 			previousPos = -1;
 		}
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.onMove(this, step, travelling); //SHD
 		pos = step;
 		
 		if (this != Dungeon.hero) {
@@ -1398,12 +1436,17 @@ public abstract class Char extends Actor {
 				result *= 0.5f;
 			}
 		}
+		result *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.resist(this, effect); //SHD: pack class buffs (the knight's prayer)
+		result *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.resist(this, effect); //SHD
 		return result * RingOfElements.resist(this, effect);
 	}
 	
 	protected final HashSet<Class> immunities = new HashSet<>();
 	
 	public boolean isImmune(Class effect ){
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.thuntress.Colony.gasImmune(this, effect)) return true; //SHD
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.MechanicalHunterAPI.robot(this) && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.MechanicalHunterAPI.immune(effect)) return true; //SHD: robot body
+		if (this instanceof Hero && ((Hero)this).belongings.armor() instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.jasg.WinterJacket&& com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.jasg.WinterJacket.protects(effect)) return true; //SHD: winter jacket blocks cold, not impact
 		HashSet<Class> immunes = new HashSet<>(immunities);
 		for (Property p : properties()){
 			immunes.addAll(p.immunities());
@@ -1426,6 +1469,8 @@ public abstract class Char extends Actor {
 	//similar to isImmune, but only factors in damage.
 	//Is used in AI decision-making
 	public boolean isInvulnerable( Class effect ){
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.invulnerable(this) && (effect == null || !com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger.class.isAssignableFrom(effect))) return true; //SHD: Antiworld tainted rogue
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.invulnerable(this, effect)) return true; //SHD
 		return buff(Challenge.SpectatorFreeze.class) != null || buff(Invulnerability.class) != null;
 	}
 

@@ -39,6 +39,7 @@ public abstract class KindofMisc extends EquipableItem {
 
 	@Override
 	public boolean doEquip(final Hero hero) {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageSlots.usingExtraEquipment(hero)) return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageSlots.equip(hero,this); //SHD
 
 		boolean equipFull = false;
 		if ( this instanceof Artifact
@@ -172,6 +173,7 @@ public abstract class KindofMisc extends EquipableItem {
 	@Override
 	public boolean doUnequip(Hero hero, boolean collect, boolean single) {
 		if (super.doUnequip(hero, collect, single)){
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageSlots.removed(hero,this); //SHD
 
 			if (hero.belongings.artifact == this) {
 				hero.belongings.artifact = null;
@@ -194,7 +196,7 @@ public abstract class KindofMisc extends EquipableItem {
 	public boolean isEquipped( Hero hero ) {
 		return hero != null && (hero.belongings.artifact() == this
 				|| hero.belongings.misc() == this
-				|| hero.belongings.ring() == this);
+				|| hero.belongings.ring() == this || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageSlots.equipped(hero,this)); //SHD
 	}
 
 }

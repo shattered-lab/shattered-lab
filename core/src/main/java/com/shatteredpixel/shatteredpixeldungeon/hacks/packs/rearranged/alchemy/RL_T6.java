@@ -1,0 +1,17 @@
+/* Re-ARranged Pixel Dungeon by Hoto-Mocha (GPLv3), with Warped PD by GabriWar. */
+package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.alchemy;
+
+import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.guns.RL;
+
+public class RL_T6 extends RL {
+	{
+		image = AlchemySheet.RL_T6;
+
+		tier = 6;
+	}
+
+	@Override
+	public String desc(){
+		return super.desc() + "\n\n" + AlchemyRecipes.hint(getClass());
+	}
+}

@@ -11,6 +11,8 @@ import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.hacks.LibraryLevel;
+import com.shatteredpixel.shatteredpixeldungeon.hacks.branches.Branch;
+import com.shatteredpixel.shatteredpixeldungeon.hacks.branches.Branches;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -82,11 +84,12 @@ public class LibraryCard extends Item {
 			returnDepth = -1;
 			teleport(depth, branch, pos);
 		} else {
-			if (!Dungeon.interfloorTeleportAllowed()) {
+			if (!Branches.labTravelAllowed()) {
 				GLog.w(Messages.get(this, "preventing"));
 				return;
 			}
-			if (Dungeon.branch != 0) {
+			//content pack branches (hacks/branches) are fine, the game's quest areas are not
+			if (Dungeon.branch != 0 && Branches.current() == null) {
 				GLog.w(Messages.get(this, "no_branch"));
 				return;
 			}
@@ -99,6 +102,7 @@ public class LibraryCard extends Item {
 
 	private void teleport(int depth, int branch, int pos){
 		Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.toLibrary = depth == 0 && branch == 0;
 		Level.beforeTransition();
 		Invisibility.dispel();
 		InterlevelScene.mode = InterlevelScene.Mode.RETURN;
@@ -112,7 +116,9 @@ public class LibraryCard extends Item {
 	public String desc() {
 		String desc = super.desc();
 		if (returnDepth > 0) {
-			desc += "\n\n" + Messages.get(this, "desc_set", returnDepth);
+			Branch b = Branches.byId(returnBranch);
+			desc += "\n\n" + (b != null ? Messages.get(this, "desc_set_branch", b.title())
+					: Messages.get(this, "desc_set", returnDepth));
 		}
 		return desc;
 	}

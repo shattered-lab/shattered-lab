@@ -67,7 +67,7 @@ public class Heap implements Bundlable {
 		CRYSTAL_CHEST,
 		TOMB,
 		SKELETON,
-		REMAINS
+		REMAINS, IRON_MAIDEN, IMPOSSIBLE_CHEST //SHD: Gehenna props
 	}
 	public Type type = Type.HEAP;
 	
@@ -82,6 +82,8 @@ public class Heap implements Bundlable {
 	public LinkedList<Item> items = new LinkedList<>();
 	
 	public void open( Hero hero ) {
+		if (type == Type.IMPOSSIBLE_CHEST) { GLog.w(Messages.get(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.gehenna.GehennaLevel.class, "impossible")); return; } //SHD
+		if (type == Type.IRON_MAIDEN && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.gehenna.GehennaLevel.maidenTrap(this)) return; //SHD
 		switch (type) {
 		case TOMB:
 			Wraith.spawnAround( hero.pos );
@@ -223,10 +225,10 @@ public class Heap implements Bundlable {
 		boolean evaporated = false;
 		
 		for (Item item : items.toArray( new Item[0] )) {
-			if (item instanceof Scroll && !item.unique) {
+			if (item instanceof Scroll && !item.unique && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.AdventurerHooks.scrollsFireproof()) { //SHD: the Adventurer's firewatch talent
 				items.remove( item );
 				burnt = true;
-			} else if (item instanceof Dewdrop) {
+			} else if (item instanceof Dewdrop && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.AdventurerHooks.dewFireproof()) { //SHD: the Adventurer's firewatch talent
 				items.remove( item );
 				evaporated = true;
 			} else if (item instanceof MysteryMeat || item instanceof FrozenCarpaccio) {
@@ -371,6 +373,7 @@ public class Heap implements Bundlable {
 	public String title(){
 		switch(type){
 			case FOR_SALE:
+				if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.tokenSale(this)) return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.saleTitle(this); //SHD
 				Item i = peek();
 				if (size() == 1) {
 					return Messages.get(this, "for_sale", Shopkeeper.sellPrice(i), i.title());
@@ -389,6 +392,8 @@ public class Heap implements Bundlable {
 				return Messages.get(this, "skeleton");
 			case REMAINS:
 				return Messages.get(this, "remains");
+			case IRON_MAIDEN: return Messages.get(this, "iron_maiden"); //SHD
+			case IMPOSSIBLE_CHEST: return Messages.get(this, "impossible_chest"); //SHD
 			default:
 				return peek().title();
 		}
@@ -413,6 +418,8 @@ public class Heap implements Bundlable {
 				return Messages.get(this, "skeleton_desc");
 			case REMAINS:
 				return Messages.get(this, "remains_desc");
+			case IRON_MAIDEN: return Messages.get(this, "iron_maiden_desc"); //SHD
+			case IMPOSSIBLE_CHEST: return Messages.get(this, "impossible_chest_desc"); //SHD
 			default:
 				return peek().info();
 		}

@@ -52,7 +52,7 @@ public class HallwayRoom extends StandardRoom {
 	@Override
 	public void merge(Level l, Room other, Rect merge, int mergeTerrain) {
 		super.merge(l, other, merge, mergeTerrain);
-		Painter.set(l, connected.get(other), Terrain.EMPTY_SP);
+		if (connected.get(other) != null) Painter.set(l, connected.get(other), Terrain.EMPTY_SP); //SHD: a caves painter also merges hallways that share no door (Boss Rush supply floors), there is no door cell then
 	}
 
 	//FIXME lots of copy-pasta from tunnel rooms here

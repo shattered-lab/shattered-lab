@@ -265,6 +265,7 @@ public class WndBlacksmith extends Window {
 						second = btnItem1.item();
 					}
 
+					if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses.UpgradeLimit.allows(first)) return; //SHD
 					Sample.INSTANCE.play( Assets.Sounds.EVOKE );
 					ScrollOfUpgrade.upgrade( Dungeon.hero );
 					Item.evoke( Dungeon.hero );
@@ -350,7 +351,7 @@ public class WndBlacksmith extends Window {
 						btnReforge.enable(false);
 
 					//and not the literal same item
-					} else if (item1 == item2) {
+					} else if (item1 == item2 || !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses.UpgradeLimit.allowsReforge(item1, item2)) { //SHD
 						btnReforge.enable(false);
 
 					} else {

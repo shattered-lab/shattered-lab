@@ -98,7 +98,9 @@ public class Messages {
 		formatters.clear();
 
 		bundles = new ArrayList<>();
-		for (String file : prop_files) {
+		ArrayList<String> files = new ArrayList<>(java.util.Arrays.asList(prop_files)); //SHD: content pack texts
+		files.addAll(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.Packs.messageFiles());
+		for (String file : files) {
 			if (bundleLocal.getLanguage().equals("id")){
 				//This is a really silly hack to fix some platforms using "id" for indonesian and some using "in" (Android 14- mostly).
 				//So if we detect "id" then we treat "###_in" as the base bundle so that it gets loaded instead of English.

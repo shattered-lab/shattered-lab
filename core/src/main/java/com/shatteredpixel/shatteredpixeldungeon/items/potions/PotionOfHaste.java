@@ -37,6 +37,7 @@ public class PotionOfHaste extends Potion {
 	
 	@Override
 	public void apply(Hero hero) {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.PotionHysteria.flip(this, hero)) return; //SHD
 		identify();
 		
 		GLog.w( Messages.get(this, "energetic") );

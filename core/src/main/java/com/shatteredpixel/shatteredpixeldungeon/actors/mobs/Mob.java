@@ -145,9 +145,10 @@ public abstract class Mob extends Char {
 		if (firstAdded) {
 			//modify health for ascension challenge if applicable, only on first add
 			float percent = HP / (float) HT;
-			HT = Math.round(HT * AscensionChallenge.statModifier(this));
+			HT = Math.round(HT * AscensionChallenge.statModifier(this) * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.AntiworldRules.enemyFactor(this)); //SHD
 			HP = Math.round(HT * percent);
 			firstAdded = false;
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.mobAdded(this); //SHD
 		}
 	}
 
@@ -298,6 +299,7 @@ public abstract class Mob extends Char {
 		}
 
 		AiState curState = state;
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.mobAct(this, enemyInFOV, justAlerted); //SHD
 		boolean result = state.act( enemyInFOV, justAlerted );
 
 		//if we just swapped into hunting, this gets processed again
@@ -387,6 +389,8 @@ public abstract class Mob extends Char {
 			}
 		}
 
+		Char fungus = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.thuntress.Colony.preferred(this); if (fungus != null) return fungus; //SHD
+
 		//find a new enemy if..
 		boolean newEnemy = false;
 		//we have no enemy, or the current one is dead/missing
@@ -468,6 +472,7 @@ public abstract class Mob extends Char {
 			}
 
 			//do not target anything that's charming us
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueCrown.blocked(this, Dungeon.hero)) enemies.remove(Dungeon.hero); //SHD: Antiworld tainted rogue
 			Charm charm = buff( Charm.class );
 			if (charm != null){
 				Char source = (Char)Actor.findById( charm.object );
@@ -481,7 +486,7 @@ public abstract class Mob extends Char {
 				return null;
 			} else {
 				//go after the closest potential enemy, preferring enemies that can be reached/attacked, and the hero if two are equidistant
-				PathFinder.buildDistanceMap(pos, Dungeon.findPassable(this, Dungeon.level.passable, fieldOfView, true));
+				PathFinder.buildDistanceMap(pos, Dungeon.findPassable(this, com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.passable(Dungeon.level.passable), fieldOfView, true)); //SHD
 				Char closest = null;
 				int closestDist = Integer.MAX_VALUE;
 
@@ -557,6 +562,7 @@ public abstract class Mob extends Char {
 	}
 	
 	protected boolean canAttack( Char enemy ) {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueCrown.blocked(this, enemy)) return false; //SHD: Antiworld tainted rogue
 		if (Dungeon.level.adjacent( pos, enemy.pos )){
 			return true;
 		}
@@ -565,10 +571,12 @@ public abstract class Mob extends Char {
 				return true;
 			}
 		}
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.Mutation.reach(this, enemy)) return true; //SHD
 		return false;
 	}
 
 	private boolean cellIsPathable( int cell ){
+		Boolean tcPath = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.molesPathable(this, cell); if (tcPath != null) return tcPath; //SHD
 		if (!Dungeon.level.passable[cell]){
 			if (flying || buff(Amok.class) != null){
 				if (!Dungeon.level.avoid[cell]){
@@ -679,13 +687,13 @@ public abstract class Mob extends Char {
 			//generate a new path
 			if (newPath) {
 				//If we aren't hunting, always take a full path
-				PathFinder.Path full = Dungeon.findPath(this, target, Dungeon.level.passable, fieldOfView, true);
+				PathFinder.Path full = Dungeon.findPath(this, target, com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.passable(Dungeon.level.passable), fieldOfView, true); //SHD
 				if (state != HUNTING && state != INVESTIGATING){
 					path = full;
 				} else {
 					//otherwise, check if other characters are forcing us to take a very slow route
 					// and don't try to go around them yet in response, basically assume their blockage is temporary
-					PathFinder.Path ignoreChars = Dungeon.findPath(this, target, Dungeon.level.passable, fieldOfView, false);
+					PathFinder.Path ignoreChars = Dungeon.findPath(this, target, com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.passable(Dungeon.level.passable), fieldOfView, false); //SHD
 					if (ignoreChars != null && (full == null || full.size() > 2*ignoreChars.size())){
 						//check if first cell of shorter path is valid. If it is, use new shorter path. Otherwise do nothing and wait.
 						path = ignoreChars;
@@ -717,7 +725,7 @@ public abstract class Mob extends Char {
 			return false;
 		}
 		
-		int step = Dungeon.flee( this, target, Dungeon.level.passable, fieldOfView, true );
+		int step = Dungeon.flee( this, target, com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.passable(Dungeon.level.passable), fieldOfView, true ); //SHD
 		if (step != -1) {
 			move( step );
 			return true;
@@ -957,6 +965,7 @@ public abstract class Mob extends Char {
 				}
 			}
 		}
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.cardinalImmune(this)) return; //SHD
 		
 		super.damage( dmg, src );
 	}
@@ -985,7 +994,8 @@ public abstract class Mob extends Char {
 
 				AscensionChallenge.processEnemyKill(this);
 				
-				int exp = Dungeon.hero.lvl <= maxLvl ? EXP : 0;
+				int exp = Dungeon.hero.lvl <= maxLvl
+						|| com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.NoLevelCap.alwaysExp(this) ? EXP : 0; //SHD
 
 				//during ascent, under-levelled enemies grant 10 xp each until level 30
 				// after this enemy kills which reduce the amulet curse still grant 10 effective xp
@@ -995,10 +1005,13 @@ public abstract class Mob extends Char {
 					exp = Math.round(10 * spawningWeight());
 				}
 
+				exp = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.NoExperience.mobExp(this, exp); //SHD
+
 				if (exp > 0) {
 					Dungeon.hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(exp), FloatingText.EXPERIENCE);
 				}
 				Dungeon.hero.earnExp(exp, getClass());
+				com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.ExpPerks.onKill(this); //SHD
 				//in the vault level we manually progress ring IDing. 5 enemies defeated to an ID
 				if (exp == 0 && Dungeon.level instanceof VaultLevel){
 					Item ring = Dungeon.hero.belongings.ring();
@@ -1034,6 +1047,7 @@ public abstract class Mob extends Char {
 			}
 
 			rollToDropLoot();
+			com.shatteredpixel.shatteredpixeldungeon.hacks.branches.Branches.onEnemyDeath(this, cause); //SHD
 
 			if (cause == Dungeon.hero || cause instanceof Weapon || cause instanceof Weapon.Enchantment){
 				if (Dungeon.hero.hasTalent(Talent.LETHAL_MOMENTUM)
@@ -1046,9 +1060,12 @@ public abstract class Mob extends Char {
 					Buff.affect(Dungeon.hero, Talent.LethalHasteCooldown.class, 100f);
 					Buff.affect(Dungeon.hero, GreaterHaste.class).set(2 + 2*Dungeon.hero.pointsInTalent(Talent.LETHAL_HASTE));
 				}
+				com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.onKill(this); //SHD: pack class talents
 			}
 
 		}
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.onMobDie(this, cause); //SHD: pack class talents
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.medic.MedicHooks.onMobDeath(this, cause); //SHD: medic first aid and command authority
 
 		if (Dungeon.hero.isAlive() && !Dungeon.level.heroFOV[pos]) {
 			GLog.i( Messages.get(this, "died") );
@@ -1057,6 +1074,7 @@ public abstract class Mob extends Char {
 		boolean soulMarked = buff(SoulMark.class) != null;
 
 		super.die( cause );
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.Mutation.onDeath(this); //SHD
 
 		if (!(this instanceof Wraith)
 				&& soulMarked
@@ -1089,8 +1107,10 @@ public abstract class Mob extends Char {
 		}
 
 		dropBonus += ShardOfOblivion.lootChanceMultiplier()-1f;
+		dropBonus *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.dropFactor(loot); //SHD: Antiworld ring of nature and category Y meat
+		dropBonus *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.lootFactor(this); //SHD: pack class buffs (the Antiworld heretic's cursed luck)
 
-		return lootChance * dropBonus;
+		return lootChance * dropBonus * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.extras.trinkets.PinkGem.dropChanceMultiplier(); //SHD: pink gem trinket
 	}
 	
 	public void rollToDropLoot(){
@@ -1101,11 +1121,15 @@ public abstract class Mob extends Char {
 			if (Random.Float() < lootChance()) {
 				Item loot = createLoot();
 				if (loot != null) {
-					Dungeon.level.drop(loot, pos).sprite.drop();
+					Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.MechanicalHunterAPI.replace(loot), pos).sprite.drop(); //SHD: Vial Master loot conversion
 				}
 			}
 		}
 		
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.extras.trinkets.PinkGem.drop(this); //SHD: pink gem trinket
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.ExpGrinding.drop(this); //SHD
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.FloorFeelings.drop(this); //SHD
+
 		//ring of wealth logic
 		if (Ring.getBuffedBonus(Dungeon.hero, RingOfWealth.Wealth.class) > 0) {
 			int rolls = 1;
@@ -1113,14 +1137,14 @@ public abstract class Mob extends Char {
 			else if (properties.contains(Property.MINIBOSS)) rolls = 5;
 			ArrayList<Item> bonus = RingOfWealth.tryForBonusDrop(Dungeon.hero, rolls);
 			if (bonus != null && !bonus.isEmpty()) {
-				for (Item b : bonus) Dungeon.level.drop(b, pos).sprite.drop();
+				for (Item b : bonus) Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.MechanicalHunterAPI.replace(b), pos).sprite.drop(); //SHD: Vial Master loot conversion
 				RingOfWealth.showFlareForBonusDrop(sprite);
 			}
 		}
 		
 		//lucky enchant logic
 		if (buff(Lucky.LuckProc.class) != null){
-			Dungeon.level.drop(buff(Lucky.LuckProc.class).genLoot(), pos).sprite.drop();
+			Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.MechanicalHunterAPI.replace(buff(Lucky.LuckProc.class).genLoot()), pos).sprite.drop(); //SHD: Vial Master loot conversion
 			Lucky.showFlare(sprite);
 		}
 
@@ -1242,7 +1266,7 @@ public abstract class Mob extends Char {
 
 				for (Char ch : Actor.chars()){
 					if (fieldOfView[ch.pos] && ch.invisible == 0 && ch.alignment != alignment && ch.alignment != Alignment.NEUTRAL){
-						float bestChance = detectionChance(ch);
+						float bestChance = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.quiet(Mob.this,ch) ? Float.POSITIVE_INFINITY : detectionChance(ch); //SHD: Antiworld Quiet Steps
 						//silent steps rogue talent, which also applies to rogue's shadow clone
 						if ((ch instanceof Hero || ch instanceof ShadowClone.ShadowAlly)
 								&& Dungeon.hero.hasTalent(Talent.SILENT_STEPS)){
@@ -1724,7 +1748,7 @@ public abstract class Mob extends Char {
 		heldAllies.clear();
 		for (Mob mob : level.mobs.toArray( new Mob[0] )) {
 			//preserve directable allies or empowered intelligent allies no matter where they are
-			if (mob instanceof DirectableAlly
+			if (mob instanceof DirectableAlly || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.thuntress.Colony.follow(mob) //SHD
 				|| (mob.intelligentAlly && PowerOfMany.getPoweredAlly() == mob)) {
 				if (mob instanceof DirectableAlly) {
 					((DirectableAlly) mob).clearDefensingPos();
@@ -1779,6 +1803,7 @@ public abstract class Mob extends Char {
 			}
 			
 			for (Mob ally : heldAllies) {
+				if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.thuntress.Colony.parkFollower(ally, level, pos, candidatePositions)) continue; //SHD
 
 				//can only have one empowered ally at once, prioritize incoming ally
 				if (ally.buff(PowerOfMany.PowerBuff.class) != null){

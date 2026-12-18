@@ -176,7 +176,7 @@ public class MagesStaff extends MeleeWeapon {
 		}
 
 		if (wand != null &&
-				attacker instanceof Hero && ((Hero)attacker).subClass == HeroSubClass.BATTLEMAGE) {
+				attacker instanceof Hero && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isSub(((Hero)attacker).subClass, HeroSubClass.BATTLEMAGE) && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.Wrath.allowStaffProc(attacker)) { //SHD: the Rat King is all eight first subclasses; Wrath scales staff procs
 			if (wand.curCharges < wand.maxCharges) wand.partialCharge += 0.5f;
 			ScrollOfRecharging.charge((Hero)attacker);
 			wand.onHit(this, attacker, defender, damage);
@@ -196,7 +196,7 @@ public class MagesStaff extends MeleeWeapon {
 		int reach = super.reachFactor(owner);
 		if (owner instanceof Hero
 				&& wand instanceof WandOfDisintegration
-				&& ((Hero)owner).subClass == HeroSubClass.BATTLEMAGE){
+				&& com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isSub(((Hero)owner).subClass, HeroSubClass.BATTLEMAGE)){ //SHD: the Rat King is all eight first subclasses
 			reach += Math.round(Wand.procChanceMultiplier(owner));
 		}
 		return reach;
@@ -247,7 +247,7 @@ public class MagesStaff extends MeleeWeapon {
 		//if the staff's level is being overridden by the wand, preserve 1 upgrade
 		if (wand.trueLevel() >= this.trueLevel() && this.trueLevel() > 0) targetLevel++;
 		
-		level(targetLevel);
+		level(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses.UpgradeLimit.imbuedLevel(this, targetLevel)); //SHD
 		this.wand = wand;
 		wand.levelKnown = wand.curChargeKnown = true;
 		updateWand(false);
@@ -353,7 +353,7 @@ public class MagesStaff extends MeleeWeapon {
 			if ((!cursed && !hasCurseEnchant()) || !cursedKnown)    info += " " + wand.statsDesc();
 			else                                                    info += " " + Messages.get(this, "cursed_wand");
 
-			if (Dungeon.hero.subClass == HeroSubClass.BATTLEMAGE){
+			if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isSub(Dungeon.hero.subClass, HeroSubClass.BATTLEMAGE)){ //SHD: the Rat King is all eight first subclasses
 				info += "\n\n" + Messages.get(wand, "bmage_desc");
 			}
 		}

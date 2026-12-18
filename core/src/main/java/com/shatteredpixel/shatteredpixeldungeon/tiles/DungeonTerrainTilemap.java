@@ -41,6 +41,10 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 
 	@Override
 	protected int getTileVisual(int pos, int tile, boolean flat) {
+		int cold = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.ColdTerrain.visual(tile); if (cold >= 0) return cold; //SHD
+		if (tile >= Terrain.SAUCER_GLASS && tile <= Terrain.SAUCER_REMAINS) return 280+tile-Terrain.SAUCER_GLASS; //SHD
+		if (tile >= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.reactor.ReactorLiquids.ELECTRO && tile <= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.reactor.ReactorLiquids.REMAINS) return 285+tile-com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.reactor.ReactorLiquids.ELECTRO; //SHD
+		if (tile == Terrain.ALIEN_SHELF) return 274; //SHD: alien steel shelf atlas frame
 		int visual = DungeonTileSheet.directVisuals.get(tile, -1);
 		if (visual != -1) {
 			if (visual == DungeonTileSheet.FLOOR_DECO && Dungeon.level instanceof MiningLevel) {

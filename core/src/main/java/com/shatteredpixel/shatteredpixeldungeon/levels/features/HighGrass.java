@@ -59,7 +59,7 @@ public class HighGrass {
 		Char ch = Actor.findChar(pos);
 		
 		if (level.map[pos] == Terrain.FURROWED_GRASS){
-			if (ch instanceof Hero && ((Hero) ch).heroClass == HeroClass.HUNTRESS){
+			if (ch instanceof Hero && (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isClass(((Hero) ch).heroClass, HeroClass.HUNTRESS) || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.keepsGrass(ch) || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.AdventurerHooks.treadsLightly(ch))){ //SHD: the Rat King counts as all four first classes; pack classes that keep grass; the Adventurer treads lightly too
 				//Do nothing
 				freezeTrample = true;
 			} else {
@@ -67,7 +67,7 @@ public class HighGrass {
 			}
 			
 		} else {
-			if (ch instanceof Hero && ((Hero) ch).heroClass == HeroClass.HUNTRESS){
+			if (ch instanceof Hero && (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isClass(((Hero) ch).heroClass, HeroClass.HUNTRESS) || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.keepsGrass(ch) || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.AdventurerHooks.treadsLightly(ch))){ //SHD: the Rat King counts as all four first classes; pack classes that keep grass; the Adventurer treads lightly too
 				if(((Hero) ch).hasTalent(Talent.BARKSKIN)){
 					Barkskin.conditionallyAppend(ch, (((Hero) ch).lvl* ((Hero) ch).pointsInTalent(Talent.BARKSKIN))/3, 1 );
 				}
@@ -80,6 +80,7 @@ public class HighGrass {
 			int naturalismLevel = 0;
 			
 			if (ch != null) {
+				com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.archer.ArcherClass.grass(ch); //SHD: nature friendly
 				SandalsOfNature.Naturalism naturalism = ch.buff( SandalsOfNature.Naturalism.class );
 				if (naturalism != null) {
 					if (!naturalism.isCursed()) {
@@ -110,7 +111,7 @@ public class HighGrass {
 
 						if (droppingBerry) {
 							dropped.countUp(1);
-							level.drop(new Berry(), pos).sprite.drop();
+							level.drop(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.berry(), pos).sprite.drop(); //SHD: was new Berry(); Antiworld blueberry and chili
 						}
 					}
 
@@ -136,8 +137,9 @@ public class HighGrass {
 					lootChance /= 3;
 				}
 
+				float shdStone = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.grassStoneChance(lootChance); lootChance = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.grassChance(lootChance); //SHD: Antiworld ring of nature
 				if (Random.Float() < lootChance) {
-					if (Random.Float() < PetrifiedSeed.stoneInsteadOfSeedChance()) {
+					if (Random.Float() < shdStone) { //SHD: was PetrifiedSeed.stoneInsteadOfSeedChance()
 						level.drop(Generator.randomUsingDefaults(Generator.Category.STONE), pos).sprite.drop();
 					} else {
 						level.drop(Generator.random(Generator.Category.SEED), pos).sprite.drop();
@@ -146,6 +148,7 @@ public class HighGrass {
 				
 				// Dew, scales from 1/6 to 1/4
 				lootChance = 1/(6f -naturalismLevel/2f);
+				lootChance = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.dew.SproutedDew.grass(level, pos, naturalismLevel, lootChance); //SHD
 
 				//grassy levels spawn half as much dew
 				if (Dungeon.level != null && Dungeon.level.feeling == Level.Feeling.GRASS){
@@ -157,8 +160,10 @@ public class HighGrass {
 				}
 			}
 
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.AdventurerHooks.bioEnergy(ch); //SHD: the Adventurer's bio energy talent
 			if (ch != null) {
 				Camouflage.activate(ch, ch.glyphLevel(Camouflage.class));
+				com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.onGrassTrampled(ch); //SHD: pack class talents
 			}
 			
 		}

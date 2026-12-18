@@ -29,7 +29,6 @@ import com.watabou.utils.Random;
 import com.watabou.utils.Rect;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 
 public abstract class Builder {
 	
@@ -53,60 +52,39 @@ public abstract class Builder {
 	protected static Rect findFreeSpace(Point start, ArrayList<Room> collision, int maxSize){
 		Rect space = new Rect(start.x-maxSize, start.y-maxSize, start.x+maxSize, start.y+maxSize);
 
-		//shallow copy
-		ArrayList<Room> colliding = new ArrayList<>(collision);
-		do{
-			
-			//remove empty rooms and any rooms we aren't currently overlapping
-			Iterator<Room> it = colliding.iterator();
-			while (it.hasNext()){
-				Room room = it.next();
-				//if not colliding
-				if ( room.isEmpty()
-						|| Math.max(space.left, room.left) >= Math.min(space.right, room.right)
-						|| Math.max(space.top, room.top) >= Math.min(space.bottom, room.bottom) ){
-					it.remove();
-				}
-			}
-			
-			//iterate through all rooms we are overlapping, and find the closest one to the start
+		//SHD: retain nearby candidates in source order. In-place compaction avoids
+		//shifting an ArrayList for every off-screen room on every placement attempt. //SHD
+		Room[] nearby = new Room[collision.size()]; //SHD
+		int count = 0; //SHD
+		for (int i=0; i<collision.size(); i++){ //SHD
+			Room room=collision.get(i); //SHD
+			if (overlaps(space, room)) nearby[count++]=room; //SHD
+		} //SHD
+		while (count > 0){ //SHD
 			Room closestRoom = null;
 			float closestDiff = Integer.MAX_VALUE;
-			boolean inside;
-			Point curDiff = new Point();
-			for (Room curRoom : colliding){
-				curDiff.x = curDiff.y = 0;
-				inside = true;
+			int keep = 0, closest = -1; //SHD
+			for (int i=0; i<count; i++){ //SHD
+				Room room = nearby[i]; //SHD
+				if (room == null || !overlaps(space, room)) continue; //SHD
+				nearby[keep++] = room; //SHD
 
-				if (start.x <= curRoom.left){
-					inside = false;
-					curDiff.x = curRoom.left - start.x;
-				} else if (start.x >= curRoom.right){
-					inside = false;
-					curDiff.x = start.x - curRoom.right;
-				}
-			
-				if (start.y <= curRoom.top){
-					inside = false;
-					curDiff.y = curRoom.top - start.y;
-				} else if (start.y >= curRoom.bottom){
-					inside = false;
-					curDiff.y = start.y - curRoom.bottom;
-				}
-
-				//start point is inside of room, return empty space
-				if (inside){
+				int dx = start.x <= room.left ? room.left-start.x : start.x >= room.right ? start.x-room.right : 0; //SHD
+				int dy = start.y <= room.top ? room.top-start.y : start.y >= room.bottom ? start.y-room.bottom : 0; //SHD
+				if (start.x>room.left && start.x<room.right && start.y>room.top && start.y<room.bottom){ //SHD
 					space.set(start.x, start.y, start.x, start.y);
 					return space;
 				}
-				
-				if (curDiff.length() < closestDiff){
-					closestDiff = curDiff.length();
-					closestRoom = curRoom;
+				//Match Point.length()'s float rounding and retain the first exact tie. //SHD
+				float dist = (float)Math.sqrt(dx*dx+dy*dy); //SHD
+				if (dist < closestDiff){ //SHD
+					closestDiff = dist; //SHD
+					closestRoom = room; //SHD
+					closest = keep-1; //SHD
 				}
-			
 			}
-			
+			count = keep; //SHD
+
 			int wDiff, hDiff;
 			if (closestRoom != null){
 				
@@ -132,15 +110,19 @@ public abstract class Builder {
 					if (closestRoom.top >= start.y && closestRoom.top < space.bottom) space.bottom = closestRoom.top;
 					if (closestRoom.bottom <= start.y && closestRoom.bottom > space.top) space.top = closestRoom.bottom;
 				}
-				colliding.remove(closestRoom);
+				nearby[closest] = null; //SHD
 			} else {
-				colliding.clear();
+				break; //SHD
 			}
-			
-			//loop until we are no longer colliding with any rooms
-		} while (!colliding.isEmpty());
-		
+		} //SHD
+
 		return space;
+	} //SHD
+
+	private static boolean overlaps(Rect space, Room room){ //SHD
+		return !room.isEmpty() //SHD
+				&& Math.max(space.left, room.left) < Math.min(space.right, room.right) //SHD
+				&& Math.max(space.top, room.top) < Math.min(space.bottom, room.bottom); //SHD
 	}
 
 	private static final double A = 180 / Math.PI;

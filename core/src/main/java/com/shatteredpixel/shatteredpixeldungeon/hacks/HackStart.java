@@ -21,8 +21,14 @@ public class HackStart {
 
 	public static void onNewHero(Hero hero) {
 
+		//Too Cruel Trials: cursed starting gear and the hero buffs of the run (before the Lab's own gear)
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.initHero(hero);
+
 		//the newbie tutorial hides the toolbar until floor 1 - not needed in the mod
 		SPDSettings.intro(false);
+
+		//a normal game: no lab gear, nothing known in advance
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.NormalGame.on()) return;
 
 		//the whole guidebook is already read - the red book and floor pages no longer appear
 		for (String page : Document.ADVENTURERS_GUIDE.pageNames()) {

@@ -55,6 +55,7 @@ public class Dewdrop extends Item {
 		Waterskin flask = hero.belongings.getItem( Waterskin.class );
 		Catalog.setSeen(getClass());
 		Statistics.itemTypesDiscovered.add(getClass());
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.dew.SproutedDew.pickUp(this, hero, pos)) return true; //SHD: Sprouted dew vial (H1)
 		
 		if (flask != null && !flask.isFull()){
 
@@ -73,6 +74,7 @@ public class Dewdrop extends Item {
 			
 		}
 		
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.archer.ArcherClass.dewdrop(hero); //SHD: survival technique
 		Sample.INSTANCE.play( Assets.Sounds.DEWDROP );
 		hero.spendAndNext( pickupDelay() );
 		

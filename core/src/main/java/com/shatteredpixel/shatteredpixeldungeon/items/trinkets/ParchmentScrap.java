@@ -65,7 +65,7 @@ public class ParchmentScrap extends Trinket {
 	}
 
 	public static float curseChanceMultiplier(){
-		return curseChanceMultiplier(trinketLevel(ParchmentScrap.class));
+		return curseChanceMultiplier(trinketLevel(ParchmentScrap.class)) * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.curseFactor(); //SHD: Antiworld ring of epoch
 	}
 
 	public static float curseChanceMultiplier( int level ){

@@ -53,9 +53,10 @@ public class ScrollOfUpgrade extends InventoryScroll {
 		talentFactor = 2f;
 	}
 
+	@Override public void doRead(){ if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.readUpgrade(this, curUser)) return; super.doRead(); } //SHD: the Antiworld tainted warrior can't upgrade
 	@Override
 	protected boolean usableOnItem(Item item) {
-		return item.isUpgradable();
+		return item.isUpgradable() && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.canUpgrade(item) && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses.UpgradeLimit.allows(item); //SHD
 	}
 
 	@Override
@@ -81,6 +82,7 @@ public class ScrollOfUpgrade extends InventoryScroll {
 		upgrade( curUser );
 
 		Degrade.detach( curUser, Degrade.class );
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.beforeUpgrade(curUser, item); //SHD: pack class talents (the Antiworld heretic keeps curses)
 
 		//logic for telling the user when item properties change from upgrades
 		//...yes this is rather messy
@@ -137,6 +139,8 @@ public class ScrollOfUpgrade extends InventoryScroll {
 			item = item.upgrade();
 		}
 
+		item = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.afterUpgrade(curUser, item); //SHD: pack class talents (the Antiworld heretic keeps curses)
+		item = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.arms.AntiworldArms.upgraded(curUser, item); //SHD: Antiworld battle stone and boar skin
 		Badges.validateItemLevelAquired( item );
 		Statistics.upgradesUsed++;
 		Badges.validateMageUnlock();

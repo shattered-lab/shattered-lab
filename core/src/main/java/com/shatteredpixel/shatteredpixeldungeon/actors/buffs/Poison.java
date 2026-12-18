@@ -58,12 +58,12 @@ public class Poison extends Buff implements Hero.Doom, Buff.DOTbuff {
 	}
 	
 	public void set( float duration ) {
-		this.left = Math.max(duration, left);
+		this.left = Math.max(duration * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.debuffDuration(this), left); //SHD: was Math.max(duration, left); Antiworld beggar's longer debuffs
 		if (target != null) target.needsIncomingDOTUpdate = true;
 	}
 
 	public void extend( float duration ) {
-		this.left += duration;
+		this.left += duration * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.debuffDuration(this); //SHD: was += duration; Antiworld beggar's longer debuffs
 		if (target != null) target.needsIncomingDOTUpdate = true;
 	}
 

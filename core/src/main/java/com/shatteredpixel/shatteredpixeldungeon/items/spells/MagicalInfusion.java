@@ -54,7 +54,7 @@ public class MagicalInfusion extends InventorySpell {
 
 	@Override
 	protected boolean usableOnItem(Item item) {
-		return item.isUpgradable();
+		return item.isUpgradable() && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses.UpgradeLimit.allows(item); //SHD
 	}
 
 	@Override
@@ -92,6 +92,7 @@ public class MagicalInfusion extends InventorySpell {
 		ScrollOfUpgrade.upgrade(curUser);
 
 		Degrade.detach( curUser, Degrade.class );
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.beforeUpgrade(curUser, item); //SHD: pack class talents (the Antiworld heretic keeps curses)
 
 		if (item instanceof Weapon && ((Weapon) item).enchantment != null) {
 			item = ((Weapon) item).upgrade(true);
@@ -104,6 +105,7 @@ public class MagicalInfusion extends InventorySpell {
 			if (wasCursed) item.cursed = true;
 			if (wasCurseInfused) ((Wand) item).curseInfusionBonus = true;
 		}
+		item = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.afterUpgrade(curUser, item); //SHD: pack class talents (the Antiworld heretic keeps curses)
 
 		GLog.p( Messages.get(this, "infuse") );
 		Badges.validateItemLevelAquired(item);

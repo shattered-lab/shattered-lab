@@ -38,7 +38,9 @@ public class MobSpawner extends Actor {
 	@Override
 	protected boolean act() {
 
-		if (Dungeon.level.mobCount() < Dungeon.level.mobLimit()) {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.noRespawn()) { diactivate(); return true; } //SHD
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.dew.SproutedDew.holdRespawn()) { spend(Dungeon.level.respawnCooldown()); return true; } //SHD
+		if (Dungeon.level.mobCount() < Dungeon.level.mobLimit() || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.noMobCap()) { //SHD
 
 			if (Dungeon.level.spawnMob(12)){
 				spend(Dungeon.level.respawnCooldown());
@@ -60,8 +62,12 @@ public class MobSpawner extends Actor {
 	}
 
 	public static ArrayList<Class<? extends Mob>> getMobRotation(int depth ){
-		ArrayList<Class<? extends Mob>> mobs = standardMobRotation( depth );
+		depth = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.rotationDepth(depth); //SHD
+		ArrayList<Class<? extends Mob>> mobs = com.shatteredpixel.shatteredpixeldungeon.hacks.branches.Branches.mobRotation(depth); //SHD
+		if (mobs == null) mobs = standardMobRotation( depth ); //SHD
 		addRareMobs(depth, mobs);
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.FragmentedDungeon.mix(depth, mobs); //SHD
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.PackMobs.mix(depth, mobs); //SHD
 		swapMobAlts(mobs);
 		Random.shuffle(mobs);
 		return mobs;

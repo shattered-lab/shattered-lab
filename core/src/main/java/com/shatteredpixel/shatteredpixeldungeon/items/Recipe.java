@@ -251,10 +251,13 @@ public abstract class Recipe {
 			}
 		}
 		
+		result.addAll(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.PackRecipes.find(ingredients)); //SHD
+		result = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.recipes(ingredients, result); //SHD: Antiworld instant noodle packet and category Y meat
 		return result;
 	}
 	
 	public static boolean usableInRecipe(Item item){
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.PackRecipes.usable(item)) return true; //SHD
 		//only upgradeable thrown weapons and wands allowed among equipment items
 		if (item instanceof EquipableItem){
 			return item.cursedKnown && !item.cursed &&

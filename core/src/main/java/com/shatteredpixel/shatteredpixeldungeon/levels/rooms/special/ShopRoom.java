@@ -348,6 +348,7 @@ public class ShopRoom extends SpecialRoom {
 		rare.cursed = false;
 		rare.cursedKnown = true;
 		itemsToSpawn.add( rare );
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.guns.RearrangedGuns.shopStock(itemsToSpawn); //SHD
 
 		//use a new generator here to prevent items in shop stock affecting levelgen RNG (e.g. sandbags)
 		//we can use a random long for the seed as it will be the same long every time
@@ -355,6 +356,7 @@ public class ShopRoom extends SpecialRoom {
 			Random.shuffle(itemsToSpawn);
 		Random.popGenerator();
 
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.AntiworldRules.hardShop(itemsToSpawn); //SHD
 		return itemsToSpawn;
 	}
 

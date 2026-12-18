@@ -270,7 +270,7 @@ public class Ring extends KindofMisc {
 		level(n);
 		
 		//30% chance to be cursed
-		if (Random.Float() < 0.3f) {
+		if (Random.Float() < 0.3f * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.curseFactor()) { //SHD: Antiworld ring of epoch
 			cursed = true;
 		}
 		
@@ -348,11 +348,14 @@ public class Ring extends KindofMisc {
 	@Override
 	public int buffedLvl() {
 		int lvl = super.buffedLvl();
+		if (Dungeon.hero != null && isEquipped(Dungeon.hero)) lvl += com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.itemBoost(this); //SHD: pack class buffs on worn rings (the Antiworld heretic's cursed charms)
 		if (Dungeon.hero.buff(EnhancedRings.class) != null){
 			lvl++;
 		}
 		return lvl;
 	}
+
+	public Class<? extends RingBuff> robotBuffType(){return buffClass;} //SHD: welded rings
 
 	public static int getBonus(Char target, Class<?extends RingBuff> type){
 		if (target.buff(MagicImmune.class) != null) return 0;
@@ -367,7 +370,7 @@ public class Ring extends KindofMisc {
 				&& spiritForm.ring().buffClass == type){
 			bonus += spiritForm.ring().soloBonus();
 		}
-		return bonus;
+		return bonus + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.MechanicalHunterAPI.ringBonus(target,type,false); //SHD: welded rings
 	}
 
 	public static int getBuffedBonus(Char target, Class<?extends RingBuff> type){
@@ -382,12 +385,12 @@ public class Ring extends KindofMisc {
 				&& target.buff(SpiritForm.SpiritFormBuff.class).ring().buffClass == type){
 			bonus += target.buff(SpiritForm.SpiritFormBuff.class).ring().soloBuffedBonus();
 		}
-		return bonus;
+		return bonus + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.MechanicalHunterAPI.ringBonus(target,type,true); //SHD: welded rings
 	}
 
 	//just used for ring descriptions
 	public int soloBonus(){
-		if (cursed){
+		if (cursed && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.cursedGearWorks(Dungeon.hero)){ //SHD: was if (cursed){; cursed rings work for the Antiworld heretic
 			return Math.min( 0, Ring.this.level()-2 );
 		} else {
 			return Ring.this.level()+1;
@@ -396,7 +399,7 @@ public class Ring extends KindofMisc {
 
 	//just used for ring descriptions
 	public int soloBuffedBonus(){
-		if (cursed){
+		if (cursed && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.cursedGearWorks(Dungeon.hero)){ //SHD: was if (cursed){; cursed rings work for the Antiworld heretic
 			return Math.min( 0, Ring.this.buffedLvl()-2 );
 		} else {
 			return Ring.this.buffedLvl()+1;

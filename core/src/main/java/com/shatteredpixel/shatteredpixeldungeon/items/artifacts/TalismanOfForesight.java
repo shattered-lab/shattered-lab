@@ -222,7 +222,7 @@ public class TalismanOfForesight extends Artifact {
 				updateQuickslot();
 
 				//5 charge at 2 tiles, up to 30 charge at 25 tiles
-				charge -= 3 + dist*1.08f;
+				if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.primary(TalismanOfForesight.this) || !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.preserve(TalismanOfForesight.this)) charge -= 3 + dist*1.08f; //SHD
 				partialCharge -= (dist*1.08f)%1f;
 				if (partialCharge < 0 && charge > 0){
 					partialCharge ++;

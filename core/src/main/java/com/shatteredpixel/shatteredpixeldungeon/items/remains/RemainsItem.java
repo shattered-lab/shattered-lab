@@ -79,6 +79,7 @@ public abstract class RemainsItem extends Item {
 	}
 
 	public static RemainsItem get(HeroClass cls){
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.remains(cls) != null) return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.remains(cls); //SHD: pack classes
 		switch (cls){
 			case WARRIOR: default:
 				return new SealShard();

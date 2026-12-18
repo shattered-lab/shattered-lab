@@ -87,6 +87,7 @@ public class Waterskin extends Item {
 		if (action.equals( AC_DRINK )) {
 
 			if (volume > 0) {
+				if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.AdventurerHooks.herbExtraction(this, hero)) return; //SHD: the Adventurer's herb extraction talent
 				
 				float missingHealthPercent = 1f - (hero.HP / (float)hero.HT);
 

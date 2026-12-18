@@ -118,7 +118,7 @@ public class HeroIcon extends Image {
 		if (film == null){
 			film = new TextureFilm(texture, SIZE, SIZE);
 		}
-		frame(film.get(subCls.icon()));
+		if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.heroIcon(this, subCls.icon())) frame(film.get(subCls.icon())); //SHD: pack class icons
 	}
 
 	public HeroIcon(ArmorAbility abil){
@@ -126,7 +126,7 @@ public class HeroIcon extends Image {
 		if (film == null){
 			film = new TextureFilm(texture, SIZE, SIZE);
 		}
-		frame(film.get(abil.icon()));
+		if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.heroIcon(this, abil.icon())) frame(film.get(abil.icon())); //SHD: pack class icons
 	}
 
 	public HeroIcon(ActionIndicator.Action action){
@@ -134,7 +134,7 @@ public class HeroIcon extends Image {
 		if (film == null){
 			film = new TextureFilm(texture, SIZE, SIZE);
 		}
-		frame(film.get(action.actionIcon()));
+		if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.heroIcon(this, action.actionIcon())) frame(film.get(action.actionIcon())); //SHD: pack class icons
 	}
 
 	public HeroIcon(ClericSpell spell){

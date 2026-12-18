@@ -323,7 +323,7 @@ public class MasterThievesArmband extends Artifact {
 		public float stealChance(Item item){
 			int chargesUsed = chargesToUse(item);
 			float val = chargesUsed * (10 + level()/2f);
-			return Math.min(1f, val/item.value());
+			return Math.min(1f, val/item.value()*com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.theft(MasterThievesArmband.this,Dungeon.hero)); //SHD
 		}
 
 		public int chargesToUse(Item item){

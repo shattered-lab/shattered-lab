@@ -97,34 +97,28 @@ public class WelcomeScene extends PixelScene {
 		int h = Camera.main.height;
 		RectF insets = getCommonInsets();
 
-		TitleBackground BG = new TitleBackground(w, h);
+		com.shatteredpixel.shatteredpixeldungeon.hacks.LabMenu BG = new com.shatteredpixel.shatteredpixeldungeon.hacks.LabMenu(w, h, insets, landscape()); //SHD: the Lab art of the main menu
 		add( BG );
 
-		//darkens the arches
-		add(new ColorBlock(w, h, 0x44000000));
+		//darkens the art under the text
+		add(new ColorBlock(w, h, 0x99000000)); //SHD
 
 		w -= insets.left + insets.right;
 		h -= insets.top + insets.bottom;
 
-		Image title = BannerSprites.get( landscape() ? BannerSprites.Type.TITLE_LAND : BannerSprites.Type.TITLE_PORT);
+		Image title = com.shatteredpixel.shatteredpixeldungeon.hacks.LabTitle.get(landscape(), false); //SHD
 		add( title );
 
 		float topRegion = Math.max(title.height - 6, h*0.45f);
 
-		title.x = insets.left + (w - title.width()) / 2f;
-		title.y = insets.top + 2 + (topRegion - title.height()) / 2f;
+		//SHD: the same place as on the main menu; the art has its own torches
+		title.scale.set(BG.titleScale);
+		title.x = BG.titleCenter - title.width() / 2f;
+		title.y = BG.titleY;
 
 		align(title);
 
-		if (landscape()){
-			placeTorch(title.x + 30, title.y + 35);
-			placeTorch(title.x + title.width - 30, title.y + 35);
-		} else {
-			placeTorch(title.x + 16, title.y + 70);
-			placeTorch(title.x + title.width - 16, title.y + 70);
-		}
-
-		Image signs = new Image(BannerSprites.get( landscape() ? BannerSprites.Type.TITLE_GLOW_LAND : BannerSprites.Type.TITLE_GLOW_PORT)){
+		Image signs = new Image(com.shatteredpixel.shatteredpixeldungeon.hacks.LabTitle.get(landscape(), true)){ //SHD
 			private float time = 0;
 			@Override
 			public void update() {
@@ -139,7 +133,8 @@ public class WelcomeScene extends PixelScene {
 				Blending.setNormalMode();
 			}
 		};
-		signs.x = title.x + (title.width() - signs.width())/2f;
+		signs.scale.set(title.scale); //SHD
+		signs.x = title.x; //SHD
 		signs.y = title.y;
 		add( signs );
 		
@@ -156,6 +151,7 @@ public class WelcomeScene extends PixelScene {
 					SPDSettings.version(ShatteredPixelDungeon.versionCode);
 					GamesInProgress.selectedClass = null;
 					GamesInProgress.curSlot = GamesInProgress.firstEmpty();
+					SPDSettings.intro(false); //SHD: the mod has no tutorial, so hero select keeps its options, exit and packs
 					if (GamesInProgress.curSlot == -1 || Rankings.INSTANCE.totalNumber > 0){
 						SPDSettings.intro(false);
 						ShatteredPixelDungeon.switchScene(TitleScene.class);

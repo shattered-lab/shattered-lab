@@ -58,6 +58,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.MagicalFireRoom;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
+import com.watabou.glwrap.Blending;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Gizmo;
@@ -66,6 +67,7 @@ import com.watabou.noosa.Image;
 import com.watabou.noosa.PostFx;
 import com.watabou.noosa.Scene;
 import com.watabou.noosa.Visual;
+import com.watabou.utils.RectF;
 
 import java.util.ArrayList;
 
@@ -116,28 +118,61 @@ class SceneFx {
 
 	// ------------------------------------------------------------------ reflections
 
-	//every character sprite again, upside down a little lower and softened, for the water to show
+	//every character sprite again, upside down a little lower and softened, for the water to show.
+	//The copy is a separate image: the live sprites are never moved or flipped here. Moving them for a moment
+	//raced with the actor thread (it moves and places sprites while the frame is drawn), so heroes, monsters
+	//and mimics could stay drawn about two cells lower, even outside the map. The copy is also drawn with
+	//normal blending, so dark details such as the ghost's eyes stay in its reflection.
+	static int mirrored; //copies drawn, for the test stand
+
+	private final Mirror mirror = new Mirror();
+
 	void drawReflections( Group mobs ){
 		if (mobs == null) return;
+		Gizmo[] list;
 		synchronized (mobs) {
-			for (int i = 0; i < mobs.members.size(); i++) {
-				Gizmo g = mobs.members.get( i );
-				if (!(g instanceof Visual) || !g.exists || !g.visible) continue;
-				Visual v = (Visual) g;
-				float sy = v.scale.y, x = v.x, y = v.y, am = v.am;
-				float refY = y + DungeonTilemap.SIZE * 1.9f;
-				v.scale.y = -sy;
-				v.am = am * 0.6f;
-				v.x = x - 1; v.y = refY; v.draw();
-				v.x = x + 1; v.draw();
-				v.x = x; v.y = refY - 1; v.draw();
-				v.y = refY + 1; v.draw();
-				v.y = refY; v.draw();
-				v.scale.y = sy;
-				v.x = x;
-				v.y = y;
-				v.am = am;
+			list = mobs.members.toArray( new Gizmo[0] );
+		}
+		Blending.setNormalMode();
+		for (Gizmo g : list) {
+			if (!(g instanceof Image) || !g.exists || !g.visible) continue;
+			try {
+				Image src = (Image) g;
+				if (src.texture == null || !mirror.take( src )) continue;
+				float x = mirror.x, refY = mirror.y + DungeonTilemap.SIZE * 1.9f, am = mirror.am;
+				mirror.am = am * 0.4f;
+				mirror.x = x - 1; mirror.y = refY; mirror.draw();
+				mirror.x = x + 1; mirror.draw();
+				mirror.x = x; mirror.y = refY - 1; mirror.draw();
+				mirror.y = refY + 1; mirror.draw();
+				mirror.am = am * 0.8f;
+				mirror.y = refY; mirror.draw();
+				mirrored++;
+			} catch (RuntimeException e) {
+				//a sprite changed by the actor thread meanwhile: no reflection for it this frame
 			}
+		}
+		Blending.setNormalMode();
+	}
+
+	//an upside down copy of a sprite's current frame, position, size and tint
+	private static class Mirror extends Image {
+		boolean take( Image src ){
+			RectF f = src.frame();
+			if (f == null) return false;
+			texture = src.texture;
+			camera = src.camera();
+			flipHorizontal = src.flipHorizontal;
+			flipVertical = src.flipVertical;
+			frame( f );
+			x = src.x;
+			y = src.y;
+			angle = src.angle;
+			origin.set( src.origin.x, src.origin.y );
+			scale.set( src.scale.x, -src.scale.y );
+			rm = src.rm; gm = src.gm; bm = src.bm; am = src.am;
+			ra = src.ra; ga = src.ga; ba = src.ba; aa = src.aa;
+			return true;
 		}
 	}
 
@@ -166,6 +201,7 @@ class SceneFx {
 	}
 
 	void destroy(){
+		mirror.destroy();
 		if (grid != null) grid.dispose();
 		grid = null;
 		synchronized (bloom) {

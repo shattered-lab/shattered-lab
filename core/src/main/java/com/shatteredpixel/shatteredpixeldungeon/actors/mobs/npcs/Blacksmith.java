@@ -96,6 +96,7 @@ public class Blacksmith extends NPC {
 				case HUNTRESS:  msg1 += Messages.get(Blacksmith.this, "intro_quest_huntress"); break;
 				case DUELIST:   msg1 += Messages.get(Blacksmith.this, "intro_quest_duelist"); break;
 				case CLERIC:    msg1 += Messages.get(Blacksmith.this, "intro_quest_cleric"); break;
+				default:        msg1 += Messages.get(Blacksmith.this, "intro_quest_" + Dungeon.hero.heroClass.name().toLowerCase(java.util.Locale.ENGLISH)); break; //SHD: pack classes (key in the pack's texts)
 			}
 
 			msg1 += "\n\n" + Messages.get(Blacksmith.this, "intro_quest_start");
@@ -373,6 +374,7 @@ public class Blacksmith extends NPC {
 			for (Item i : toUndo){
 				Generator.undoDrop(i);
 			}
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.arms.AntiworldArms.smithRewards(smithRewards); //SHD: Antiworld Excalibur
 			smithRewards.add(Generator.randomMissile(3, useDecks));
 			smithRewards.add(Generator.randomArmor(3));
 

@@ -163,6 +163,8 @@ public class InterlevelScene extends PixelScene {
 				break;
 		}
 
+		loadingDepth = com.shatteredpixel.shatteredpixeldungeon.hacks.branches.Branches.loadingDepth(loadingDepth); //SHD
+
 		//flush the texture cache whenever moving between regions, helps reduce memory load
 		int region = (int)Math.ceil(loadingDepth / 5f);
 		if (region != lastRegion){
@@ -575,6 +577,7 @@ public class InterlevelScene extends PixelScene {
 				} );
 				thread = null;
 				error = null;
+			} else if (thread != null && !thread.isAlive() && error == null && (btnContinue == null || !btnContinue.isActive())) { afterLoading(); //SHD: completion can race the switch from fade-in to static
 			} else if (thread != null && (int)waitingTime == 10){
 				waitingTime = 11f;
 				String s = "";
@@ -681,7 +684,7 @@ public class InterlevelScene extends PixelScene {
 		Dungeon.saveAll();
 
 		Level level;
-		Dungeon.depth++;
+		if (!com.shatteredpixel.shatteredpixeldungeon.hacks.branches.Branches.localFall()) Dungeon.depth++; //SHD: a fall that stays on its floor (Antiworld Rat City arena)
 		if (Dungeon.levelHasBeenGenerated(Dungeon.depth, Dungeon.branch)) {
 			level = Dungeon.loadLevel( GamesInProgress.curSlot );
 		} else {

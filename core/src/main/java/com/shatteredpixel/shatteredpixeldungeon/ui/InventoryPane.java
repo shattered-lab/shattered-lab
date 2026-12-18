@@ -176,7 +176,7 @@ public class InventoryPane extends Component {
 		add(promptTxt);
 
 		bagItems = new ArrayList<>();
-		for (int i = 0; i < 20; i++){
+		for (int i = 0; i < com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.BigBackpack.slots(20); i++){ //SHD
 			InventorySlot btn = new InventoryPaneSlot(null);
 			bagItems.add(btn);
 			add(btn);
@@ -199,14 +199,14 @@ public class InventoryPane extends Component {
 		lastEnabled = true;
 		updateInventory();
 
-		width = WIDTH;
-		height = HEIGHT;
+		width = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.BigBackpack.paneWidth(WIDTH, bagItems.size()); //SHD
+		height = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.BigBackpack.paneHeight(WIDTH, HEIGHT, bagItems.size()); //SHD
 	}
 
 	@Override
 	protected void layout() {
-		width = WIDTH;
-		height = HEIGHT;
+		width = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.BigBackpack.paneWidth(WIDTH, bagItems.size()); //SHD
+		height = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.BigBackpack.paneHeight(WIDTH, HEIGHT, bagItems.size()); //SHD
 
 		bg.x = x;
 		bg.y = y;
@@ -310,7 +310,7 @@ public class InventoryPane extends Component {
 		}
 
 		int j = 0;
-		for (int i = 0; i < 20; i++){
+		for (int i = 0; i < bagItems.size(); i++){ //SHD
 			if (i == 0 && lastBag != stuff.backpack){
 				bagItems.get(i).item(lastBag);
 				continue;
@@ -327,6 +327,8 @@ public class InventoryPane extends Component {
 				bagItems.get(i).item(null);
 			}
 		}
+
+		for (int i = 0; i < bagItems.size(); i++) bagItems.get(i).visible = bagItems.get(i).active = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.BigBackpack.slotShown(i, lastBag == stuff.backpack); //SHD: other bags keep their 20 slots
 
 		if (selector == null) {
 			promptTxt.visible = false;
@@ -564,7 +566,7 @@ public class InventoryPane extends Component {
 
 			if (selector == null && item.defaultAction() != null){
 				GameScene.centerNextWndOnInvPane();
-				item.execute(Dungeon.hero);
+				if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.allowed(Dungeon.hero,item)) return; item.execute(Dungeon.hero); //SHD: Antiworld tainted rogue
 				if (item != null && item.usesTargeting) {
 					targetingSlot = this;
 					InventoryPane.useTargeting();

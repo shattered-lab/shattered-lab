@@ -171,10 +171,14 @@ abstract public class MissileWeapon extends Weapon {
 		return super.upgrade();
 	}
 
+	@Override public String defaultAction() { return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.archer.ArcherClass.juggleDefault(this, super.defaultAction()); } //SHD: the juggler throws by juggling
+	@Override public void execute( Hero hero, String action ) { super.execute(hero, action); com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.archer.ArcherClass.juggleExecute(this, hero, action); } //SHD: the juggler's action
+
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
 		actions.remove( AC_EQUIP );
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.archer.ArcherClass.juggleAction(this, hero, actions); //SHD: the juggler's action
 		return actions;
 	}
 	
@@ -272,7 +276,7 @@ abstract public class MissileWeapon extends Weapon {
 
 			//metamorphed seer shot logic
 			if (curUser.hasTalent(Talent.SEER_SHOT)
-					&& curUser.heroClass != HeroClass.HUNTRESS
+					&& !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isClass(curUser.heroClass, HeroClass.HUNTRESS) //SHD: the Rat King counts as all four first classes
 					&& curUser.buff(Talent.SeerShotCooldown.class) == null){
 				if (Actor.findChar(cell) == null) {
 					RevealedArea a = Buff.affect(curUser, RevealedArea.class, 5 * curUser.pointsInTalent(Talent.SEER_SHOT));
@@ -373,7 +377,7 @@ abstract public class MissileWeapon extends Weapon {
 				n++;
 			}
 		}
-		level(n);
+		level(n + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.EndlessCycles.itemLevels()); //SHD
 
 		//we use a separate RNG here so that variance due to things like parchment scrap
 		//does not affect levelgen
@@ -417,11 +421,11 @@ abstract public class MissileWeapon extends Weapon {
 			if (doesStick && enemy != null && enemy.isActive() && enemy.alignment != Char.Alignment.ALLY){
 				PinCushion p = Buff.affect(enemy, PinCushion.class);
 				if (p.target == enemy){
-					p.stick(this);
+					p.stick(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.rerollMissile(this)); //SHD
 					return;
 				}
 			}
-			Dungeon.level.drop( this, cell ).sprite.drop();
+			Dungeon.level.drop( com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.rerollMissile(this), cell ).sprite.drop(); //SHD
 		}
 	}
 	
@@ -509,6 +513,7 @@ abstract public class MissileWeapon extends Weapon {
 		if (parent != null){
 			if (parent.durability <= parent.durabilityPerUse()){
 				durability = 0;
+				com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.missileBroken(); //SHD: Antiworld Stalngorn sling
 				parent.durability = MAX_DURABILITY;
 				parent.extraThrownLeft = false;
 				if (parent.durabilityPerUse() < 100f) {
@@ -526,6 +531,7 @@ abstract public class MissileWeapon extends Weapon {
 			if (durability > 0 && durability <= durabilityPerUse()){
 				GLog.w(Messages.get(this, "about_to_break"));
 			} else if (durabilityPerUse() < 100f && durability <= 0){
+				com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.missileBroken(); //SHD: Antiworld Stalngorn sling
 				GLog.n(Messages.get(this, "has_broken"));
 			}
 		}
@@ -717,6 +723,7 @@ abstract public class MissileWeapon extends Weapon {
 				info += "\n\n" + Messages.get(this, "unlimited_uses");
 			}
 		}
+		info += com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.weaponInfo(this); //SHD: pack classes (the samurai's critical hit chance)
 		
 		return info;
 	}

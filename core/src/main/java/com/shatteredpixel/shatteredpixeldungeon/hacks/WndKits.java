@@ -6,6 +6,8 @@
 package com.shatteredpixel.shatteredpixeldungeon.hacks;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.ContentPack;
+import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.Packs;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.Ankh;
 import com.shatteredpixel.shatteredpixeldungeon.items.EnergyCrystal;
@@ -94,14 +96,33 @@ public class WndKits extends WndPick {
 			ArrayList<Item> items = kit(k);
 			list.add(new WndPick.Entry(new ItemSprite(items.get(0)), Messages.get(WndKits.class, k)));
 		}
+		for (ContentPack p : packKits()){
+			list.add(new WndPick.Entry(new ItemSprite(p.kit().get(0)), p.kitName()));
+		}
 		return list;
+	}
+
+	//the kits of the enabled content packs, listed after the built-in ones
+	static ArrayList<ContentPack> packKits(){
+		ArrayList<ContentPack> out = new ArrayList<>();
+		for (ContentPack p : Packs.active()){
+			ArrayList<Item> k = p.kit();
+			if (k != null && !k.isEmpty()) out.add(p);
+		}
+		return out;
 	}
 
 	@Override
 	protected void onPick(int index) {
 		hide();
-		give(kit(KITS[index]));
-		GLog.p(Messages.get(WndKits.class, "given", Messages.get(WndKits.class, KITS[index])));
+		if (index < KITS.length){
+			give(kit(KITS[index]));
+			GLog.p(Messages.get(WndKits.class, "given", Messages.get(WndKits.class, KITS[index])));
+		} else {
+			ContentPack p = packKits().get(index - KITS.length);
+			give(p.kit());
+			GLog.p(Messages.get(WndKits.class, "given", p.kitName()));
+		}
 	}
 
 	private static void give(ArrayList<Item> items){

@@ -119,6 +119,7 @@ public class Honeypot extends Item {
 			Bee bee = new Bee();
 			bee.spawn( Dungeon.scalingDepth() );
 			bee.setPotInfo( pos, owner );
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.ExpPerks.bee(bee); //SHD
 			bee.HP = bee.HT;
 			bee.pos = newPos;
 			

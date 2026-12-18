@@ -131,7 +131,7 @@ public class StatusPane extends Component {
 
 		talentBlink = 0;
 
-		compass = new Compass( Statistics.amuletObtained ? Dungeon.level.entrance() : Dungeon.level.exit() );
+		compass = new Compass( com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.abyss.AbyssBranch.compassTarget( Statistics.amuletObtained ? Dungeon.level.entrance() : Dungeon.level.exit() ) ); //SHD
 		add( compass );
 
 		if (large)  shieldHP = new Image(asset, 0, 112, 128, 9);

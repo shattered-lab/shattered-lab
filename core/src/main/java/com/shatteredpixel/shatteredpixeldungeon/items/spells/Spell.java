@@ -34,6 +34,12 @@ public abstract class Spell extends Item {
 	
 	public static final String AC_CAST = "CAST";
 
+    private boolean mageRepeat; //SHD
+    public final Item consumeMageCast(Hero h) { if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.isMage(h)&&h.hasTalent(com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent.MIRACLE_SPELLS)) { mageRepeat=!mageRepeat; if(mageRepeat) return this; } return detach(h.belongings.backpack); } //SHD
+    @Override public boolean isSimilar(Item i) { return super.isSimilar(i)&&(!(i instanceof Spell)||mageRepeat==((Spell)i).mageRepeat); } //SHD
+    @Override public void storeInBundle(com.watabou.utils.Bundle b) { super.storeInBundle(b); if(mageRepeat)b.put("mage_repeat",true); } //SHD
+    @Override public void restoreFromBundle(com.watabou.utils.Bundle b) { super.restoreFromBundle(b); mageRepeat=b.getBoolean("mage_repeat"); } //SHD
+
 	//affects how strongly on-scroll talents trigger from this scroll
 	protected float talentFactor = 1;
 	//the chance (0-1) of whether on-scroll talents trigger from this potion
