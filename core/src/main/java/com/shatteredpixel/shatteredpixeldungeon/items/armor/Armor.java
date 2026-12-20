@@ -641,7 +641,7 @@ public class Armor extends EquipableItem {
 		}
 
 		if (seal != null) {
-			info += "\n\n" + Messages.get(Armor.class, "seal_attached", seal.maxShield(tier, level()));
+			info += "\n\n" + Messages.get(Armor.class, Dungeon.hero != null && Dungeon.hero.heroClass == HeroClass.RAT_KING ? "seal_royal" : "seal_attached", seal.maxShield(tier, level())); //SHD
 		}
 		
 		return info;

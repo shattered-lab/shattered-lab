@@ -111,6 +111,18 @@ public abstract class YogFist extends Mob {
 
 	private boolean invulnWarned = false;
 
+	protected static int retreatCell(){ //SHD
+		Level level = Dungeon.level; //SHD
+		PathFinder.buildDistanceMap(level.exit(), level.passable); //SHD
+		int chosen = -1, count = 0; //SHD
+		for (int cell = 0; cell < level.length(); cell++){ //SHD
+			if (level.heroFOV[cell] || !level.passable[cell] || level.solid[cell] || level.pit[cell]) continue; //SHD
+			if (PathFinder.distance[cell] == Integer.MAX_VALUE || Actor.findChar(cell) != null) continue; //SHD
+			if (Random.Int(++count) == 0) chosen = cell; //SHD
+		} //SHD
+		return chosen; //SHD
+	} //SHD
+
 	protected boolean isNearYog(){
 		int yogPos = Dungeon.level.exit() + 3*Dungeon.level.width();
 		return Dungeon.level.distance(pos, yogPos) <= 4;
@@ -547,13 +559,8 @@ public abstract class YogFist extends Mob {
 			if (isAlive() && beforeHP > HT/2 && HP <= HT/2){
 				HP = HT/2;
 				Buff.prolong( Dungeon.hero, Blindness.class, Blindness.DURATION*1.5f );
-				int i;
-				do {
-					i = Random.Int(Dungeon.level.length());
-				} while (Dungeon.level.heroFOV[i]
-						|| Dungeon.level.solid[i]
-						|| Actor.findChar(i) != null
-						|| PathFinder.getStep(i, Dungeon.level.exit(), Dungeon.level.passable) == -1);
+				int i = retreatCell(); //SHD
+				if (i == -1) return; //SHD
 				ScrollOfTeleportation.appear(this, i);
 				state = WANDERING;
 				GameScene.flash(0x80FFFFFF);
@@ -620,13 +627,8 @@ public abstract class YogFist extends Mob {
 				if (l != null){
 					l.detach();
 				}
-				int i;
-				do {
-					i = Random.Int(Dungeon.level.length());
-				} while (Dungeon.level.heroFOV[i]
-						|| Dungeon.level.solid[i]
-						|| Actor.findChar(i) != null
-						|| PathFinder.getStep(i, Dungeon.level.exit(), Dungeon.level.passable) == -1);
+				int i = retreatCell(); //SHD
+				if (i == -1) return; //SHD
 				ScrollOfTeleportation.appear(this, i);
 				state = WANDERING;
 				GameScene.flash(0, false);

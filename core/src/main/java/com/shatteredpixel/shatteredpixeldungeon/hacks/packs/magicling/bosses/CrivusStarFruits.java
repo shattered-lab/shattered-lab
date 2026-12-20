@@ -344,7 +344,6 @@ public class CrivusStarFruits extends Boss implements Hero.Doom {
 		} else {
 			if (!hasRaged) {
 				triggerEnrage();
-				forest().stage3 = true;
 			}
 			return !buffs(Rage.class).isEmpty() || !third();
 		}
@@ -352,13 +351,14 @@ public class CrivusStarFruits extends Boss implements Hero.Doom {
 
 	protected void triggerEnrage() {
 		if (!hasRaged) {
+			hasRaged = true;
 			Buff.affect(this, Rage.class).setShield(80);
+			forest().stage3 = true;
 			if (Dungeon.level.heroFOV[pos]) {
 				ScrollOfTeleportation.teleportToLocation(this, 577);
 				GLog.n(Messages.get(this, "died"));
 			}
 			spend(TICK);
-			hasRaged = true;
 		}
 	}
 

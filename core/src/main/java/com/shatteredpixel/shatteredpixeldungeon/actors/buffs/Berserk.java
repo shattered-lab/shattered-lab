@@ -67,6 +67,10 @@ public class Berserk extends ShieldBuff implements ActionIndicator.Action {
 	public int powerLossBuffer = 0;
 	private float power = 0;
 
+	private boolean royal(){ return target instanceof Hero && ((Hero)target).heroClass == com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.RAT_KING; } //SHD
+	private int royalShield(){ WarriorShield seal = target.buff(WarriorShield.class); return seal == null ? 0 : seal.maxShield(); } //SHD
+	private int activeShield(){ return royal() ? target.shielding() : shielding(); } //SHD
+
 	private static final String STATE = "state";
 	private static final String LEVEL_RECOVERY = "levelrecovery";
 	private static final String TURN_RECOVERY = "turn_recovery";
@@ -103,7 +107,7 @@ public class Berserk extends ShieldBuff implements ActionIndicator.Action {
 		if (state == State.BERSERK){
 			if (target.shielding() > 0) {
 				//lose 2.5% of shielding per turn, but no less than 1
-				float dmg = (float)Math.ceil(target.shielding() * 0.025f) * HoldFast.buffDecayFactor(target);
+				float dmg = (float)Math.ceil(target.shielding() * 0.025f) * (royal() ? 1f : HoldFast.buffDecayFactor(target)); //SHD
 				if (Random.Float() < dmg % 1){
 					dmg++;
 				}
@@ -133,7 +137,7 @@ public class Berserk extends ShieldBuff implements ActionIndicator.Action {
 			if (powerLossBuffer > 0){
 				powerLossBuffer--;
 			} else {
-				power -= GameMath.gate(0.1f, power, 1f) * 0.05f * Math.pow((target.HP / (float) target.HT), 2);
+				power -= GameMath.gate(0.1f, power, 1f) * (royal() ? 0.067f : 0.05f) * Math.pow((target.HP / (float) target.HT), 2); //SHD
 
 				if (power < 1f){
 					ActionIndicator.clearAction(this);
@@ -177,7 +181,7 @@ public class Berserk extends ShieldBuff implements ActionIndicator.Action {
 		if (target.HP == 0
 				&& state == State.NORMAL
 				&& power >= 1f
-				&& ((Hero)target).hasTalent(Talent.DEATHLESS_FURY)){
+				&& (!royal() || royalShield() > 0) && ((Hero)target).hasTalent(Talent.DEATHLESS_FURY)){ //SHD
 			startBerserking();
 			ActionIndicator.clearAction(this);
 		}
@@ -199,8 +203,9 @@ public class Berserk extends ShieldBuff implements ActionIndicator.Action {
 			turnRecovery = 0;
 		}
 
-		int shieldAmount = currentShieldBoost();
-		setShield(shieldAmount);
+		int shieldAmount = currentShieldBoost(); //SHD
+		if (royal() && power > 1f){ levelRecovery *= 2f - power; turnRecovery *= 2f - power; } //SHD
+		if (royal()) target.buff(WarriorShield.class).setShield(shieldAmount); else setShield(shieldAmount); //SHD
 		target.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(shieldAmount), FloatingText.SHIELDING );
 
 		BuffIndicator.refreshHero();
@@ -213,15 +218,14 @@ public class Berserk extends ShieldBuff implements ActionIndicator.Action {
 		//Endless rage effect on shield and cooldown
 		if (power > 1f){
 			shieldMultiplier *= power;
-			levelRecovery *= 2f - power;
-			turnRecovery *= 2f - power;
+			if (!royal()){ levelRecovery *= 2f - power; turnRecovery *= 2f - power; } //SHD
 		}
 
 		int baseShield = 8;
 		if (target instanceof Hero && ((Hero) target).belongings.armor() != null){
 			baseShield += 2*((Hero) target).belongings.armor().buffedLvl();
 		}
-		return Math.round(baseShield * shieldMultiplier);
+		return Math.round((royal() ? 2 * royalShield() : baseShield) * shieldMultiplier); //SHD
 	}
 
 	//not accounting for talents
@@ -230,13 +234,13 @@ public class Berserk extends ShieldBuff implements ActionIndicator.Action {
 		if (target instanceof Hero && ((Hero) target).belongings.armor() != null){
 			baseShield += 2*((Hero) target).belongings.armor().buffedLvl();
 		}
-		return baseShield*3;
+		return royal() ? Math.max(1, royalShield()*6) : baseShield*3; //SHD
 	}
 	
 	public void damage(int damage){
 		if (state != State.NORMAL) return;
-		float maxPower = 1f + 0.1667f*((Hero)target).pointsInTalent(Talent.ENDLESS_RAGE);
-		power = Math.min(maxPower, power + (damage/(float)target.HT)/4f );
+		float maxPower = 1f + (royal() ? 1f/6f : 0.1667f)*((Hero)target).pointsInTalent(Talent.ENDLESS_RAGE); //SHD
+		power = Math.min(maxPower, power + (damage/(float)target.HT)/(royal() ? 3f : 4f) ); //SHD
 		BuffIndicator.refreshHero(); //show new power immediately
 		powerLossBuffer = 3; //2 turns until rage starts dropping
 		if (power >= 1f){
@@ -316,10 +320,10 @@ public class Berserk extends ShieldBuff implements ActionIndicator.Action {
 	public float iconFadePercent() {
 		switch (state){
 			case NORMAL: default:
-				float maxPower = 1f + 0.1667f*((Hero)target).pointsInTalent(Talent.ENDLESS_RAGE);
+				float maxPower = 1f + (royal() ? 1f/6f : 0.1667f)*((Hero)target).pointsInTalent(Talent.ENDLESS_RAGE); //SHD
 				return (maxPower - power)/maxPower;
 			case BERSERK:
-				return 1f - shielding() / (float)maxShieldBoost();
+				return Math.max(0, 1f - activeShield() / (float)maxShieldBoost()); //SHD
 			case RECOVERING:
 				if (levelRecovery > 0) {
 					return levelRecovery/(LEVEL_RECOVER_START-Dungeon.hero.pointsInTalent(Talent.DEATHLESS_FURY));
@@ -334,7 +338,7 @@ public class Berserk extends ShieldBuff implements ActionIndicator.Action {
 			case NORMAL: default:
 				return (int)(power*100) + "%";
 			case BERSERK:
-				return Integer.toString(shielding());
+				return Integer.toString(activeShield()); //SHD
 			case RECOVERING:
 				if (levelRecovery > 0) {
 					return Messages.decimalFormat("#.##", levelRecovery);
@@ -363,7 +367,7 @@ public class Berserk extends ShieldBuff implements ActionIndicator.Action {
 			case NORMAL: default:
 				return Messages.get(this, "angered_desc", Math.floor(power * 100f), dispDamage, currentShieldBoost());
 			case BERSERK:
-				return Messages.get(this, "berserk_desc", shielding());
+				return Messages.get(this, "berserk_desc", activeShield()); //SHD
 			case RECOVERING:
 				if (levelRecovery > 0){
 					return Messages.get(this, "recovering_desc") + "\n\n" + Messages.get(this, "recovering_desc_levels", levelRecovery);

@@ -583,7 +583,24 @@ public class SkeletonKey extends Artifact {
 			Arrays.fill(crystalKeysNeeded, -1);
 		}
 
+		private static int[] expanded(int[] keys, int depth){ //SHD
+			if (depth < keys.length) return keys; //SHD
+			int[] result = Arrays.copyOf(keys, depth + 1); //SHD
+			Arrays.fill(result, keys.length, result.length, -1); //SHD
+			return result; //SHD
+		} //SHD
+
+		private boolean ensureDepth(){ //SHD
+			int depth = Dungeon.depth; //SHD
+			if (depth < 0) return false; //SHD
+			ironKeysNeeded = expanded(ironKeysNeeded, depth); //SHD
+			goldenKeysNeeded = expanded(goldenKeysNeeded, depth); //SHD
+			crystalKeysNeeded = expanded(crystalKeysNeeded, depth); //SHD
+			return true; //SHD
+		} //SHD
+
 		public void setupKeysForDepth(){
+			if (!ensureDepth()) return; //SHD
 			ironKeysNeeded[Dungeon.depth] = 0;
 			goldenKeysNeeded[Dungeon.depth] = 0;
 			crystalKeysNeeded[Dungeon.depth] = 0;
@@ -607,12 +624,14 @@ public class SkeletonKey extends Artifact {
 
 		//used if a level was reset, e.g. via unblessed ankh vs. boss
 		public void clearDepth(){
+			if (!ensureDepth()) return; //SHD
 			ironKeysNeeded[Dungeon.depth] = -1;
 			goldenKeysNeeded[Dungeon.depth] = -1;
 			crystalKeysNeeded[Dungeon.depth] = -1;
 		}
 
 		public void processIronLockOpened(){
+			if (!ensureDepth()) return; //SHD
 			if (ironKeysNeeded[Dungeon.depth] == -1){
 				setupKeysForDepth();
 			}
@@ -621,6 +640,7 @@ public class SkeletonKey extends Artifact {
 		}
 
 		public void processGoldLockOpened(){
+			if (!ensureDepth()) return; //SHD
 			if (goldenKeysNeeded[Dungeon.depth] == -1){
 				setupKeysForDepth();
 			}
@@ -629,6 +649,7 @@ public class SkeletonKey extends Artifact {
 		}
 
 		public void processCrystalLockOpened(){
+			if (!ensureDepth()) return; //SHD
 			if (crystalKeysNeeded[Dungeon.depth] == -1){
 				setupKeysForDepth();
 			}
@@ -637,6 +658,7 @@ public class SkeletonKey extends Artifact {
 		}
 
 		public void processExcessKeys(){
+			if (!ensureDepth()) return; //SHD
 			int keysNeeded = ironKeysNeeded[Dungeon.depth];
 			boolean removed = false;
 			if (keysNeeded >= 0) {

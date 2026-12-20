@@ -11,6 +11,9 @@
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.PotionBandolier;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.ScrollHolder;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.MagicalHolster;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
@@ -67,6 +70,10 @@ public class RatKingClass extends PackClass {
 	//the Huntress's bow
 	@Override
 	public void initHero(Hero hero){
+		if (new PotionBandolier().collect()) Dungeon.LimitedDrops.POTION_BANDOLIER.drop();
+		if (new ScrollHolder().collect()) Dungeon.LimitedDrops.SCROLL_HOLDER.drop();
+		if (new MagicalHolster().collect()) Dungeon.LimitedDrops.MAGICAL_HOLSTER.drop();
+
 		if (hero.belongings.armor != null){
 			hero.belongings.armor.affixSeal(new BrokenSeal());
 			Catalog.setSeen(BrokenSeal.class); //as it's not added to the inventory
@@ -220,6 +227,11 @@ public class RatKingClass extends PackClass {
 	//the game's own effects of a talent the merged talent stands for, e.g. identifying worn armor at 2 points
 	@Override
 	public void onTalentUpgraded(Hero hero, Talent talent){
+		if (talent == Talent.ROYAL_INTUITION && hero.pointsInTalent(talent) == 2){
+			for (com.shatteredpixel.shatteredpixeldungeon.items.Item item : hero.belongings){
+				if (item.isEquipped(hero) && !item.isIdentified()) Talent.onItemEquipped(hero, item);
+			}
+		}
 		for (Talent t : RatKingTalents.standsFor(talent)){
 			Talent.onTalentUpgraded(hero, t);
 		}

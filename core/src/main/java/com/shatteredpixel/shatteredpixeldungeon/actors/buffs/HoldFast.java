@@ -71,6 +71,7 @@ public class HoldFast extends Buff {
 	}
 
 	public static float buffDecayFactor(Char target){
+		if (target instanceof Hero && ((Hero)target).heroClass == HeroClass.RAT_KING) return 1f; //SHD
 		HoldFast buff = target.buff(HoldFast.class);
 		if (buff != null && target.pos == buff.pos && target instanceof Hero){
 			switch (((Hero) target).pointsInTalent(Talent.HOLD_FAST)){

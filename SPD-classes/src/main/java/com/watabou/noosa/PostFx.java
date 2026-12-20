@@ -38,7 +38,7 @@ public class PostFx {
 	//frames drawn with the effects (the test stand checks it)
 	public static int frames = 0;
 
-	public static void configure( int lighting, boolean glow, boolean reflections, boolean screenFx, float colour ){
+	public static synchronized void configure( int lighting, boolean glow, boolean reflections, boolean screenFx, float colour ){
 		PostFx.lighting = Math.max( 0, Math.min( 2, lighting ) );
 		PostFx.glow = glow;
 		PostFx.reflections = reflections;
@@ -204,6 +204,8 @@ public class PostFx {
 
 	private static void begin( FrameBuffer f, float r, float g, float b, float a ){
 		f.begin();
+		if (Gdx.gl.glCheckFramebufferStatus(GL20.GL_FRAMEBUFFER) != GL20.GL_FRAMEBUFFER_COMPLETE)
+			throw new IllegalStateException("Incomplete post-processing framebuffer");
 		resetCameras();
 		Gdx.gl.glClearColor( r, g, b, a );
 		Gdx.gl.glClear( GL20.GL_COLOR_BUFFER_BIT );
@@ -244,6 +246,7 @@ public class PostFx {
 		if (w <= 0 || h <= 0) return false;
 
 		try {
+			Gdx.gl.glActiveTexture(GL20.GL_TEXTURE0);
 			build( w, h );
 
 			boolean lit = lighting > 0, fin = finalPass();
@@ -353,6 +356,8 @@ public class PostFx {
 				blit( world.getColorBufferTexture(), null, w, h );
 			}
 
+			int error = Gdx.gl.glGetError();
+			if (error != GL20.GL_NO_ERROR) throw new IllegalStateException("Post-processing GL error " + error);
 			restoreNoosa();
 			scene.drawUI();
 			Gdx.gl.glDisable( GL20.GL_SCISSOR_TEST );
@@ -367,6 +372,9 @@ public class PostFx {
 			try { restoreNoosa(); } catch (Throwable ignored) {}
 			release();
 			Game.reportException( new RuntimeException( "post effects turned off after an error", t ) );
+			Gdx.gl.glDisable(GL20.GL_SCISSOR_TEST);
+			Gdx.gl.glColorMask(true, true, true, true);
+			Gdx.gl.glDepthMask(true);
 			Gdx.gl.glClearColor( 0, 0, 0, 1 );
 			Gdx.gl.glClear( GL20.GL_COLOR_BUFFER_BIT );
 			scene.draw();

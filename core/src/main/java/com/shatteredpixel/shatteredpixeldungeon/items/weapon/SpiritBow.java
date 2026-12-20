@@ -190,7 +190,7 @@ public class SpiritBow extends Weapon {
 	public int min(int lvl) {
 		int dmg = 1 + Dungeon.hero.lvl/5
 				+ RingOfSharpshooting.levelDamageBonus(Dungeon.hero)
-				+ (curseInfusionBonus ? 1 + Dungeon.hero.lvl/30 : 0);
+				+ (curseInfusionBonus ? 1 + (royalBow() ? 0 : Dungeon.hero.lvl/30) : 0); //SHD
 		return Math.max(0, dmg);
 	}
 	
@@ -198,7 +198,7 @@ public class SpiritBow extends Weapon {
 	public int max(int lvl) {
 		int dmg = 6 + (int)(Dungeon.hero.lvl/2.5f)
 				+ 2*RingOfSharpshooting.levelDamageBonus(Dungeon.hero)
-				+ (curseInfusionBonus ? 2 + Dungeon.hero.lvl/15 : 0);
+				+ (curseInfusionBonus ? 2 + (royalBow() ? 0 : Dungeon.hero.lvl/15) : 0); //SHD
 		return Math.max(0, dmg);
 	}
 
@@ -269,10 +269,12 @@ public class SpiritBow extends Weapon {
 		return speed;
 	}
 
+	private boolean royalBow(){ return Dungeon.hero != null && Dungeon.hero.heroClass == com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.RAT_KING; } //SHD
+
 	@Override
 	public int level() {
 		int level = Dungeon.hero == null ? 0 : Dungeon.hero.lvl/5;
-		if (curseInfusionBonus) level += 1 + level/6;
+		if (curseInfusionBonus) level += 1 + (royalBow() ? 0 : level/6); //SHD
 		return level;
 	}
 

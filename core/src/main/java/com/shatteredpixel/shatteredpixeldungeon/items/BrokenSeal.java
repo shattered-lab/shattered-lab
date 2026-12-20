@@ -94,6 +94,7 @@ public class BrokenSeal extends Item {
 
 	public int maxShield( int armTier, int armLvl ){
 		// 5-15, based on equip tier and iron will
+		if (Dungeon.hero.heroClass == HeroClass.RAT_KING) return armTier + armLvl + Dungeon.hero.pointsInTalent(Talent.NOBLE_CAUSE); //SHD
 		return 3 + 2*armTier + Dungeon.hero.pointsInTalent(Talent.IRON_WILL);
 	}
 
@@ -190,7 +191,7 @@ public class BrokenSeal extends Item {
 
 	@Override
 	public String info() {
-		String info = super.info();
+		String info = Dungeon.hero != null && Dungeon.hero.heroClass == HeroClass.RAT_KING ? Messages.get(BrokenSeal.class, "royal") : super.info(); //SHD
 		if (glyph != null){
 			info += "\n\n" + Messages.get(this, "inscribed", glyph.name());
 			info += " " + glyph.desc();
@@ -255,6 +256,8 @@ public class BrokenSeal extends Item {
 
 		private Armor armor;
 
+		private int royalTurns; //SHD
+		public boolean royal(){ return target instanceof Hero && ((Hero)target).heroClass == HeroClass.RAT_KING; } //SHD
 		private int cooldown = 0;
 		private float turnsSinceEnemies = 0;
 		private int initialShield = 0;
@@ -282,6 +285,7 @@ public class BrokenSeal extends Item {
 
 		@Override
 		public float iconFadePercent() {
+			if (royal()) return Math.max(0, 1f - shielding()/(float)Math.max(1, maxShield())); //SHD
 			if (shielding() > 0){
 				return GameMath.gate(0, 1f - shielding()/(float)initialShield, 1);
 			} else if (coolingDown()){
@@ -306,6 +310,7 @@ public class BrokenSeal extends Item {
 
 		@Override
 		public String desc() {
+			if (royal()) return Messages.get(this, "royal", shielding(), maxShield()); //SHD
 			if (shielding() > 0) {
 				return Messages.get(this, "desc_active", shielding(), cooldown);
 			} else if (cooldown < 0) {
@@ -317,6 +322,13 @@ public class BrokenSeal extends Item {
 
 		@Override
 		public synchronized boolean act() {
+			if (royal()){ //SHD
+				cooldown = 0; //SHD
+				if (Regeneration.regenOn() && shielding() < maxShield() && ++royalTurns >= 30){ incShield(); royalTurns = 0; } //SHD
+				if (shielding() <= 0 && maxShield() <= 0) detach(); //SHD
+				spend(TICK); //SHD
+				return true; //SHD
+			} //SHD
 			if (cooldown > 0 && Regeneration.regenOn()){
 				cooldown--;
 			}
@@ -385,6 +397,7 @@ public class BrokenSeal extends Item {
 		@Override
 		public void storeInBundle(Bundle bundle) {
 			super.storeInBundle(bundle);
+			if (royal()) bundle.put("royalTurns", royalTurns); //SHD
 			bundle.put(COOLDOWN, cooldown);
 			bundle.put(TURNS_SINCE_ENEMIES, turnsSinceEnemies);
 			bundle.put(INITIAL_SHIELD, initialShield);
@@ -393,6 +406,7 @@ public class BrokenSeal extends Item {
 		@Override
 		public void restoreFromBundle(Bundle bundle) {
 			super.restoreFromBundle(bundle);
+			royalTurns = bundle.getInt("royalTurns"); //SHD
 			if (bundle.contains(COOLDOWN)) {
 				cooldown = bundle.getInt(COOLDOWN);
 				turnsSinceEnemies = bundle.getFloat(TURNS_SINCE_ENEMIES);

@@ -16,6 +16,8 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.*;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.watabou.noosa.Game;
+import com.watabou.noosa.Scene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BossHealthBar;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
@@ -121,6 +123,14 @@ public final class JasgMobs {
         @Override public boolean reset(){return true;}
         @Override protected boolean act(){spend(TICK);return true;}
         @Override public void damage(int damage,Object source){}
-        @Override public boolean interact(Char c){if(c!=Dungeon.hero)return false;GameScene.show(new WndMessage(Messages.get(this,"advert")));return true;}
+        @Override public boolean interact(Char c){
+            if(c!=Dungeon.hero)return false;
+            Scene scene=Game.scene();
+            Game.runOnRenderThread(()->{
+                if(scene==Game.scene() && scene instanceof GameScene && c==Dungeon.hero && c.isAlive())
+                    GameScene.show(new WndMessage(Messages.get(this,"advert")));
+            });
+            return true;
+        }
     }
 }

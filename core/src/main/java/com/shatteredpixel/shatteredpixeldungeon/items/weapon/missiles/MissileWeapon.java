@@ -227,7 +227,7 @@ abstract public class MissileWeapon extends Weapon {
 	protected float adjacentAccFactor(Char owner, Char target){
 		if (Dungeon.level.adjacent( owner.pos, target.pos )) {
 			if (owner instanceof Hero){
-				return (0.5f + 0.25f*((Hero) owner).pointsInTalent(Talent.POINT_BLANK));
+				return (0.5f + (((Hero)owner).hasTalent(Talent.RK_SNIPER) ? 0.2f : 0.25f)*((Hero) owner).pointsInTalent(Talent.POINT_BLANK)); //SHD
 			} else {
 				return 0.5f;
 			}
@@ -319,7 +319,7 @@ abstract public class MissileWeapon extends Weapon {
 		if (parent != null) parent.cursedKnown = true;
 
 		//instant ID with the right talent
-		if (attacker == Dungeon.hero && Dungeon.hero.pointsInTalent(Talent.SURVIVALISTS_INTUITION) == 2){
+		if (attacker == Dungeon.hero && Dungeon.hero.pointsInTalent(Talent.SURVIVALISTS_INTUITION) == 2 && !Dungeon.hero.hasTalent(Talent.ROYAL_INTUITION)){ //SHD
 			usesLeftToID = Math.min(usesLeftToID, 0);
 			availableUsesToID =  Math.max(usesLeftToID, 0);
 		}

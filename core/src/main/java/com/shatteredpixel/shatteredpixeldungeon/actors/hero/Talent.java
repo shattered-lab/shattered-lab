@@ -734,8 +734,8 @@ public enum Talent {
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.onFoodEaten(hero, foodVal, foodSource); //SHD: pack class talents
 		if (hero.hasTalent(HEARTY_MEAL)){
 			//4/6 HP healed, when hero is below 33% health (with a little rounding up)
-			if (hero.HP/(float)hero.HT < 0.334f) {
-				int healing = 2 + 2 * hero.pointsInTalent(HEARTY_MEAL);
+			if (hero.hasTalent(ROYAL_PRIVILEGE) ? hero.HP <= 0.30f*hero.HT : hero.HP/(float)hero.HT < 0.334f) { //SHD
+				int healing = (hero.hasTalent(ROYAL_PRIVILEGE) ? 1 : 2) + 2 * hero.pointsInTalent(HEARTY_MEAL); //SHD
 				hero.HP = Math.min(hero.HP + healing, hero.HT);
 				hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(healing), FloatingText.HEALING);
 
@@ -828,6 +828,7 @@ public enum Talent {
 	}
 
 	public static float itemIDSpeedFactor( Hero hero, Item item ){
+		if (hero.hasTalent(ROYAL_INTUITION)) return 1f + hero.pointsInTalent(ROYAL_INTUITION) * (0.75f + (item instanceof Wand ? 3 : item instanceof MeleeWeapon || item instanceof Armor || item instanceof Ring ? 2 : 0)); //SHD
 		float factor = 1f;
 
 		// Affected by both Warrior(1.75x/2.5x) and Duelist(2.5x/inst.) talents
@@ -858,7 +859,8 @@ public enum Talent {
 	public static void onPotionUsed( Hero hero, int cell, float factor ){
 	com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.archer.ArcherClass.potionUsed(hero, cell, factor); //SHD: fully potion
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.AdventurerHooks.onPotionUsed(hero, factor); //SHD: the Adventurer's pharmaceutics talent
-		if (hero.hasTalent(LIQUID_WILLPOWER)){
+		if (hero.hasTalent(RESTORATION)) com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKingTalents.restoreShield(hero, factor * 0.25f * (1 + hero.pointsInTalent(RESTORATION))); //SHD
+		else if (hero.hasTalent(LIQUID_WILLPOWER)){ //SHD
 			// 6.5/10% of max HP
 			int shieldToGive = Math.round( factor * hero.HT * (0.030f + 0.035f*hero.pointsInTalent(LIQUID_WILLPOWER)));
 			hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(shieldToGive), FloatingText.SHIELDING);
@@ -982,7 +984,7 @@ public enum Talent {
 
 	public static void onItemEquipped( Hero hero, Item item ){
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.onItemEquipped(hero, item); //SHD: pack class talents
-		boolean identify = false;
+		boolean identify = hero.pointsInTalent(ROYAL_INTUITION) == 2; //SHD
 		if (hero.pointsInTalent(VETERANS_INTUITION) == 2 && item instanceof Armor){
 			identify = true;
 		}
@@ -1022,7 +1024,7 @@ public enum Talent {
 
 		if (hero.hasTalent(Talent.PROVOKED_ANGER)
 			&& hero.buff(ProvokedAngerTracker.class) != null){
-			dmg += 1 + 2*hero.pointsInTalent(Talent.PROVOKED_ANGER);
+			dmg += 1 + (hero.hasTalent(KINGS_WISDOM) ? hero.pointsInTalent(KINGS_WISDOM) : 2*hero.pointsInTalent(Talent.PROVOKED_ANGER)); //SHD
 			hero.buff(ProvokedAngerTracker.class).detach();
 		}
 

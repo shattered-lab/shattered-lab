@@ -48,6 +48,7 @@ import static com.shatteredpixel.shatteredpixeldungeon.levels.Terrain.WATER;
 public class ForestHardBossLevel extends Level {
 	boolean stage2, stage3;
 	int teleports;
+	private boolean movingBoss;
 
 	public void storeInBundle(com.watabou.utils.Bundle b) {
 		super.storeInBundle(b);
@@ -165,6 +166,7 @@ public class ForestHardBossLevel extends Level {
 			stage3 = true;
 			boss.HP = 60;
 		}
+		if (movingBoss && ch == boss) return;
 		if (teleports > 16 && !stage3 && stage2) {
 			if (boss != null) {
 				int pos;
@@ -198,9 +200,14 @@ public class ForestHardBossLevel extends Level {
 						pos = 577;
 						break;
 				}
-				ScrollOfTeleportation.teleportToLocation(boss, pos);
-				CellEmitter.get(boss.pos).burst(Speck.factory(Speck.LIGHT), 10);
 				teleports = 0;
+				movingBoss = true;
+				try {
+					ScrollOfTeleportation.teleportToLocation(boss, pos);
+				} finally {
+					movingBoss = false;
+				}
+				CellEmitter.get(boss.pos).burst(Speck.factory(Speck.LIGHT), 10);
 			}
 		} else {
 			teleports++;

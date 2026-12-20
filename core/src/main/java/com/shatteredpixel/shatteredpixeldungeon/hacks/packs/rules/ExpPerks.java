@@ -39,6 +39,8 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.watabou.noosa.Game;
+import com.watabou.noosa.Scene;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
@@ -174,12 +176,16 @@ public class ExpPerks extends ModRule {
 
 	//Hero.earnExp: after the level-ups, open the choice if a perk is owed
 	public static void check(Hero hero){
-		if (!ModRules.on(ID) || choosing || owed(hero) <= 0) return;
-		ArrayList<Perk> offer = offer();
-		if (offer.isEmpty()) return;
-		choosing = true;
-		if (hero.sprite != null) GameScene.show(new WndPerkChoice(offer));
-		else choosing = false;
+		if (!ModRules.on(ID) || hero.sprite == null || owed(hero) <= 0) return;
+		Scene scene = Game.scene();
+		Game.runOnRenderThread(() -> {
+			if (scene != Game.scene() || !(scene instanceof GameScene) || hero != Dungeon.hero
+					|| choosing || !ModRules.on(ID) || !hero.isAlive() || owed(hero) <= 0) return;
+			ArrayList<Perk> offer = offer();
+			if (offer.isEmpty()) return;
+			choosing = true;
+			GameScene.show(new WndPerkChoice(offer));
+		});
 	}
 
 	public static void learn(Hero hero, Perk perk){

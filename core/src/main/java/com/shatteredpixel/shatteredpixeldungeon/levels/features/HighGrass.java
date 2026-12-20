@@ -68,7 +68,7 @@ public class HighGrass {
 			
 		} else {
 			if (ch instanceof Hero && (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isClass(((Hero) ch).heroClass, HeroClass.HUNTRESS) || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.keepsGrass(ch) || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.AdventurerHooks.treadsLightly(ch))){ //SHD: the Rat King counts as all four first classes; pack classes that keep grass; the Adventurer treads lightly too
-				if(((Hero) ch).hasTalent(Talent.BARKSKIN)){
+				if(((Hero) ch).hasTalent(Talent.BARKSKIN) && !((Hero)ch).hasTalent(Talent.RK_WARDEN)){ //SHD
 					Barkskin.conditionallyAppend(ch, (((Hero) ch).lvl* ((Hero) ch).pointsInTalent(Talent.BARKSKIN))/3, 1 );
 				}
 				Level.set(pos, Terrain.FURROWED_GRASS);

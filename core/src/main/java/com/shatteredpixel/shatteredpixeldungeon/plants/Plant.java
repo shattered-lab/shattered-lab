@@ -63,7 +63,7 @@ public abstract class Plant implements Bundlable {
 
 		if (ch instanceof Hero){
 			((Hero) ch).interrupt();
-			if(((Hero) ch).hasTalent(Talent.BARKSKIN)){
+			if(((Hero) ch).hasTalent(Talent.BARKSKIN) && !((Hero)ch).hasTalent(Talent.RK_WARDEN)){ //SHD
 				Barkskin.conditionallyAppend(ch, (((Hero) ch).lvl* ((Hero) ch).pointsInTalent(Talent.BARKSKIN))/3, 1 );
 			}
 		}

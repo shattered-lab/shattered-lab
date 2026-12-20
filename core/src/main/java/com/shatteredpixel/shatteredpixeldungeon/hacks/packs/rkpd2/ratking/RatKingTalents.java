@@ -17,12 +17,42 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barkskin;
+import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 
 public class RatKingTalents {
+
+	public static int extraStars(Hero hero, int tier){
+		return tier == 3 && hero.heroClass == HeroClass.RAT_KING ? 4 : 0;
+	}
+
+	public static void refreshBarkskin(Hero hero){
+		if (hero.heroClass == HeroClass.RAT_KING && hero.hasTalent(Talent.RK_WARDEN)
+				&& Dungeon.level.map[hero.pos] == Terrain.FURROWED_GRASS){
+			Barkskin.conditionallyAppend(hero, hero.lvl * hero.pointsInTalent(Talent.RK_WARDEN) / 2, 1);
+		}
+	}
+
+	public static void restoreShield(Hero hero, float fraction){
+		BrokenSeal.WarriorShield shield = hero.buff(BrokenSeal.WarriorShield.class);
+		if (shield != null) shield.setShield(Math.round(shield.maxShield() * fraction));
+	}
+
+	public static void comboShield(Hero hero){
+		restoreShield(hero, hero.pointsInTalent(Talent.RK_GLADIATOR) / 3f);
+	}
+
+	public static float sniperBonus(Hero hero, int level, int tier){
+		return level * tier * hero.pointsInTalent(Talent.RK_SNIPER) * 0.025f;
+	}
+
 
 	private static class Alias {
 		final Talent rk;
@@ -61,7 +91,7 @@ public class RatKingTalents {
 		alias(Talent.ROYAL_INTUITION, Talent.THIEFS_INTUITION, SAME2);
 		alias(Talent.ROYAL_INTUITION, Talent.SURVIVALISTS_INTUITION, SAME2);
 
-		alias(Talent.KINGS_WISDOM, Talent.PROVOKED_ANGER, 1, 1); //rkpd2: 2/3 damage, the game: 3/5
+		alias(Talent.KINGS_WISDOM, Talent.PROVOKED_ANGER, SAME2);
 		alias(Talent.KINGS_WISDOM, Talent.LINGERING_MAGIC, SAME2);
 		alias(Talent.KINGS_WISDOM, Talent.SUCKER_PUNCH, SAME2);
 		alias(Talent.KINGS_WISDOM, Talent.FOLLOWUP_STRIKE, SAME2);
@@ -131,10 +161,10 @@ public class RatKingTalents {
 		alias(Talent.RK_SNIPER, Talent.FARSIGHT, SAME3);
 		alias(Talent.RK_SNIPER, Talent.SHARED_ENCHANTMENT, SAME3);
 		alias(Talent.RK_SNIPER, Talent.SHARED_UPGRADES, SAME3);
-		alias(Talent.RK_SNIPER, Talent.POINT_BLANK, 1, 2, 2); //rkpd2: -30/-10/+10% accuracy next to the enemy, the game: -25/0/+25%
+		alias(Talent.RK_SNIPER, Talent.POINT_BLANK, SAME3);
 
 		alias(Talent.RK_WARDEN, Talent.DURABLE_TIPS, SAME3);
-		alias(Talent.RK_WARDEN, Talent.BARKSKIN, 2, 3, 3); //rkpd2: barkskin of 50/100/150% of the level, the game: 33/67/100%
+		alias(Talent.RK_WARDEN, Talent.BARKSKIN, SAME3);
 		alias(Talent.RK_WARDEN, Talent.SHIELDING_DEW, SAME3);
 		alias(Talent.RK_WARDEN, Talent.SEER_SHOT, SAME3);
 	}

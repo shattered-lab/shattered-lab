@@ -417,6 +417,8 @@ public class Hero extends Char {
 			return 0;
 		} else if (com.shatteredpixel.shatteredpixeldungeon.hacks.HackCheats.infTalents()) {
 			return 99; //SHD: infinite talent points
+		} else if (tier == 3 && heroClass == HeroClass.RAT_KING){ //SHD
+			return Math.min(lvl - 12, 12) - talentPointsSpent(tier) + bonusTalentPoints(tier); //SHD
 		} else if (lvl >= Talent.tierLevelThresholds[tier+1]){
 			return Talent.tierLevelThresholds[tier+1] - Talent.tierLevelThresholds[tier] - talentPointsSpent(tier) + bonusTalentPoints(tier);
 		} else {
@@ -574,7 +576,7 @@ public class Hero extends Char {
 			}
 		} else {
 			if (buff(Momentum.class) != null && buff(Momentum.class).freerunning()){
-				accuracy *= 1f + pointsInTalent(Talent.PROJECTILE_MOMENTUM)/2f;
+				accuracy *= 1f + pointsInTalent(Talent.PROJECTILE_MOMENTUM) * (heroClass == HeroClass.RAT_KING ? 0.2f : 0.5f); //SHD
 			}
 		}
 
@@ -986,6 +988,7 @@ public class Hero extends Char {
 			}
 		}
 		
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKingTalents.refreshBarkskin(this); //SHD
 		return actResult;
 	}
 	
@@ -1654,9 +1657,9 @@ public class Hero extends Char {
 					protected boolean act() {
 						if (enemy.isAlive()) {
 							if (hasTalent(Talent.SHARED_UPGRADES)){
-								int levelBonus = Math.min( 2*pointsInTalent(Talent.SHARED_UPGRADES), wep.buffedLvl() );
+								int levelBonus = hasTalent(Talent.RK_SNIPER) ? wep.buffedLvl() : Math.min(2*pointsInTalent(Talent.SHARED_UPGRADES), wep.buffedLvl()); //SHD
 								// bonus dmg is 16.67% x weapon level, max of 2/4/6
-								float bonusDmg = levelBonus/6f;
+								float bonusDmg = hasTalent(Talent.RK_SNIPER) ? com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKingTalents.sniperBonus(Hero.this, levelBonus, ((MissileWeapon)wep).tier) : levelBonus/6f; //SHD
 								Buff.prolong(Hero.this, SnipersMark.class, SnipersMark.DURATION + levelBonus).set(enemy.id(), bonusDmg);
 							} else {
 								Buff.prolong(Hero.this, SnipersMark.class, SnipersMark.DURATION).set(enemy.id(), 0);

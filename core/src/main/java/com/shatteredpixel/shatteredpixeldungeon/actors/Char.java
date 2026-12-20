@@ -1018,7 +1018,7 @@ public abstract class Char extends Actor {
 				//either HP is already half or below (ignoring shield)
 				// or the hit will reduce it to half or below
 				&& (HP <= HT/2 || HP + shielding() - dmg <= HT/2)
-				&& shield != null && !shield.coolingDown()){
+				&& shield != null && !shield.royal() && !shield.coolingDown()){ //SHD
 			sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(buff(BrokenSeal.WarriorShield.class).maxShield()), FloatingText.SHIELDING);
 			shield.activate();
 		}
