@@ -102,7 +102,7 @@ public class BloodDagger extends PackWeapon {
 
 		@Override
 		public int icon() {
-			return BuffIndicator.MOMENTUM;
+			return BuffIndicator.BLEEDING;
 		}
 
 		@Override

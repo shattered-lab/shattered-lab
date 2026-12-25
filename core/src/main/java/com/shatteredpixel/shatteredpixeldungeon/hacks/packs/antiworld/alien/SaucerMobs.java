@@ -29,7 +29,7 @@ public final class SaucerMobs {
         protected boolean visibleHero(){refreshVision();return Dungeon.hero!=null&&Dungeon.hero.isAlive()&&Dungeon.hero.invisible<=0&&fieldOfView[Dungeon.hero.pos];}
         protected boolean pursue(boolean melee){if(!visibleHero()){if(investigate>=0&&pos!=investigate&&!rooted){int old=pos;if(getCloser(investigate)){spend(1f/speed());return moveSprite(old,pos);}}investigate=-1;return wander();}if(melee&&Dungeon.level.adjacent(pos,Dungeon.hero.pos)){attack(Dungeon.hero);spend(TICK);return true;}int old=pos;if(!rooted&&getCloser(Dungeon.hero.pos)){spend(1f/speed());return moveSprite(old,pos);}spend(TICK);return true;}
         @Override public void beckon(int p){super.beckon(p);investigate=p;}
-        protected void warn(int[] cells,int type){pending=cells;mode=type;for(int p:cells)GameScene.targetedCell(p,type==4?0x39FF66:0xFF3333,2);}
+        protected void warn(int[] cells,int type){pending=cells;mode=type;for(int p:cells){com.shatteredpixel.shatteredpixeldungeon.effects.TargetedCell marker=GameScene.targetedCell(p,2);if(marker!=null)marker.hardlight(type==4?0x39FF66:0xFF3333);}}
         protected void fx(int p,String file){if(!Dungeon.level.heroFOV[p])return;com.watabou.noosa.Image im=new com.watabou.noosa.Image(SaucerAssets.EFFECTS+"alien_"+file+".png"){
             float left=.3f;@Override public void update(){super.update();left-=com.watabou.noosa.Game.elapsed;alpha(Math.max(0,left/.3f));if(left<=0)killAndErase();}};
             im.point(com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap.tileToWorld(p));GameScene.effect(im);}

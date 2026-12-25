@@ -3,8 +3,6 @@
  * spear and the blacksmith's crystal weapons from Experienced Pixel Dungeon by TrashboxBobylev (GPLv3), a
  * fork of Shattered Pixel Dungeon.
  *
- * Shops of the fork sold the rods and its blacksmith crafted the weapons; this game's pack API has no
- * shop entry, so the rods lie on floors (rarely, the best ones rarest) and the weapons are library only.
  * The Hook is an NPC and so it is in no monster list.
  */
 
@@ -17,8 +15,24 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.watabou.noosa.Image;
 
 import java.util.ArrayList;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.Packs;
+import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.EndlessCycles;
 
 public class ExperiencedFishing extends ContentPack {
+
+	public static void shopStock(ArrayList<Item> stock){
+		if (Dungeon.branch != 0 || Dungeon.depth != 6 || !Packs.enabled(Packs.byId("experienced_fishing"))) return;
+		switch (EndlessCycles.cycleNow()){
+			case 0: stock.add(new BasicFishingRod()); break;
+			case 1: stock.add(new GoldenFishingRod()); break;
+			case 2: stock.add(new NeutroniumFishingRod()); break;
+			case 3: stock.add(new AvaritiaFishingRod()); break;
+			case 4: stock.add(new ChaosFishingRod()); break;
+			case 5: stock.add(new SpiritualFishingRod()); break;
+		}
+	}
 
 	@Override
 	public String id() {

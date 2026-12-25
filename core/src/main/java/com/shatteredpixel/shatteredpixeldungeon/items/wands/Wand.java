@@ -151,6 +151,7 @@ public abstract class Wand extends Item {
 	}
 
 	public boolean tryToZap( Hero owner, int target ){
+		if (owner.belongings.contains(this)) com.shatteredpixel.shatteredpixeldungeon.hacks.HackSafety.restoreWandCharging(owner); //SHD
 
 		if (owner.buff(WildMagic.WildMagicTracker.class) == null && owner.buff(MagicImmune.class) != null){
 			GLog.w( Messages.get(this, "no_magic") );
@@ -809,7 +810,7 @@ public abstract class Wand extends Item {
 		private static final float SCALING_CHARGE_ADDITION = 40f;
 		private static final float NORMAL_SCALE_FACTOR = 0.875f;
 
-		private static final float CHARGE_BUFF_BONUS = 0.25f;
+		public static final float CHARGE_BUFF_BONUS = 0.25f;
 
 		float scalingFactor = NORMAL_SCALE_FACTOR;
 
@@ -853,8 +854,18 @@ public abstract class Wand extends Item {
 			float turnsToCharge = (float) (BASE_CHARGE_DELAY
 					+ (SCALING_CHARGE_ADDITION * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.ExpPerks.wandFactor() * Math.pow(scalingFactor, missingCharges))); //SHD
 
-			if (Regeneration.regenOn())
-				partialCharge += (1f/turnsToCharge) * RingOfEnergy.wandChargeMultiplier(target);
+			if (Regeneration.regenOn()) {
+				float chargeToGain = (1f / turnsToCharge);
+				chargeToGain *= RingOfEnergy.rechargeSpeedMultiplier(target);
+
+				if (target instanceof Hero
+						&& ((Hero) target).heroClass != HeroClass.CLERIC
+						&& ((Hero) target).hasTalent(Talent.LIGHT_READING)){
+					chargeToGain *= 1f + (0.2f * ((Hero) target).pointsInTalent(Talent.LIGHT_READING)/3f);
+				}
+
+				partialCharge += chargeToGain;
+			}
 
 			for (Recharging bonus : target.buffs(Recharging.class)){
 				if (bonus != null && bonus.remainder() > 0f) {

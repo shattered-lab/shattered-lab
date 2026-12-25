@@ -77,7 +77,7 @@ public final class MechanicalClass extends TaintedClass {
         if(!h.flying)wet(h);
         State s=state(h);
         if(h.armorAbility instanceof RobotCrown && com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Regeneration.regenOn())
-            s.crownCharge=Math.min(100,s.crownCharge+time*.2f*com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEnergy.armorChargeMultiplier(h));
+            s.crownCharge=Math.min(100,s.crownCharge+time*.2f*com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEnergy.rechargeSpeedMultiplier(h));
         int rank=h.pointsInTalent(Talent.BYTECODE);
         if(rank>0){
             if(rank!=s.loreRank || s.loreLeft<=0){s.loreRank=rank;s.loreLeft=interval(rank,s.loreCount);}

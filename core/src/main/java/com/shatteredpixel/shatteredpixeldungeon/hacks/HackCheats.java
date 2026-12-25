@@ -82,6 +82,7 @@ public class HackCheats extends Buff {
 	}
 
 	public static void onLevelSwitch(Level level){
+		HackSafety.restoreWandCharging(Dungeon.hero);
 		if (revealMap()) reveal(level);
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.BossRush.onLevelSwitch(level);
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.SproutedHooks.onLevelSwitch(level);

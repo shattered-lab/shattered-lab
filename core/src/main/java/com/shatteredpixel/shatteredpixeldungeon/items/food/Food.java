@@ -79,6 +79,8 @@ public class Food extends Item {
 			Catalog.countUse(getClass());
 			
 			satisfy(hero);
+			Talent.onFoodEaten(hero, energy * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.foodFactor(this), this); //SHD
+			onEatFX(hero);
 			GLog.i( Messages.get(this, "eat_msg") );
 			
 			hero.sprite.operate( hero.pos );
@@ -87,8 +89,6 @@ public class Food extends Item {
 			eatSFX();
 			
 			hero.spend( eatingTime() );
-
-			Talent.onFoodEaten(hero, energy * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.foodFactor(this), this); //SHD: Antiworld category Y meat
 			
 			Statistics.foodEaten++;
 			Badges.validateFoodEaten();
@@ -130,6 +130,10 @@ public class Food extends Item {
 		Buff.affect(hero, Hunger.class).satisfy(foodVal);
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.perkMeat(hero,this); //SHD: Antiworld tainted rogue
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.ExpPerks.onEat(hero); //SHD
+	}
+
+	protected void onEatFX(Hero hero){
+		//do nothing by default
 	}
 	
 	@Override

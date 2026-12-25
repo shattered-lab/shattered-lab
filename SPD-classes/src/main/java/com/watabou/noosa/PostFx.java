@@ -34,6 +34,7 @@ public class PostFx {
 
 	//set after an error: the effects stay off until a switch is changed again
 	private static boolean failed = false;
+	private static boolean retrying;
 
 	//frames drawn with the effects (the test stand checks it)
 	public static int frames = 0;
@@ -44,7 +45,7 @@ public class PostFx {
 		PostFx.reflections = reflections;
 		PostFx.screenFx = screenFx;
 		PostFx.colour = colour;
-		failed = false;
+		failed = retrying = false;
 		if (!wanted()) release();
 	}
 
@@ -94,6 +95,14 @@ public class PostFx {
 	}
 
 	// ------------------------------------------------------------------ GL objects
+
+	private static final class RenderFailure extends IllegalStateException {
+		final int code;
+		RenderFailure(int code){
+			super("Post-processing GL error " + code);
+			this.code = code;
+		}
+	}
 
 	private static FrameBuffer world, base, lightMap, reflection, bloomMask, ping, pong;
 	private static ShaderProgram lightmapShader, thresholdShader, blurShader, finalShader;
@@ -246,6 +255,11 @@ public class PostFx {
 		if (w <= 0 || h <= 0) return false;
 
 		try {
+			for (int i = 0; i < 8; i++) {
+				int pending = Gdx.gl.glGetError();
+				if (pending == GL20.GL_NO_ERROR) break;
+				Gdx.app.error("PostFx", "GL error before post-processing: " + pending);
+			}
 			Gdx.gl.glActiveTexture(GL20.GL_TEXTURE0);
 			build( w, h );
 
@@ -357,7 +371,8 @@ public class PostFx {
 			}
 
 			int error = Gdx.gl.glGetError();
-			if (error != GL20.GL_NO_ERROR) throw new IllegalStateException("Post-processing GL error " + error);
+			if (error != GL20.GL_NO_ERROR) throw new RenderFailure(error);
+			retrying = false;
 			restoreNoosa();
 			scene.drawUI();
 			Gdx.gl.glDisable( GL20.GL_SCISSOR_TEST );
@@ -366,18 +381,25 @@ public class PostFx {
 
 		} catch (Throwable t) {
 			//never crash for an optional effect: turn the effects off and draw as usual
+			int code = t instanceof RenderFailure ? ((RenderFailure)t).code : 0;
+			boolean retry = !retrying && (code == GL20.GL_INVALID_OPERATION || code == GL20.GL_INVALID_VALUE);
 			failed = true;
 			try { FrameBuffer.unbind(); } catch (Throwable ignored) {}
 			try { Gdx.gl.glViewport( 0, 0, Gdx.graphics.getBackBufferWidth(), Gdx.graphics.getBackBufferHeight() ); } catch (Throwable ignored) {}
 			try { restoreNoosa(); } catch (Throwable ignored) {}
 			release();
-			Game.reportException( new RuntimeException( "post effects turned off after an error", t ) );
+			if (retry) Gdx.app.error("PostFx", "Rebuilding post effects next frame", t);
+			else Game.reportException( new RuntimeException( "post effects turned off after an error", t ) );
 			Gdx.gl.glDisable(GL20.GL_SCISSOR_TEST);
 			Gdx.gl.glColorMask(true, true, true, true);
 			Gdx.gl.glDepthMask(true);
 			Gdx.gl.glClearColor( 0, 0, 0, 1 );
 			Gdx.gl.glClear( GL20.GL_COLOR_BUFFER_BIT );
 			scene.draw();
+			if (retry) {
+				retrying = true;
+				failed = false;
+			}
 			return true;
 		}
 	}

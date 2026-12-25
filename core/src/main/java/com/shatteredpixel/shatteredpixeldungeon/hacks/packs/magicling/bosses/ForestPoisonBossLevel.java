@@ -364,16 +364,20 @@ public class ForestPoisonBossLevel extends Level {
 	}
 
 	@Override
-		public int randomRespawnCell( Char ch ) {
-		int pos = 148; //random cell adjacent to the entrance.
-		int cell;
-		do {
-			cell = pos + PathFinder.NEIGHBOURS8[Random.Int(8)];
-		} while (!passable[cell]
-				|| (ch != null && Char.hasProp(ch, Char.Property.LARGE) && !openSpace[cell])
-				|| Actor.findChar(cell) != null);
-		return cell;
+	public int randomRespawnCell(Char ch) {
+		return forestSpawn(this, ch, 148);
+	}
 
+	static int forestSpawn(Level level, Char ch, int center) {
+		boolean large = ch != null && Char.hasProp(ch, Char.Property.LARGE);
+		int[] candidates = new int[8];
+		int count = 0;
+		for (int offset : PathFinder.NEIGHBOURS8) {
+			int cell = center + offset;
+			if (level.passable[cell] && (!large || level.openSpace[cell]) && Actor.findChar(cell) == null)
+				candidates[count++] = cell;
+		}
+		return count == 0 ? -1 : candidates[Random.Int(count)];
 	}
 
 	@Override
@@ -385,6 +389,7 @@ public class ForestPoisonBossLevel extends Level {
 			do {
 				pos = randomRespawnCell(null);
 			} while (pos == entrance());
+			if (pos == -1) pos = entrance();
 			for (Item i : bonesItems) {
 				drop(i, pos).setHauntedIfCursed().type = Heap.Type.REMAINS;
 			}

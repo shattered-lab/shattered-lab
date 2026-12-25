@@ -17,7 +17,8 @@ public class GoldUtil {
 		if (gained > 0){
 			ch.HP += gained;
 			if (ch.sprite != null && ch.sprite.visible){
-				ch.sprite.emitter().burst( Speck.factory( Speck.HEALING ), 1 );
+				com.watabou.noosa.particles.Emitter emitter = ch.sprite.emitter();
+				if (emitter != null) emitter.burst( Speck.factory( Speck.HEALING ), 1 );
 				ch.sprite.showStatus( CharSprite.POSITIVE, "+%dHP", gained );
 			}
 		}

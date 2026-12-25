@@ -255,7 +255,8 @@ public class Dart extends MissileWeapon {
 
 	@Override
 	public int defaultQuantity() {
-		return 2;
+		//These do not spawn in sets of 3 like other thrown weapons
+		return 1;
 	}
 
 	@Override
@@ -277,14 +278,14 @@ public class Dart extends MissileWeapon {
 
 		@Override
 		public boolean itemSelectable(Item item) {
-			return item instanceof Plant.Seed;
+			return item instanceof Plant.Seed && TippedDart.types.containsKey(item.getClass()); //SHD
 		}
 
 		@Override
 		public void onSelect(final Item item) {
 			
-			if (item == null) return;
-			
+			if (!itemSelectable(item)) return; //SHD
+
 			final int maxToTip = Math.min(curItem.quantity(), item.quantity()*2);
 			final int maxSeedsToUse = (maxToTip+1)/2;
 			

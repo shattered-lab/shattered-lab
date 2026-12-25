@@ -151,8 +151,10 @@ public class Branches {
 	public interface LocalFall {
 	}
 
-	//InterlevelScene.fall: true keeps the depth (always false in the main dungeon)
+	//InterlevelScene.fall: true keeps the depth
 	public static boolean localFall(){
+		if (Dungeon.level instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.ForestHardBossLevel)
+			return Dungeon.level.locked || Dungeon.branch >= FIRST_ID;
 		return Dungeon.branch >= FIRST_ID && Dungeon.level instanceof LocalFall;
 	}
 

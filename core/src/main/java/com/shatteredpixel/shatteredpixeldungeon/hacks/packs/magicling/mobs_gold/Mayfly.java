@@ -58,25 +58,26 @@ public class Mayfly extends Mob {
 
 	@Override
 	protected boolean doAttack( Char enemy ) {
-		if (Dungeon.level.adjacent( pos, enemy.pos )) {
-			return super.doAttack( enemy );
-		} else if (sprite != null && (sprite.visible || enemy.sprite.visible)) {
-			sprite.zap( enemy.pos );
-			return false;
-		} else {
-			zap();
+		if (enemy == null || !enemy.isAlive()){
+			spend(TICK);
 			return true;
 		}
+		boolean visible = sprite != null && sprite.parent != null && enemy.sprite != null
+				&& (sprite.visible || enemy.sprite.visible);
+		if (Dungeon.level.adjacent(pos, enemy.pos)){
+			attack(enemy);
+			spend(attackDelay());
+		} else {
+			if (visible) sprite.zap(enemy.pos);
+			spend(TICK);
+		}
+		Invisibility.dispel(this);
+		return true;
 	}
 
-	private void zap() {
-		spend( 1f );
-		Invisibility.dispel( this );
-	}
-
-	public void onZapComplete() {
-		zap();
-		next();
+	private boolean seen(Char ch){
+		return ch != null && ch.isAlive() && fieldOfView != null && ch.pos >= 0
+				&& ch.pos < fieldOfView.length && fieldOfView[ch.pos] && inRange(ch.pos);
 	}
 
 	@Override
@@ -84,24 +85,14 @@ public class Mayfly extends Mob {
 		boolean result = super.act();
 		if (!isAlive()) return result;
 
-		boolean alone = alone();
-		if (alone && HP < HT) {
-			GoldUtil.heal( this, Random.NormalIntRange( 0, 1 ) );
-		} else if (buff( Corruption.class ) != null || buff( ScrollOfSirensSong.Enthralled.class ) != null) {
-			//as an ally it heals the hero
-			if (Dungeon.hero != null && inRange( Dungeon.hero.pos ) && fieldOfView != null && fieldOfView[Dungeon.hero.pos]) {
-				if (GoldUtil.heal( Dungeon.hero, healRoll() ) > 0 && sprite != null && sprite.visible) {
-					sprite.zap( Dungeon.hero.pos );
-				}
-			}
-		} else if (state == HUNTING && fieldOfView != null) {
-			for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
-				if (mob != this && mob.isAlive() && mob.alignment == Alignment.ENEMY
-						&& mob.HP < mob.HT && inRange( mob.pos ) && fieldOfView[mob.pos]) {
-					GoldUtil.heal( mob, healRoll() );
-					if (sprite != null && sprite.visible) {
-						sprite.zap( mob.pos );
-					}
+		if (alone()){
+			if (HP < HT) GoldUtil.heal(this, Random.NormalIntRange(0, 1));
+		} else if (buff(Corruption.class) != null || buff(ScrollOfSirensSong.Enthralled.class) != null){
+			if (seen(Dungeon.hero)) GoldUtil.heal(Dungeon.hero, healRoll());
+		} else if (state == HUNTING){
+			for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])){
+				if (mob != this && mob.alignment == Alignment.ENEMY && mob.HP < mob.HT && seen(mob)){
+					GoldUtil.heal(mob, healRoll());
 					break;
 				}
 			}
@@ -125,14 +116,14 @@ public class Mayfly extends Mob {
 
 	@Override
 	public void aggro( Char ch ) {
-		if (ch == null || fieldOfView == null || fieldOfView[ch.pos]) {
+		if (ch == null || fieldOfView == null || ch.pos < 0 || ch.pos >= fieldOfView.length || fieldOfView[ch.pos]) {
 			super.aggro( ch );
 		}
 	}
 
 	@Override
 	protected boolean canAttack( Char enemy ) {
-		return !alone() && inRange( enemy.pos ) && !Dungeon.level.adjacent( pos, enemy.pos )
+		return enemy != null && !alone() && inRange( enemy.pos ) && !Dungeon.level.adjacent( pos, enemy.pos )
 				&& new Ballistica( pos, enemy.pos, Ballistica.MAGIC_BOLT ).collisionPos == enemy.pos;
 	}
 

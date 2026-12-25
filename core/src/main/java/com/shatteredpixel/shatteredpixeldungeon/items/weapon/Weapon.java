@@ -128,6 +128,7 @@ abstract public class Weapon extends KindOfWeapon {
 	protected float usesLeftToID = usesToID();
 	protected float availableUsesToID = usesToID()/2f;
 	
+	public com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.weapons_a.ImperialExorcism imperialBlade; //SHD
 	public Enchantment enchantment;
 	public boolean enchantHardened = false;
 	public boolean curseInfusionBonus = false;
@@ -135,6 +136,7 @@ abstract public class Weapon extends KindOfWeapon {
 	
 	@Override
 	public int proc( Char attacker, Char defender, int damage ) {
+		damage += com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.weapons_a.ImperialExorcism.cold(this, defender); //SHD
 
 		if (attacker.buff(MagicImmune.class) == null) {
 			Enchantment trinityEnchant = null;
@@ -176,6 +178,8 @@ abstract public class Weapon extends KindOfWeapon {
 				defender.damage(Smite.bonusDmg((Hero) attacker, defender), Smite.INSTANCE);
 			}
 		}
+
+		if (imperialBlade != null && imperialBlade.enchantment != null && defender.isAlive() && attacker.buff(MagicImmune.class) == null) damage = imperialBlade.enchantment.proc(this, attacker, defender, damage); //SHD
 
 		//do not progress toward ID in the specific case of a missile weapon with no parent using
 		// up it's last shot, as in this case there's nothing left to ID anyway
@@ -226,6 +230,7 @@ abstract public class Weapon extends KindOfWeapon {
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
+		if (imperialBlade != null) bundle.put("shd_imperial", imperialBlade); //SHD
 		if (shdStrReq > 0) bundle.put( SHD_STR_REQ, shdStrReq ); //SHD
 		bundle.put( USES_LEFT_TO_ID, usesLeftToID );
 		bundle.put( AVAILABLE_USES, availableUsesToID );
@@ -239,6 +244,7 @@ abstract public class Weapon extends KindOfWeapon {
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
+		imperialBlade = (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.weapons_a.ImperialExorcism)bundle.get("shd_imperial"); //SHD
 		shdStrReq = bundle.getInt( SHD_STR_REQ ); //SHD
 		usesLeftToID = bundle.getFloat( USES_LEFT_TO_ID );
 		availableUsesToID = bundle.getFloat( AVAILABLE_USES );

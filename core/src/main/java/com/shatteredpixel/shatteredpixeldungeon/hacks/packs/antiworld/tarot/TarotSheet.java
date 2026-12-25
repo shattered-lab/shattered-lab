@@ -23,6 +23,8 @@ public class TarotSheet {
 		return image;
 	}
 
+	public static final PackSheet EXTRA = PackSheet.register(66, "sprites/packs/antiworld_arcana.png", 144, 32);
+
 	public static final int PRIESTESS = cell(0);
 	public static final int REV_PRIESTESS = cell(1);
 	public static final int DEATH = cell(2);

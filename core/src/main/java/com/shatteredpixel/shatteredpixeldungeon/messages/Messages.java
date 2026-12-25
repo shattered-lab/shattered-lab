@@ -64,6 +64,9 @@ public class Messages {
 	 */
 
 	private static String[] prop_files = new String[]{
+			//The custom message file will never be modified by upstream, and is ideal for developers
+			//to add their own text or message overrides without having to worry about merging
+			Assets.Custom.CUSTOM_MESSAGES,
 			Assets.Messages.ACTORS,
 			Assets.Messages.ITEMS,
 			Assets.Messages.JOURNAL,
@@ -94,6 +97,8 @@ public class Messages {
 		} else {
 			locale = new Locale(lang.code());
 			bundleLocal = locale;
+			//Currently we use English numerals (0-9) in Arabic, so we want English here
+			if (lang == Languages.ARABIC) locale = Locale.ENGLISH;
 		}
 		formatters.clear();
 
@@ -101,7 +106,7 @@ public class Messages {
 		ArrayList<String> files = new ArrayList<>(java.util.Arrays.asList(prop_files)); //SHD: content pack texts
 		files.addAll(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.Packs.messageFiles());
 		for (String file : files) {
-			if (bundleLocal.getLanguage().equals("id")){
+			if (bundleLocal.getLanguage().equals("id") && Gdx.files.internal(file + "_in.properties").exists()){
 				//This is a really silly hack to fix some platforms using "id" for indonesian and some using "in" (Android 14- mostly).
 				//So if we detect "id" then we treat "###_in" as the base bundle so that it gets loaded instead of English.
 				bundles.add(I18NBundle.createBundle(Gdx.files.internal(file + "_in"), bundleLocal));

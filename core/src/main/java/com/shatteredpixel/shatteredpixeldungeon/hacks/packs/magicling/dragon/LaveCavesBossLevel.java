@@ -119,6 +119,7 @@ public class LaveCavesBossLevel extends Level{
 		Dungeon.observe();
 
 		slain = true;
+		registerExit();
 		Game.runOnRenderThread(this::playLevelMusic);
 	}
 
@@ -132,11 +133,17 @@ public class LaveCavesBossLevel extends Level{
 	public void restoreFromBundle(Bundle b){
 		super.restoreFromBundle(b);
 		slain = b.getBoolean("slain");
+		if (slain) registerExit();
+	}
+
+	private void registerExit(){
+		for (LevelTransition t : transitions) if (t.cell() == 334) return;
+		transitions.add(DragonBranch.wayOut(this,334));
 	}
 
 	@Override
 	public boolean activateTransition(Hero hero, LevelTransition t){
-		if (locked || !slain || t.cell()!=845) return false;
+		if (locked || !slain || (t.cell()!=845 && t.cell()!=334)) return false;
 		return DragonBranch.leave(this) || super.activateTransition(hero,t);
 	}
 

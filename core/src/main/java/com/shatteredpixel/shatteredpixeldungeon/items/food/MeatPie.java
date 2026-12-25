@@ -38,9 +38,8 @@ public class MeatPie extends Food {
 	}
 	
 	@Override
-	protected void satisfy(Hero hero) {
+	protected void onEatFX(Hero hero) {
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.PotionHysteria.pie(hero); //SHD
-		super.satisfy( hero );
 		Buff.affect(hero, WellFed.class).reset();
 	}
 	

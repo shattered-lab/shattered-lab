@@ -1,7 +1,7 @@
 /*
  * Shattered Lab, content pack "Antiworld: tarot".
  * Ported from Antiworld Pixel Dungeon by artstrnv-code, GPL-3.0-or-later, based on Shattered Pixel Dungeon.
- * The pack: the 26 tarot cards, the three phantom items two of them give, and the divination recipe (a card
+ * The pack: the 39 tarot cards, the three phantom items two of them give, and the divination recipe (a card
  * and a scroll of identify make a scroll of divination).
  * With the "pack loot" rule a newly made floor has the fork's 12% chance of one card (not the Library, the
  * boss floors, the last shop or a dead end). The hooks below are called from //SHD lines in game files, most
@@ -81,7 +81,20 @@ public class AntiworldTarot extends ContentPack {
 			TarotCard.Chariot.class, TarotCard.ReversedChariot.class, TarotCard.HangedMan.class, TarotCard.ReversedHangedMan.class,
 			TarotCard.Empress.class, TarotCard.ReversedEmpress.class, TarotCard.Judgement.class, TarotCard.ReversedJudgement.class,
 			TarotCard.WheelOfFortune.class, TarotCard.ReversedWheelOfFortune.class, TarotCard.Devil.class, TarotCard.ReversedDevil.class,
-			TarotCard.Moon.class, TarotCard.ReversedMoon.class
+			TarotCard.Moon.class, TarotCard.ReversedMoon.class,
+			TarotCard.Emperor.class,
+			TarotCard.Strength.class,
+			TarotCard.ReversedStrength.class,
+			TarotCard.Hermit.class,
+			TarotCard.ReversedHermit.class,
+			TarotCard.Justice.class,
+			TarotCard.ReversedJustice.class,
+			TarotCard.Star.class,
+			TarotCard.ReversedStar.class,
+			TarotCard.Temperance.class,
+			TarotCard.ReversedTemperance.class,
+			TarotCard.ReversedTower.class,
+			TarotCard.World.class
 	};
 
 	@Override
@@ -101,13 +114,15 @@ public class AntiworldTarot extends ContentPack {
 				.rowOf( TarotCard.Priestess.class, TarotCard.Death.class, TarotCard.Lovers.class, TarotCard.Hierophant.class,
 						TarotCard.Fool.class, TarotCard.Magician.class, TarotCard.Chariot.class )
 				.rowOf( TarotCard.HangedMan.class, TarotCard.Empress.class, TarotCard.Judgement.class,
-						TarotCard.WheelOfFortune.class, TarotCard.Devil.class, TarotCard.Moon.class ) );
+						TarotCard.WheelOfFortune.class, TarotCard.Devil.class, TarotCard.Moon.class )
+				.rowOf( TarotCard.Emperor.class, TarotCard.Strength.class, TarotCard.Hermit.class, TarotCard.Justice.class, TarotCard.Star.class, TarotCard.Temperance.class, TarotCard.World.class ) );
 		out.add( new LibraryCatalog.Section( "sec_reversed" )
 				.rowOf( TarotCard.ReversedPriestess.class, TarotCard.ReversedDeath.class, TarotCard.ReversedLovers.class,
 						TarotCard.ReversedHierophant.class, TarotCard.ReversedFool.class, TarotCard.ReversedMagician.class,
 						TarotCard.ReversedChariot.class )
 				.rowOf( TarotCard.ReversedHangedMan.class, TarotCard.ReversedEmpress.class, TarotCard.ReversedJudgement.class,
-						TarotCard.ReversedWheelOfFortune.class, TarotCard.ReversedDevil.class, TarotCard.ReversedMoon.class ) );
+						TarotCard.ReversedWheelOfFortune.class, TarotCard.ReversedDevil.class, TarotCard.ReversedMoon.class )
+				.rowOf( TarotCard.ReversedStrength.class, TarotCard.ReversedHermit.class, TarotCard.ReversedJustice.class, TarotCard.ReversedStar.class, TarotCard.ReversedTemperance.class, TarotCard.ReversedTower.class ) );
 		out.add( new LibraryCatalog.Section( "sec_phantom" )
 				.rowOf( PhantomTome.class, PhantomCookbook.class, PhantomMagicMissile.class ) );
 		return out;

@@ -5,7 +5,24 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.MagicalHolster;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
+import java.util.HashSet;
+
 public class HackSafety {
+
+	public static void restoreWandCharging(Hero hero){
+		if (hero == null || hero.belongings == null) return;
+		HashSet<Wand> charging = new HashSet<>();
+		for (Wand.Charger buff : hero.buffs(Wand.Charger.class)) charging.add(buff.wand());
+		MagicalHolster holster = hero.belongings.getItem(MagicalHolster.class);
+		for (Wand wand : hero.belongings.getAllItems(Wand.class)){
+			if (charging.contains(wand)) continue;
+			if (holster != null && holster.contains(wand)) wand.charge(hero, MagicalHolster.HOLSTER_SCALE_FACTOR);
+			else wand.charge(hero);
+		}
+	}
 
 	//Artifacts, wands and weapons turn partialCharge into charges one at a time
 	//(while (partialCharge >= 1) { partialCharge--; charge++; }). At absurd levels or with a huge ring

@@ -2,7 +2,7 @@
 
 **[Download the latest release](https://github.com/shattered-lab/shattered-lab/releases/latest)**
 
-Shattered Lab is a sandbox mod for [Shattered Pixel Dungeon](https://github.com/00-Evan/shattered-pixel-dungeon) 4.0.2. Try any item, any monster and any build without a long run.
+Shattered Lab is a sandbox mod for [Shattered Pixel Dungeon](https://github.com/00-Evan/shattered-pixel-dungeon) 4.0.4. Try any item, any monster and any build without a long run.
 
 ## Features
 

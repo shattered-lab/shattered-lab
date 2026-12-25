@@ -151,6 +151,8 @@ public class Image extends Visual {
 		dirty = true;
 	}
 	
+	protected NoosaScript script(){ return NoosaScript.get(); } //SHD
+
 	@Override
 	public void draw() {
 
@@ -169,7 +171,7 @@ public class Image extends Visual {
 			dirty = false;
 		}
 
-		NoosaScript script = script();
+		NoosaScript script = script(); //SHD
 		
 		texture.bind();
 		
@@ -182,10 +184,6 @@ public class Image extends Visual {
 
 		script.drawQuad( buffer );
 		
-	}
-
-	protected NoosaScript script(){
-		return NoosaScript.get();
 	}
 
 	@Override

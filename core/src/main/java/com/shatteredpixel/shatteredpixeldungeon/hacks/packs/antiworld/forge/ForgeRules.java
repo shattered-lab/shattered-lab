@@ -24,6 +24,14 @@ public final class ForgeRules {
 		return width >= BOSS_W ? 15 : R;
 	}
 
+	public enum ArenaPart { WALL, FLOOR, FURNACE }
+
+	public static ArenaPart arenaPart(int x, int y, int width){
+		if (x < 2 || y < 2 || x >= width - 2 || y >= width - 2) return ArenaPart.WALL;
+		if (hole(x, y, width) && !island(x, y, width) && !bridge(x, y, width)) return ArenaPart.FURNACE;
+		return ArenaPart.FLOOR;
+	}
+
 	public static boolean hole( int x, int y, int width ){
 		int dx = x - width / 2, dy = y - width / 2, r = radius( width );
 		return dx * dx + dy * dy <= r * r;

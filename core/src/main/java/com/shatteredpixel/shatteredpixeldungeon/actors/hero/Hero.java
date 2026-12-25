@@ -61,6 +61,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.PhysicalEmpower;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Recharging;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Regeneration;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.SnipersMark;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.TargetActTriggerBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.TimeStasis;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vertigo;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.ArmorAbility;
@@ -312,6 +313,7 @@ public class Hero extends Char {
 	private static final String ATTACK		= "attackSkill";
 	private static final String DEFENSE		= "defenseSkill";
 	private static final String STRENGTH	= "STR";
+	private static final String STR_BONUS	= "STR_BONUS";
 	private static final String LEVEL		= "lvl";
 	private static final String EXPERIENCE	= "exp";
 	private static final String HTBOOST     = "htboost";
@@ -330,6 +332,8 @@ public class Hero extends Char {
 		bundle.put( DEFENSE, defenseSkill );
 		
 		bundle.put( STRENGTH, STR );
+		//store the bonus for previewing runs
+		bundle.put( STR_BONUS, STR() - STR );
 		
 		bundle.put( LEVEL, lvl );
 		bundle.put( EXPERIENCE, exp );
@@ -370,6 +374,7 @@ public class Hero extends Char {
 	public static void preview( GamesInProgress.Info info, Bundle bundle ) {
 		info.level = bundle.getInt( LEVEL );
 		info.str = bundle.getInt( STRENGTH );
+		info.strBonus = bundle.getInt( STR_BONUS );
 		info.exp = bundle.getInt( EXPERIENCE );
 		info.hp = bundle.getInt( Char.TAG_HP );
 		info.ht = bundle.getInt( Char.TAG_HT );
@@ -710,7 +715,11 @@ public class Hero extends Char {
 			dmg = wep.damageRoll( this );
 			dmg = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.damageRoll(this, wep, dmg); //SHD: pack classes (the samurai's critical hits)
 
-			if (!(wep instanceof MissileWeapon)) dmg += RingOfForce.armedDamageBonus(this);
+			int forceDmg = RingOfForce.armedDamageBonus(this, wep);
+			if (wep instanceof MeleeWeapon && ((MeleeWeapon) wep).augment != null){
+				forceDmg = ((MeleeWeapon) wep).augment.damageFactor(forceDmg);
+			}
+			dmg += forceDmg;
 		} else {
 			dmg = RingOfForce.damageRoll(this);
 			if (RingOfForce.unarmedGetsWeaponAugment(this)){
@@ -900,8 +909,8 @@ public class Hero extends Char {
 		//calls to dungeon.observe will also update hero's local FOV.
 		fieldOfView = Dungeon.level.heroFOV;
 
-		if (buff(Endure.EndureTracker.class) != null){
-			buff(Endure.EndureTracker.class).endEnduring();
+		for (TargetActTriggerBuff b : buffs(TargetActTriggerBuff.class)){
+			b.onTargetAct();
 		}
 		
 		if (!ready) {
@@ -915,6 +924,9 @@ public class Hero extends Char {
 		}
 		
 		checkVisibleMobs();
+		if (buff(TalismanOfForesight.Foresight.class) != null){
+			buff(TalismanOfForesight.Foresight.class).checkAwareness();
+		}
 		BuffIndicator.refreshHero();
 		BuffIndicator.refreshBoss();
 		
@@ -1756,7 +1768,8 @@ public class Hero extends Char {
 				damage *= 0.67f;
 			}
 			//and to monk meditate damage reduction
-			if (buff(MonkEnergy.MonkAbility.Meditate.MeditateResistance.class) != null){
+			if (buff(MonkEnergy.MonkAbility.Meditate.MeditateTracker.class) != null
+				&& buff(MonkEnergy.MonkAbility.Meditate.MeditateTracker.class).resisting){
 				damage *= 0.2f;
 			}
 			damage *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.medic.MedicHooks.painKiller(this); //SHD: medic talent compressive bandage
@@ -1778,7 +1791,7 @@ public class Hero extends Char {
 		dmg = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.alchemy.AlchemyHooks.damageTaken(this, dmg, src); //SHD
 
 		//we ceil this one to avoid letting the player easily take 0 dmg from tenacity early
-		dmg = (int)Math.ceil(dmg * RingOfTenacity.damageMultiplier( this ));
+		dmg = (int)Math.ceil(dmg * RingOfTenacity.effectiveDamageMultiplier( this ));
 		dmg = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.ExpPerks.noOneShot(this, dmg); //SHD
 
 		int preHP = HP + shielding();
@@ -2013,7 +2026,10 @@ public class Hero extends Char {
 			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.archer.ArcherClass.onStep(); //SHD: bowmaster focus and juggler tour performance
 			step = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.heroStep(this, step); //SHD
 			sprite.move(pos, step);
+
+			int oldPos = pos;
 			move(step);
+			sprite.move(oldPos, pos);
 
 			spend( delay / speed() );
 			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.onMove(this); //SHD: pack class talents
@@ -2124,6 +2140,8 @@ public class Hero extends Char {
 		return true;
 	}
 	
+	public void tarotLevel(){ lvl++; attackSkill++; defenseSkill++; updateHT(true); } //SHD
+
 	public void earnExp( int exp, Class source ) {
 		exp = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.earnExp(this, exp, source); //SHD
 
@@ -2315,7 +2333,7 @@ public class Hero extends Char {
 		if (ankh != null) {
 			interrupt();
 
-			if (ankh.isBlessed()) {
+			if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tarot.TarotCard.useBlessing(this) || ankh.isBlessed()) { //SHD
 				this.HP = HT / 4;
 
 				PotionOfHealing.cure(this);

@@ -21,6 +21,14 @@ public class ShdChanges {
 	}
 
 	public static void addAllChanges(ArrayList<ChangeInfo> changeInfos){
+		ChangeInfo v21 = new ChangeInfo(m("title21"), true, m("intro21"));
+		v21.hardlight(0x66FF66);
+		changeInfos.add(v21);
+		v21.addButton(new ChangeButton(new ItemSprite(ItemSpriteSheet.SUNDIAL), m("rituals21"), m("rituals21_desc")));
+		v21.addButton(new ChangeButton(new ItemSprite(ItemSpriteSheet.HACK_GRIMOIRE), m("tarot21"), m("tarot21_desc")));
+		v21.addButton(new ChangeButton(Icons.get(Icons.TALENT), m("blade21"), m("blade21_desc")));
+		v21.addButton(new ChangeButton(new ItemSprite(ItemSpriteSheet.AMULET), m("fixes21"), m("fixes21_desc")));
+
 		ChangeInfo v20 = new ChangeInfo(m("title20"), true, m("intro20"));
 		v20.hardlight(0x66FF66);
 		changeInfos.add(v20);

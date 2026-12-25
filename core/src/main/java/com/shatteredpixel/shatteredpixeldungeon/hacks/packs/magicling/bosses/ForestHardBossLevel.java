@@ -3,7 +3,6 @@ package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
-import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
@@ -28,7 +27,6 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
-import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 import java.util.ArrayList;
 import java.util.List;
@@ -90,13 +88,21 @@ public class ForestHardBossLevel extends Level {
 
 	@Override
 	public int randomRespawnCell(Char ch) {
-		int pos = 82; //random cell adjacent to the entrance.
-		int cell;
-		do {
-			cell = pos + PathFinder.NEIGHBOURS8[Random.Int(8)];
-		} while (!passable[cell] || (Char.hasProp(ch, Char.Property.LARGE) && !openSpace[cell])
-		    || Actor.findChar(cell) != null);
-		return cell;
+		return ForestPoisonBossLevel.forestSpawn(this, ch, HOME);
+	}
+
+	@Override
+	public int fallCell(boolean fallIntoPit) {
+		if (!locked) return super.fallCell(fallIntoPit);
+		for (int cell = LDBossDoor; cell < 26 * WIDTH; cell++) {
+			if (passable[cell] && !pit[cell] && traps.get(cell) == null && findMob(cell) == null)
+				return cell;
+		}
+		return LDBossDoor;
+	}
+
+	public int recoverPosition(int pos) {
+		return locked && (pos < LDBossDoor || pos >= 27 * WIDTH) ? fallCell(false) : pos;
 	}
 
 	private static final int getBossDoor = 214;

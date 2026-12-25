@@ -60,6 +60,17 @@ import com.watabou.utils.Bundle;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.SuperNovaTracker;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invulnerability;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DM200;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.YogDzewa;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.RatKing;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
+import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
+import com.shatteredpixel.shatteredpixeldungeon.items.quest.Pickaxe;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.IceGolem;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -804,5 +815,245 @@ public abstract class TarotCard extends Item {
 	}
 
 	public static class ReverseMoonAura extends MoonAura {
+	}
+
+	private static ArrayList<Integer> near(Hero hero, int radius){
+		ArrayList<Integer> cells = freeCells();
+		cells.removeIf(i -> Dungeon.level.distance(i, hero.pos)>radius || Dungeon.level.traps.get(i)!=null);
+		Random.shuffle(cells);
+		return cells;
+	}
+
+	private static void summon(Mob mob, int cell, boolean ally){
+		mob.pos = cell;
+		if (ally){
+			mob.alignment = Char.Alignment.ALLY;
+			mob.EXP = 0;
+			mob.state = mob.WANDERING;
+		} else mob.state = mob.HUNTING;
+		GameScene.add(mob);
+		Dungeon.level.occupyCell(mob);
+	}
+
+	private static void ally(Hero h, Mob mob){
+		ArrayList<Integer> cells = near(h,5);
+		if (!cells.isEmpty()) summon(mob,cells.get(0),true);
+	}
+
+	private static void cache(Hero h){
+		Level l = Dungeon.level;
+		ArrayList<Integer> cells = near(h,Math.max(8,l.width()/2));
+		if (l instanceof RegularLevel){
+			RegularLevel level = (RegularLevel)l;
+			Room current = level.room(h.pos);
+			int best = -1;
+			for (Room room : level.rooms()){
+				if (room == current) continue;
+				int center = l.pointToCell(room.center());
+				if (!l.insideMap(center) || !l.passable[center] || Actor.findChar(center)!=null) continue;
+				int score = l.distance(h.pos,center) + (room.connected.isEmpty()?l.length():0);
+				if (score <= best) continue;
+				ArrayList<Integer> available = freeCells();
+				available.removeIf(i -> !room.inside(l.cellToPoint(i)) || l.traps.get(i)!=null);
+				if (available.isEmpty()) continue;
+				best = score;
+				cells = available;
+			}
+		}
+		if (cells.isEmpty()) return;
+		Random.shuffle(cells);
+		ScrollOfTeleportation.appear(h,cells.remove(0));
+		l.occupyCell(h);
+		Dungeon.observe();
+		GameScene.updateFog();
+		for (int i=0; i<8 && !cells.isEmpty(); i++){
+			Item item = Generator.randomUsingDefaults();
+			if (item!=null) l.drop(item,cells.remove(0)).sprite.drop();
+		}
+	}
+
+	private static void chargeAll(Hero h, boolean full){
+		for (Item item : h.belongings){
+			if (item instanceof Wand){
+				Wand wand = (Wand)item;
+				wand.curCharges = full ? wand.maxCharges : 0;
+				wand.partialCharge = 0;
+			} else if (item instanceof Artifact) ((Artifact)item).tarotCharge(full);
+		}
+		updateQuickslot();
+		GameScene.updateItemDisplays = true;
+	}
+
+	public static class PermanentRecharge extends Buff {
+		{ revivePersists = true; type = buffType.POSITIVE; }
+	}
+
+	public static float recharge(Char target){
+		return target instanceof Hero && target.buff(PermanentRecharge.class)!=null ? 2f : 1f;
+	}
+
+	public static class TemperanceBlessing extends Buff {
+		{ revivePersists = true; type = buffType.POSITIVE; }
+	}
+
+	public static boolean useBlessing(Hero h){
+		TemperanceBlessing blessing = h.buff(TemperanceBlessing.class);
+		if (blessing==null) return false;
+		blessing.detach();
+		return true;
+	}
+
+	private static void reveal(){
+		Level l = Dungeon.level;
+		for (int i=0; i<l.length(); i++){
+			if (!l.discoverable[i]) continue;
+			l.mapped[i] = true;
+			if ((Terrain.flags[l.map[i]] & Terrain.SECRET)!=0){
+				int old = l.map[i];
+				l.discover(i);
+				if (l.heroFOV[i]) GameScene.discoverTile(i,old);
+			}
+		}
+		GameScene.updateFog();
+	}
+
+	public static class Repeat extends Buff {
+		{ revivePersists = true; }
+		public int left;
+		@Override public boolean act(){
+			if (--left > 0){ spend(TICK); return true; }
+			if (target != null && target.isAlive()) repeat();
+			detach();
+			return true;
+		}
+		protected void repeat(){ reveal(); }
+		@Override public void storeInBundle(Bundle b){ super.storeInBundle(b); b.put("turns_left",left); }
+		@Override public void restoreFromBundle(Bundle b){ super.restoreFromBundle(b); left=b.getInt("turns_left"); }
+	}
+
+	public static class RepeatNova extends Repeat {
+		@Override protected void repeat(){ Buff.append(target,SuperNovaTracker.class).pos=target.pos; }
+	}
+
+	public static class Guard extends DM200 { { intelligentAlly = true; alignment = Alignment.ALLY; EXP = 0; } }
+	public static class King extends RatKing { { intelligentAlly = true; alignment = Alignment.ALLY; EXP = 0; } }
+	public static class Emperor extends TarotCard {
+		{ image = TarotSheet.EXTRA.base + 1; }
+		@Override protected void apply(Hero h){
+			ally(h,new Guard());
+		}
+	}
+
+	public static class Strength extends TarotCard {
+		{ image = TarotSheet.EXTRA.base + 2; }
+		@Override protected void apply(Hero h){
+			ArrayList<Integer> cells = near(h,5);
+			for (int i=0; i<10 && !cells.isEmpty(); i++){
+				YogDzewa.Larva larva = new YogDzewa.Larva();
+				larva.HT = larva.HP = 1;
+				summon(larva,cells.remove(0),false);
+			}
+		}
+	}
+
+	public static class ReversedStrength extends TarotCard {
+		{ image = TarotSheet.EXTRA.base + 11; }
+		@Override protected void apply(Hero h){
+			for (int i=0; i<Dungeon.level.length(); i++){
+				if (!Dungeon.level.insideMap(i) || !Dungeon.level.passable[i]) continue;
+				GameScene.targetedCell(i,.2f);
+				Char victim = Actor.findChar(i);
+				if (victim!=null && victim.isAlive()) victim.damage(Random.IntRange(3,6),new IceGolem.Icicle());
+			}
+		}
+	}
+
+	public static class Hermit extends TarotCard {
+		{ image = TarotSheet.EXTRA.base + 3; }
+		@Override protected void apply(Hero h){
+			ally(h,new King());
+		}
+	}
+
+	public static class ReversedHermit extends TarotCard {
+		{ image = TarotSheet.EXTRA.base + 12; }
+		@Override protected void apply(Hero h){
+			cache(h);
+		}
+	}
+
+	public static class Justice extends TarotCard {
+		{ image = TarotSheet.EXTRA.base + 4; }
+		@Override protected void apply(Hero h){
+			chargeAll(h,true);
+		}
+	}
+
+	public static class ReversedJustice extends TarotCard {
+		{ image = TarotSheet.EXTRA.base + 13; }
+		@Override protected void apply(Hero h){
+			chargeAll(h,false);
+			Buff.affect(h,PermanentRecharge.class);
+		}
+	}
+
+	public static class Star extends TarotCard {
+		{ image = TarotSheet.EXTRA.base + 5; }
+		@Override protected String refusal(Hero h){
+			return h.lvl >= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.NoLevelCap.maxLevel() ? Messages.get(this,"limit") : null;
+		}
+		@Override protected void apply(Hero h){
+			h.tarotLevel();
+			for (int i=1;i<=4;i++) if (h.lvl>=Talent.tierLevelThresholds[i] && h.lvl<Talent.tierLevelThresholds[i+1]){
+				AntiworldTarot.state(h).fortune[i-1]--;
+				break;
+			}
+			Buff.prolong(h,Weakness.class,100f);
+		}
+	}
+
+	public static class ReversedStar extends TarotCard {
+		{ image = TarotSheet.EXTRA.base + 14; }
+		@Override protected void apply(Hero h){
+			Buff.append(h,SuperNovaTracker.class).pos=h.pos;
+			Buff.affect(h,RepeatNova.class).left=250;
+		}
+	}
+
+	public static class Temperance extends TarotCard {
+		{ image = TarotSheet.EXTRA.base + 6; }
+		@Override protected void apply(Hero h){
+			Buff.affect(h,TemperanceBlessing.class);
+		}
+	}
+
+	public static class ReversedTemperance extends TarotCard {
+		{ image = TarotSheet.EXTRA.base + 15; }
+		@Override protected void apply(Hero h){
+			h.HP=h.HT;
+			chargeAll(h,true);
+			h.STR=Math.max(1,h.STR-2);
+			for (Mob m : Dungeon.level.mobs.toArray(new Mob[0])){
+				if (m.alignment!=Char.Alignment.ENEMY || !m.isAlive()) continue;
+				if (Dungeon.level.distance(h.pos,m.pos)<=3) m.damage(Random.IntRange(80,120),this);
+				if (m.isAlive()){ m.HP=0; m.die(this); }
+			}
+			GameScene.flash(0xAAFFCC66);
+		}
+	}
+
+	public static class ReversedTower extends TarotCard {
+		{ image = TarotSheet.EXTRA.base + 16; }
+		@Override protected void apply(Hero h){
+			give(h,new Pickaxe().level(7).identify());
+		}
+	}
+
+	public static class World extends TarotCard {
+		{ image = TarotSheet.EXTRA.base + 8; }
+		@Override protected void apply(Hero h){
+			reveal();
+			Buff.affect(h,Repeat.class).left=1234;
+		}
 	}
 }

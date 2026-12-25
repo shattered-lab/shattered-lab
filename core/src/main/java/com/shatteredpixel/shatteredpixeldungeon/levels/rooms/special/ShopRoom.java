@@ -112,7 +112,12 @@ public class ShopRoom extends SpecialRoom {
 
 	}
 
-	protected void placeShopkeeper( Level level ) {
+	@Override
+	public boolean canPlaceCharacter(Point p, Level l) {
+		return false; //no wandering or teleporting into shops
+	}
+
+	protected void placeShopkeeper(Level level ) {
 
 		int pos = level.pointToCell(center());
 
@@ -349,6 +354,7 @@ public class ShopRoom extends SpecialRoom {
 		rare.cursedKnown = true;
 		itemsToSpawn.add( rare );
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.guns.RearrangedGuns.shopStock(itemsToSpawn); //SHD
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.experienced.fishing.ExperiencedFishing.shopStock(itemsToSpawn); //SHD
 
 		//use a new generator here to prevent items in shop stock affecting levelgen RNG (e.g. sandbags)
 		//we can use a random long for the seed as it will be the same long every time

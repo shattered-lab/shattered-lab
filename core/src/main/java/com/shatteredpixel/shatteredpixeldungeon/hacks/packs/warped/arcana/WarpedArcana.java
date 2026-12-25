@@ -16,6 +16,12 @@ import java.util.ArrayList;
 
 public class WarpedArcana extends ContentPack {
 
+	@Override public ArrayList<com.shatteredpixel.shatteredpixeldungeon.hacks.packs.ModRule> rules(){
+		ArrayList<com.shatteredpixel.shatteredpixeldungeon.hacks.packs.ModRule> out=new ArrayList<>();
+		out.add(new Rituals());
+		return out;
+	}
+
 	private static final Class<? extends Item>[] WANDS = new Class[]{
 			WandOfAmok.class, WandOfAvalanche.class, WandOfBlink.class, WandOfFirebolt.class,
 			WandOfFlock.class, WandOfPoison.class, WandOfSlowness.class, WandOfTelekinesis.class,

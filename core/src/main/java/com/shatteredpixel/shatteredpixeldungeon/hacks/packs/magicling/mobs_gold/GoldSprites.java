@@ -107,12 +107,7 @@ public class GoldSprites {
 		@Override
 		public void zap( int cell ) {
 			super.zap( cell );
-			MagicMissile.boltFromChar( parent, MagicMissile.BLOOD_CONE, this, cell, new Callback() {
-				@Override
-				public void call() {
-					((Mayfly) ch).onZapComplete();
-				}
-			} );
+			if (parent != null) MagicMissile.boltFromChar(parent, MagicMissile.BLOOD_CONE, this, cell, null);
 		}
 	}
 

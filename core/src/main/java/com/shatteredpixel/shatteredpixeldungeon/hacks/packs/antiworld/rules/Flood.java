@@ -115,6 +115,14 @@ public final class Flood {
 			int[] dist = distances(level, columns);
 			int next = -1;
 			for (int c : free) if (dist[c] > COLUMN_RANGE && (next < 0 || dist[c] > dist[next])) next = c;
+			if (next < 0) {
+				for (int cell = 0; cell < dist.length && next < 0; cell++){
+					if (dist[cell] <= COLUMN_RANGE || !level.passable[cell] || !walkable(level, cell)) continue;
+					int[] fromCell = distances(level, java.util.Collections.singletonList(cell));
+					for (int candidate : free)
+						if (fromCell[candidate] <= COLUMN_RANGE && (next < 0 || fromCell[candidate] < fromCell[next])) next = candidate;
+				}
+			}
 			if (next < 0) break;
 			columns.add(next);
 		}

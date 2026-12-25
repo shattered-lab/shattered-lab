@@ -27,7 +27,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Chasm;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
-import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
@@ -100,10 +99,12 @@ public class ForgeBossLevel extends ForgeLevel {
 		setSize( ForgeRules.BOSS_W, ForgeRules.BOSS_W );
 		magma = new boolean[length()];
 		metal = new boolean[length()];
-		Painter.fill( this, 2, 2, width() - 4, height() - 4, Terrain.EMPTY );
 		for (int p = 0; p < length(); p++){
-			int x = p % width(), y = p / width();
-			if (ForgeRules.hole( x, y, width() ) && !ForgeRules.island( x, y, width() ) && !ForgeRules.bridge( x, y, width() )) map[p] = Terrain.CHASM;
+			switch (ForgeRules.arenaPart(p % width(), p / width(), width())){
+				case WALL: map[p] = Terrain.WALL; break;
+				case FLOOR: map[p] = Terrain.EMPTY; break;
+				case FURNACE: map[p] = Terrain.CHASM; break;
+			}
 		}
 		decorateForge();
 		stairs( width() / 2 + (height() - 6) * width(), width() / 2 + 5 * width() );

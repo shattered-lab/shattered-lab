@@ -89,11 +89,13 @@ public class MeleeWeapon extends Weapon {
 			actions.add(AC_ABILITY);
 		}
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.archer.ArcherClass.scrapAction(this, hero, actions); //SHD: the archer scraps spare melee weapons
+		if (imperialBlade != null) actions.add(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.weapons_a.ImperialExorcism.DETACH); //SHD
 		return actions;
 	}
 
 	@Override
 	public String actionName(String action, Hero hero) {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.weapons_a.ImperialExorcism.DETACH.equals(action)) return Messages.get(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.weapons_a.ImperialExorcism.class,"remove"); //SHD
 		if (action.equals(AC_ABILITY)){
 			return Messages.upperCase(Messages.get(this, "ability_name"));
 		} else {
@@ -104,6 +106,7 @@ public class MeleeWeapon extends Weapon {
 	@Override
 	public void execute(Hero hero, String action) {
 		super.execute(hero, action);
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.weapons_a.ImperialExorcism.DETACH.equals(action)) { com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.weapons_a.ImperialExorcism.separate(hero,this); return; } //SHD
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.archer.ArcherClass.scrapExecute(this, hero, action); //SHD: the archer scraps spare melee weapons
 
 		if (action.equals(AC_ABILITY)){
@@ -369,6 +372,7 @@ public class MeleeWeapon extends Weapon {
 		}
 		info += com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.weaponInfo(this); //SHD: pack classes (the samurai's critical hit chance)
 		
+		if (imperialBlade != null) info += "\n\n" + imperialBlade.name() + " " + Messages.get(imperialBlade,"cold",2+Math.max(0,buffedLvl())); //SHD
 		return info;
 	}
 	

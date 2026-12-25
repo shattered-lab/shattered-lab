@@ -118,11 +118,6 @@ public class ForgeSurface extends CustomTilemap {
 			super( tx, new TextureFilm( tx, SIZE, SIZE ) );
 		}
 
-		@Override
-		protected NoosaScript script(){
-			//as the game's custom tiles: the floor's lighting applies
-			return NoosaScript.get();
-		}
 
 		@Override
 		public synchronized void updateMap(){

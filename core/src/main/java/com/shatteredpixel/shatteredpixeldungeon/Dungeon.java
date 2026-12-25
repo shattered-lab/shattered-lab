@@ -485,7 +485,8 @@ public class Dungeon {
 		}
 		
 		PathFinder.setMapSize(level.width(), level.height());
-		
+		if (level instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.ForestHardBossLevel) pos = ((com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.ForestHardBossLevel) level).recoverPosition(pos); //SHD
+
 		Dungeon.level = level;
 		hero.pos = pos;
 		com.shatteredpixel.shatteredpixeldungeon.hacks.HackCheats.onLevelSwitch(level); //SHD

@@ -34,7 +34,6 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.LeafParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.VelvetPouch;
-import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -234,7 +233,7 @@ public class SandalsOfNature extends Artifact {
 	}
 
 	public boolean canUseSeed(Item item){
-		return item instanceof Plant.Seed
+		return item instanceof Plant.Seed && seedChargeReqs.containsKey(item.getClass()) && seedColors.containsKey(item.getClass()) //SHD
 				&& !seeds.contains(item.getClass())
 				&& (level() < 3 || curSeedEffect != item.getClass());
 	}
@@ -265,6 +264,7 @@ public class SandalsOfNature extends Artifact {
 			}
 		}
 		curSeedEffect = bundle.getClass(CUR_SEED_EFFECT);
+		if (!seedChargeReqs.containsKey(curSeedEffect) || !seedColors.containsKey(curSeedEffect)) curSeedEffect = null; //SHD
 
 		if (level() == 1)  image = ItemSpriteSheet.ARTIFACT_SHOES;
 		else if (level() == 2)  image = ItemSpriteSheet.ARTIFACT_BOOTS;
@@ -277,7 +277,7 @@ public class SandalsOfNature extends Artifact {
 			if (charge < chargeCap){
 				//0.5 charge per grass at +0, up to 1.5 at +10
 				float chargeGain = (3f + 2*level())/6f;
-				chargeGain *= RingOfEnergy.artifactChargeMultiplier(target);
+				chargeGain *= rechargeSpeedMultiplier(target);
 				partialCharge += Math.max(0, chargeGain);
 				partialCharge = com.shatteredpixel.shatteredpixeldungeon.hacks.HackSafety.partial( partialCharge ); //SHD: no endless loop at absurd levels
 				while (partialCharge >= 1){
@@ -309,7 +309,7 @@ public class SandalsOfNature extends Artifact {
 
 		@Override
 		public void onSelect( Item item ) {
-			if (item != null && item instanceof Plant.Seed) {
+			if (canUseSeed(item)) { //SHD
 				if (level() < 3) seeds.add(0, item.getClass());
 				curSeedEffect = item.getClass();
 
@@ -318,7 +318,8 @@ public class SandalsOfNature extends Artifact {
 				Sample.INSTANCE.play( Assets.Sounds.PLANT );
 				hero.busy();
 				hero.spend( Actor.TICK );
-				if (seeds.size() >= 3+(level()*3)){
+				//needs 3/5/7 seeds to upgrade to +3/+6/+10
+				if (seeds.size() >= 3+(level()*2)){
 					seeds.clear();
 					upgrade();
 					Catalog.countUses(SandalsOfNature.class, level() == 3 ? 4 : 3);

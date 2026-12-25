@@ -97,6 +97,7 @@ public class Lance extends PackWeapon {
 		beforeAbilityUsed(hero, null);
 		LanceCharge charge = Buff.affect(hero, LanceCharge.class);
 		charge.stacks = Math.min(100, charge.stacks + 33);
+		charge.lastPos = -1;
 		charge.reachBonus = 1 + (int) (0.2f * buffedLvl());
 		hero.sprite.operate(hero.pos);
 		GLog.p(Messages.get(this, "ability_used"));

@@ -791,7 +791,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 				dirty = false;
 			}
 
-			NoosaScript script = script();
+			NoosaScript script = NoosaScript.get();
 
 			texture.bind();
 
@@ -851,12 +851,12 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 			if (anim == attack) {
 				
 				idle();
-				ch.onAttackComplete();
+				if (ch != null) ch.onAttackComplete(); //SHD
 				
 			} else if (anim == operate) {
 				
 				idle();
-				ch.onOperateComplete();
+				if (ch != null) ch.onOperateComplete(); //SHD
 				
 			}
 			

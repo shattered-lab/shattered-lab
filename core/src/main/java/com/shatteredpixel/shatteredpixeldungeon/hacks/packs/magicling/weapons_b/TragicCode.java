@@ -54,7 +54,7 @@ public class TragicCode extends PackWeapon {
 			@Override
 			protected boolean act() {
 				Actor.remove(this);
-				if (!def.isAlive() && atk instanceof Hero && Random.Float() < 0.20f + 0.05f * buffedLvl()) {
+				if (!def.isAlive() && atk instanceof Hero && atk.sprite != null && Random.Float() < 0.20f + 0.05f * buffedLvl()) {
 					ArrayList<Item> unidentified = new ArrayList<>();
 					for (Item item : ((Hero) atk).belongings) {
 						if (!item.isIdentified()) unidentified.add(item);

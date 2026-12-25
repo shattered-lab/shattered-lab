@@ -244,10 +244,10 @@ public class ItemSprite extends MovieClip {
 	}
 	
 	public ItemSprite view( int image, Glowing glowing ) {
-		if (this.emitter != null) this.emitter.killAndErase();
-		emitter = null;
 		frame( image );
 		glow( glowing );
+		if (this.emitter != null) this.emitter.killAndErase();
+		emitter = null;
 		return this;
 	}
 
@@ -312,7 +312,7 @@ public class ItemSprite extends MovieClip {
 				dirty = false;
 			}
 
-			NoosaScript script = script();
+			NoosaScript script = NoosaScript.get();
 
 			texture.bind();
 

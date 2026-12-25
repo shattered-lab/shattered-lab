@@ -40,7 +40,7 @@
 			</intent-filter>
 		</activity>
 		<activity
-			android:name=".AndroidMissingNativesHandler">
+			android:name=".AndroidCrashHandler">
 		</activity>
 	</application>
 
