@@ -6,6 +6,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.magic.enchants;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
@@ -35,7 +36,7 @@ public class Vicious extends Weapon.Enchantment {
 				Buff.affect( attacker, Bleeding.class ).set( Random.NormalIntRange( 2, 5 ) );
 				Buff.prolong( attacker, Cripple.class, Cripple.DURATION );
 			}
-			if (attacker == Dungeon.hero) {
+			if (Party.isHero(attacker)) {
 				GLog.w( Messages.get( this, "backfire" ) );
 			}
 		}

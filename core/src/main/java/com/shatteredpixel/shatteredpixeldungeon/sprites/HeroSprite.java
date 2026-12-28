@@ -21,11 +21,17 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.sprites;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.NetEvents;
+import com.watabou.noosa.particles.Emitter;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Swiftness;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroDisguise;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.watabou.gltextures.SmartTexture;
 import com.watabou.gltextures.TextureCache;
@@ -50,12 +56,17 @@ public class HeroSprite extends CharSprite {
 	private Animation read;
 
 	public HeroSprite() {
+		this( Party.first() );
+	}
+
+	public HeroSprite( Hero hero ) {
 		super();
 		
-		texture( com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.texture(Dungeon.hero) ); //SHD: Antiworld tainted rogue
+		texture( com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.texture(hero) ); //SHD: Antiworld tainted rogue
+		ch = hero;
 		updateArmor();
 		
-		link( Dungeon.hero );
+		link( hero );
 
 		if (ch.isAlive())
 			idle();
@@ -68,11 +79,22 @@ public class HeroSprite extends CharSprite {
 		updateArmor();
 	}
 	
-	public void setRogueFormTexture() { texture(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.texture(Dungeon.hero)); tiers = null; updateArmor(); alpha(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.spriteAlpha(Dungeon.hero)); } //SHD
+	public void setRogueFormTexture() { texture(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.texture((Hero) ch)); tiers = null; updateArmor(); alpha(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.spriteAlpha((Hero) ch)); } //SHD
+
+	private int shownTier = -1;
+	private boolean shownFlying = false;
+
+	//online client, with every state of the host: a hero who looks the same goes on with the current animation
+	public void updateLook() {
+		if (((Hero) ch).tier() != shownTier || ch.flying != shownFlying) updateArmor();
+	}
 
 	public void updateArmor() {
 
-		TextureFilm film = new TextureFilm( tiers(), Dungeon.hero.tier(), FRAME_WIDTH, FRAME_HEIGHT );
+		Hero hero = (Hero) ch;
+		shownTier = hero.tier();
+		shownFlying = hero.flying;
+		TextureFilm film = new TextureFilm( tiers(), hero.tier(), FRAME_WIDTH, FRAME_HEIGHT );
 		
 		idle = new Animation( 1, true );
 		idle.frames( film, 0, 0, 0, 1, 0, 0, 1, 1 );
@@ -96,10 +118,10 @@ public class HeroSprite extends CharSprite {
 
 		read = new Animation( 20, false );
 		read.frames( film, 19, 20, 20, 20, 20, 20, 20, 20, 20, 19 );
-		com.watabou.noosa.MovieClip.Animation[] shd = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.heroAnimations( texture, Dungeon.hero.tier() ); //SHD: pack classes with frames of their own
+		com.watabou.noosa.MovieClip.Animation[] shd = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.heroAnimations( texture, hero.tier() ); //SHD: pack classes with frames of their own
 		if (shd != null){ idle = shd[0]; run = shd[1]; die = shd[2]; attack = shd[3]; zap = shd[4]; operate = shd[5]; fly = shd[6]; read = shd[7]; } //SHD
 		
-		if (Dungeon.hero.isAlive())
+		if (hero.isAlive())
 			idle();
 		else
 			die();
@@ -108,7 +130,16 @@ public class HeroSprite extends CharSprite {
 	@Override
 	public void place( int p ) {
 		super.place( p );
-		if (Game.scene() instanceof GameScene) Camera.main.panFollow(this, 5f);
+		if (!holdCamera && Game.scene() instanceof GameScene && followsCamera()) Camera.main.panFollow(this, 5f);
+	}
+
+	//online client: a new state of the host is shown, which by itself must not move the camera
+	private boolean holdCamera = false;
+
+	public void linkHoldingCamera( Char ch ){
+		holdCamera = true;
+		link( ch );
+		holdCamera = false;
 	}
 
 	@Override
@@ -117,7 +148,26 @@ public class HeroSprite extends CharSprite {
 		if (ch != null && ch.flying) {
 			play( fly );
 		}
-		Camera.main.panFollow(this, 20f);
+		if (followsCamera()) Camera.main.panFollow(this, 20f);
+	}
+
+	//coop: the camera follows the own hero, unless the player moved it away by hand (to look around in the partner's
+	//turn); then it stays until the next command for the hero or a tap on the own portrait
+	private boolean followsCamera(){
+		return isCameraTarget() && !(Party.isCoop() && Camera.main.userMoved);
+	}
+
+	//the camera follows the hero who is currently controlled on this device
+	public boolean isCameraTarget(){
+		return ch == null || ch == Party.viewer();
+	}
+
+	@Override
+	public void revive() {
+		super.revive();
+		if (ch != null && ch.flying) {
+			play( fly );
+		}
 	}
 
 	@Override
@@ -132,7 +182,7 @@ public class HeroSprite extends CharSprite {
 	public void jump( int from, int to, float height, float duration,  Callback callback ) {
 		super.jump( from, to, height, duration, callback );
 		play( fly );
-		Camera.main.panFollow(this, 20f);
+		if (followsCamera()) Camera.main.panFollow(this, 20f);
 	}
 
 	public synchronized void read() {
@@ -158,12 +208,42 @@ public class HeroSprite extends CharSprite {
 		 */
 	}
 
+	//coop: how long the hero hasn't moved
+	private float stillFor = 0;
+
 	@Override
 	public void update() {
 		sleeping = ch.isAlive() && ((Hero)ch).resting;
-		
+
+		//coop: a walk pauses while the partner has their turn, the hero doesn't keep running in place.
+		//Between two steps of a walk there are only a few frames, they don't count.
+		if (isMoving || curAnim != run) {
+			stillFor = 0;
+		} else if (Party.isCoop() && (stillFor += Game.elapsed) > 0.15f) {
+			//in one step, see stopWalking(): the game's thread may start another animation right now
+			synchronized (this) {
+				if (!isMoving && curAnim == run) idle();
+			}
+		}
+
 		super.update();
+
+		//coop: the light of the swiftness glyph while no enemy is near, every device shows it for every hero
+		//(alone it comes with each step, see Swiftness.speedBoost)
+		if (Party.isCoop() && visible && ch.isAlive() && (swiftnessLight -= Game.elapsed) <= 0){
+			swiftnessLight = 0.05f;
+			if (Swiftness.showsLight( (Hero) ch )){
+				Emitter e = emitter();
+				//every device makes this light itself, it isn't sent along
+				boolean wasMuted = NetEvents.muted;
+				NetEvents.muted = true;
+				if (e != null) e.startDelayed( Speck.factory( Speck.YELLOW_LIGHT ), 0.02f, 1, 0f );
+				NetEvents.muted = wasMuted;
+			}
+		}
 	}
+
+	private float swiftnessLight = 0;
 	
 	public void sprint( float speed ) {
 		run.delay = 1f / speed / RUN_FRAMERATE;

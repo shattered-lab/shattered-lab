@@ -4,6 +4,7 @@
  */
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Bones;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -82,7 +83,7 @@ public class SproutedKingLevel extends CityLevel {
 	@Override
 	public int randomDestination(Char ch){
 		//A legacy fixed layout has no RegularLevel rooms to ask for a wander target.
-		int limit = locked && ch != Dungeon.hero ? arenaDoor()/width()*width() : length();
+		int limit = locked && !Party.isHero(ch) ? arenaDoor()/width()*width() : length();
 		for (int attempt = 0; attempt < 120; attempt++){
 			int cell = Random.Int(limit);
 			if (insideMap(cell) && passable[cell] && (!Char.hasProp(ch, Char.Property.LARGE) || openSpace[cell])){
@@ -107,7 +108,7 @@ public class SproutedKingLevel extends CityLevel {
 	@Override
 	public void occupyCell(Char ch){
 		super.occupyCell(ch);
-		if (entered || ch != Dungeon.hero || ch.pos / width() >= arenaDoor() / width()) return;
+		if (entered || !Party.isHero(ch) || !Party.allStanding(h -> h.pos / width() < arenaDoor() / width())) return;
 		entered = true;
 		seal();
 		ArrayList<Integer> available = new ArrayList<>(), unseen = new ArrayList<>();

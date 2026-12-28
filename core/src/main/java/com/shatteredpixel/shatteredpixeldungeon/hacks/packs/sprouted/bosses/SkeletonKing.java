@@ -9,6 +9,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
@@ -73,7 +74,7 @@ public class SkeletonKing extends LairKing {
 	public int attackProc( Char enemy, int damage ) {
 		damage = super.attackProc( enemy, damage );
 		if (Random.Int( 2 ) == 0) {
-			if (enemy == Dungeon.hero) {
+			if (Party.isHero(enemy)) {
 				Buff.prolong( enemy, Weakness.class, WEAKNESS );
 				state = FLEEING;
 			}

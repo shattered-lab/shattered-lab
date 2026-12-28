@@ -94,7 +94,7 @@ public class GammaRayGun extends Item {
 
 	@Override
 	public ItemSprite.Glowing glowing() {
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		if (hero == null) return null;
 		GammaRayWarning buff = hero.buff(GammaRayWarning.class);
 		if (buff == null) return null;
@@ -105,7 +105,7 @@ public class GammaRayGun extends Item {
 	public String info() {
 		String info = super.info();
 
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		if (hero != null) {
 			GammaRayWarning buff = hero.buff(GammaRayWarning.class);
 

@@ -1,4 +1,5 @@
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.*;
 import com.shatteredpixel.shatteredpixeldungeon.*;
 import com.shatteredpixel.shatteredpixeldungeon.actors.*;
@@ -46,7 +47,7 @@ public final class MechanicalHunterAPI {
     public static boolean robot(Char c){return c instanceof Hero&&((Hero)c).heroClass==HeroClass.TAINTED_DUELIST;}
     public static boolean tank(Hero h){return robot(h)&&h.subClass==HeroSubClass.TANK;}
     public static boolean master(Hero h){return robot(h)&&h.subClass==HeroSubClass.VIAL_MASTER;}
-    public static void init(Hero h){h.HT=h.HP=20;h.STR=10;SolderingIron i=new SolderingIron();i.collect();Dungeon.quickslot.setSlot(0,i);for(int k=0;k<4;k++)RobotPart.make(k,2).collect();Mechaspring spring=new Mechaspring();spring.collect();Dungeon.quickslot.setSlot(1,spring);Buff.affect(h,Mechaspring.Recharger.class);}
+    public static void init(Hero h){h.HT=h.HP=20;h.STR=10;SolderingIron i=new SolderingIron();i.collect();Dungeon.hero().quickslot.setSlot(0,i);for(int k=0;k<4;k++)RobotPart.make(k,2).collect();Mechaspring spring=new Mechaspring();spring.collect();Dungeon.hero().quickslot.setSlot(1,spring);Buff.affect(h,Mechaspring.Recharger.class);}
     public static void onSubclass(Hero h){if(tank(h)){Cannon c=new Cannon();if(!c.collect())Dungeon.level.drop(c,h.pos);}}
     public static boolean immune(Class c){return ToxicGas.class.isAssignableFrom(c)||ParalyticGas.class.isAssignableFrom(c)||Poison.class.isAssignableFrom(c)||Bleeding.class.isAssignableFrom(c)||Burning.class.isAssignableFrom(c)||Fire.class.isAssignableFrom(c);}
     public static void wet(Char c){if(Dungeon.level!=null&&Dungeon.level.insideMap(c.pos)&&Dungeon.level.water[c.pos])Buff.affect(c,Corrosion.class).set(2f,2+Dungeon.scalingDepth()/5);}
@@ -107,9 +108,9 @@ public final class MechanicalHunterAPI {
     public static boolean smelt(Hero h,Item i){if(!robot(h))return false;boolean removed=MechanicalHunterAPI.state(h).weapons.remove(i)||MechanicalHunterAPI.state(h).armor.remove(i)||MechanicalHunterAPI.state(h).rings.remove(i);if(!removed)return false;rotate(h);h.updateHT(false);for(int k=0;k<4;k++){Item part=RobotPart.make(k,6+Math.max(0,i.level()));if(!part.collect())Dungeon.level.drop(part,h.pos);}return true;}
     public static Item part(){return RobotPart.make(Random.Int(4),Random.IntRange(1,3));}
     public static boolean unusable(Item i){return i instanceof Potion||i instanceof Scroll||i instanceof Food||i instanceof Wand||i instanceof Artifact;}
-    public static Item replace(Item i){return master(Dungeon.hero)&&unusable(i)&&!i.unique&&!(i instanceof RobotReward)?part():i;}
+    public static Item replace(Item i){return Party.allHeroes(MechanicalHunterAPI::master)&&unusable(i)&&!i.unique&&!(i instanceof RobotReward)?part():i;}
     public static void afterGeneration(Level l){
-        Hero h=Dungeon.hero;
+        Hero h=Party.one(MechanicalHunterAPI::robot);
         if(!robot(h)||l instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.LibraryLevel)return;
         if(master(h))for(Heap heap:l.heaps.valueList()){
             if(heap.type!=Heap.Type.HEAP)continue;
@@ -135,5 +136,5 @@ public final class MechanicalHunterAPI {
         return -1;
     }
     public static Bomb bomb(){switch(Random.Int(10)){case 0:return new Firebomb();case 1:return new FrostBomb();case 2:return new ShrapnelBomb();case 3:return new FlashBangBomb();default:return new Bomb();}}
-    public static void loot(Level l,int pos,float chance){if(robot(Dungeon.hero)&&Random.Float()<chance)l.drop(part(),pos);}
+    public static void loot(Level l,int pos,float chance){if(Party.anyHero(MechanicalHunterAPI::robot)&&Random.Float()<chance)l.drop(part(),pos);}
 }

@@ -22,6 +22,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.keys;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -232,7 +233,7 @@ public abstract class SproutedCaveLevel extends Level {
 	//the fork's respawner: a new monster wanders in, out of sight (anywhere in the water for the fish)
 	@Override
 	public boolean spawnMob( int disLimit ) {
-		Hero hero = Dungeon.hero;
+		Hero hero = Party.anyone();
 		if (hero == null || !hero.isAlive()) return false;
 		Mob mob = createMob();
 		if (mob.state != mob.PASSIVE) mob.state = mob.WANDERING;

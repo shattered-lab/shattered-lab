@@ -1,6 +1,8 @@
 // From Magic Ling Pixel Dungeon by LingASDJ (GPLv3), based on Shattered Pixel Dungeon.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.CoopLevels;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -30,7 +32,6 @@ import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Random;
 import java.util.ArrayList;
 import java.util.List;
-import static com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero;
 import static com.shatteredpixel.shatteredpixeldungeon.levels.Terrain.CHASM;
 import static com.shatteredpixel.shatteredpixeldungeon.levels.Terrain.CRYSTAL_DOOR;
 import static com.shatteredpixel.shatteredpixeldungeon.levels.Terrain.DOOR;
@@ -113,7 +114,7 @@ public class ForestHardBossLevel extends Level {
 	@Override
 	public void occupyCell(Char ch) {
 		super.occupyCell(ch);
-		boolean isTrue = ch.pos == LDBossDoor && ch == hero && Dungeon.level.distance(ch.pos, entrance()) >= 2;
+		boolean isTrue = ch.pos == LDBossDoor && Party.isHero(ch) && Dungeon.level.distance(ch.pos, entrance()) >= 2;
 		CrivusStarFruits boss = null;
 		boolean guarded = false;
 		for (Mob m : mobs) {
@@ -150,7 +151,8 @@ public class ForestHardBossLevel extends Level {
 
 			Sample.INSTANCE.play(Assets.Sounds.CHALLENGE);
 			boss.sprite.showStatus(CharSprite.NEGATIVE, "!!!");
-			ScrollOfTeleportation.teleportToLocation(hero, 247);
+			if (Party.isCoop()) CoopLevels.moveAll(247);
+			else ScrollOfTeleportation.teleportToLocation(Dungeon.hero(), 247);
 			for (Buff b : boss.buffs()) {
 				b.detach();
 			}

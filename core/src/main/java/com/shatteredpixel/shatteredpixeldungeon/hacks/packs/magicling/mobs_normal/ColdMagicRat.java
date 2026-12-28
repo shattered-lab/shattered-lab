@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.mobs_normal;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -91,12 +92,12 @@ public class ColdMagicRat extends Mob {
 		Invisibility.dispel( this );
 		Char enemy = this.enemy;
 		if (hit( this, enemy, true )) {
-			if (enemy == Dungeon.hero && Random.Int( 2 ) == 0) {
+			if (Party.isHero(enemy) && Random.Int( 2 ) == 0) {
 				Buff.prolong( enemy, Blindness.class, 6f );
 				Sample.INSTANCE.play( Assets.Sounds.DEBUFF );
 			}
 			enemy.damage( Random.NormalIntRange( 10, 12 ), new DarkBolt() );
-			if (enemy == Dungeon.hero && !enemy.isAlive()) {
+			if (Party.isHero(enemy) && !enemy.isAlive()) {
 				Dungeon.fail( this );
 				GLog.n( Messages.get( this, "frost_kill" ) );
 			}

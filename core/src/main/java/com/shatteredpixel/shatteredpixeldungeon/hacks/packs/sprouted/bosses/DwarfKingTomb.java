@@ -4,6 +4,7 @@
  */
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -55,7 +56,7 @@ public class DwarfKingTomb extends Mob {
 		for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])){
 			if (mob instanceof DwarfLich || mob instanceof SproutedKing.Undead || mob instanceof Wraith) mob.die(cause);
 		}
-		Dungeon.level.drop(new KingsCrown(), pos).sprite.drop();
+		for (int i = Party.copies(h -> true); i > 0; i--) Dungeon.level.drop(new KingsCrown(), pos).sprite.drop();
 		Dungeon.level.drop(new Gold(Random.Int(4900, 10000)), pos).sprite.drop();
 		super.die(cause);
 		if (Dungeon.level instanceof SproutedKingLevel) ((SproutedKingLevel) Dungeon.level).complete();

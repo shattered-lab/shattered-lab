@@ -70,7 +70,7 @@ public abstract class LG extends Gun {
 				boolean terrainAffected = false;
 				for (int c : aim.subPath(1, maxDist)) {
 					Char ch = Actor.findChar(c);
-					if (ch != null) {
+					if (ch != null && !com.shatteredpixel.shatteredpixeldungeon.coop.CoopRules.spared(curUser, ch)) {
 						chars.add(ch);
 					}
 					if (Dungeon.level.flamable[c]) {

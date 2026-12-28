@@ -9,6 +9,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.mobs_tomb;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
@@ -28,8 +29,8 @@ public class TombDrops extends Buff {
 	public int cavalryHaste;
 
 	public static TombDrops get(){
-		if (Dungeon.hero == null) return new TombDrops();
-		return Buff.affect( Dungeon.hero, TombDrops.class );
+		if (Party.keeper() == null) return new TombDrops();
+		return Buff.affect( Party.keeper(), TombDrops.class );
 	}
 
 	@Override

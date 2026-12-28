@@ -11,6 +11,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.experienced.mimic;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -75,7 +76,7 @@ public class BlackMimic extends Mob {
 	{
 		spriteClass = BlackMimicSprite.class;
 
-		int powerLevel = Dungeon.hero != null ? Dungeon.hero.lvl : 0;
+		int powerLevel = Dungeon.hero() != null ? Dungeon.hero().lvl : 0;
 
 		//Base cycle-0 HP; EndlessCycles.statMod applies the cycle multiplier on Mob.onAdd()
 		HP = HT = 900 + powerLevel * 32;
@@ -93,19 +94,19 @@ public class BlackMimic extends Mob {
 
 	@Override
 	public int damageRoll() {
-		int lvl = Dungeon.hero != null ? Dungeon.hero.lvl : 0;
+		int lvl = Dungeon.hero() != null ? Dungeon.hero().lvl : 0;
 		return Random.NormalIntRange(lvl * 4, lvl * 32);
 	}
 
 	@Override
 	public int attackSkill(Char target) {
-		int lvl = Dungeon.hero != null ? Dungeon.hero.lvl : 0;
+		int lvl = Dungeon.hero() != null ? Dungeon.hero().lvl : 0;
 		return 30 + Math.round(lvl * 1.25f);
 	}
 
 	@Override
 	public int drRoll() {
-		int lvl = Dungeon.hero != null ? Dungeon.hero.lvl : 0;
+		int lvl = Dungeon.hero() != null ? Dungeon.hero().lvl : 0;
 		return super.drRoll() + Random.NormalIntRange(Math.round(lvl * 0.8f), Math.round(lvl * 2.25f));
 	}
 
@@ -183,10 +184,10 @@ public class BlackMimic extends Mob {
 
 			boolean canReach;
 			if (enemy == null) {
-				if (Dungeon.level.adjacent(pos, Dungeon.hero.pos)) {
+				if (Dungeon.level.adjacent(pos, Dungeon.hero().pos)) {
 					canReach = true;
 				} else {
-					canReach = (Dungeon.findStep(this, Dungeon.hero.pos, Dungeon.level.openSpace, fieldOfView, true) != -1);
+					canReach = (Dungeon.findStep(this, Dungeon.hero().pos, Dungeon.level.openSpace, fieldOfView, true) != -1);
 				}
 			} else {
 				if (Dungeon.level.adjacent(pos, enemy.pos)) {
@@ -197,12 +198,12 @@ public class BlackMimic extends Mob {
 			}
 
 			if (state != HUNTING) {
-				if (Dungeon.hero.invisible <= 0 && canReach) {
-					beckon(Dungeon.hero.pos);
+				if (Dungeon.hero().invisible <= 0 && canReach) {
+					beckon(Dungeon.hero().pos);
 				}
 			} else {
 
-				if (enemy == null) enemy = Dungeon.hero;
+				if (enemy == null) enemy = Dungeon.hero();
 
 				if (!canReach) {
 
@@ -284,7 +285,7 @@ public class BlackMimic extends Mob {
 								return false;
 							} else {
 								if (sprite != null && sprite.parent != null) {
-									Tengu.throwBomb(this, Dungeon.hero);
+									Tengu.throwBomb(this, Dungeon.hero());
 								}
 								return true;
 							}
@@ -351,10 +352,10 @@ public class BlackMimic extends Mob {
 				chargeAnnounced = true;
 			}
 
-			if (state == WANDERING && Dungeon.hero.invisible <= 0) {
-				beckon(Dungeon.hero.pos);
+			if (state == WANDERING && Dungeon.hero().invisible <= 0) {
+				beckon(Dungeon.hero().pos);
 				state = HUNTING;
-				enemy = Dungeon.hero;
+				enemy = Dungeon.hero();
 			}
 
 		}
@@ -366,7 +367,7 @@ public class BlackMimic extends Mob {
 	protected Char chooseEnemy() {
 		Char enemy = super.chooseEnemy();
 		if (supercharged && enemy == null) {
-			enemy = Dungeon.hero;
+			enemy = Dungeon.hero();
 		}
 		return enemy;
 	}
@@ -401,12 +402,12 @@ public class BlackMimic extends Mob {
 
 	@Override
 	public float speed() {
-		return (Dungeon.hero != null ? Dungeon.hero.speed() : super.speed()) * (supercharged ? 3 : 1);
+		return (Dungeon.hero() != null ? Dungeon.hero().speed() : super.speed()) * (supercharged ? 3 : 1);
 	}
 
 	@Override
 	public float attackDelay() {
-		return Dungeon.hero != null ? Dungeon.hero.attackDelay() : super.attackDelay();
+		return Dungeon.hero() != null ? Dungeon.hero().attackDelay() : super.attackDelay();
 	}
 
 	@Override
@@ -434,7 +435,7 @@ public class BlackMimic extends Mob {
 
 	public void ventGas(Char target) {
 		if (target != null) {
-			Dungeon.hero.interrupt();
+			Party.interruptAll();
 
 			int gasVented = 0;
 			int strength = Dungeon.scalingDepth() / 2;
@@ -475,15 +476,15 @@ public class BlackMimic extends Mob {
 
 	public void dropRocks(Char target) {
 		if (target != null) {
-			Dungeon.hero.interrupt();
+			Party.interruptAll();
 			final int rockCenter;
 
 			if (Dungeon.level.adjacent(pos, target.pos)) {
 				int oppositeAdjacent = target.pos + (target.pos - pos);
 				Ballistica trajectory = new Ballistica(target.pos, oppositeAdjacent, Ballistica.MAGIC_BOLT);
 				WandOfBlastWave.throwChar(target, trajectory, 2, false, true, getClass());
-				if (target == Dungeon.hero) {
-					Dungeon.hero.interrupt();
+				if (Party.isHero(target)) {
+					Party.interruptAll();
 				}
 				rockCenter = trajectory.path.get(Math.min(trajectory.dist, 2));
 			} else {
@@ -549,9 +550,9 @@ public class BlackMimic extends Mob {
 			return;
 		}
 
-		LockedFloor lock = Dungeon.hero != null ? Dungeon.hero.buff(LockedFloor.class) : null;
+		LockedFloor lock = Dungeon.hero() != null ? Dungeon.hero().buff(LockedFloor.class) : null;
 		if (lock != null && (src == null || !isImmune(src.getClass()))) {
-			lock.addTime(dmg);
+			LockedFloor.addTimeToAll(dmg);
 		}
 
 		if (Dungeon.level instanceof BlackMimicLevel && !isCopy) {
@@ -634,8 +635,8 @@ public class BlackMimic extends Mob {
 				Dungeon.level.unseal();
 
 				//Amulet drop intentionally omitted (hero already holds Amulet or fights via Library)
-				if (Dungeon.hero != null) {
-					LloydsBeacon beacon = Dungeon.hero.belongings.getItem(LloydsBeacon.class);
+				if (Dungeon.hero() != null) {
+					LloydsBeacon beacon = Dungeon.hero().belongings.getItem(LloydsBeacon.class);
 					if (beacon != null) {
 						beacon.upgrade();
 					}
@@ -643,7 +644,7 @@ public class BlackMimic extends Mob {
 
 				for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])) {
 					if (mob.isAlive()) {
-						mob.die(Dungeon.hero);
+						mob.die(Dungeon.hero());
 					}
 				}
 

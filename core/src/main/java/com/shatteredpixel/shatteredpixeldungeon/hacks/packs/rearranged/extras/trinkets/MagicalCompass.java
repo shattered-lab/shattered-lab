@@ -66,8 +66,8 @@ public class MagicalCompass extends Trinket {
 
 	//called when the hero arrives on a floor (hook through ExtrasHooks)
 	public static void onSwitchLevel() {
-		if (Dungeon.hero == null || Dungeon.hero.belongings == null) return;
-		MagicalCompass compass = Dungeon.hero.belongings.getItem(MagicalCompass.class);
+		if (Dungeon.hero() == null || Dungeon.hero().belongings == null) return;
+		MagicalCompass compass = Dungeon.hero().belongings.getItem(MagicalCompass.class);
 		if (compass == null || Dungeon.branch != 0 || Dungeon.depth < 0 || Dungeon.depth >= compass.compassed.length) return;
 		if (compass.compassed[Dungeon.depth]) return;
 		compass.compassed[Dungeon.depth] = true;
@@ -83,7 +83,7 @@ public class MagicalCompass extends Trinket {
 			passable[i] = (p[i] || s[i]) && !a[i];
 		}
 
-		PathFinder.Path path = Dungeon.findPath(Dungeon.hero, Dungeon.level.exit(), passable, passable, false);
+		PathFinder.Path path = Dungeon.findPath(Dungeon.hero(), Dungeon.level.exit(), passable, passable, false);
 		if (path == null || PathFinder.distance[Dungeon.level.exit()] == Integer.MAX_VALUE){
 			GLog.w(Messages.get(MagicalCompass.class, "cant_find"));
 			return;

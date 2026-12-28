@@ -85,7 +85,7 @@ public class BanditKing extends Thief {
 	@Override
 	public void rollToDropLoot() {
 		super.rollToDropLoot();
-		if (Dungeon.hero == null || Dungeon.hero.lvl > maxLvl + 2) return;
+		if (Dungeon.hero() == null || Dungeon.hero().lvl > maxLvl + 2) return;
 		if (Random.Float() < 0.1f) {
 			Item berry;
 			switch (Random.chances( new float[]{8, 2, 2, 1} )) {

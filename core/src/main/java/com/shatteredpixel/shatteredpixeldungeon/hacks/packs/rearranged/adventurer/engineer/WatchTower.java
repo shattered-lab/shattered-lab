@@ -72,7 +72,7 @@ public class WatchTower extends Structure {
 	@Override
 	public void destroy() {
 		super.destroy();
-		if (Dungeon.hero != null) {
+		if (summoner() != null) {
 			Dungeon.observe();
 			GameScene.updateFog(pos, viewDistance+1);
 		}

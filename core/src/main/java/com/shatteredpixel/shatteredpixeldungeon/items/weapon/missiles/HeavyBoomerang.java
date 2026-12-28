@@ -72,14 +72,14 @@ public class HeavyBoomerang extends MissileWeapon {
 		MissileWeapon tcMis = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.rerollMissile(this); if (tcMis != this){ Dungeon.level.drop(tcMis, cell).sprite.drop(); return; } //SHD
 		decrementDurability();
 		if (durability > 0){
-			Buff.append(Dungeon.hero, CircleBack.class).setup(this, cell, Dungeon.hero.pos, Dungeon.depth, Dungeon.branch);
+			Buff.append(curUser, CircleBack.class).setup(this, cell, curUser.pos, Dungeon.depth, Dungeon.branch);
 		}
 	}
 	
 	@Override
 	protected void rangedMiss(int cell) {
 		parent = null;
-		Buff.append(Dungeon.hero, CircleBack.class).setup(this, cell, Dungeon.hero.pos, Dungeon.depth, Dungeon.branch);
+		Buff.append(curUser, CircleBack.class).setup(this, cell, curUser.pos, Dungeon.depth, Dungeon.branch);
 	}
 	
 	public static class CircleBack extends Buff {
@@ -125,7 +125,7 @@ public class HeavyBoomerang extends MissileWeapon {
 				if (left <= 0){
 					final Char returnTarget = Actor.findChar(returnPos);
 					final Char target = this.target;
-					MissileSprite visual = ((MissileSprite) Dungeon.hero.sprite.parent.recycle(MissileSprite.class));
+					MissileSprite visual = ((MissileSprite) target.sprite.parent.recycle(MissileSprite.class));
 					visual.reset( thrownPos,
 									returnPos,
 									boomerang,

@@ -25,14 +25,14 @@ public class BreedingMachine extends DinosaurMob {
  @Override protected boolean act(){if(!awake){spend(TICK);return true;}if(Dungeon.level instanceof DinosaurBossLevel && !BossHealthBar.isAssigned())BossHealthBar.assignBoss(this);if(clutch>0&&!eggsRemain()){completed=clutch;clutch=0;}if(paralysed>0){spend(TICK);return true;}
   if(warning.length>0){if(ability==1){for(int p:warning)if(Dungeon.level.insideMap(p)&&!Dungeon.level.solid[p])GameScene.add(Blob.seed(p,10,ParalyticGas.class));}else if(ability==2){int p=warning[0];Char c=Actor.findChar(p);if(c!=null&&c!=this)c.damage(Random.IntRange(10,20),this);spawnNear(Dungeon.level,p,new Hatchling(),true);}else{for(int p:warning){Char c=Actor.findChar(p);if(c!=null&&c!=this)c.damage(Random.IntRange(15,25),this);}}warning=new int[0];spend(TICK);return true;}
 
-  int p=Dungeon.hero.pos;turns++;if(turns%7==0){ArrayList<Integer> gas=new ArrayList<>();for(int cell=0;cell<Dungeon.level.length();cell++)if(Dungeon.level.distance(p,cell)==2&&Dungeon.level.distance(pos,cell)<=5&&!Dungeon.level.solid[cell])gas.add(cell);if(!gas.isEmpty()){int c=Random.element(gas);ability=1;mark(new int[]{c});spend(TICK);return true;}}
+  int p=Dungeon.hero().pos;turns++;if(turns%7==0){ArrayList<Integer> gas=new ArrayList<>();for(int cell=0;cell<Dungeon.level.length();cell++)if(Dungeon.level.distance(p,cell)==2&&Dungeon.level.distance(pos,cell)<=5&&!Dungeon.level.solid[cell])gas.add(cell);if(!gas.isEmpty()){int c=Random.element(gas);ability=1;mark(new int[]{c});spend(TICK);return true;}}
   if(clutch==0&&completed==2&&turns%3==0){ability=2;mark(new int[]{p});spend(TICK);return true;}
   if(clutch==0&&turns%4==0&&inRange(p,10)){Ballistica ray=new Ballistica(pos,p,Ballistica.PROJECTILE);ArrayList<Integer> cells=new ArrayList<>();for(int c:ray.path){if(c==pos)continue;cells.add(c);if(c==p)break;}int[] a=new int[cells.size()];for(int i=0;i<a.length;i++)a[i]=cells.get(i);ability=0;mark(a);spend(TICK);return true;}
   if(clutch>0){if(fieldOfView==null||fieldOfView.length!=Dungeon.level.length())fieldOfView=new boolean[Dungeon.level.length()];Dungeon.level.updateFieldOfView(this,fieldOfView);return stepToward(p);}return super.act();}
  @Override public void die(Object cause){if(completed<2){beginClutch(DinosaurRules.phaseFloor(HT,completed));return;}super.die(cause);
   if (Dungeon.level instanceof DinosaurBossLevel) {
    Dungeon.level.unseal();
-   if (Dungeon.hero.isAlive()) GameScene.bossSlain();
+   if (Dungeon.hero().isAlive()) GameScene.bossSlain();
    if (Dungeon.branch == 0) { Badges.validateBossSlain(); Statistics.bossScores[2] += 3000; }
    Dungeon.level.drop(new RedLightBulb().quantity(4),pos).sprite.drop();
   }}

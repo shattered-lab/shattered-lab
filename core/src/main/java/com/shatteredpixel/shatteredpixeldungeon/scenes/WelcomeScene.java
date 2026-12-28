@@ -196,7 +196,10 @@ public class WelcomeScene extends PixelScene {
 		if (previousVersion == 0 || SPDSettings.intro()) {
 			message = Document.INTROS.pageBody(0);
 		} else if (previousVersion <= ShatteredPixelDungeon.versionCode) {
-			if (previousVersion < LATEST_UPDATE){
+			if (previousVersion < 3000 && previousVersion >= LATEST_UPDATE){ //SHD: what is new in Shattered Lab 3.0
+				message = "_" + Messages.get(com.shatteredpixel.shatteredpixeldungeon.hacks.ShdChanges.class, "title30") + "_"; //SHD
+				message += "\n\n" + Messages.get(com.shatteredpixel.shatteredpixeldungeon.hacks.ShdChanges.class, "intro30"); //SHD
+			} else if (previousVersion < LATEST_UPDATE){ //SHD
 				message = Messages.get(this, "update_intro");
 				message += "\n\n" + Messages.get(this, "update_msg");
 			} else {

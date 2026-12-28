@@ -1,10 +1,10 @@
 // From Magic Ling Pixel Dungeon by LingASDJ (GPLv3), based on Shattered Pixel Dungeon.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 
-import static com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero;
 import static com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.ForestPoisonBossLevel.ForestBoss2_LasherPos;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
@@ -88,8 +88,8 @@ public class Qliphoth extends Boss {
 
 	@Override
 	public void damage(int dmg, Object src) {
-		LockedFloor lock = hero.buff(LockedFloor.class);
-		if (arena && lock != null) lock.addTime(dmg * 2);
+		LockedFloor lock = Dungeon.hero().buff(LockedFloor.class);
+		if (arena && lock != null) LockedFloor.addTimeToAll(dmg * 2);
 
 		if(arena && state_boss>=2){
 			float scaleFactor = AscensionChallenge.statModifier(this);
@@ -332,7 +332,7 @@ public class Qliphoth extends Boss {
 				damage = Math.round( damage * AscensionChallenge.statModifier(this));
 				damage = Math.max( 0,  damage - (ch.drRoll() + ch.drRoll()) );
 				ch.damage( damage, this );
-				if (ch == Dungeon.hero && !ch.isAlive()) {
+				if (Party.isHero(ch) && !ch.isAlive()) {
 					heroKilled = true;
 				}
 			}
@@ -353,9 +353,9 @@ public class Qliphoth extends Boss {
 			Sample.INSTANCE.play( Assets.Sounds.BONES );
 		}
 
-		Purity potionOfPurityLing = Dungeon.hero.belongings.getItem(Purity.class);
-		if(potionOfPurityLing != null){
-			potionOfPurityLing.detachAll( hero.belongings.backpack );
+		for (Hero h : Party.heroes) {
+			Purity potionOfPurityLing = h.belongings.getItem(Purity.class);
+			if (potionOfPurityLing != null) potionOfPurityLing.detachAll( h.belongings.backpack );
 		}
 
 		Dungeon.level.unseal();
@@ -366,7 +366,7 @@ public class Qliphoth extends Boss {
 
 		Dungeon.level.drop( new CrystalKey( Dungeon.depth ), pos ).sprite.drop();
 		Badges.validateBossSlain();
-		ScrollOfTeleportation.appear(hero, 676);
+		com.shatteredpixel.shatteredpixeldungeon.coop.CoopLevels.moveAll(676);
 		Dungeon.level.drop(Random.Float() < 0.65f ? new LifeTreeSword() : new Food(), pos).sprite.drop();
 
 		Dungeon.level.drop(Generator.randomUsingDefaults(Generator.Category.FOOD),pos);
@@ -438,7 +438,7 @@ public class Qliphoth extends Boss {
 
 		@Override
 		public String tileDesc() {
-			return Messages.get(this, hero.buff(LockedFloor.class) != null? "desc" : "csed" );
+			return Messages.get(this, Dungeon.level.locked? "desc" : "csed" );
 		}
 		@Override
 		protected void evolve() {
@@ -471,9 +471,10 @@ public class Qliphoth extends Boss {
 				}
 			}
 
-			Hero hero = Dungeon.hero;
-			if (hero.isAlive() && cur[hero.pos] > 0 && hero.invisible != 1) {
-				Buff.prolong(hero, Invisibility.class, 2f);
+			for (Hero hero : Party.heroes) {
+				if (hero.isAlive() && cur[hero.pos] > 0 && hero.invisible != 1) {
+					Buff.prolong(hero, Invisibility.class, 2f);
+				}
 			}
 		}
 
@@ -491,7 +492,7 @@ public class Qliphoth extends Boss {
 
 		@Override
 		public String tileDesc() {
-			return Messages.get(this, hero.buff(LockedFloor.class) != null? "desc" : "csed" );
+			return Messages.get(this, Dungeon.level.locked? "desc" : "csed" );
 		}
 		@Override
 		protected void evolve() {
@@ -507,7 +508,7 @@ public class Qliphoth extends Boss {
 					cell = i + j*Dungeon.level.width();
 					if (cur[cell] > 0 && (ch = Actor.findChar( cell )) != null) {
 						if (!ch.isImmune(this.getClass()) && ch.buff(BlobImmunity.class) == null) {
-							if( hero.buff(LockedFloor.class) != null ) {
+							if( Dungeon.level.locked ) {
 								ch.damage(damage, this);
 
 							}

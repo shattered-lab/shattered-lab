@@ -5,7 +5,6 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks;
 
-import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.QuickSlot;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -54,13 +53,13 @@ public class HackStart {
 		card.collect();
 		HackerGrimoire grimoire = new HackerGrimoire();
 		grimoire.collect();
-		quickslot(card);
+		quickslot(hero, card);
 	}
 
-	private static void quickslot(Item item){
+	private static void quickslot(Hero hero, Item item){
 		for (int s = 0; s < QuickSlot.SIZE; s++) {
-			if (Dungeon.quickslot.getItem(s) == null) {
-				Dungeon.quickslot.setSlot(s, item);
+			if (hero.quickslot.getItem(s) == null) {
+				hero.quickslot.setSlot(s, item);
 				return;
 			}
 		}

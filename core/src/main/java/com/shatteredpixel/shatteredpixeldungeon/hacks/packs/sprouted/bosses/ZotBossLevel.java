@@ -3,6 +3,7 @@
  */
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -110,7 +111,7 @@ public class ZotBossLevel extends Level {
 	@Override
 	public void occupyCell(Char ch) {
 		super.occupyCell(ch);
-		if (ch != Dungeon.hero || bossId != -1 || defeated || !outsideEntranceRoom(ch.pos)) return;
+		if (!Party.isHero(ch) || bossId != -1 || defeated || !Party.allStanding(h -> outsideEntranceRoom(h.pos))) return;
 		ArrayList<Integer> available = new ArrayList<>(), hidden = new ArrayList<>();
 		for (int cell = 0; cell < length(); cell++) {
 			if (!insideMap(cell) || !passable[cell] || pit[cell] || !outsideEntranceRoom(cell)

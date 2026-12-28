@@ -163,7 +163,7 @@ public class AntiworldItems extends ContentPack {
 	}
 
 	private static Hero hero(){
-		return Dungeon.hero;
+		return Dungeon.hero();
 	}
 
 	//Char.spend: the ring of slowing, for enemies

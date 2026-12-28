@@ -1,6 +1,7 @@
 // From Magic Ling Pixel Dungeon by LingASDJ (GPLv3), based on Shattered Pixel Dungeon.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -90,7 +91,7 @@ public class PylonCS extends Mob {
 			ch.sprite.flash();
 			ch.damage(Random.NormalIntRange(10, 20), new Electricity());
 
-			if (ch == Dungeon.hero && !ch.isAlive()) {
+			if (Party.isHero(ch) && !ch.isAlive()) {
 				Dungeon.fail(NewDM720.class);
 				GLog.n(Messages.get(Electricity.class, "ondeath"));
 			}

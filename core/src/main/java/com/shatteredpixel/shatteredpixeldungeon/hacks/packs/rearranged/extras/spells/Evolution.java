@@ -53,30 +53,30 @@ public class Evolution extends InventorySpell {
 			GLog.n( Messages.get(this, "nothing") );
 			curItem.collect( curUser.belongings.backpack );
 		} else {
-			if (item.isEquipped(Dungeon.hero)) {
+			if (item.isEquipped(Dungeon.hero())) {
 				item.cursed = false; //to allow it to be unequipped
-				int slot = Dungeon.quickslot.getSlot(item);
-				if (item instanceof KindOfWeapon && Dungeon.hero.belongings.secondWep() == item){
-					((EquipableItem) item).doUnequip(Dungeon.hero, false);
-					((KindOfWeapon) result).equipSecondary(Dungeon.hero);
+				int slot = Dungeon.hero().quickslot.getSlot(item);
+				if (item instanceof KindOfWeapon && Dungeon.hero().belongings.secondWep() == item){
+					((EquipableItem) item).doUnequip(Dungeon.hero(), false);
+					((KindOfWeapon) result).equipSecondary(Dungeon.hero());
 				} else {
-					((EquipableItem) item).doUnequip(Dungeon.hero, false);
-					((EquipableItem) result).doEquip(Dungeon.hero);
+					((EquipableItem) item).doUnequip(Dungeon.hero(), false);
+					((EquipableItem) result).doEquip(Dungeon.hero());
 				}
-				Dungeon.hero.spend(-Dungeon.hero.cooldown()); //cancel equip/unequip time
-				if (slot != -1 && !Dungeon.quickslot.isNonePlaceholder(slot) && Dungeon.hero.belongings.contains(result)){
-					Dungeon.quickslot.setSlot(slot, result);
+				Dungeon.hero().spend(-Dungeon.hero().cooldown()); //cancel equip/unequip time
+				if (slot != -1 && !Dungeon.hero().quickslot.isNonePlaceholder(slot) && Dungeon.hero().belongings.contains(result)){
+					Dungeon.hero().quickslot.setSlot(slot, result);
 				}
 			} else {
-				int slot = Dungeon.quickslot.getSlot(item);
-				item.detach(Dungeon.hero.belongings.backpack);
+				int slot = Dungeon.hero().quickslot.getSlot(item);
+				item.detach(Dungeon.hero().belongings.backpack);
 				if (!result.collect()) {
 					Dungeon.level.drop(result, curUser.pos).sprite.drop();
 				}
 				if (slot != -1
-						&& !Dungeon.quickslot.isNonePlaceholder(slot)
-						&& Dungeon.hero.belongings.contains(result)){
-					Dungeon.quickslot.setSlot(slot, result);
+						&& !Dungeon.hero().quickslot.isNonePlaceholder(slot)
+						&& Dungeon.hero().belongings.contains(result)){
+					Dungeon.hero().quickslot.setSlot(slot, result);
 				}
 			}
 			if (result.isIdentified()){

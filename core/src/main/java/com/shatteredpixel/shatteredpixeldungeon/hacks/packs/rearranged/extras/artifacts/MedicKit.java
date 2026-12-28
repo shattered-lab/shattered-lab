@@ -111,13 +111,13 @@ public class MedicKit extends Artifact {
 	public String info() {
 		String info = super.info();
 
-		if (cursed && cursedKnown && !isEquipped( Dungeon.hero )) {
+		if (cursed && cursedKnown && !isEquipped( Dungeon.hero() )) {
 			info += "\n\n" + Messages.get(Artifact.class, "curse_known");
-		} else if (!isIdentified() && cursedKnown && !isEquipped( Dungeon.hero)) {
+		} else if (!isIdentified() && cursedKnown && !isEquipped( Dungeon.hero())) {
 			info += "\n\n" + Messages.get(Artifact.class, "not_cursed");
 		}
 
-		if (!cursed && isEquipped( Dungeon.hero )) {
+		if (!cursed && isEquipped( Dungeon.hero() )) {
 			info += "\n\n" + Messages.get(this, "use_desc", healAmt());
 		}
 
@@ -137,12 +137,12 @@ public class MedicKit extends Artifact {
 			GLog.p(Messages.get(MedicKit.class, "upgrade"));
 
 			upgrade(upgrades);
-			if (Dungeon.hero.buff(MedicKitBuff.class) != null) {
-				Dungeon.hero.buff(MedicKitBuff.class).updateImmunity();
+			if (Dungeon.hero().buff(MedicKitBuff.class) != null) {
+				Dungeon.hero().buff(MedicKitBuff.class).updateImmunity();
 			}
-			item.detach(Dungeon.hero.belongings.backpack);
-			Dungeon.hero.sprite.operate(Dungeon.hero.pos);
-			Dungeon.hero.spendAndNext(Actor.TICK);
+			item.detach(Dungeon.hero().belongings.backpack);
+			Dungeon.hero().sprite.operate(Dungeon.hero().pos);
+			Dungeon.hero().spendAndNext(Actor.TICK);
 			Sample.INSTANCE.play(Assets.Sounds.UNLOCK);
 		}
 	}
@@ -184,7 +184,7 @@ public class MedicKit extends Artifact {
 	public String desc() {
 		String desc = super.desc();
 
-		if (isEquipped( Dungeon.hero )){
+		if (isEquipped( Dungeon.hero() )){
 			if (cursed) {
 				desc += "\n\n";
 				desc += Messages.get(this, "desc_cursed");

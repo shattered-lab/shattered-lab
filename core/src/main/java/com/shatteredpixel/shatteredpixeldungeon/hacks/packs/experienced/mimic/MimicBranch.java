@@ -68,10 +68,10 @@ public class MimicBranch extends Branch {
 	}
 
 	public static void start() {
-		if (Dungeon.hero == null || !Dungeon.hero.isAlive()) return;
+		if (Dungeon.hero() == null || !Dungeon.hero().isAlive()) return;
 		pendingDepth = Dungeon.depth;
 		pendingBranch = Dungeon.branch;
-		pendingPos = Dungeon.hero.pos;
+		pendingPos = Dungeon.hero().pos;
 		Dungeon.generatedLevels.remove(Integer.valueOf(ID * 1000 + DEPTH));
 		Level.beforeTransition();
 		InterlevelScene.curTransition = new LevelTransition(Dungeon.level, -1,

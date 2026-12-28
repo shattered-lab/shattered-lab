@@ -10,6 +10,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -58,7 +59,7 @@ public class DenRatKing extends NPC {
 	@Override
 	public boolean interact( Char c ) {
 		sprite.turnTo( pos, c.pos );
-		if (c != Dungeon.hero) {
+		if (!Party.isHero(c)) {
 			return super.interact( c );
 		}
 		if (state == SLEEPING) {

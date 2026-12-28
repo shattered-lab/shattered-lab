@@ -161,7 +161,7 @@ public class PotionOfDragonsBreath extends ExoticPotion {
 										ArrayList<Integer> adjacentCells = new ArrayList<>();
 										for (int cell : cone.cells){
 											//ignore caster cell
-											if (cell == bolt.sourcePos){
+											if (cell == bolt.sourcePos || com.shatteredpixel.shatteredpixeldungeon.coop.CoopRules.spared( curUser, Actor.findChar( cell ) )){
 												continue;
 											}
 

@@ -9,6 +9,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.medic.abilities;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -85,8 +86,8 @@ public class AngelWing extends ArmorAbility {
 		public void detach() {
 			target.flying = false;
 			super.detach();
-			if (Dungeon.hero != null && Dungeon.hero.hasTalent(Talent.LIGHT_LIKE_FEATHER)) {
-				Buff.affect(Dungeon.hero, ElixirOfFeatherFall.FeatherBuff.class, 2*Dungeon.hero.pointsInTalent(Talent.LIGHT_LIKE_FEATHER));
+			if (Party.of(this) != null && Party.of(this).hasTalent(Talent.LIGHT_LIKE_FEATHER)) {
+				Buff.affect(Party.of(this), ElixirOfFeatherFall.FeatherBuff.class, 2*Party.of(this).pointsInTalent(Talent.LIGHT_LIKE_FEATHER));
 			}
 			//only press tiles if we're current in the game screen
 			if (ShatteredPixelDungeon.scene() instanceof GameScene) {

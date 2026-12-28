@@ -24,7 +24,7 @@ public class MageSurface extends CustomTilemap {
     public void animate(float dt){if(vis==null||!vis.alive)return;elapsed+=dt;if(elapsed>=.2f){elapsed=0;frame=(frame+1)%3;vis.map(new int[]{frame},1);}}
     private int cell(Level l){return tileX+tileY*l.width();}
     public static boolean canPlace(Level l,int p,int kind){
-        if(!l.insideMap(p)||!l.passable[p]||l.solid[p]||l.pit[p]||l.water[p]||(Actor.findChar(p)!=null&&!(kind==VENT&&Actor.findChar(p)==Dungeon.hero)))return false;
+        if(!l.insideMap(p)||!l.passable[p]||l.solid[p]||l.pit[p]||l.water[p]||(Actor.findChar(p)!=null&&!(kind==VENT&&com.shatteredpixel.shatteredpixeldungeon.coop.Party.isHero(Actor.findChar(p)))))return false;
         int tile=l.map[p];if(tile==Terrain.ENTRANCE||tile==Terrain.ENTRANCE_SP||tile==Terrain.EXIT||tile==Terrain.UNLOCKED_EXIT||tile==Terrain.DOOR||tile==Terrain.OPEN_DOOR)return false;
         for(CustomTilemap t:l.customTiles)if(t instanceof MageSurface&&((MageSurface)t).cell(l)==p)return false;
         return true;

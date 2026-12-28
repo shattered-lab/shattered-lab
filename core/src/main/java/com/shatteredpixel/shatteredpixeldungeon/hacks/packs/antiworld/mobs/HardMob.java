@@ -68,7 +68,7 @@ public abstract class HardMob extends Mob {
 
 	protected boolean seesHero(){
 		refreshVision();
-		return Dungeon.hero != null && Dungeon.hero.isAlive() && Dungeon.hero.invisible <= 0 && ray( Dungeon.hero, viewDistance );
+		return Dungeon.hero() != null && Dungeon.hero().isAlive() && Dungeon.hero().invisible <= 0 && ray( Dungeon.hero(), viewDistance );
 	}
 
 	//c is within range and nothing stands in the way

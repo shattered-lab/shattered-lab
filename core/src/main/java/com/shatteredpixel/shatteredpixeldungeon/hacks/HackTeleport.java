@@ -32,7 +32,7 @@ public class HackTeleport {
 	}
 
 	public static void teleport(int cell){
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		if (cell < 0 || cell >= Dungeon.level.length()
 				|| (!Dungeon.level.passable[cell] && !Dungeon.level.avoid[cell])
 				|| (Actor.findChar(cell) != null && Actor.findChar(cell) != hero)){

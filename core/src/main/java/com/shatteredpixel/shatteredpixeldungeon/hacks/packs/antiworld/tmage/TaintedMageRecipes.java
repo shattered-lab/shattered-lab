@@ -22,7 +22,7 @@ import java.util.*;
 public final class TaintedMageRecipes {
     private TaintedMageRecipes(){}
     public static ArrayList<Recipe> find(ArrayList<Item> items){
-        ArrayList<Recipe> out=new ArrayList<>();Hero h=Dungeon.hero; AlchemistsToolkit kit=h!=null&&h.belongings.artifact() instanceof AlchemistsToolkit?(AlchemistsToolkit)h.belongings.artifact():null;
+        ArrayList<Recipe> out=new ArrayList<>();Hero h=Dungeon.hero(); AlchemistsToolkit kit=h!=null&&h.belongings.artifact() instanceof AlchemistsToolkit?(AlchemistsToolkit)h.belongings.artifact():null;
         if(h==null)return out;
         if(MageHooks.isMage(h)){
             if(items.size()==1&&MageHooks.forbidden(h,items.get(0)))add(out,new Match(0,new LiquidMetal().quantity(4),items.get(0).getClass()),items);
@@ -54,7 +54,7 @@ public final class TaintedMageRecipes {
     private static class LiquidCharges extends Match {
         LiquidCharges(){super(0,new UnstableSpell().quantity(5),ArcaneResin.class,TrinketCatalyst.class,LiquidMetal.class,LiquidMetal.class,LiquidMetal.class,LiquidMetal.class);}
         @Override public Item brew(ArrayList<Item> items){if(super.brew(items)==null)return null;
-            for(int i=0;i<4;i++)MageHooks.give(Dungeon.hero,(Item)Reflection.newInstance(Random.element(SPELLS)));
+            for(int i=0;i<4;i++)MageHooks.give(Dungeon.hero(),(Item)Reflection.newInstance(Random.element(SPELLS)));
             return (Item)Reflection.newInstance(Random.element(SPELLS));
         }
     }

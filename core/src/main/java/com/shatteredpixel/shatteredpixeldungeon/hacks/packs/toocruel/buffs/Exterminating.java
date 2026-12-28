@@ -7,6 +7,7 @@
 // joined the hero's side no longer keep the floor sealed (the fork wanted them dead too).
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -95,10 +96,10 @@ public class Exterminating extends Buff implements TcBuffs.PersistHeapNesting {
 			} else {
 				GLog.w(Messages.get(Tc.class, "extermination_lock_last"));
 			}
-			if (Dungeon.hero != null){
+			if (Dungeon.hero() != null){
 				Dungeon.observe();
 				GameScene.updateFog();
-				Dungeon.hero.checkVisibleMobs();
+				for (Hero h : Party.heroes) h.checkVisibleMobs();
 			}
 			return false;
 		}
@@ -107,17 +108,19 @@ public class Exterminating extends Buff implements TcBuffs.PersistHeapNesting {
 
 	//the hero sees the monster and the cells around it for 2 turns (one awareness per monster at a time)
 	public static void reveal(Mob mob){
-		if (Dungeon.hero == null) return;
 		int id = mob.id();
-		for (TalismanOfForesight.CharAwareness a : Dungeon.hero.buffs(TalismanOfForesight.CharAwareness.class)){
-			if (a.charID == id) return;
+		heroes:
+		for (Hero h : Party.heroes){
+			for (TalismanOfForesight.CharAwareness a : h.buffs(TalismanOfForesight.CharAwareness.class)){
+				if (a.charID == id) continue heroes;
+			}
+			Buff.append(h, TalismanOfForesight.CharAwareness.class, REVEAL_DURATION).charID = id;
 		}
-		Buff.append(Dungeon.hero, TalismanOfForesight.CharAwareness.class, REVEAL_DURATION).charID = id;
 	}
 
 	//a fall into a chasm of a sealed floor ends somewhere else on the floor
 	public static void fallIntoPit(Hero hero){
 		ScrollOfTeleportation.teleportChar(hero);
-		Chasm.heroLand();
+		Chasm.heroLand(hero);
 	}
 }

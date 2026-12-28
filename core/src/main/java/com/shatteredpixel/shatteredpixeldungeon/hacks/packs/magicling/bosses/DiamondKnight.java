@@ -1,6 +1,8 @@
 // From Magic Ling Pixel Dungeon by LingASDJ (GPLv3), based on Shattered Pixel Dungeon.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -37,7 +39,6 @@ import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 import static com.shatteredpixel.shatteredpixeldungeon.Challenges.STRONGER_BOSSES;
-import static com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero;
 import static com.shatteredpixel.shatteredpixeldungeon.Dungeon.level;
 import static com.shatteredpixel.shatteredpixeldungeon.levels.Level.set;
 
@@ -116,7 +117,7 @@ public class DiamondKnight extends Boss implements Hero.Doom {
 
 		ColdChestBossLevel.State level = ((ColdChestBossLevel) Dungeon.level).pro();
 		if (level == ColdChestBossLevel.State.VSYOU_START) {
-			return (int) (hero.damageRoll() * 0.75f);
+			return (int) (Dungeon.hero().damageRoll() * 0.75f);
 		} else {
 			return Random.NormalIntRange(min, max);
 		}
@@ -170,12 +171,12 @@ public class DiamondKnight extends Boss implements Hero.Doom {
 		if (!(Dungeon.level instanceof ColdChestBossLevel)) {
 			return super.drRoll();
 		}
-		int dr = hero.drRoll() == 0 ? 7 : hero.drRoll();
+		int dr = Dungeon.hero().drRoll() == 0 ? 7 : Dungeon.hero().drRoll();
 
 		ColdChestBossLevel.State level = ((ColdChestBossLevel) Dungeon.level).pro();
 		if (level == ColdChestBossLevel.State.VSYOU_START && Dungeon.isChallenged(STRONGER_BOSSES)) {
-			if (hero.belongings.armor() != null) {
-				dr = Random.NormalIntRange(hero.belongings.armor().DRMin(), hero.belongings.armor().DRMax());
+			if (Dungeon.hero().belongings.armor() != null) {
+				dr = Random.NormalIntRange(Dungeon.hero().belongings.armor().DRMin(), Dungeon.hero().belongings.armor().DRMax());
 			}
 			return dr / 3;
 		} else {
@@ -239,9 +240,9 @@ public class DiamondKnight extends Boss implements Hero.Doom {
 		dmg = Math.min(hpBracket, dmg);
 
 		super.damage(dmg, src);
-		LockedFloor lock = hero.buff(LockedFloor.class);
+		LockedFloor lock = Dungeon.hero().buff(LockedFloor.class);
 		if (lock != null)
-			lock.addTime(dmg * 2);
+			LockedFloor.addTimeToAll(dmg * 2);
 
 		ColdChestBossLevel arena = (ColdChestBossLevel) Dungeon.level;
 		if (phase == 0 && HP <= 360) {
@@ -254,7 +255,7 @@ public class DiamondKnight extends Boss implements Hero.Doom {
 			phase = 3;
 			arena.pro = ColdChestBossLevel.State.VSLINK_START;
 			GLog.n(Messages.get(this, "iswar_go"));
-			ScrollOfTeleportation.appear(hero, 962);
+			com.shatteredpixel.shatteredpixeldungeon.coop.CoopLevels.moveAll(962);
 			ScrollOfTeleportation.appear(this, 647);
 			changeSprite();
 		} else if (phase == 3 && HP <= 100) {
@@ -302,7 +303,7 @@ public class DiamondKnight extends Boss implements Hero.Doom {
 		Statistics.bossScores[1] += 2500;
 		if (MazeTreasure.finds() >= 3)
 			Statistics.bossScores[1] += 1000;
-		Buff.detach(hero, MazeTreasure.Score.class);
+		Buff.detach(Party.keeper(), MazeTreasure.Score.class);
 
 		int dropPos = this.pos;
 		for (Mob boss : Dungeon.level.mobs.toArray(new Mob[0])) {
@@ -311,7 +312,8 @@ public class DiamondKnight extends Boss implements Hero.Doom {
 			}
 		}
 
-		Dungeon.level.drop(new com.shatteredpixel.shatteredpixeldungeon.items.TengusMask(), pos);
+		for (int i = Party.copies(h -> h.subClass == HeroSubClass.NONE); i > 0; i--)
+			Dungeon.level.drop(new com.shatteredpixel.shatteredpixeldungeon.items.TengusMask(), pos);
 		Dungeon.level.drop(new ScrollOfRecharging().quantity(2), dropPos).sprite.drop(pos);
 
 		Dungeon.level.drop(new Ankh(), dropPos).sprite.drop(pos);
@@ -354,7 +356,7 @@ public class DiamondKnight extends Boss implements Hero.Doom {
 			if (Dungeon.isChallenged(STRONGER_BOSSES)) {
 				yell(Messages.get(this, "notice_2"));
 			} else {
-				yell(Messages.get(this, "notice", hero.name()));
+				yell(Messages.get(this, "notice", Dungeon.hero().name()));
 			}
 
 			for (Char ch : Actor.chars()) {
@@ -426,7 +428,7 @@ public class DiamondKnight extends Boss implements Hero.Doom {
 			enemy.sprite.showStatus(CharSprite.NEUTRAL, enemy.defenseVerb());
 		}
 
-		if (enemy == Dungeon.hero && !enemy.isAlive()) {
+		if (Party.isHero(enemy) && !enemy.isAlive()) {
 			Dungeon.fail(getClass());
 			GLog.n(Messages.capitalize(Messages.get(Char.class, "kill", name())));
 		}

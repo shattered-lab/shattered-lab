@@ -13,6 +13,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.mobs_tomb;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -179,7 +180,7 @@ public class HighNecromancer extends TombMob {
 				if (summoningPos != -1){
 					summoning = true;
 					sprite.zap( summoningPos );
-					if (Dungeon.level.heroFOV[pos] || Dungeon.level.heroFOV[summoningPos]) Dungeon.hero.interrupt();
+					if (Dungeon.level.heroFOV[pos] || Dungeon.level.heroFOV[summoningPos]) Party.interruptAll();
 					spend( firstSummon ? TICK : 2 * TICK );
 				} else {
 					spend( TICK );

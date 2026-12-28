@@ -12,6 +12,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.staffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.SummoningAttunement;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -116,7 +117,7 @@ public class Attunement extends Buff {
 
 	@Override
 	public String desc(){
-		Hero hero = target instanceof Hero ? (Hero) target : Dungeon.hero;
+		Hero hero = target instanceof Hero ? (Hero) target : Party.of(this);
 		return Messages.get(this, "desc", format(used()), format(max(hero)), count());
 	}
 

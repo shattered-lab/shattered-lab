@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
@@ -60,7 +61,7 @@ public class IceGolem extends Mob {
 	@Override public void notice() { super.notice(); startFight(); }
 
 	private void startFight() {
-		if (!inOwnArena() || Dungeon.hero == null) return;
+		if (!inOwnArena() || Dungeon.hero() == null) return;
 		if (!BossHealthBar.isAssigned()) {
 			BossHealthBar.assignBoss(this);
 			BossHealthBar.bleed(mobile);
@@ -77,9 +78,9 @@ public class IceGolem extends Mob {
 		boolean wasMobile = mobile;
 		super.damage(Math.max(0, Math.round(damage * .7f)), source);
 		if (!mobile && HP <= 0) changePhase();
-		LockedFloor lock = inOwnArena() && Dungeon.hero != null ? Dungeon.hero.buff(LockedFloor.class) : null;
+		LockedFloor lock = inOwnArena() && Dungeon.hero() != null ? Dungeon.hero().buff(LockedFloor.class) : null;
 		if (lock != null && source != null && !isImmune(source.getClass()) && !isInvulnerable(source.getClass()))
-			lock.addTime(Math.max(0, wasMobile == mobile ? before - HP : before) * 1.5f);
+			LockedFloor.addTimeToAll(Math.max(0, wasMobile == mobile ? before - HP : before) * 1.5f);
 	}
 
 	@Override
@@ -105,12 +106,12 @@ public class IceGolem extends Mob {
 			spend(TICK);
 			return true;
 		}
-		if (state == HUNTING && Dungeon.hero != null && Dungeon.hero.isAlive() && Dungeon.hero.invisible <= 0) {
-			Ballistica ray = new Ballistica(pos, Dungeon.hero.pos, Ballistica.STOP_TARGET | Ballistica.STOP_SOLID);
-			if (ray.collisionPos == Dungeon.hero.pos && pos != Dungeon.hero.pos) {
+		if (state == HUNTING && Dungeon.hero() != null && Dungeon.hero().isAlive() && Dungeon.hero().invisible <= 0) {
+			Ballistica ray = new Ballistica(pos, Dungeon.hero().pos, Ballistica.STOP_TARGET | Ballistica.STOP_SOLID);
+			if (ray.collisionPos == Dungeon.hero().pos && pos != Dungeon.hero().pos) {
 				if (icicleCooldown <= 0) {
 					ArrayList<Integer> cells = new ArrayList<>(), nearby = new ArrayList<>();
-					int target = Dungeon.hero.pos;
+					int target = Dungeon.hero().pos;
 					cells.add(target);
 					for (int offset : PathFinder.NEIGHBOURS8) {
 						int cell = target + offset;
@@ -135,10 +136,10 @@ public class IceGolem extends Mob {
 	private void warn(boolean isShard, List<Integer> cells) {
 		shard = isShard;
 		pending = cells.stream().mapToInt(i -> i).toArray();
-		float delay = Math.max(1f, Dungeon.hero.cooldown()) + .01f;
+		float delay = Math.max(1f, Party.cooldown()) + .01f;
 		showWarnings(delay);
 		GLog.w(Messages.get(this, shard ? "shard_warn" : "icicle_warn"));
-		Dungeon.hero.interrupt();
+		Party.interruptAll();
 		spendConstant(delay);
 		advanceCooldowns(delay);
 	}
@@ -170,12 +171,12 @@ public class IceGolem extends Mob {
 			if (Dungeon.level.heroFOV[p]) CellEmitter.center(p).burst(SnowParticle.FACTORY, shard ? 3 : 12);
 			Char ch = Actor.findChar(p);
 			if (ch != null && ch != this) {
-				if (ch == Dungeon.hero && Dungeon.branch == 0) {
+				if (Party.isHero(ch) && Dungeon.branch == 0) {
 					Statistics.qualifiedForBossChallengeBadge = false;
 					Statistics.bossScores[0] -= 100;
 				}
 				ch.damage(shard ? Random.NormalIntRange(4, 8) : Random.NormalIntRange(3, 6), shard ? new IceShard() : new Icicle());
-				if (ch == Dungeon.hero && !ch.isAlive()) Dungeon.fail(this);
+				if (Party.isHero(ch) && !ch.isAlive()) Dungeon.fail(this);
 				if (shard) break;
 			}
 		}
@@ -213,7 +214,7 @@ public class IceGolem extends Mob {
 		super.die(cause);
 		if (inOwnArena()) {
 			Dungeon.level.unseal();
-			if (Dungeon.hero.isAlive()) GameScene.bossSlain();
+			if (Dungeon.hero().isAlive()) GameScene.bossSlain();
 			Dungeon.level.drop(new IceShards().quantity(3), pos).sprite.drop();
 			if (Dungeon.branch == 0) {
 				Dungeon.level.drop(new WornKey(Dungeon.depth), pos).sprite.drop();

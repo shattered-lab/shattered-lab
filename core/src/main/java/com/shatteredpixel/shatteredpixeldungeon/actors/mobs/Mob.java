@@ -21,6 +21,11 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.BalanceLog;
+import com.shatteredpixel.shatteredpixeldungeon.coop.CoopBalance;
+import com.shatteredpixel.shatteredpixeldungeon.coop.CoopLevels;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
+import com.shatteredpixel.shatteredpixeldungeon.coop.CoopState;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
@@ -134,14 +139,73 @@ public abstract class Mob extends Char {
 	public int maxLvl = Hero.MAX_LEVEL-1;
 	
 	protected Char enemy;
+
+	//coop: who a message during this mob's turn is meant for (CoopUI.logPrefix)
+	public Char coopEnemy(){
+		return enemy;
+	}
 	protected int enemyID = -1; //used for save/restore
 	protected boolean enemySeen;
 	protected boolean alerted = false;
 
 	protected static final float TIME_TO_WAKE_UP = 1f;
 
+	//coop: the hero who summoned or befriended this ally, -1 if none
+	public int summonerId = -1;
+
+	//coop: whether this enemy's health has already been scaled for coop, and by how much
+	public boolean coopScaled = false;
+	public float coopHpMult = 1f;
+
+	//coop: health multiplier for bosses, can be adjusted per boss (E35, E52)
+	public float coopBossHpMult(){
+		return CoopBalance.bossHpMult();
+	}
+
+	//coop: heroes (by actor id) who took part in fighting this mob, they receive exp when it dies
+	private final HashSet<Integer> participants = new HashSet<>();
+
+	/**
+	 * The hero this ally belongs to (summoner, creator or befriender).
+	 * Falls back to the hero who is currently acting, then to player 1.
+	 */
+	public Hero summoner(){
+		Hero h = summonerId != -1 ? Party.byId(summonerId) : null;
+		if (h == null) h = CoopState.contextHero();
+		if (h == null) h = Party.first();
+		return h;
+	}
+
+	public boolean isParticipant( Hero hero ){
+		return hero != null && participants.contains(hero.id());
+	}
+
+	public void addParticipant( Hero hero ){
+		if (hero == null || participants.contains(hero.id())) return;
+		participants.add(hero.id());
+		//heroes who currently support this hero with a buff also take part
+		for (Hero h : Party.heroes){
+			if (h != hero && !participants.contains(h.id()) && CoopState.supports(h, hero)){
+				participants.add(h.id());
+			}
+		}
+	}
+
+	public void clearParticipants(){
+		participants.clear();
+	}
+
 	protected boolean firstAdded = true;
 	protected void onAdd(){
+		if (summonerId == -1 && alignment == Alignment.ALLY){
+			Hero summoner = CoopState.contextHero();
+			if (summoner != null) summonerId = summoner.id();
+		}
+		//enemies which appear later (summons, traps, mimics, bosses) are scaled when they first enter.
+		//Those of the level and respawns are scaled already, loaded ones aren't first added.
+		if (firstAdded){
+			CoopBalance.scaleMob(this);
+		}
 		if (firstAdded) {
 			//modify health for ascension challenge if applicable, only on first add
 			float percent = HP / (float) HT;
@@ -160,6 +224,11 @@ public abstract class Mob extends Char {
 	private static final String ENEMY_ID	= "enemy_id";
 
 	private static final String SWARM_TIME = "swarm_time";
+
+	private static final String SUMMONER = "summoner";
+	private static final String COOP_SCALED = "coop_scaled";
+	private static final String COOP_HP_MULT = "coop_hp_mult";
+	private static final String PARTICIPANTS = "participants";
 
 	//for stealth gameplay
 	private static final String USING_STEALTH = "using_stealth";
@@ -194,6 +263,18 @@ public abstract class Mob extends Char {
 		}
 
 		bundle.put(SWARM_TIME, timeSeenAt);
+
+		if (summonerId != -1) bundle.put(SUMMONER, summonerId);
+		if (coopScaled){
+			bundle.put(COOP_SCALED, true);
+			bundle.put(COOP_HP_MULT, coopHpMult);
+		}
+		if (!participants.isEmpty()){
+			int[] ids = new int[participants.size()];
+			int i = 0;
+			for (int id : participants) ids[i++] = id;
+			bundle.put(PARTICIPANTS, ids);
+		}
 
 		bundle.put( USING_STEALTH, usingStealthGamePlay );
 		if (usingStealthGamePlay){
@@ -246,6 +327,16 @@ public abstract class Mob extends Char {
 		}
 
 		timeSeenAt = bundle.getFloat( SWARM_TIME );
+
+		if (bundle.contains(SUMMONER)) summonerId = bundle.getInt(SUMMONER);
+		coopScaled = bundle.getBoolean(COOP_SCALED);
+		//games from before the sliders: enemies had twice the health, bosses 1.75 times
+		coopHpMult = bundle.contains(COOP_HP_MULT) ? bundle.getFloat(COOP_HP_MULT)
+				: coopScaled ? (Char.hasProp(this, Property.BOSS) ? 1.75f : 2f) : 1f;
+		participants.clear();
+		if (bundle.contains(PARTICIPANTS)){
+			for (int id : bundle.getIntArray(PARTICIPANTS)) participants.add(id);
+		}
 
 		//no need to actually save this, must be false
 		firstAdded = false;
@@ -334,7 +425,9 @@ public abstract class Mob extends Char {
 					mob.beckon(	enemy.pos);
 				}
 			}
-			Buff.affect( Dungeon.hero, SwarmIntelTracker.class );
+			for (Hero h : Party.heroes) {
+				Buff.affect( h, SwarmIntelTracker.class );
+			}
 		} else {
 			timeSeenAt = Float.MAX_VALUE;
 		}
@@ -397,7 +490,7 @@ public abstract class Mob extends Char {
 		if ( enemy == null || !enemy.isAlive() || !Actor.chars().contains(enemy) || state == WANDERING) {
 			newEnemy = true;
 		//We are amoked and current enemy is the hero
-		} else if (buff( Amok.class ) != null && enemy == Dungeon.hero) {
+		} else if (buff( Amok.class ) != null && enemy instanceof Hero) {
 			newEnemy = true;
 		//We are charmed and current enemy is what charmed us
 		} else if (buff(Charm.class) != null && buff(Charm.class).object == enemy.id()) {
@@ -437,9 +530,11 @@ public abstract class Mob extends Char {
 						}
 					
 					if (enemies.isEmpty()) {
-						//try to find the hero third
-						if (fieldOfView[Dungeon.hero.pos] && Dungeon.hero.invisible <= 0) {
-							enemies.add(Dungeon.hero);
+						//try to find the heroes third
+						for (Hero h : Party.heroes) {
+							if (Party.isStanding(h) && fieldOfView[h.pos] && h.invisible <= 0) {
+								enemies.add(h);
+							}
 						}
 					}
 				}
@@ -464,15 +559,17 @@ public abstract class Mob extends Char {
 					if (mob.alignment == Alignment.ALLY && fieldOfView[mob.pos] && mob.invisible <= 0)
 						enemies.add(mob);
 
-				//and look for the hero
-				if (fieldOfView[Dungeon.hero.pos] && Dungeon.hero.invisible <= 0) {
-					enemies.add(Dungeon.hero);
+				//and look for the heroes
+				for (Hero h : Party.heroes) {
+					if (Party.isStanding(h) && fieldOfView[h.pos] && h.invisible <= 0) {
+						enemies.add(h);
+					}
 				}
 				
 			}
 
 			//do not target anything that's charming us
-		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueCrown.blocked(this, Dungeon.hero)) enemies.remove(Dungeon.hero); //SHD: Antiworld tainted rogue
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueCrown.blocked(this, Dungeon.hero())) enemies.remove(Dungeon.hero()); //SHD: Antiworld tainted rogue
 			Charm charm = buff( Charm.class );
 			if (charm != null){
 				Char source = (Char)Actor.findById( charm.object );
@@ -506,13 +603,13 @@ public abstract class Mob extends Char {
 					} else if ((canAttack(curr) && !canAttack(closest))
 							|| (currDist < closestDist)){
 						closest = curr;
-					} else if ( curr == Dungeon.hero &&
+					} else if ( curr instanceof Hero &&
 							(currDist == closestDist) || (canAttack(curr) && canAttack(closest))){
 						closest = curr;
 					}
 				}
 				//if we were going to target the hero, but an afterimage exists, target that instead
-				if (closest == Dungeon.hero){
+				if (closest instanceof Hero){
 					for (Char ch : enemies){
 						if (ch instanceof Feint.AfterImage){
 							closest = ch;
@@ -531,6 +628,10 @@ public abstract class Mob extends Char {
 	@Override
 	public boolean add( Buff buff ) {
 		if (super.add( buff )) {
+			//coop: weakening an enemy counts as taking part in the fight
+			if (buff.type == Buff.buffType.NEGATIVE && alignment == Alignment.ENEMY && buff.sourceHeroId != -1){
+				addParticipant(Party.byId(buff.sourceHeroId));
+			}
 			if (buff instanceof Amok || buff instanceof AllyBuff) {
 				state = HUNTING;
 			} else if (buff instanceof Terror || buff instanceof Dread) {
@@ -589,7 +690,9 @@ public abstract class Mob extends Char {
 		if (Char.hasProp(this, Char.Property.LARGE) && !Dungeon.level.openSpace[cell]){
 			return false;
 		}
-		if (Actor.findChar(cell) != null){
+		Char occupant = Actor.findChar(cell);
+		//coop: downed heroes do not block enemies, they swap places instead
+		if (occupant != null && !CoopLevels.isDownedHero(occupant)){
 			return false;
 		}
 
@@ -713,6 +816,10 @@ public abstract class Mob extends Char {
 			}
 		}
 		if (step != -1) {
+			Char occupant = Actor.findChar(step);
+			if (CoopLevels.isDownedHero(occupant)){
+				CoopLevels.swapWithDowned(this, (Hero) occupant);
+			}
 			move( step );
 			return true;
 		} else {
@@ -745,10 +852,11 @@ public abstract class Mob extends Char {
 				&& travelling
 				&& sprite != null
 				&& !sprite.visible
-				&& Dungeon.level.distance(pos, Dungeon.hero.pos) <= 6){
+				&& Party.nearest(pos) != null
+				&& Dungeon.level.distance(pos, Party.nearest(pos).pos) <= 6){
 			if (!Dungeon.level.visited[pos] && !Dungeon.level.mapped[pos]){
 				//also reveal this cell in the fog of war if it's within a 6 tile path
-				PathFinder.buildDistanceMap(Dungeon.hero.pos, Dungeon.level.passable, 6);
+				PathFinder.buildDistanceMap(Party.nearest(pos).pos, Dungeon.level.passable, 6);
 				if (PathFinder.distance[pos] != Integer.MAX_VALUE) {
 					Dungeon.level.visited[pos] = true;
 					GameScene.updateFog(pos, 1);
@@ -790,8 +898,8 @@ public abstract class Mob extends Char {
 	@Override
 	public void updateSpriteState() {
 		super.updateSpriteState();
-		if (Dungeon.hero.buff(TimekeepersHourglass.timeFreeze.class) != null
-				|| Dungeon.hero.buff(Swiftthistle.TimeBubble.class) != null)
+		if (Party.anyHero(h -> h.buff(TimekeepersHourglass.timeFreeze.class) != null
+				|| h.buff(Swiftthistle.TimeBubble.class) != null))
 			sprite.add( CharSprite.State.PARALYSED );
 	}
 	
@@ -825,7 +933,8 @@ public abstract class Mob extends Char {
 	
 	@Override
 	public int defenseSkill( Char enemy ) {
-		if (buff(GuidingLight.Illuminated.class) != null && Dungeon.hero.heroClass == HeroClass.CLERIC){
+		if (buff(GuidingLight.Illuminated.class) != null
+				&& enemy instanceof Hero && ((Hero) enemy).heroClass == HeroClass.CLERIC){
 			//if the attacker is the cleric, they must be using a weapon they have the str for
 			if (enemy instanceof Hero){
 				Hero h = (Hero) enemy;
@@ -840,7 +949,7 @@ public abstract class Mob extends Char {
 
 		if ( !surprisedBy(enemy)
 				&& paralysed == 0
-				&& !(alignment == Alignment.ALLY && enemy == Dungeon.hero)) {
+				&& !(alignment == Alignment.ALLY && enemy instanceof Hero)) {
 			return this.defenseSkill;
 		} else {
 			return 0;
@@ -861,8 +970,8 @@ public abstract class Mob extends Char {
 			Badges.validateRogueUnlock();
 			//TODO this is somewhat messy, it would be nicer to not have to manually handle delays here
 			// playing the strong hit sound might work best as another property of weapon?
-			if (Dungeon.hero.belongings.attackingWeapon() instanceof SpiritBow.SpiritArrow
-				|| Dungeon.hero.belongings.attackingWeapon() instanceof Dart){
+			if (enemy instanceof Hero && (((Hero) enemy).belongings.attackingWeapon() instanceof SpiritBow.SpiritArrow
+				|| ((Hero) enemy).belongings.attackingWeapon() instanceof Dart)){
 				Sample.INSTANCE.playDelayed(Assets.Sounds.HIT_STRONG, 0.125f);
 			} else {
 				Sample.INSTANCE.play(Assets.Sounds.HIT_STRONG);
@@ -886,20 +995,21 @@ public abstract class Mob extends Char {
 			}
 		}
 
-		if (buff(SoulMark.class) != null) {
+		Hero marker = buff(SoulMark.class) != null ? soulMarker() : null;
+		if (marker != null) {
 			int restoration = Math.min(damage, HP+shielding());
 			
-			//physical damage that doesn't come from the hero is less effective
-			if (enemy != Dungeon.hero){
-				restoration = Math.round(restoration * 0.4f*Dungeon.hero.pointsInTalent(Talent.SOUL_SIPHON)/3f);
+			//physical damage that doesn't come from the marking hero is less effective
+			if (enemy != marker){
+				restoration = Math.round(restoration * 0.4f*marker.pointsInTalent(Talent.SOUL_SIPHON)/3f);
 			}
 			if (restoration > 0) {
-				Buff.affect(Dungeon.hero, Hunger.class).affectHunger(restoration*Dungeon.hero.pointsInTalent(Talent.SOUL_EATER)/3f);
+				Buff.affect(marker, Hunger.class).affectHunger(restoration*marker.pointsInTalent(Talent.SOUL_EATER)/3f);
 
-				if (Dungeon.hero.HP < Dungeon.hero.HT) {
+				if (marker.HP < marker.HT && marker.isAlive()) {
 					int heal = (int)Math.ceil(restoration * 0.4f);
-					Dungeon.hero.HP = Math.min(Dungeon.hero.HT, Dungeon.hero.HP + heal);
-					Dungeon.hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(heal), FloatingText.HEALING);
+					marker.HP = Math.min(marker.HT, marker.HP + heal);
+					marker.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(heal), FloatingText.HEALING);
 				}
 			}
 		}
@@ -916,8 +1026,14 @@ public abstract class Mob extends Char {
 		return surprisedBy( enemy, true);
 	}
 
+	//the hero who soul marked this mob
+	protected Hero soulMarker(){
+		Hero h = Party.sourceHero(buff(SoulMark.class));
+		return h != null ? h : Party.first();
+	}
+
 	public boolean surprisedBy( Char enemy, boolean attacking ){
-		return enemy == Dungeon.hero
+		return enemy instanceof Hero
 				&& (enemy.invisible > 0 || !enemySeen || (fieldOfView != null && fieldOfView.length == Dungeon.level.length() && !fieldOfView[enemy.pos]))
 				&& (!attacking || enemy.canSurpriseAttack());
 	}
@@ -954,16 +1070,25 @@ public abstract class Mob extends Char {
 			if (!(src instanceof Corruption) && state != FLEEING) {
 				if (state != HUNTING) {
 					alerted = true;
-					//assume the hero is hitting us in these common cases
+					//assume a hero is hitting us in these common cases
 					if (src instanceof Wand || src instanceof ClericSpell || src instanceof ArmorAbility) {
-						aggro(Dungeon.hero);
-						target = Dungeon.hero.pos;
+						Hero attacker = Party.sourceHero(src);
+						if (attacker == null) attacker = Party.nearestOrFirst(pos);
+						aggro(attacker);
+						target = attacker.pos;
 					}
 				} else {
 					if (src instanceof Wand || src instanceof ClericSpell || src instanceof ArmorAbility) {
-						recentlyAttackedBy.add(Dungeon.hero);
+						Hero attacker = Party.sourceHero(src);
+						if (attacker == null) attacker = Party.nearestOrFirst(pos);
+						recentlyAttackedBy.add(attacker);
 					}
 				}
+			}
+
+			//coop: any hero who causes damage takes part in the fight
+			if (alignment == Alignment.ENEMY) {
+				addParticipant(Party.sourceHero(src));
 			}
 		}
 		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.cardinalImmune(this)) return; //SHD
@@ -979,12 +1104,12 @@ public abstract class Mob extends Char {
 		
 		Dungeon.level.mobs.remove( this );
 
-		if (Dungeon.hero.buff(MindVision.class) != null){
+		if (Party.anyHero(h -> h.buff(MindVision.class) != null)){
 			Dungeon.observe();
 			GameScene.updateFog(pos, 2);
 		}
 
-		if (Dungeon.hero.isAlive()) {
+		if (!Party.allDowned()) {
 			
 			if (alignment == Alignment.ENEMY) {
 				Statistics.enemiesSlain++;
@@ -994,46 +1119,75 @@ public abstract class Mob extends Char {
 				Bestiary.countEncounter(getClass());
 
 				AscensionChallenge.processEnemyKill(this);
-				
-				int exp = Dungeon.hero.lvl <= maxLvl
-						|| com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.NoLevelCap.alwaysExp(this) ? EXP : 0; //SHD
 
-				//during ascent, under-levelled enemies grant 10 xp each until level 30
-				// after this enemy kills which reduce the amulet curse still grant 10 effective xp
-				// for the purposes of on-exp effects, see AscensionChallenge.processEnemyKill
-				if (Dungeon.hero.buff(AscensionChallenge.class) != null &&
-						exp == 0 && maxLvl > 0 && EXP > 0 && Dungeon.hero.lvl < Hero.MAX_LEVEL){
-					exp = Math.round(10 * spawningWeight());
+				for (Hero hero : expRecipients()){
+					rewardKill(hero);
 				}
-
-				exp = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.NoExperience.mobExp(this, exp); //SHD
-
-				if (exp > 0) {
-					Dungeon.hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(exp), FloatingText.EXPERIENCE);
-				}
-				Dungeon.hero.earnExp(exp, getClass());
 				com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.ExpPerks.onKill(this); //SHD
-				//in the vault level we manually progress ring IDing. 5 enemies defeated to an ID
-				if (exp == 0 && Dungeon.level instanceof VaultLevel){
-					Item ring = Dungeon.hero.belongings.ring();
-					if (ring != null){
-						ring.onHeroGainExp(0.2f, Dungeon.hero);
-					}
-					Item misc = Dungeon.hero.belongings.misc();
-					if (misc instanceof Ring){
-						misc.onHeroGainExp(0.2f, Dungeon.hero);
-					}
-				}
-
-				if (Dungeon.hero.subClass == HeroSubClass.MONK){
-					Buff.affect(Dungeon.hero, MonkEnergy.class).gainEnergy(this);
-				}
 			}
 		}
 	}
+
+	/**
+	 * Heroes who receive exp and other kill rewards for this mob.
+	 * Every hero who took part in the fight gets the full reward (even if downed).
+	 * If no hero took part (e.g. traps or other mobs), all heroes get it, as in solo play.
+	 */
+	public ArrayList<Hero> expRecipients(){
+		ArrayList<Hero> result = new ArrayList<>();
+		for (Hero h : Party.heroes){
+			if (participants.contains(h.id())) result.add(h);
+		}
+		if (result.isEmpty()){
+			result.addAll(Party.heroes);
+		}
+		return result;
+	}
+
+	protected void rewardKill( Hero hero ){
+		int exp = hero.lvl <= maxLvl
+				|| com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.NoLevelCap.alwaysExp(this) ? EXP : 0; //SHD
+
+		//during ascent, under-levelled enemies grant 10 xp each until level 30
+		// after this enemy kills which reduce the amulet curse still grant 10 effective xp
+		// for the purposes of on-exp effects, see AscensionChallenge.processEnemyKill
+		if (hero.buff(AscensionChallenge.class) != null &&
+				exp == 0 && maxLvl > 0 && EXP > 0 && hero.lvl < Hero.MAX_LEVEL){
+			exp = Math.round(10 * spawningWeight());
+		}
+
+		//coop: with more or fewer enemies than alone, each one gives correspondingly less or more (E56)
+		exp = CoopBalance.scaleExp(exp);
+		exp = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.NoExperience.mobExp(this, hero, exp); //SHD
+
+		if (exp > 0 && hero.sprite != null) {
+			hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(exp), FloatingText.EXPERIENCE);
+		}
+		hero.earnExp(exp, getClass());
+		//in the vault level we manually progress ring IDing. 5 enemies defeated to an ID
+		if (exp == 0 && Dungeon.level instanceof VaultLevel){
+			Item ring = hero.belongings.ring();
+			if (ring != null){
+				ring.onHeroGainExp(0.2f, hero);
+			}
+			Item misc = hero.belongings.misc();
+			if (misc instanceof Ring){
+				misc.onHeroGainExp(0.2f, hero);
+			}
+		}
+
+		if (hero.subClass == HeroSubClass.MONK){
+			Buff.affect(hero, MonkEnergy.class).gainEnergy(this);
+		}
+	}
+
+	//the hero whose effects (e.g. ring of wealth) apply to this mob's loot
+	protected Hero lootHero;
 	
 	@Override
 	public void die( Object cause ) {
+
+		BalanceLog.kill( this, cause );
 
 		if (cause == Chasm.class){
 			//50% chance to round up, 50% to round down
@@ -1047,40 +1201,43 @@ public abstract class Mob extends Char {
 				Badges.validateHazardAssists();
 			}
 
+			Hero killer = Party.sourceHero(cause);
+			lootHero = killer != null ? killer : Party.nearestOrFirst(pos);
 			rollToDropLoot();
 			com.shatteredpixel.shatteredpixeldungeon.hacks.branches.Branches.onEnemyDeath(this, cause); //SHD
 			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.arcana.Rituals.killed(this); //SHD
 
-			if (cause == Dungeon.hero || cause instanceof Weapon || cause instanceof Weapon.Enchantment){
-				if (Dungeon.hero.hasTalent(Talent.LETHAL_MOMENTUM)
-						&& Random.Float() < (Dungeon.hero.hasTalent(Talent.PURSUIT) ? (1 + Dungeon.hero.pointsInTalent(Talent.PURSUIT))/3f : 0.34f + 0.33f* Dungeon.hero.pointsInTalent(Talent.LETHAL_MOMENTUM))){ //SHD
-					Buff.affect(Dungeon.hero, Talent.LethalMomentumTracker.class, 0f);
+			if (killer != null && (cause instanceof Hero || cause instanceof Weapon || cause instanceof Weapon.Enchantment)){
+				if (killer.hasTalent(Talent.LETHAL_MOMENTUM)
+						&& Random.Float() < (killer.hasTalent(Talent.PURSUIT) ? (1 + killer.pointsInTalent(Talent.PURSUIT))/3f : 0.34f + 0.33f* killer.pointsInTalent(Talent.LETHAL_MOMENTUM))){ //SHD
+					Buff.affect(killer, Talent.LethalMomentumTracker.class, 0f);
 				}
-				if (Dungeon.hero.heroClass != HeroClass.DUELIST
-						&& Dungeon.hero.hasTalent(Talent.LETHAL_HASTE)
-						&& Dungeon.hero.buff(Talent.LethalHasteCooldown.class) == null){
-					Buff.affect(Dungeon.hero, Talent.LethalHasteCooldown.class, 100f);
-					Buff.affect(Dungeon.hero, GreaterHaste.class).set(2 + 2*Dungeon.hero.pointsInTalent(Talent.LETHAL_HASTE));
+				if (killer.heroClass != HeroClass.DUELIST
+						&& killer.hasTalent(Talent.LETHAL_HASTE)
+						&& killer.buff(Talent.LethalHasteCooldown.class) == null){
+					Buff.affect(killer, Talent.LethalHasteCooldown.class, 100f);
+					Buff.affect(killer, GreaterHaste.class).set(2 + 2*killer.pointsInTalent(Talent.LETHAL_HASTE));
 				}
-				com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.onKill(this); //SHD: pack class talents
+				com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.onKill(this, cause); //SHD: pack class talents
 			}
 
 		}
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.onMobDie(this, cause); //SHD: pack class talents
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.medic.MedicHooks.onMobDeath(this, cause); //SHD: medic first aid and command authority
 
-		if (Dungeon.hero.isAlive() && !Dungeon.level.heroFOV[pos]) {
+		if (!Party.allDowned() && !Dungeon.level.heroFOV[pos]) {
 			GLog.i( Messages.get(this, "died") );
 		}
 
 		boolean soulMarked = buff(SoulMark.class) != null;
+		Hero marker = soulMarked ? soulMarker() : null;
 
 		super.die( cause );
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.Mutation.onDeath(this); //SHD
 
 		if (!(this instanceof Wraith)
 				&& soulMarked
-				&& Random.Float() < (0.4f*Dungeon.hero.pointsInTalent(Talent.NECROMANCERS_MINIONS)/3f)){
+				&& Random.Float() < (0.4f*marker.pointsInTalent(Talent.NECROMANCERS_MINIONS)/3f)){
 			Wraith w = Wraith.spawnAt(pos, Wraith.class);
 			if (w != null) {
 				Buff.affect(w, Corruption.class);
@@ -1095,15 +1252,16 @@ public abstract class Mob extends Char {
 	public float lootChance(){
 		float lootChance = this.lootChance;
 
-		float dropBonus = RingOfWealth.dropChanceMultiplier( Dungeon.hero );
+		Hero hero = lootHero != null ? lootHero : Party.nearestOrFirst(pos);
+		float dropBonus = RingOfWealth.dropChanceMultiplier( hero );
 
-		Talent.BountyHunterTracker bhTracker = Dungeon.hero.buff(Talent.BountyHunterTracker.class);
+		Talent.BountyHunterTracker bhTracker = hero.buff(Talent.BountyHunterTracker.class);
 		if (bhTracker != null){
-			Preparation prep = Dungeon.hero.buff(Preparation.class);
+			Preparation prep = hero.buff(Preparation.class);
 			if (prep != null){
 				// 2/4/8/16% per prep level, multiplied by talent points
 				float bhBonus = 0.02f * (float)Math.pow(2, prep.attackLevel()-1);
-				bhBonus *= Dungeon.hero.pointsInTalent(Talent.BOUNTY_HUNTER);
+				bhBonus *= hero.pointsInTalent(Talent.BOUNTY_HUNTER);
 				dropBonus += bhBonus;
 			}
 		}
@@ -1115,8 +1273,18 @@ public abstract class Mob extends Char {
 		return lootChance * dropBonus * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.extras.trinkets.PinkGem.dropChanceMultiplier(); //SHD: pink gem trinket
 	}
 	
+	//true if every hero is far beyond this enemy's level, enemies then drop no loot
+	protected boolean heroesOutleveled(){
+		for (Hero h : Party.heroes){
+			if (h.lvl <= maxLvl + 2) return false;
+		}
+		return true;
+	}
+
 	public void rollToDropLoot(){
-		if (Dungeon.hero.lvl > maxLvl + 2) return;
+		Hero hero = lootHero != null ? lootHero : Party.nearestOrFirst(pos);
+		//no loot if every hero is far beyond this enemy's level
+		if (heroesOutleveled()) return;
 
 		MasterThievesArmband.StolenTracker stolen = buff(MasterThievesArmband.StolenTracker.class);
 		if (stolen == null || !stolen.itemWasStolen()) {
@@ -1133,11 +1301,11 @@ public abstract class Mob extends Char {
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.FloorFeelings.drop(this); //SHD
 
 		//ring of wealth logic
-		if (Ring.getBuffedBonus(Dungeon.hero, RingOfWealth.Wealth.class) > 0) {
+		if (Ring.getBuffedBonus(hero, RingOfWealth.Wealth.class) > 0) {
 			int rolls = 1;
 			if (properties.contains(Property.BOSS)) rolls = 15;
 			else if (properties.contains(Property.MINIBOSS)) rolls = 5;
-			ArrayList<Item> bonus = RingOfWealth.tryForBonusDrop(Dungeon.hero, rolls);
+			ArrayList<Item> bonus = RingOfWealth.tryForBonusDrop(hero, rolls);
 			if (bonus != null && !bonus.isEmpty()) {
 				for (Item b : bonus) Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.MechanicalHunterAPI.replace(b), pos).sprite.drop(); //SHD: Vial Master loot conversion
 				RingOfWealth.showFlareForBonusDrop(sprite);
@@ -1152,8 +1320,8 @@ public abstract class Mob extends Char {
 
 		//soul eater talent
 		if (buff(SoulMark.class) != null &&
-				Random.Int(10) < Dungeon.hero.pointsInTalent(Talent.SOUL_EATER)){
-			Talent.onFoodEaten(Dungeon.hero, 0, null);
+				Random.Int(10) < soulMarker().pointsInTalent(Talent.SOUL_EATER)){
+			Talent.onFoodEaten(soulMarker(), 0, null);
 		}
 
 	}
@@ -1270,9 +1438,9 @@ public abstract class Mob extends Char {
 					if (fieldOfView[ch.pos] && ch.invisible == 0 && ch.alignment != alignment && ch.alignment != Alignment.NEUTRAL){
 						float bestChance = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.quiet(Mob.this,ch) ? Float.POSITIVE_INFINITY : detectionChance(ch); //SHD: Antiworld Quiet Steps
 						//silent steps rogue talent, which also applies to rogue's shadow clone
-						if ((ch instanceof Hero || ch instanceof ShadowClone.ShadowAlly)
-								&& Dungeon.hero.hasTalent(Talent.SILENT_STEPS)){
-							if (distance(ch) >= 4 - Dungeon.hero.pointsInTalent(Talent.SILENT_STEPS)) {
+						Hero stepper = ch instanceof Hero ? (Hero) ch : (ch instanceof ShadowClone.ShadowAlly ? Party.sourceHero(ch) : null);
+						if (stepper != null && stepper.hasTalent(Talent.SILENT_STEPS)){
+							if (distance(ch) >= 4 - stepper.pointsInTalent(Talent.SILENT_STEPS)) {
 								bestChance = Float.POSITIVE_INFINITY;
 							}
 						}
@@ -1684,7 +1852,9 @@ public abstract class Mob extends Char {
 			spend(TICK);
 			//hero must know if they are detected
 			if (!Dungeon.level.heroFOV[pos]){
-				Buff.affect(Dungeon.hero, TalismanOfForesight.CharAwareness.class, 1f).charID = id();
+				for (Hero h : Party.heroes) {
+					Buff.affect(h, TalismanOfForesight.CharAwareness.class, 1f).charID = id();
+				}
 			}
 			return true;
 		}
@@ -1736,7 +1906,9 @@ public abstract class Mob extends Char {
 				sprite.showInvestigate();
 				//hero must know if they are detected
 				if (!Dungeon.level.heroFOV[pos]){
-					Buff.affect(Dungeon.hero, TalismanOfForesight.CharAwareness.class, 1f).charID = id();
+					for (Hero h : Party.heroes) {
+						Buff.affect(h, TalismanOfForesight.CharAwareness.class, 1f).charID = id();
+					}
 				}
 			}
 		}
@@ -1757,7 +1929,7 @@ public abstract class Mob extends Char {
 	private static ArrayList<Mob> heldAllies = new ArrayList<>();
 
 	public static void holdAllies( Level level ){
-		holdAllies(level, Dungeon.hero.pos);
+		holdAllies(level, Party.leader().pos);
 	}
 
 	public static void holdAllies( Level level, int holdFromPos ){
@@ -1774,8 +1946,9 @@ public abstract class Mob extends Char {
 				
 			//preserve other intelligent allies if they are near the hero
 			} else if (mob.alignment == Alignment.ALLY
-					&& mob.intelligentAlly
-					&& Dungeon.level.distance(holdFromPos, mob.pos) <= 5){
+				&& mob.intelligentAlly
+				&& (Dungeon.level.distance(holdFromPos, mob.pos) <= 5
+					|| Party.anyHero(h -> Dungeon.level.distance(h.pos, mob.pos) <= 5))){
 				level.mobs.remove( mob );
 				heldAllies.add(mob);
 			}
@@ -1791,7 +1964,8 @@ public abstract class Mob extends Char {
 			
 			ArrayList<Integer> candidatePositions = new ArrayList<>();
 			for (int i : PathFinder.NEIGHBOURS8) {
-				if (!Dungeon.level.solid[i+pos] && !Dungeon.level.avoid[i+pos] && level.findMob(i+pos) == null){
+				if (!Dungeon.level.solid[i+pos] && !Dungeon.level.avoid[i+pos] && level.findMob(i+pos) == null
+						&& Party.heroAt(i+pos) == null){
 					candidatePositions.add(i+pos);
 				}
 			}

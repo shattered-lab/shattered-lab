@@ -1,6 +1,8 @@
 /* Adapted from Antiworld Pixel Dungeon by artstrnv-code (GPL-3.0-or-later). */
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.Net;
 import com.badlogic.gdx.Gdx;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -22,7 +24,7 @@ public class TemporalAnomaly extends ModRule {
 	public static float remaining(){ return remaining; }
 
 	public static void resetForAction(Hero hero, float time){
-		if (time > 0 && hero == Dungeon.hero && ModRules.on(ID)) remaining = INTERVAL;
+		if (time > 0 && Party.isHero(hero) && ModRules.on(ID)) remaining = INTERVAL;
 	}
 
 	public static boolean tick(float dt, boolean paused){
@@ -42,10 +44,10 @@ public class TemporalAnomaly extends ModRule {
 		scene.add(new com.watabou.noosa.Gizmo(){
 			private int previous = -1;
 			@Override public void update(){
-				Hero hero = Dungeon.hero;
-				if (hero == null || !hero.isAlive()) return;
-				boolean paused = GameScene.showingWindow() || !hero.ready || hero.curAction != null;
-				if (tick(Gdx.graphics.getDeltaTime(), paused)) hero.rest(false);
+				Hero hero = Party.isCoop() ? Party.waiting() : Party.first();
+				if (Party.first() == null || !Party.anyHero(h -> h.isAlive())) return;
+				boolean paused = hero == null || GameScene.showingWindow() || !hero.ready || hero.curAction != null;
+				if (tick(Gdx.graphics.getDeltaTime(), paused) && !Net.isClient()) Party.about(hero, () -> hero.rest(false));
 				int seconds = (int) Math.ceil(remaining());
 				if (seconds != previous) {
 					previous = seconds;

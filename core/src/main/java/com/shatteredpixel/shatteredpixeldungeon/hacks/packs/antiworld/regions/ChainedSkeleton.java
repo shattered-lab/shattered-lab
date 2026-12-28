@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -54,14 +55,14 @@ public class ChainedSkeleton extends NPC {
 	@Override public boolean isInvulnerable(Class effect) { return true; }
 
 	@Override public boolean interact(Char ch) {
-		if (ch != Dungeon.hero) return false;
+		if (!Party.isHero(ch)) return false;
 		if (stage == 0) {
 			ColdMobs.QuestEnemy target = Dungeon.depth == 2 ? new ColdMobs.FrozenRat()
 					: Dungeon.depth == 3 ? new ColdMobs.PetrifiedTrickster() : new ColdMobs.SteelCrab();
 			Level l = Dungeon.level;
 			ArrayList<Integer> cells = new ArrayList<>();
-			com.watabou.utils.PathFinder.buildDistanceMap(Dungeon.hero.pos, l.passable);
-			for (int p = 0; p < l.length(); p++) if (p != Dungeon.hero.pos && safe(l,p)
+			com.watabou.utils.PathFinder.buildDistanceMap(Dungeon.hero().pos, l.passable);
+			for (int p = 0; p < l.length(); p++) if (p != Dungeon.hero().pos && safe(l,p)
 					&& com.watabou.utils.PathFinder.distance[p] != Integer.MAX_VALUE && l.distance(pos, p) >= 3) cells.add(p);
 			if (cells.isEmpty()) return true;
 			target.pos = Random.element(cells);
@@ -79,7 +80,7 @@ public class ChainedSkeleton extends NPC {
 				@Override protected void onSelect(int index) {
 					if (index > 1 || stage != 2) return;
 					Item item = (index == 0 ? weapon : armor).identify();
-					if (!item.doPickUp(Dungeon.hero)) Dungeon.level.drop(item, Dungeon.hero.pos).sprite.drop();
+					if (!item.doPickUp(Dungeon.hero())) Dungeon.level.drop(item, Dungeon.hero().pos).sprite.drop();
 					stage = 3;
 					weapon = armor = null;
 					die(this);

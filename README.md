@@ -2,7 +2,7 @@
 
 **[Download the latest release](https://github.com/shattered-lab/shattered-lab/releases/latest)**
 
-Shattered Lab is a sandbox mod for [Shattered Pixel Dungeon](https://github.com/00-Evan/shattered-pixel-dungeon) 4.0.4. Try any item, any monster and any build without a long run.
+Shattered Lab is a sandbox mod for [Shattered Pixel Dungeon](https://github.com/00-Evan/shattered-pixel-dungeon) 4.0.4. Try any item, any monster and any build without a long run, alone or together with friends.
 
 ## Features
 
@@ -14,6 +14,7 @@ Shattered Lab is a sandbox mod for [Shattered Pixel Dungeon](https://github.com/
   - floor tools, a hero editor, gear kits and run snapshots
 - **An arena** with training dummies that count damage, a bestiary, a trap range, a garden and wells.
 - **New items:** scroll of mega upgrade, scroll of degradation, scroll of polymorph, wand of everything, bag of holding and a library card.
+- **Co-op for up to four heroes:** play online with friends or offline with bots, with the same content packs and rules. Tap Co-op on the title screen, create an online game and share the invite. Everybody needs the same version of the game.
 - **A normal game:** the gear on the hero select screen > "Normal game" starts a run like in the original game, on floor 1 with no library, grimoire or cheats, while keeping the optional effects below.
 - **Optional effects:** 3D sound and echo, dynamic light (partial or full), glow, water reflections, screen effects and colour saturation, each with its own switch. All are off by default.
 - English, Russian and Ukrainian.
@@ -27,9 +28,15 @@ Shattered Lab is a sandbox mod for [Shattered Pixel Dungeon](https://github.com/
 
 The game checks this page for new versions and offers to download them.
 
-## Crash reports
+## Online co-op
+
+Devices connect directly when possible. Otherwise the encrypted game data goes through public MQTT servers. Players in the same game and these servers can see your IP address, so share invites only with people you trust.
+
+## Crash reports and statistics
 
 If the Android version crashes, it sends an anonymous crash report through Firebase Crashlytics so the bug can be fixed. You can turn this off in Settings, on the connection tab.
+
+The Android version also asks once whether it may send anonymous play statistics through Firebase Analytics: heroes, floors, game modes, country and device. Nothing is sent without consent, the advertising ID is not used, and the same tab turns it off again. The PC version sends neither.
 
 ## Building
 
@@ -51,6 +58,7 @@ If we missed a credit or you have concerns about how we use your work, please em
 
 Mods we port from:
 
+- [Pixel Dungeon COOP](https://pixeldungeoncoop.github.io) by ceddie (co-op and bots)
 - [Re-ARranged Pixel Dungeon](https://github.com/Hoto-Mocha/Re-ARranged-Pixel-Dungeon) by Hoto-Mocha
 - [Warped Pixel Dungeon](https://github.com/GabriWar/warpedpd) by GabriWar
 - [Magic Ling Pixel Dungeon](https://github.com/LingASDJ/Magic_Ling_Pixel_Dungeon) by LingASDJ

@@ -10,6 +10,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.knight;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -74,7 +75,7 @@ public class Pray extends Buff implements ActionIndicator.Action {
 
 	@Override
 	public void doAction(){
-		Hero hero = Dungeon.hero;
+		Hero hero = Party.of(this);
 
 		hero.sprite.operate(hero.pos);
 		Sample.INSTANCE.play(Assets.Sounds.READ);
@@ -138,7 +139,7 @@ public class Pray extends Buff implements ActionIndicator.Action {
 
 		//a physical attack hit the praying hero
 		public void defenseProc(Char enemy, int damage){
-			Hero hero = Dungeon.hero;
+			Hero hero = Party.of(this);
 			if (hero.hasTalent(Talent.GODS_JUDGEMENT)){
 				Buff.affect(enemy, KnightBuffs.JudgementTracker.class, KnightBuffs.JudgementTracker.DURATION);
 			}
@@ -188,10 +189,10 @@ public class Pray extends Buff implements ActionIndicator.Action {
 
 		public void hit(Char enemy, int damage){
 			enemy.damage(Hero.heroDamageIntRange(Math.round(damage * 0.2f), Math.round(damage * 0.6f)), target);
-			Dungeon.hero.sprite.parent.addToFront(new Lightning(Dungeon.hero.pos, enemy.pos, null));
+			Party.of(this).sprite.parent.addToFront(new Lightning(Party.of(this).pos, enemy.pos, null));
 			enemy.sprite.centerEmitter().burst(SparkParticle.FACTORY, 3);
 			countUp(1);
-			if (count() >= Dungeon.hero.pointsInTalent(Talent.PUNISHMENT)){ //it counts from 0, so the count become +1 after 1 hit
+			if (count() >= Party.of(this).pointsInTalent(Talent.PUNISHMENT)){ //it counts from 0, so the count become +1 after 1 hit
 				detach();
 			}
 		}

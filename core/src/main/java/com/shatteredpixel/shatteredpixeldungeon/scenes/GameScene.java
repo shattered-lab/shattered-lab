@@ -21,6 +21,34 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.scenes;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.NetEvents;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndGameLog;
+import com.shatteredpixel.shatteredpixeldungeon.coop.AutoPilot;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.NetHost;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.NetClient;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.ui.FastForwardIndicator;
+import com.shatteredpixel.shatteredpixeldungeon.ui.NetGraph;
+import com.shatteredpixel.shatteredpixeldungeon.ui.ChatButton;
+import com.shatteredpixel.shatteredpixeldungeon.ui.PingButton;
+import com.shatteredpixel.shatteredpixeldungeon.ui.PingIndicator;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.NetChat;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.NetBag;
+import com.shatteredpixel.shatteredpixeldungeon.coop.BalanceParam;
+import com.shatteredpixel.shatteredpixeldungeon.coop.CoopSaves;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndNetJoin;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.HashMap;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.Net;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.PlayerPrompts;
+import com.shatteredpixel.shatteredpixeldungeon.coop.CoopInput;
+import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
+import com.shatteredpixel.shatteredpixeldungeon.coop.CoopUI;
+import com.shatteredpixel.shatteredpixeldungeon.coop.EarlyChoice;
+import com.shatteredpixel.shatteredpixeldungeon.coop.TurnTimer;
+import com.shatteredpixel.shatteredpixeldungeon.ui.TurnBanner;
+import com.shatteredpixel.shatteredpixeldungeon.ui.PartnerPane;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
@@ -39,6 +67,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
+import com.shatteredpixel.shatteredpixeldungeon.coop.CoopOverlay;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DemonSpawner;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Ghoul;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -109,6 +139,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.StyledButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Tag;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TargetHealthIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Toast;
+import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Toolbar;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
@@ -137,10 +168,12 @@ import com.watabou.noosa.NoosaScriptNoLighting;
 import com.watabou.noosa.Gizmo;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.Image;
+import com.watabou.noosa.NinePatch;
 import com.watabou.noosa.PointerArea;
 import com.watabou.noosa.SkinnedBlock;
 import com.watabou.noosa.Tilemap;
 import com.watabou.noosa.Visual;
+import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.noosa.tweeners.Tweener;
@@ -171,20 +204,43 @@ public class GameScene extends PixelScene {
 	private WallBlockingTilemap wallBlocking;
 	private ArrayList<Tilemap> customTilemaps = new ArrayList<>();
 	private FogOfWar fog;
+	//sprite of the hero the camera follows
 	private HeroSprite hero;
 
 	private MenuPane menu;
 	private StatusPane status;
+	private final ArrayList<PartnerPane> partnerPanes = new ArrayList<>();
 
 	private BossHealthBar boss;
 
 	private GameLog log;
+	private PointerArea logArea;
+	//online coop: response times, bottom left
+	private NetGraph netGraph;
+	private ChatButton chatButton;
+	private PingButton pingButton;
 
 	private static CellSelector cellSelector;
+
+	private RenderedTextBlock partnerTurnHint;
+	private RenderedTextBlock ownTurnHint;
+	private NinePatch hintBack;
+	private float hintTop;
+	private ColorBlock clockBar, clockBack;
+	private RenderedTextBlock clockText;
+	//with a turn timer the plate stays the same for a moment instead of flickering between two turns
+	private float hintKept;
+	private static final float HINT_KEEP = 1.2f;
+	private static final int HINT_WIDTH = 118;
+	private boolean hintSingle;
+	private float plateTop, plateHeight;
+	private boolean clockWarned;
 	
 	private Group terrain;
 	private Group customTiles;
 	private Group levelVisuals;
+	//online coop client: the cells the level's visuals depend on, see doRebindSnapshot
+	private int levelVisualsKey;
 	private Group customTerrain;
 	private Group levelWallVisuals;
 	private Group customWalls;
@@ -216,6 +272,8 @@ public class GameScene extends PixelScene {
 	private ActionIndicator action;
 	private ResumeIndicator resume;
 	private com.shatteredpixel.shatteredpixeldungeon.hacks.GrimoireTag grimoireTag; //SHD
+	private FastForwardIndicator fastForward;
+	private PingIndicator pingIndicator;
 
 	{
 		inGameScene = true;
@@ -223,15 +281,16 @@ public class GameScene extends PixelScene {
 
 	@Override
 	public void create() {
-		
-		if (Dungeon.hero == null || Dungeon.level == null){
+
+		if (!Party.inRun() || Dungeon.level == null){
 			ShatteredPixelDungeon.switchNoFade(TitleScene.class);
 			return;
 		}
+		levelLength = Dungeon.level.length();
 
 		Dungeon.level.playLevelMusic();
 
-		SPDSettings.lastClass(Dungeon.hero.heroClass.ordinal());
+		SPDSettings.lastClass(Party.local().heroClass.ordinal());
 		com.shatteredpixel.shatteredpixeldungeon.hacks.HackReports.onGameScene(); //SHD
 		
 		super.create();
@@ -251,7 +310,7 @@ public class GameScene extends PixelScene {
 
 		scene = this;
 
-		terrain = new Group();
+		terrain = new World();
 		add( terrain );
 
 		water = new SkinnedBlock(
@@ -281,16 +340,17 @@ public class GameScene extends PixelScene {
 		water.autoAdjust = true;
 		terrain.add( water );
 
-		ripples = new Group();
+		ripples = new World();
 		terrain.add( ripples );
 
 		DungeonTileSheet.setupVariance(Dungeon.level.map.length, Dungeon.seedCurDepth());
 		
+		Camera.longestStep = Net.isClient() ? 0.034f : 1f;
 		tiles = new DungeonTerrainTilemap();
 		terrain.add( tiles );
 		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.Flood.active(Dungeon.level)) { tiles.tint(0x398CBD, .3f); water.tint(0x398CBD, .3f); } //SHD
 
-		customTiles = new Group();
+		customTiles = new World();
 		terrain.add(customTiles);
 
 		visualGrid = new GridTileMap();
@@ -302,35 +362,45 @@ public class GameScene extends PixelScene {
 		terrainFeatures = new TerrainFeaturesTilemap(Dungeon.level.plants, Dungeon.level.traps);
 		terrain.add(terrainFeatures);
 
-		customTerrain = new Group();
+		customTerrain = new World();
 		terrain.add(customTerrain);
 
 		levelVisuals = Dungeon.level.addVisuals();
+		levelVisualsKey = visualsKey();
 		add(levelVisuals);
 
-		floorEmitters = new Group();
+		floorEmitters = new World();
 		add(floorEmitters);
 
-		heaps = new Group();
+		heaps = new World();
 		add( heaps );
 		
 		for ( Heap heap : Dungeon.level.heaps.valueList() ) {
 			addHeapSprite( heap );
 		}
 
-		emitters = new Group();
-		effects = new Group();
+		//coop: reach until the partner's turn and the partner's chosen action, on the floor below the characters
+		if (Party.isCoop()) add( new CoopOverlay() );
+		NetChat.clearPings();
+		NetHost.onGameShown();
+
+		emitters = new World();
+		effects = new World();
 		healthIndicators = new Group();
-		emoicons = new Group();
-		overFogEffects = new Group();
+		emoicons = new World();
+		overFogEffects = new World();
 		
-		mobs = new Group();
+		mobs = new World();
 		add( mobs );
 
-		hero = new HeroSprite();
-		hero.place( Dungeon.hero.pos );
-		hero.updateArmor();
-		mobs.add( hero );
+		for (Hero h : Party.heroes) {
+			HeroSprite sprite = new HeroSprite(h);
+			sprite.place( h.pos );
+			sprite.updateArmor();
+			mobs.add( sprite );
+			if (h == Party.local()) hero = sprite;
+		}
+		if (hero == null) hero = (HeroSprite) Party.local().sprite;
 		
 		for (Mob mob : Dungeon.level.mobs) {
 			addMobSprite( mob );
@@ -342,7 +412,7 @@ public class GameScene extends PixelScene {
 		walls = new DungeonWallsTilemap();
 		add(walls);
 
-		customWalls = new Group();
+		customWalls = new World();
 		add(customWalls);
 
 		levelWallVisuals = Dungeon.level.addWallVisuals();
@@ -354,7 +424,7 @@ public class GameScene extends PixelScene {
 		add( emitters );
 		add( effects );
 
-		gases = new Group();
+		gases = new World();
 		add( gases );
 
 		for (Blob blob : Dungeon.level.blobs.values()) {
@@ -366,7 +436,7 @@ public class GameScene extends PixelScene {
 		fog = new FogOfWar( Dungeon.level.width(), Dungeon.level.height() );
 		add( fog );
 
-		spells = new Group();
+		spells = new World();
 		add( spells );
 
 		add(overFogEffects);
@@ -497,6 +567,19 @@ public class GameScene extends PixelScene {
 		add(status);
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.TemporalAnomaly.attach(this, uiCamera, insets.left + 5, screentop + 29); //SHD
 
+		if (Party.isCoop()){
+			//below the status pane on mobile UI, otherwise in the top left corner
+			float partnerY = uiSize > 0 ? Math.max(screentop, 0) + 1 : status.bottom() + 1;
+			for (int i = 0; i < Party.size() - 1; i++){
+				PartnerPane pane = new PartnerPane(i);
+				pane.camera = uiCamera;
+				pane.setPos(insets.left + 1, partnerY);
+				add(pane);
+				partnerPanes.add(pane);
+				partnerY += pane.height() + 1;
+			}
+		}
+
 		if (uiSize < 2 && largeInsetTop != 0) {
 			SkinnedBlock bar = new SkinnedBlock(uiCamera.width, largeInsetTop, TextureCache.createSolid(0x88000000));
 			bar.camera = uiCamera;
@@ -505,6 +588,45 @@ public class GameScene extends PixelScene {
 			PointerArea blocker = new PointerArea(0, 0, uiCamera.width, largeInsetTop);
 			blocker.camera = uiCamera;
 			add(blocker);
+		}
+
+		if (Net.isOnline() && Party.isCoop()){
+			hintTop = screentop + (landscape() ? 2 : 22);
+			//keeps the hints readable in front of signs and bright floors
+			hintBack = Chrome.get(Chrome.Type.TOAST_TR);
+			hintBack.camera = uiCamera;
+			hintBack.visible = false;
+			add(hintBack);
+			clockBack = new ColorBlock(1, 1, 0xFF000000);
+			clockBack.camera = uiCamera;
+			clockBack.visible = false;
+			add(clockBack);
+			clockBar = new ColorBlock(1, 1, 0xFFFFFFFF);
+			clockBar.camera = uiCamera;
+			clockBar.visible = false;
+			add(clockBar);
+
+			clockText = PixelScene.renderTextBlock(" ", 9);
+			clockText.camera = uiCamera;
+			clockText.visible = false;
+			add(clockText);
+
+			partnerTurnHint = PixelScene.renderTextBlock(" ", 7);
+			partnerTurnHint.align(RenderedTextBlock.CENTER_ALIGN);
+			partnerTurnHint.camera = uiCamera;
+			partnerTurnHint.setPos((uiCamera.width - partnerTurnHint.width())/2f, screentop + (landscape() ? 2 : 22));
+			align(partnerTurnHint);
+			partnerTurnHint.visible = false;
+			add(partnerTurnHint);
+
+			//and a clear hint while it is this player's turn
+			ownTurnHint = PixelScene.renderTextBlock(Messages.get(CoopUI.class, "own_turn"), 9);
+			ownTurnHint.hardlight(CoopUI.color(Party.viewer()));
+			ownTurnHint.camera = uiCamera;
+			ownTurnHint.setPos((uiCamera.width - ownTurnHint.width())/2f, screentop + (landscape() ? 2 : 22));
+			align(ownTurnHint);
+			ownTurnHint.visible = false;
+			add(ownTurnHint);
 		}
 
 		boss = new BossHealthBar();
@@ -522,6 +644,20 @@ public class GameScene extends PixelScene {
 		resume = new ResumeIndicator();
 		resume.camera = uiCamera;
 		add( resume );
+
+		//coop: fast forward for long walks, beside the resume button
+		if (Party.isCoop()) {
+			fastForward = new FastForwardIndicator();
+			fastForward.camera = uiCamera;
+			add( fastForward );
+		}
+
+		//online: jumps to the partner's ping mark
+		if (Net.isOnline()) {
+			pingIndicator = new PingIndicator();
+			pingIndicator.camera = uiCamera;
+			add( pingIndicator );
+		}
 
 		action = new ActionIndicator();
 		action.camera = uiCamera;
@@ -543,6 +679,34 @@ public class GameScene extends PixelScene {
 		log.camera = uiCamera;
 		log.newLine();
 		add( log );
+
+		//coop: tapping the log shows all of it, its size follows the text (see update)
+		if (Party.isCoop()) {
+			logArea = new PointerArea( 0, 0, 0, 0 ){
+				@Override
+				protected void onClick( PointerEvent event ) {
+					if (!showingWindow()) showLocal( new WndGameLog() );
+				}
+			};
+			logArea.camera = uiCamera;
+			add( logArea );
+		} else {
+			logArea = null;
+		}
+
+		if (Net.isOnline()) {
+			netGraph = new NetGraph();
+			netGraph.camera = uiCamera;
+			add( netGraph );
+
+			chatButton = new ChatButton();
+			chatButton.camera = uiCamera;
+			add( chatButton );
+
+			pingButton = new PingButton();
+			pingButton.camera = uiCamera;
+			add( pingButton );
+		}
 
 		if (uiSize > 0){
 			bringToFront(status);
@@ -579,32 +743,35 @@ public class GameScene extends PixelScene {
 		switch (InterlevelScene.mode) {
 			case RESURRECT:
 				Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
-				ScrollOfTeleportation.appearVFX( Dungeon.hero );
-				SpellSprite.show(Dungeon.hero, SpellSprite.ANKH);
+				ScrollOfTeleportation.appearVFX( Party.local() );
+				SpellSprite.show(Party.local(), SpellSprite.ANKH);
 				new Flare( 5, 16 ).color( 0xFFFF00, true ).show( hero, 4f ) ;
 				break;
 			case RETURN:
-				if (Dungeon.level.pit[Dungeon.hero.pos] && !Dungeon.hero.flying){
+				if (Dungeon.level.pit[Party.local().pos] && !Party.local().flying){
 					//delay this so falling into the chasm processes properly
 					ShatteredPixelDungeon.runOnRenderThread(new Callback() {
 						@Override
 						public void call() {
-							ScrollOfTeleportation.appearVFX(Dungeon.hero);
+							ScrollOfTeleportation.appearVFX(Party.local());
 						}
 					});
 				} else {
-					ScrollOfTeleportation.appearVFX(Dungeon.hero);
+					ScrollOfTeleportation.appearVFX(Party.local());
 				}
 				break;
 			case DESCEND:
 			case FALL:
-				if (Dungeon.hero.isAlive()) {
+				if (!Party.allDowned()) {
 					Badges.validateNoKilling();
 				}
 				break;
 		}
 
-		ArrayList<Item> dropped = Dungeon.droppedItems.get( Dungeon.depth );
+		//online clients only show the host's game, all of the following logic happens on the host
+		boolean runLogic = !Net.isClient();
+
+		ArrayList<Item> dropped = runLogic ? Dungeon.droppedItems.get( Dungeon.depth ) : null;
 		if (dropped != null) {
 			for (Item item : dropped) {
 				int pos = Dungeon.level.randomRespawnCell( null );
@@ -622,7 +789,11 @@ public class GameScene extends PixelScene {
 			Dungeon.droppedItems.remove( Dungeon.depth );
 		}
 
-		Dungeon.hero.next();
+		if (runLogic) {
+			for (Hero h : Party.heroes) {
+				h.next();
+			}
+		}
 
 		switch (InterlevelScene.mode){
 			case FALL: case DESCEND: case CONTINUE:
@@ -636,10 +807,20 @@ public class GameScene extends PixelScene {
 		}
 		Camera.main.panTo(hero.center(), 2.5f);
 
+		if (!runLogic) InterlevelScene.mode = InterlevelScene.Mode.NONE;
+		//online client: no game logic here, the arrival on a floor is shown by itself (in its own language)
+		if (!runLogic && Dungeon.depth != NetClient.arrivalShownDepth){
+			boolean deeper = Dungeon.depth > NetClient.arrivalShownDepth
+					&& !(NetClient.arrivalShownDepth == 0 && (NetClient.joinedRunning || NetClient.hostContinues));
+			NetClient.arrivalShownDepth = Dungeon.depth;
+			if (Dungeon.depth > 0) GLog.h(Messages.get(this, deeper ? "descend" : "return"), Dungeon.depth);
+		}
 		if (InterlevelScene.mode != InterlevelScene.Mode.NONE) {
+			//the client shows its own arrival message (above)
+			GLog.localOnly = true;
 			if (Dungeon.depth == Statistics.deepestFloor
 					&& (InterlevelScene.mode == InterlevelScene.Mode.DESCEND || InterlevelScene.mode == InterlevelScene.Mode.FALL)) {
-				GLog.h(Messages.get(this, "descend"), Dungeon.depth);
+				if (Dungeon.depth > 0) GLog.h(Messages.get(this, "descend"), Dungeon.depth); //SHD: the library is no depth
 				Sample.INSTANCE.play(Assets.Sounds.DESCEND);
 				
 				for (Char ch : Actor.chars()){
@@ -671,10 +852,11 @@ public class GameScene extends PixelScene {
 			} else if (InterlevelScene.mode == InterlevelScene.Mode.RESURRECT) {
 				GLog.h(Messages.get(this, "resurrect"), Dungeon.depth);
 			} else {
-				GLog.h(Messages.get(this, "return"), Dungeon.depth);
+				if (Dungeon.depth > 0) GLog.h(Messages.get(this, "return"), Dungeon.depth); //SHD
 			}
+			GLog.localOnly = false;
 
-			if (Dungeon.hero.hasTalent(Talent.ROGUES_FORESIGHT)
+			if (Party.local().hasTalent(Talent.ROGUES_FORESIGHT)
 					&& Dungeon.level instanceof RegularLevel && Dungeon.branch == 0){
 				int reqSecrets = Dungeon.level.feeling == Level.Feeling.SECRETS ? 2 : 1;
 				for (Room r : ((RegularLevel) Dungeon.level).rooms()){
@@ -684,7 +866,7 @@ public class GameScene extends PixelScene {
 				//75%/100% chance, use level's seed so that we get the same result for the same level
 				//offset seed slightly to avoid output patterns
 				Random.pushGenerator(Dungeon.seedCurDepth()+1);
-					if (reqSecrets <= 0 && Random.Int(4) < 2+Dungeon.hero.pointsInTalent(Talent.ROGUES_FORESIGHT)){
+					if (reqSecrets <= 0 && Random.Int(4) < 2+Party.local().pointsInTalent(Talent.ROGUES_FORESIGHT)){
 						GLog.p(Messages.get(this, "secret_hint"));
 					}
 				Random.popGenerator();
@@ -692,16 +874,16 @@ public class GameScene extends PixelScene {
 
 			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.archer.ArcherClass.foresight(); //SHD: the archer's foresight shows traps
 			boolean unspentTalents = false;
-			for (int i = 1; i <= Dungeon.hero.talents.size(); i++){
-				if (Dungeon.hero.talentPointsAvailable(i) > 0){
+			for (int i = 1; i <= Party.local().talents.size(); i++){
+				if (Party.local().talentPointsAvailable(i) > 0){
 					unspentTalents = true;
 					break;
 				}
 			}
 			if (unspentTalents){
 				GLog.newLine();
-				GLog.w( Messages.get(Dungeon.hero, "unspent") );
-				StatusPane.talentBlink = 10f;
+				GLog.w( Messages.get(Party.local(), "unspent") );
+				StatusPane.blinkTalents( Party.local() );
 				WndHero.lastIdx = 1;
 			}
 
@@ -743,8 +925,8 @@ public class GameScene extends PixelScene {
 				}
 			}
 
-			if (Dungeon.hero.buff(AscensionChallenge.class) != null){
-				Dungeon.hero.buff(AscensionChallenge.class).saySwitch();
+			if (Party.local().buff(AscensionChallenge.class) != null){
+				Party.local().buff(AscensionChallenge.class).saySwitch();
 			}
 
 			DimensionalSundial.sundialWarned = true;
@@ -787,19 +969,32 @@ public class GameScene extends PixelScene {
 			GameScene.flashForDocument(Document.ADVENTURERS_GUIDE, Document.GUIDE_DIEING);
 		}
 
-		TrinketCatalyst cata = Dungeon.hero.belongings.getItem(TrinketCatalyst.class);
-		if (cata != null && cata.hasRolledTrinkets()){
+		TrinketCatalyst cata = Party.local().belongings.getItem(TrinketCatalyst.class);
+		if (runLogic && cata != null && cata.hasRolledTrinkets()){
 			addToFront(new TrinketCatalyst.WndTrinket(cata));
 		}
 
 		if (!invVisible) toggleInvPane();
 		fadeIn();
 
+		//online client: the new sprites take over the host's monster poses
+		if (!runLogic) NetClient.applyPoses();
+
+		//online clients get the state from the host and only calculate what their heroes see
+		if (!runLogic){
+			Dungeon.observe();
+			afterObserve();
+			Party.local().refreshVisibleEnemies();
+			AttackIndicator.updateState();
+			if (Party.local().ready) clientReady();
+			NetClient.requestResync();
+		}
+
 		//re-show WndResurrect if needed
-		if (!Dungeon.hero.isAlive()){
+		if (runLogic && Party.allDowned()){
 			//check if hero has an unblessed ankh
 			Ankh ankh = null;
-			for (Ankh i : Dungeon.hero.belongings.getAllItems(Ankh.class)){
+			for (Ankh i : Party.local().belongings.getAllItems(Ankh.class)){
 				if (!i.isBlessed()){
 					ankh = i;
 				}
@@ -898,12 +1093,25 @@ public class GameScene extends PixelScene {
 	@Override
 	public synchronized void onPause() {
 		try {
-			if (!Dungeon.hero.ready) waitForActorThread(500, false);
+			if (!Party.local().ready) waitForActorThread(500, false);
 			Dungeon.saveAll();
 			Badges.saveGlobal();
 			Journal.saveGlobal();
 		} catch (IOException e) {
 			ShatteredPixelDungeon.reportException(e);
+		}
+	}
+
+	//a layer of the dungeon itself: animation callbacks in here belong to the turn of whoever acts, see Party.current()
+	private static class World extends Group {
+		@Override
+		public synchronized void update() {
+			Party.beginWorldUpdate();
+			try {
+				super.update();
+			} finally {
+				Party.endWorldUpdate();
+			}
 		}
 	}
 
@@ -924,9 +1132,36 @@ public class GameScene extends PixelScene {
 
 	private static float waterOfs = 0;
 
+	//online: the graph of response times stays right above the log, which grows with its lines,
+	//the chat and ping buttons above it
+	private void placeNetGraph(){
+		if (netGraph == null || log == null) return;
+		float gx = log.left() + 1;
+		float gy = log.textTop() - NetGraph.HEIGHT - 2;
+		if (netGraph.left() != gx || netGraph.top() != gy){
+			netGraph.setRect(gx, gy, NetGraph.WIDTH, NetGraph.HEIGHT);
+		}
+		float by = (netGraph.visible ? gy : log.textTop()) - ChatButton.HEIGHT - 2;
+		if (chatButton.left() != gx || chatButton.top() != by){
+			chatButton.setPos(gx, by);
+			//with the bot there is no chat button, the ping button takes its place
+			pingButton.setPos(gx, NetHost.bot ? by : by - ChatButton.HEIGHT - 2);
+		}
+	}
+
 	@Override
 	public synchronized void update() {
+		if (logArea != null && log != null){
+			float logTop = log.textTop();
+			logArea.x = log.left();
+			logArea.y = logTop;
+			logArea.width = log.width();
+			logArea.height = log.top() - logTop;
+		}
 		lastOffset = null;
+		placeNetGraph();
+		AutoPilot.update();
+		NetBag.update();
 
 		if (com.watabou.noosa.PostFx.screenFx) fx.updateScreen( Game.elapsed ); //SHD
 
@@ -940,7 +1175,7 @@ public class GameScene extends PixelScene {
 			}
 		}
 
-		if (Dungeon.hero == null || scene == null) {
+		if (!Party.inRun() || scene == null) {
 			return;
 		}
 
@@ -956,9 +1191,9 @@ public class GameScene extends PixelScene {
 		}
 
 		//SHD: HP wrapped below zero by an int overflow stops the game: put it back before checking
-		if (Dungeon.hero.HP < -Hero.HT_CAP) Dungeon.hero.repairOverflowHP();
+		if (!Net.isClient()) for (Hero h : Party.heroes) if (h.HP < -Hero.HT_CAP) h.repairOverflowHP(); //SHD
 
-		if (!Actor.processing() && Dungeon.hero.isAlive()) {
+		if (!Net.isClient() && !Actor.processing() && !Party.allDowned()) {
 			if (actorThread == null || !actorThread.isAlive()) {
 				
 				actorThread = new Thread() {
@@ -985,11 +1220,61 @@ public class GameScene extends PixelScene {
 		}
 
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.reactor.ReactorClock.frame(com.badlogic.gdx.Gdx.graphics.getDeltaTime(), showingWindow(), this, uiCamera); //SHD
-		if (Dungeon.hero.ready && Dungeon.hero.paralysed == 0) {
+		if (Party.local().ready && Party.local().paralysed == 0) {
 			log.newLine();
 		}
 
+		//online: a hint while the other player is choosing their action (4.6)
+		if (partnerTurnHint != null){
+			//(bots choose at once, this would only flicker)
+			Hero me = Party.viewer();
+			ArrayList<Integer> thinking = CoopUI.thinking();
+			//several have their turn at the same time: each player sees who has chosen and who hasn't
+			boolean chosen = me != null && EarlyChoice.chosen( me );
+			boolean mine = me != null && me.isAlive() && !me.isDowned() && !chosen
+					&& (!Net.partnerTurn() && me.ready || EarlyChoice.open( me ));
+			ArrayList<Integer> decided = CoopUI.decided();
+			//"your turn" is over once the choice is made
+			if (chosen && turnBanner != null && turnBanner.parent == this) turnBanner.killAndErase();
+			if (!mine){
+				if (Net.isOnline() && turnBanner != null && turnBanner.parent == this) turnBanner.killAndErase();
+			} else if (bannerDue > 0 && (bannerDue -= Game.elapsed) <= 0){
+				bannerDue = 0;
+				showBannerNow( Messages.get( CoopUI.class, "your_turn" ), me );
+			}
+			if (settled( mine, mine + "|" + chosen + "|" + thinking + "|" + decided )){
+				for (PartnerPane p : partnerPanes) p.showTurn( thinking, decided );
+				if (mine){
+					partnerHint( "partner_has_chosen", decided );
+				} else {
+					partnerHint( chosen ? thinking.size() > 1 ? "partners_turn_chosen" : "partner_turn_chosen"
+							: thinking.size() > 1 ? "partners_turn" : "partner_turn", thinking );
+				}
+				if (mine || partnerTurnHint.visible){
+					hintKept = TurnTimer.mode() == TurnTimer.Mode.OFF ? 0 : HINT_KEEP;
+				} else if (hintKept > 0){
+					hintKept -= Game.elapsed;
+					String text = Messages.get( CoopUI.class, "turn_runs" );
+					if (!text.equals( shownHint )){
+						shownHint = text;
+						partnerTurnHint.text( text );
+						partnerTurnHint.hardlight( 0x999999 );
+						hintBelowBoss = null;
+					}
+					partnerTurnHint.visible = true;
+				}
+				//stays as long as this player has to choose, gently pulsing
+				if (mine != ownTurnHint.visible) hintBelowBoss = null;
+				ownTurnHint.visible = mine;
+				placeHints();
+				placeHintBack();
+				showClock( mine, me, thinking );
+			}
+			if (ownTurnHint.visible) ownTurnHint.alpha(0.88f + 0.12f * (float) Math.sin(Game.timeTotal * 4));
+		}
+
 		if (updateTags){
+			tagPing = pingIndicator != null && pingIndicator.visible;
 			tagAttack = attack.active;
 			tagLoot = loot.visible;
 			tagAction = action.visible;
@@ -997,16 +1282,19 @@ public class GameScene extends PixelScene {
 
 			layoutTags();
 
-		} else if (tagAttack != attack.active ||
+		} else if (tagPing != (pingIndicator != null && pingIndicator.visible) ||
+				tagAttack != attack.active ||
 				tagLoot != loot.visible ||
 				tagAction != action.visible ||
 				tagResume != resume.visible) {
 
-			boolean tagAppearing = (attack.active && !tagAttack) ||
+			boolean tagAppearing = (pingIndicator != null && pingIndicator.visible && !tagPing) ||
+									(attack.active && !tagAttack) ||
 									(loot.visible && !tagLoot) ||
 									(action.visible && !tagAction) ||
 									(resume.visible && !tagResume);
 
+			tagPing = pingIndicator != null && pingIndicator.visible;
 			tagAttack = attack.active;
 			tagLoot = loot.visible;
 			tagAction = action.visible;
@@ -1019,13 +1307,142 @@ public class GameScene extends PixelScene {
 
 		}
 
-		cellSelector.enable(Dungeon.hero.ready);
+		cellSelector.enable(Party.local().ready);
 
 		if (!toDestroy.isEmpty()) {
 			for (Gizmo g : toDestroy) {
 				g.destroy();
 			}
 			toDestroy.clear();
+		}
+	}
+
+	private int levelLength;
+
+	//online client: the next floor may be here already while the scene of the old one is still to be replaced
+	@Override
+	public synchronized void draw() {
+		if (Net.isClient() && Dungeon.level != null && Dungeon.level.length() != levelLength) return;
+		super.draw();
+	}
+
+	//between two steps of a walk the turn passes back and forth within moments, the plate must not flicker with it
+	private static final float HINT_SETTLE = 0.35f;
+	private String settledTurn = "";
+	private float unsettled = 0;
+
+	private boolean settled( boolean mine, String turn ){
+		if (mine || TurnTimer.mode() != TurnTimer.Mode.OFF || turn.equals( settledTurn )
+				|| (unsettled += Game.elapsed) >= HINT_SETTLE){
+			settledTurn = turn;
+			unsettled = 0;
+			return true;
+		}
+		return false;
+	}
+
+	private String shownHint = "";
+
+	private void partnerHint( String key, ArrayList<Integer> players ){
+		partnerTurnHint.visible = !players.isEmpty();
+		String text = players.isEmpty() ? "" : Messages.get( CoopUI.class, key, CoopUI.names( players ) );
+		if (players.isEmpty() || text.equals( shownHint )) return;
+		shownHint = text;
+		partnerTurnHint.text( text );
+		partnerTurnHint.hardlight( players.size() == 1 ? CoopUI.logColor( players.get( 0 ) ) : 0xCCCCCC );
+		hintBelowBoss = null;
+	}
+
+	private Boolean hintBelowBoss = null;
+	private static final int HINT_EDGE = 38;
+
+	//at the top, but below the health bar of a boss. There the partners' panes are beside it in portrait
+	private void placeHints(){
+		boolean low = BossHealthBar.isAssigned();
+		//with a turn timer the plate always has the size for two lines, a single one is in the middle
+		boolean timed = TurnTimer.mode() != TurnTimer.Mode.OFF;
+		boolean single = timed && !(ownTurnHint.visible && partnerTurnHint.visible);
+		if (hintBelowBoss != null && hintBelowBoss == low && single == hintSingle) return;
+		hintSingle = single;
+		hintBelowBoss = low;
+		float left = low && !landscape() && !partnerPanes.isEmpty() ? partnerPanes.get( 0 ).right() + 1 : 0;
+		//beside the hero's portrait, not on top of it
+		float edge = Math.max( left, landscape() ? 0 : HINT_EDGE );
+		float top = low ? boss.bottom() + 2 : hintTop;
+		plateTop = top - 3;
+		plateHeight = timed ? ownTurnHint.height() + partnerTurnHint.height() + 8 : 0;
+		if (single) top += (plateHeight - 6 - (ownTurnHint.visible ? ownTurnHint : partnerTurnHint).height()) / 2f;
+		//the plate of the turn timer is wider than its text, all of it has to be beside the portrait
+		float middle = left + (uiCamera.width - left) / 2f;
+		if (timed) middle = Math.max( middle, edge + plateWidth() / 2f );
+		ownTurnHint.setPos( Math.max( edge, middle - ownTurnHint.width() / 2f ), top );
+		align( ownTurnHint );
+		partnerTurnHint.maxWidth( (int) (uiCamera.width - edge - 6) );
+		//below the hint for the own turn, or in its place
+		partnerTurnHint.setPos( Math.max( edge, middle - partnerTurnHint.width() / 2f ),
+				ownTurnHint.visible ? ownTurnHint.bottom() + 2 : top );
+		align( partnerTurnHint );
+	}
+
+	//on a narrow screen as wide as there is room beside the portrait
+	private float plateWidth(){
+		return landscape() ? HINT_WIDTH : Math.min( HINT_WIDTH, uiCamera.width - HINT_EDGE - 5 );
+	}
+
+	private void placeHintBack(){
+		RenderedTextBlock first = ownTurnHint.visible ? ownTurnHint : partnerTurnHint;
+		RenderedTextBlock last = partnerTurnHint.visible ? partnerTurnHint : ownTurnHint;
+		boolean timed = TurnTimer.mode() != TurnTimer.Mode.OFF;
+		hintBack.visible = first.visible;
+		if (!hintBack.visible) return;
+		float left = Math.min( first.left(), last.left() ), right = Math.max( first.right(), last.right() );
+		if (timed && right - left < plateWidth() - 8){
+			float center = (left + right) / 2f;
+			left = center - plateWidth() / 2f + 4;
+			right = center + plateWidth() / 2f - 4;
+		}
+		hintBack.x = left - 4;
+		hintBack.y = timed ? plateTop : first.top() - 3;
+		hintBack.size( right - left + 8, timed ? plateHeight : last.bottom() - first.top() + 6 );
+	}
+
+	//how long the players may still think: the own time, or the shortest of those everybody waits for
+	private void showClock( boolean mine, Hero me, ArrayList<Integer> thinking ){
+		int seat = mine ? Party.indexOf( me ) : -1;
+		if (!mine) for (int i : thinking){
+			float left = TurnTimer.left( i );
+			if (left >= 0 && (seat < 0 || left < TurnTimer.left( seat ))) seat = i;
+		}
+		float left = TurnTimer.left( seat );
+		clockBar.visible = clockBack.visible = left >= 0 && hintBack.visible;
+		if (!mine || left < 0) clockWarned = false;
+		if (!clockBar.visible){
+			clockText.visible = false;
+			return;
+		}
+		float part = Math.min( 1, left / TurnTimer.total( seat ) );
+		boolean soon = part < 0.34f;
+		//right below the plate
+		clockBack.size( hintBack.width() - 2, 5 );
+		clockBack.x = hintBack.x + 1;
+		clockBack.y = hintBack.y + hintBack.height() - 1;
+		clockBar.size( Math.max( 1, (hintBack.width() - 4) * part ), 3 );
+		clockBar.x = clockBack.x + 1;
+		clockBar.y = clockBack.y + 1;
+		clockBar.hardlight( soon ? 0xFF4433 : CoopUI.color( Party.get( seat ) ) );
+		clockText.visible = mine;
+		if (mine){
+			String seconds = Integer.toString( (int) Math.ceil( left ) );
+			if (!seconds.equals( clockText.text() )) clockText.text( seconds );
+			clockText.hardlight( soon ? 0xFF4433 : 0xFFFFFF );
+			clockText.setPos( hintBack.x + hintBack.width() - 5 - clockText.width(), ownTurnHint.top() );
+			align( clockText );
+		}
+		//(with a turn every second or two it would never be quiet)
+		if (mine && soon && !clockWarned && TurnTimer.total( seat ) > 2.5f){
+			clockWarned = true;
+			Sample.INSTANCE.play( Assets.Sounds.CLICK, 1f, 0.7f );
+			if (SPDSettings.vibration()) Game.vibrate( 60 );
 		}
 	}
 
@@ -1040,6 +1457,7 @@ public class GameScene extends PixelScene {
 		return result;
 	}
 
+	private boolean tagPing      = false;
 	private boolean tagAttack    = false;
 	private boolean tagLoot      = false;
 	private boolean tagAction    = false;
@@ -1058,7 +1476,7 @@ public class GameScene extends PixelScene {
 		} else {
 			Camera.main.setCenterOffset(0, 0);
 		}
-		//Camera.main.panTo(Dungeon.hero.sprite.center(), 5f);
+		//Camera.main.panTo(Party.local().sprite.center(), 5f);
 
 		//adjust spacing for elements based on display cutouts
 		// We use ALL here as some elements can be a fair but up the side of the screen
@@ -1089,6 +1507,13 @@ public class GameScene extends PixelScene {
 			pos = scene.status.top();
 		}
 
+		//online: the partner's ping, at the very bottom
+		if (scene.tagPing){
+			scene.pingIndicator.setRect( tagLeft, pos - Tag.SIZE, tagWidth, Tag.SIZE );
+			scene.pingIndicator.flip(tagsOnLeft);
+			pos = scene.pingIndicator.top();
+		}
+
 		//SHD: grimoire button always at the bottom of the tag stack
 		if (scene.grimoireTag != null){
 			scene.grimoireTag.setRect( tagLeft, pos - Tag.SIZE, tagWidth, Tag.SIZE );
@@ -1117,6 +1542,13 @@ public class GameScene extends PixelScene {
 		if (scene.tagResume) {
 			scene.resume.setRect( tagLeft, pos - Tag.SIZE, tagWidth, Tag.SIZE );
 			scene.resume.flip(tagsOnLeft);
+			pos = scene.resume.top();
+		}
+
+		//always there in coop, so it sits on top of the others
+		if (scene.fastForward != null) {
+			scene.fastForward.setRect( tagLeft, pos - Tag.SIZE, tagWidth, Tag.SIZE );
+			scene.fastForward.flip(tagsOnLeft);
 		}
 	}
 	
@@ -1311,6 +1743,7 @@ public class GameScene extends PixelScene {
 	}
 	
 	public static CheckedCell checkedCell( int pos, int source ){
+		if (Net.isHost()) NetEvents.cell( "chk", pos, source );
 		if (scene != null) {
 			CheckedCell check = (CheckedCell) scene.checkedCells.recycle(CheckedCell.class);
 			check.reset(pos, source);
@@ -1335,6 +1768,7 @@ public class GameScene extends PixelScene {
 	}
 
 	public static Ripple ripple( int pos ) {
+		if (Net.isHost()) NetEvents.cell( "rip", pos, -1 );
 		if (scene != null) {
 			Ripple ripple = (Ripple) scene.ripples.recycle(Ripple.class);
 			ripple.reset(pos);
@@ -1391,7 +1825,7 @@ public class GameScene extends PixelScene {
 						GLog.p(Messages.get(Guidebook.class, "hint_desktop", KeyBindings.getKeyName(KeyBindings.getFirstKeyForAction(SPDAction.JOURNAL, ControllerHandler.isControllerConnected()))));
 					}
 				}
-				Dungeon.hero.sprite.showStatus(CharSprite.POSITIVE, Messages.get(Guidebook.class, "hint_status"));
+				Party.local().sprite.showStatus(CharSprite.POSITIVE, Messages.get(Guidebook.class, "hint_status"));
 			}
 			scene.menu.flashForPage( doc, page );
 		}
@@ -1508,6 +1942,15 @@ public class GameScene extends PixelScene {
 	}
 	
 	public static void show( Window wnd ) {
+		//coop: windows for a remote player are sent to their device (4.2)
+		if (PlayerPrompts.isRemoteTarget()) {
+			PlayerPrompts.remote().show(PlayerPrompts.target(), wnd);
+			return;
+		}
+		showLocal( wnd );
+	}
+
+	public static void showLocal( Window wnd ) {
 		if (scene != null) {
 			cancel();
 
@@ -1532,10 +1975,14 @@ public class GameScene extends PixelScene {
 	}
 
 	public static boolean showingWindow(){
+		return showingWindow( Window.class );
+	}
+
+	public static boolean showingWindow( Class<? extends Window> type ){
 		if (scene == null) return false;
 
 		for (Gizmo g : scene.members){
-			if (g instanceof Window) return true;
+			if (type.isInstance(g)) return true;
 		}
 
 		return false;
@@ -1620,6 +2067,7 @@ public class GameScene extends PixelScene {
 	}
 
 	public static void flash( int color, boolean lightmode ) {
+		if (Net.isHost()) NetEvents.flash( color, lightmode );
 		if (scene != null) {
 			//don't want to do this on the actor thread
 			ShatteredPixelDungeon.runOnRenderThread(new Callback() {
@@ -1640,17 +2088,35 @@ public class GameScene extends PixelScene {
 
 	public static void gameOver() {
 		if (scene == null) return;
+		if (Net.isHost()) NetHost.gameOver();
+		showGameOver( false );
+	}
 
+	//online client: the same screen as on the host, the host decides about a new game
+	public static void clientGameOver() {
+		if (scene == null) return;
+		showGameOver( true );
+	}
+
+	private static void showGameOver( final boolean onlineClient ) {
 		Banner gameOver = new Banner( BannerSprites.get( BannerSprites.Type.GAME_OVER ) );
 		gameOver.show( 0x000000, 2f );
 		scene.showBanner( gameOver );
 
-		StyledButton restart = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(StartScene.class, "new"), 9){
+		//coop: a new run starts from the coop menu, the title ends the online game
+		final boolean coop = Party.isCoop() || Net.isOnline();
+		StyledButton restart = new StyledButton(Chrome.Type.GREY_BUTTON_TR,
+				coop ? Messages.get(NetClient.class, "to_title") : Messages.get(StartScene.class, "new"), 9){
 			@Override
 			protected void onClick() {
-				GamesInProgress.selectedClass = Dungeon.hero.heroClass;
-				GamesInProgress.curSlot = GamesInProgress.firstEmpty();
-				ShatteredPixelDungeon.switchScene(HeroSelectScene.class);
+				if (coop) {
+					Net.stopAll();
+					ShatteredPixelDungeon.switchNoFade(TitleScene.class);
+				} else {
+					GamesInProgress.selectedClass = Party.first().heroClass;
+					GamesInProgress.curSlot = GamesInProgress.firstEmpty();
+					ShatteredPixelDungeon.switchScene(HeroSelectScene.class);
+				}
 			}
 
 			@Override
@@ -1690,11 +2156,352 @@ public class GameScene extends PixelScene {
 				align(uiCamera, (menu.camera.width - menu.width()) / 2),
 				restart.bottom() + 2
 		);
-		scene.add(menu);
+		//the game menu of a client has nothing left to do after the game
+		if (!onlineClient) scene.add(menu);
+
+		//coop: back to the last save instead of starting over. Online the host loads it and stays the host,
+		//the client joins again and waits in the lobby until the host is back in the game.
+		final int slot = GamesInProgress.curSlot;
+		final String invite = SPDSettings.coopLastInvite();
+		boolean rejoin = onlineClient && invite != null && !invite.isEmpty();
+		boolean load = Net.isHost() && Party.isCoop() && BalanceParam.savingAllowed() && CoopSaves.hasBackup(slot);
+		if (rejoin || load) {
+			StyledButton again = new StyledButton(Chrome.Type.GREY_BUTTON_TR,
+					Messages.get(CoopSaves.class, rejoin ? "rejoin" : "load"), 9){
+				@Override
+				protected void onClick() {
+					if (rejoin){
+						WndNetJoin.joinWith(invite);
+					} else if (CoopSaves.restore(slot)){
+						GamesInProgress.curSlot = slot;
+						Party.reset();
+						Dungeon.daily = Dungeon.dailyReplay = false;
+						ActionIndicator.clearAction();
+						InterlevelScene.mode = InterlevelScene.Mode.CONTINUE;
+						ShatteredPixelDungeon.switchScene(InterlevelScene.class);
+					}
+				}
+
+				@Override
+				public void update() {
+					alpha((float)Math.pow(gameOver.am, 2));
+					super.update();
+				}
+			};
+			again.icon(Icons.get(Icons.REPEAT));
+			again.alpha(0);
+			again.camera = uiCamera;
+			again.setSize(Math.max(80, again.reqWidth()), 20);
+			again.setPos(
+					align(uiCamera, (again.camera.width - again.width()) / 2),
+					(onlineClient ? restart : menu).bottom() + 2
+			);
+			scene.add(again);
+		}
 	}
 	
+	/**
+	 * Called on the render thread when the controlled hero changes in coop.
+	 */
+	public static void onHeroSwitch( Hero hero ){
+		if (scene == null) return;
+
+		if (hero.sprite instanceof HeroSprite) Camera.main.panFollow(hero.sprite, 5f);
+		refreshHeroUI( hero );
+		showTurnBanner( hero );
+
+	}
+
+	public static Group effectsGroup(){
+		return scene != null ? scene.effects : null;
+	}
+
+	private static boolean toldEarly = false;
+	//only the latest one is shown
+	private static TurnBanner turnBanner;
+
+	public static void showTurnBanner( Hero hero ){
+		if (scene == null) return;
+		NetChat.onTurn( hero );
+		if (NetHost.bot && hero != Party.viewer()) return;
+		//with a turn timer it would never be gone, the hint at the top is enough
+		if (TurnTimer.mode() != TurnTimer.Mode.OFF) return;
+		//both have their turn at the same time: said once, not again when the game asks this hero
+		if (hero != Party.viewer()){
+			toldEarly = EarlyChoice.open( Party.viewer() );
+			if (toldEarly) hero = Party.viewer();
+		} else if (toldEarly){
+			toldEarly = false;
+			return;
+		}
+		//viewer, not local: on the host local() is the partner's hero while their turn is handled
+		String text = hero == Party.viewer() && Net.isOnline()
+				? Messages.get(CoopUI.class, "your_turn")
+				: Messages.get(CoopUI.class, "turn", CoopUI.name(hero));
+		if (Net.isOnline()){
+			//the plate at the top says it all the time. The big one is only for a player who doesn't notice it,
+			//between the steps of a walk it would flash all the time
+			bannerDue = hero == Party.viewer() ? BANNER_AFTER : 0;
+			return;
+		}
+		showBannerNow( text, hero );
+	}
+
+	private static final float BANNER_AFTER = 1.5f;
+	//seconds until the big "your turn", 0 if none is due
+	private static float bannerDue = 0;
+
+	private static void showBannerNow( String text, Hero hero ){
+		if (turnBanner != null && turnBanner.parent == scene) turnBanner.killAndErase();
+		TurnBanner banner = turnBanner = new TurnBanner(text, CoopUI.color(hero));
+		banner.camera = uiCamera;
+		//lower with three or four heroes, their panes take that place
+		banner.setPos((uiCamera.width - banner.width())/2f, uiCamera.height / (Party.size() > 2 && !landscape() ? 3f : 4f));
+		align(banner);
+		scene.addToFront(banner);
+	}
+
+	//points all hero related UI at a hero, the camera stays where it is
+	public static void refreshHeroUI( Hero hero ){
+		if (scene == null) return;
+
+		if (hero.sprite instanceof HeroSprite){
+			scene.hero = (HeroSprite) hero.sprite;
+		}
+
+		ActionIndicator.onHeroSwitch();
+		BuffIndicator.refreshHero();
+		AttackIndicator.updateState();
+		updateItemDisplays = true;
+		updateTags = true;
+	}
+
+	private static int visualsKey(){
+		Level l = Dungeon.level;
+		int key = l.length();
+		for (int i = 0; i < l.length(); i++){
+			int t = l.map[i];
+			if (t == Terrain.WALL_DECO || t == Terrain.REGION_DECO || t == Terrain.REGION_DECO_ALT
+					|| (l.pit != null && l.pit[i]) || (l.water != null && l.water[i])){
+				key = 31 * key + i * 64 + t;
+			}
+		}
+		return key;
+	}
+
+	/**
+	 * Online coop client: shows a new state of the current level, received from the host.
+	 * Instead of rebuilding the scene, existing sprites are handed over to the new characters,
+	 * characters which moved one cell are animated.
+	 */
+	public static void rebindSnapshot( ArrayList<Char> oldChars, Level shown, boolean[][] seen ){
+		if (scene != null) scene.doRebindSnapshot( oldChars, shown, seen );
+		WndBag.refreshForNewState();
+	}
+
+	//debug interface: what is shown compared to the level
+	public static String outdated(){
+		if (scene == null || Dungeon.level == null) return "none";
+		int shown = 0, wrong = 0, heapsWrong = 0;
+		for (Gizmo g : scene.heaps.membersCopy()) if (g != null && g.alive && g.exists) shown++;
+		for (Heap h : Dungeon.level.heaps.valueList()) if (h.sprite == null || h.sprite.parent != scene.heaps || !h.sprite.alive || h.sprite.heap != h) heapsWrong++;
+		String layers = "";
+		for (DungeonTilemap t : new DungeonTilemap[]{scene.tiles, scene.occlusion, scene.visualGrid, scene.raisedTerrain, scene.walls, scene.terrainFeatures}) layers += t.outdated() + " ";
+		return "layers " + layers + "heaps " + Dungeon.level.heaps.size + " shown " + shown + " wrong " + heapsWrong;
+	}
+
+	//the terrain which the layers of the map draw, they keep this array
+	private boolean takeOverTerrain( Level shown ){
+		Level now = Dungeon.level;
+		boolean same = Arrays.equals( shown.map, now.map )
+				&& Arrays.equals( shown.passable, now.passable ) && Arrays.equals( shown.solid, now.solid )
+				&& Arrays.equals( shown.avoid, now.avoid ) && Arrays.equals( shown.water, now.water )
+				&& Arrays.equals( shown.pit, now.pit );
+		System.arraycopy( now.map, 0, shown.map, 0, now.map.length );
+		now.map = shown.map;
+		return same;
+	}
+
+	private static boolean sameObjects( ArrayList<CustomTilemap> a, ArrayList<CustomTilemap> b ){
+		if (a.size() != b.size()) return false;
+		for (int i = 0; i < a.size(); i++) if (a.get(i) != b.get(i)) return false;
+		return true;
+	}
+
+	//the fog around the own heroes is always updated by Dungeon.observe(), this is for the rest
+	private void updateChangedFog( boolean[][] seen ){
+		Level now = Dungeon.level;
+		int w = now.width(), left = w, right = -1, top = now.height(), bottom = -1;
+		for (int i = 0; i < now.length(); i++){
+			if (seen[0][i] != now.heroFOV[i] || seen[1][i] != now.visited[i] || seen[2][i] != now.mapped[i]){
+				int x = i % w, y = i / w;
+				left = Math.min( left, x );
+				right = Math.max( right, x );
+				top = Math.min( top, y );
+				bottom = y;
+			}
+		}
+		if (right < 0) return;
+		//a cell more on each side, the walls beside it look different too
+		left = Math.max( 0, left - 1 );
+		top = Math.max( 0, top - 1 );
+		right = Math.min( w - 1, right + 1 );
+		bottom = Math.min( now.height() - 1, bottom + 1 );
+		updateFog( left, top, right - left + 1, bottom - top + 1 );
+	}
+
+	private void rebindFloor( Level shown, boolean sameTerrain ){
+		if (!sameTerrain){
+			for (DungeonTilemap layer : new DungeonTilemap[]{tiles, occlusion, visualGrid, raisedTerrain, walls}) layer.refresh();
+		}
+		terrainFeatures.setFeatures( Dungeon.level.plants, Dungeon.level.traps );
+		terrainFeatures.refresh();
+
+		//torches, wind, water flow: rebuilt only if the cells they depend on changed (e.g. tengu's arena),
+		//on the host the level does that itself when it changes its map
+		int key = visualsKey();
+		if (key != levelVisualsKey){
+			levelVisualsKey = key;
+			Group fresh = Dungeon.level.addVisuals();
+			replace( levelVisuals, fresh );
+			levelVisuals.destroy();
+			levelVisuals = fresh;
+		}
+
+		if (!sameTerrain || !sameObjects( shown.customTiles, Dungeon.level.customTiles )
+				|| !sameObjects( shown.customTerrain, Dungeon.level.customTerrain )
+				|| !sameObjects( shown.customWalls, Dungeon.level.customWalls )){
+			//groups keep empty slots where members were erased
+			for (Group g : new Group[]{customTiles, customTerrain, customWalls}){
+				for (Gizmo m : g.membersCopy()) if (m != null) m.destroy();
+				g.clear();
+			}
+			customTilemaps.clear();
+			for( CustomTilemap visual : Dungeon.level.customTiles) addCustomTile(visual);
+			for( CustomTilemap visual : Dungeon.level.customTerrain) addCustomTerrain(visual);
+			for( CustomTilemap visual : Dungeon.level.customWalls) addCustomWall(visual);
+		}
+
+		//cells where an attack lands soon: they come with the level, but are only shown when a scene is built
+		for (Gizmo g : targetedCells.membersCopy()) if (g != null) g.killAndErase();
+		targetedCells.clear();
+		for (TargetedCell cell : TargetedCell.cells.valueList()){
+			cell.reset(cell.pos, cell.time);
+			targetedCells.add(cell);
+		}
+
+		//items on the floor
+		HashSet<Gizmo> kept = new HashSet<>();
+		ArrayList<Heap> fresh = new ArrayList<>();
+		for (Heap heap : Dungeon.level.heaps.valueList()){
+			if (heap.sprite != null && heap.sprite.heap == heap && heap.sprite.parent == heaps && heap.sprite.alive) kept.add( heap.sprite );
+			else fresh.add( heap );
+		}
+		for (Gizmo g : heaps.membersCopy()) if (g != null && !kept.contains( g )) g.killAndErase();
+		for (Heap heap : fresh) addHeapSprite( heap );
+	}
+
+	private synchronized void doRebindSnapshot( ArrayList<Char> oldChars, Level shown, boolean[][] seen ){
+		//only the characters are new, see StateDiff
+		boolean sameTerrain = shown == Dungeon.level || takeOverTerrain( shown );
+		if (shown != Dungeon.level) rebindFloor( shown, sameTerrain );
+
+		//characters
+		HashMap<Integer, Char> previous = new HashMap<>();
+		for (Char ch : oldChars) previous.put( ch.id(), ch );
+		HashSet<CharSprite> used = new HashSet<>();
+
+		ArrayList<Char> current = new ArrayList<>(Party.heroes);
+		current.addAll(Dungeon.level.mobs);
+		for (Char ch : current){
+			Char old = previous.get( ch.id() );
+			CharSprite s = old != null ? old.sprite : null;
+			//SHD: a hero who has become another class or a ghost looks different
+			boolean newLook = ch instanceof Hero && old instanceof Hero && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.texture((Hero) old)
+					.equals(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.texture((Hero) ch));
+			if (newLook) updateAvatar();
+			if (s != null && old.getClass() == ch.getClass() && !newLook && s.parent == mobs && !used.contains(s)){
+				used.add(s);
+				//the old character is gone, its counters must not keep an effect (a cloak which ended) on the sprite
+				old.invisible = 0;
+				old.paralysed = 0;
+				for (Buff b : old.buffs()) b.fx(false);
+				s.hideSleep();
+				s.hideAlert();
+				s.hideLost();
+				//a step which only came with the state (two of them with haste). The sprite walks there from where it is
+				//now, before it is placed at the new cell by link()
+				boolean walks = old.pos != ch.pos && s.visible && Dungeon.level.distance(old.pos, ch.pos) <= 2;
+				if (walks) s.move( old.pos, ch.pos );
+				boolean flip = s.flipHorizontal;
+				if (s instanceof HeroSprite) ((HeroSprite) s).linkHoldingCamera( ch );
+				else s.link( ch );
+				s.flipHorizontal = flip;
+				if (!walks && old.pos != ch.pos && s instanceof HeroSprite && ((HeroSprite) s).isCameraTarget()
+						&& !Camera.main.userMoved){
+					//the own hero was moved (e.g. teleported, or two steps in one state with haste), the only reason for
+					//the camera to follow. Not if the player moved the camera away by hand (E80).
+					Camera.main.panFollow( s, 5f );
+				}
+				boolean down = !ch.isAlive() || (ch instanceof Hero && ((Hero) ch).isDowned());
+				if (down && !s.showsDeath()) s.die();
+				else if (!down && s.showsDeath()) s.revive();
+				for (Buff b : ch.buffs()) b.fx(true);
+				if (s instanceof HeroSprite) ((HeroSprite) s).updateLook();
+			} else if (ch instanceof Hero){
+				HeroSprite sprite = new HeroSprite((Hero) ch);
+				sprite.place( ch.pos );
+				sprite.updateArmor();
+				mobs.add( sprite );
+				used.add( sprite );
+			} else {
+				addMobSprite( (Mob) ch );
+				used.add( ch.sprite );
+			}
+		}
+		for (Char old : oldChars){
+			CharSprite s = old.sprite;
+			if (s == null || used.contains(s) || s.parent != mobs) continue;
+			if (s.visible && !(old instanceof Hero) && !s.showsDeath()){
+				s.die();
+			} else {
+				s.killAndErase();
+			}
+		}
+		//sprites of characters the state doesn't know (e.g. made by an effect): gone with their bars
+		for (Gizmo g : mobs.membersCopy()){
+			if (g instanceof CharSprite && !used.contains(g) && ((CharSprite) g).ch != null
+					&& !((CharSprite) g).showsDeath() && !current.contains(((CharSprite) g).ch)){
+				((CharSprite) g).killAndErase();
+			}
+		}
+		sortMobSprites();
+
+		//gases
+		boolean sameGases = true;
+		for (Blob blob : Dungeon.level.blobs.values()) if (blob.emitter == null || blob.emitter.parent != gases) sameGases = false;
+		if (!sameGases || Dungeon.level.blobs.isEmpty()){
+			for (Gizmo g : gases.membersCopy()) if (g != null) g.destroy();
+			gases.clear();
+			for (Blob blob : Dungeon.level.blobs.values()) {
+				blob.emitter = null;
+				addBlobSprite( blob );
+			}
+		}
+
+		Dungeon.observe();
+		if (sameTerrain) updateChangedFog( seen );
+		else updateFog();
+		afterObserve();
+
+		refreshHeroUI( Party.local() );
+		AttackIndicator.target( null );
+		QuickSlotButton.refresh();
+		InventoryPane.refresh();
+	}
+
 	public static void bossSlain() {
-		if (Dungeon.hero.isAlive()) {
+		if (!Party.allDowned()) {
 			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.bossSlain(); //SHD
 			Banner bossSlain = new Banner( BannerSprites.get( BannerSprites.Type.BOSS_SLAIN ) );
 			bossSlain.show( 0xFFFFFF, 0.3f, 5f );
@@ -1704,16 +2511,46 @@ public class GameScene extends PixelScene {
 		}
 	}
 	
+	//debug interface: where a tap hits the game log, in screen coordinates
+	public static Point logTapPoint(){
+		if (scene == null || scene.logArea == null || scene.logArea.height <= 0) return null;
+		return uiCamera.cameraToScreen( scene.logArea.x + scene.logArea.width / 2f, scene.logArea.y + scene.logArea.height / 2f );
+	}
+
 	public static void handleCell( int cell ) {
 		cellSelector.select( cell, PointerEvent.LEFT );
 	}
+
+	//the window in front, if any (testing: coop autopilot)
+	public static Window topWindow(){
+		if (scene == null) return null;
+		Window top = null;
+		for (Gizmo g : scene.members.toArray(new Gizmo[0])){
+			if (g instanceof Window && g.alive && g.visible) top = (Window) g;
+		}
+		return top;
+	}
+
+	//true while a cell has to be chosen for something (a target), not for a normal move
+	public static boolean cellPromptActive(){
+		return cellSelector != null && cellSelector.listener != null && cellSelector.listener != defaultCellListener;
+	}
 	
 	public static void selectCell( CellSelector.Listener listener ) {
+		if (listener != defaultCellListener && EarlyChoice.answer( listener )) return;
+		if (listener != defaultCellListener && PlayerPrompts.isRemoteTarget()) {
+			PlayerPrompts.remote().selectCell(PlayerPrompts.target(), listener);
+			return;
+		}
+		selectCellLocal( listener );
+	}
+
+	public static void selectCellLocal( CellSelector.Listener listener ) {
 		if (cellSelector.listener != null && cellSelector.listener != defaultCellListener){
 			cellSelector.listener.onSelect(null);
 		}
 		cellSelector.listener = listener;
-		cellSelector.enabled = Dungeon.hero.ready;
+		cellSelector.enabled = Party.local().ready || listener instanceof CellSelector.AnytimeListener;
 		if (scene != null) {
 			scene.prompt(listener.prompt());
 		}
@@ -1730,6 +2567,14 @@ public class GameScene extends PixelScene {
 	}
 	
 	public static WndBag selectItem( WndBag.ItemSelector listener ) {
+		if (PlayerPrompts.isRemoteTarget()) {
+			PlayerPrompts.remote().selectItem(PlayerPrompts.target(), listener);
+			return null;
+		}
+		return selectItemLocal( listener );
+	}
+
+	public static WndBag selectItemLocal( WndBag.ItemSelector listener ) {
 		cancel();
 
 		if (scene != null) {
@@ -1778,7 +2623,7 @@ public class GameScene extends PixelScene {
 			if (scene != null && scene.inventory != null){
 				scene.inventory.setSelector(savedSelector);
 			} else {
-				addToFront(new WndBag(Dungeon.hero.belongings.backpack, savedSelector));
+				addToFront(new WndBag(Party.local().belongings.backpack, savedSelector));
 			}
 			savedSelector = null;
 		}
@@ -1786,10 +2631,12 @@ public class GameScene extends PixelScene {
 
 	public static boolean cancel() {
 		cellSelector.resetKeyHold();
-		if (Dungeon.hero != null && (Dungeon.hero.curAction != null || Dungeon.hero.resting)) {
+		//coop: the way this player has already chosen is only replaced by another choice
+		if (Party.inRun() && !Party.local().ready && EarlyChoice.open( Party.local() )) return cancelCellSelector();
+		if (Party.inRun() && (Party.local().curAction != null || Party.local().resting)) {
 			
-			Dungeon.hero.curAction = null;
-			Dungeon.hero.resting = false;
+			Party.local().curAction = null;
+			Party.local().resting = false;
 			return true;
 			
 		} else {
@@ -1810,6 +2657,24 @@ public class GameScene extends PixelScene {
 		}
 	}
 	
+	//a hero's turn starts: a selection which is possible at any time (examine, ping) stays active
+	public static void heroReady() {
+		if (cellSelector != null && cellSelector.listener instanceof CellSelector.AnytimeListener){
+			return;
+		}
+		ready();
+	}
+
+	//online coop client: it is this player's turn. A target selection the host asked for stays active.
+	public static void clientReady(){
+		if (cellSelector == null) return;
+		if (cellSelector.listener == null || cellSelector.listener == defaultCellListener){
+			ready();
+		} else {
+			cellSelector.enabled = true;
+		}
+	}
+
 	public static void checkKeyHold(){
 		cellSelector.processKeyHold();
 	}
@@ -1852,7 +2717,7 @@ public class GameScene extends PixelScene {
 		ArrayList<Object> objects = new ArrayList<>();
 
 		Char ch = Actor.findChar(cell);
-		if (ch != null && ch != Dungeon.hero){
+		if (ch != null && ch != Party.local()){
 			if (Dungeon.level.heroFOV[cell] || Char.hasProp(ch, Char.Property.OBJECT)){
 				objects.add(ch);
 			}
@@ -1864,8 +2729,8 @@ public class GameScene extends PixelScene {
 		Plant plant = Dungeon.level.plants.get( cell );
 		if (plant != null) objects.add(plant);
 
-		if (cell == Dungeon.hero.pos) {
-			objects.add(Dungeon.hero);
+		if (cell == Party.local().pos) {
+			objects.add(Party.local());
 		}
 
 		Trap trap = Dungeon.level.traps.get( cell );
@@ -1887,8 +2752,8 @@ public class GameScene extends PixelScene {
 	}
 
 	public static void examineObject(Object o){
-		if (o == Dungeon.hero){
-			GameScene.show( new WndHero() );
+		if (o instanceof Hero){
+			GameScene.show( new WndHero((Hero) o) );
 		} else if ( o instanceof Mob && ((Mob) o).isActive() ){
 			GameScene.show(new WndInfoMob((Mob) o));
 			if (o instanceof Snake && !Document.ADVENTURERS_GUIDE.isPageRead(Document.GUIDE_SURPRISE_ATKS)){
@@ -1910,12 +2775,14 @@ public class GameScene extends PixelScene {
 	}
 
 	
+	public static boolean isDefaultListener( CellSelector.Listener listener ){
+		return listener == defaultCellListener;
+	}
+
 	private static final CellSelector.Listener defaultCellListener = new CellSelector.Listener() {
 		@Override
 		public void onSelect( Integer cell ) {
-			if (Dungeon.hero.handle( cell )) {
-				Dungeon.hero.next();
-			}
+			CoopInput.cell( cell );
 		}
 
 		@Override

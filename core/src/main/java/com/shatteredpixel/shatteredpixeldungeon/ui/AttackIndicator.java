@@ -21,9 +21,12 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.CoopInput;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDAction;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
@@ -100,9 +103,9 @@ public class AttackIndicator extends Tag {
 			active = true;
 			if (bg.width > 0 && sprite != null)sprite.visible = true;
 
-			if (Dungeon.hero.isAlive()) {
+			if (Party.local().isAlive()) {
 
-				enable(Dungeon.hero.ready);
+				enable(Party.canAct());
 
 			} else {
 				visible( false );
@@ -114,10 +117,10 @@ public class AttackIndicator extends Tag {
 	private synchronized void checkEnemies() {
 
 		candidates.clear();
-		int v = Dungeon.hero.visibleEnemies();
-		for (int i=0; i < v; i++) {
-			Mob mob = Dungeon.hero.visibleEnemy( i );
-			if ( Dungeon.hero.canAttack( mob) ) {
+		//coop: a copy, the other thread can replace the list with a shorter one meanwhile
+		Hero local = Party.local();
+		for (Mob mob : local.getVisibleEnemies()) {
+			if ( local.canAttack( mob) ) {
 				candidates.add( mob );
 			}
 		}
@@ -179,21 +182,19 @@ public class AttackIndicator extends Tag {
 
 	@Override
 	protected void onPointerDown() {
-		if (enabled && Dungeon.hero.ready) brightnessWithColor(1.5f);
+		if (enabled && Party.canAct()) brightnessWithColor(1.5f);
 	}
 
 	@Override
 	protected void onPointerUp() {
-		if (enabled && Dungeon.hero.ready) brightnessWithColor(1f);
+		if (enabled && Party.canAct()) brightnessWithColor(1f);
 	}
 	
 	@Override
 	protected void onClick() {
 		super.onClick();
-		if (enabled && Dungeon.hero.ready) {
-			if (Dungeon.hero.handle( lastTarget.pos )) {
-				Dungeon.hero.next();
-			}
+		if (enabled && Party.canAct()) {
+			CoopInput.cell( lastTarget.pos );
 		}
 	}
 

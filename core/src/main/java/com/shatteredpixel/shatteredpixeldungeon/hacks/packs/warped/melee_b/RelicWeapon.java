@@ -7,6 +7,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.melee_b;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -111,7 +112,7 @@ public abstract class RelicWeapon extends WeaponB {
 
 		@Override
 		public boolean act() {
-			Hero hero = Dungeon.hero;
+			Hero hero = Party.of(this);
 			boolean any = false;
 			if (hero != null) {
 				if (hero.belongings.weapon instanceof RelicWeapon) {

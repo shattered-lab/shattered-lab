@@ -80,7 +80,6 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.ThrowingSp
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.ThrowingStone;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
-import com.watabou.utils.DeviceCompat;
 
 public enum HeroClass {
 
@@ -120,6 +119,11 @@ public enum HeroClass {
 	}
 
 	public void initHero( Hero hero ) {
+		//SHD: the starting gear of packs and of the lab goes to this hero, whoever is on this device
+		com.shatteredpixel.shatteredpixeldungeon.coop.Party.about( hero, () -> giveStartingGear( hero ) );
+	}
+
+	private void giveStartingGear( Hero hero ) {
 
 		hero.heroClass = this;
 		Talent.initClassTalents(hero);
@@ -128,13 +132,14 @@ public enum HeroClass {
 		if (!Challenges.isItemBlocked(i)) hero.belongings.armor = (ClothArmor)i;
 
 		i = new Food();
-		if (!Challenges.isItemBlocked(i)) i.collect();
+		if (!Challenges.isItemBlocked(i)) i.collect(hero.belongings.backpack);
 
-		new VelvetPouch().collect();
+		//coop: the pouch is starting equipment, so every hero gets one (other bags stay unique, E46)
+		new VelvetPouch().collect(hero.belongings.backpack);
 		Dungeon.LimitedDrops.VELVET_POUCH.drop();
 
 		Waterskin waterskin = new Waterskin();
-		waterskin.collect();
+		waterskin.collect(hero.belongings.backpack);
 
 		new ScrollOfIdentify().identify();
 
@@ -168,8 +173,8 @@ public enum HeroClass {
 
 		if (SPDSettings.quickslotWaterskin()) {
 			for (int s = 0; s < QuickSlot.SIZE; s++) {
-				if (Dungeon.quickslot.getItem(s) == null) {
-					Dungeon.quickslot.setSlot(s, waterskin);
+				if (hero.quickslot.getItem(s) == null) {
+					hero.quickslot.setSlot(s, waterskin);
 					break;
 				}
 			}
@@ -200,9 +205,9 @@ public enum HeroClass {
 	private static void initWarrior( Hero hero ) {
 		(hero.belongings.weapon = new WornShortsword()).identify();
 		ThrowingStone stones = new ThrowingStone();
-		stones.identify().collect();
+		stones.identify().collect(hero.belongings.backpack);
 
-		Dungeon.quickslot.setSlot(0, stones);
+		hero.quickslot.setSlot(0, stones);
 
 		if (hero.belongings.armor != null){
 			hero.belongings.armor.affixSeal(new BrokenSeal());
@@ -221,7 +226,7 @@ public enum HeroClass {
 		(hero.belongings.weapon = staff).identify();
 		hero.belongings.weapon.activate(hero);
 
-		Dungeon.quickslot.setSlot(0, staff);
+		hero.quickslot.setSlot(0, staff);
 
 		new ScrollOfUpgrade().identify();
 		new PotionOfLiquidFlame().identify();
@@ -235,10 +240,10 @@ public enum HeroClass {
 		hero.belongings.artifact.activate( hero );
 
 		ThrowingKnife knives = new ThrowingKnife();
-		knives.identify().collect();
+		knives.identify().collect(hero.belongings.backpack);
 
-		Dungeon.quickslot.setSlot(0, cloak);
-		Dungeon.quickslot.setSlot(1, knives);
+		hero.quickslot.setSlot(0, cloak);
+		hero.quickslot.setSlot(1, knives);
 
 		new ScrollOfMagicMapping().identify();
 		new PotionOfInvisibility().identify();
@@ -248,9 +253,9 @@ public enum HeroClass {
 
 		(hero.belongings.weapon = new Gloves()).identify();
 		SpiritBow bow = new SpiritBow();
-		bow.identify().collect();
+		bow.identify().collect(hero.belongings.backpack);
 
-		Dungeon.quickslot.setSlot(0, bow);
+		hero.quickslot.setSlot(0, bow);
 
 		new PotionOfMindVision().identify();
 		new ScrollOfLullaby().identify();
@@ -262,10 +267,10 @@ public enum HeroClass {
 		hero.belongings.weapon.activate(hero);
 
 		ThrowingSpike spikes = new ThrowingSpike();
-		spikes.quantity(2).identify().collect(); //set quantity is 3, but Duelist starts with 2
+		spikes.quantity(2).identify().collect(hero.belongings.backpack); //set quantity is 3, but Duelist starts with 2
 
-		Dungeon.quickslot.setSlot(0, hero.belongings.weapon);
-		Dungeon.quickslot.setSlot(1, spikes);
+		hero.quickslot.setSlot(0, hero.belongings.weapon);
+		hero.quickslot.setSlot(1, spikes);
 
 		new PotionOfStrength().identify();
 		new ScrollOfMirrorImage().identify();
@@ -280,7 +285,7 @@ public enum HeroClass {
 		(hero.belongings.artifact = tome).identify();
 		hero.belongings.artifact.activate( hero );
 
-		Dungeon.quickslot.setSlot(0, tome);
+		hero.quickslot.setSlot(0, tome);
 
 		new PotionOfPurity().identify();
 		new ScrollOfRemoveCurse().identify();
@@ -357,23 +362,7 @@ public enum HeroClass {
 	}
 	
 	public boolean isUnlocked(){
-		//SHD: all heroes unlocked
-		if (true) return true;
-
-		switch (this){
-			case WARRIOR: default:
-				return true;
-			case MAGE:
-				return Badges.isUnlocked(Badges.Badge.UNLOCK_MAGE);
-			case ROGUE:
-				return Badges.isUnlocked(Badges.Badge.UNLOCK_ROGUE);
-			case HUNTRESS:
-				return Badges.isUnlocked(Badges.Badge.UNLOCK_HUNTRESS);
-			case DUELIST:
-				return Badges.isUnlocked(Badges.Badge.UNLOCK_DUELIST);
-			case CLERIC:
-				return Badges.isUnlocked(Badges.Badge.UNLOCK_CLERIC);
-		}
+		return true; //SHD: all heroes unlocked
 	}
 	
 	public String unlockMsg() {

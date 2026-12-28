@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.rogue;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -88,7 +89,7 @@ public class ShadowClone extends ArmorAbility {
 	public void use(ClassArmor armor, Hero hero) {
 		Char ally = getShadowAlly();
 		//pan to ally if it isn't on screen
-		if (ally != null && !ally.sprite.isVisible()){
+		if (ally != null && hero == Party.viewer() && !ally.sprite.isVisible()){
 			Camera.main.panFollow(ally.sprite, 5f);
 		}
 		super.use(armor, hero);
@@ -105,8 +106,8 @@ public class ShadowClone extends ArmorAbility {
 				ally.directTocell(target);
 			}
 			//pan back to the hero if we panned to the ally
-			if (Camera.main.followTarget() == ally.sprite) {
-				Camera.main.panFollow(Dungeon.hero.sprite, 5f);
+			if (hero == Party.viewer() && Camera.main.followTarget() == ally.sprite) {
+				Camera.main.panFollow(hero.sprite, 5f);
 			}
 		} else {
 			ArrayList<Integer> spawnPoints = new ArrayList<>();
@@ -175,7 +176,7 @@ public class ShadowClone extends ArmorAbility {
 		public ShadowAlly( int heroLevel ){
 			super();
 			int hpBonus = 15 + 5*heroLevel;
-			hpBonus = Math.round(0.1f * Dungeon.hero.pointsInTalent(Talent.PERFECT_COPY) * hpBonus);
+			hpBonus = Math.round(0.1f * summoner().pointsInTalent(Talent.PERFECT_COPY) * hpBonus);
 			if (hpBonus > 0){
 				HT += hpBonus;
 				HP += hpBonus;
@@ -224,9 +225,9 @@ public class ShadowClone extends ArmorAbility {
 		@Override
 		public int damageRoll() {
 			int damage = Random.NormalIntRange(10, 20);
-			int heroDamage = Dungeon.hero.damageRoll();
-			heroDamage /= Dungeon.hero.attackDelay(); //normalize hero damage based on atk speed
-			heroDamage = Math.round(0.08f * Dungeon.hero.pointsInTalent(Talent.SHADOW_BLADE) * heroDamage);
+			int heroDamage = summoner().damageRoll();
+			heroDamage /= summoner().attackDelay(); //normalize hero damage based on atk speed
+			heroDamage = Math.round(0.08f * summoner().pointsInTalent(Talent.SHADOW_BLADE) * heroDamage);
 			if (heroDamage > 0){
 				damage += heroDamage;
 			}
@@ -236,9 +237,9 @@ public class ShadowClone extends ArmorAbility {
 		@Override
 		public int attackProc( Char enemy, int damage ) {
 			damage = super.attackProc( enemy, damage );
-			if (Random.Int(4) < Dungeon.hero.pointsInTalent(Talent.SHADOW_BLADE)
-					&& Dungeon.hero.belongings.weapon() != null){
-				return Dungeon.hero.belongings.weapon().proc( this, enemy, damage );
+			if (Random.Int(4) < summoner().pointsInTalent(Talent.SHADOW_BLADE)
+					&& summoner().belongings.weapon() != null){
+				return summoner().belongings.weapon().proc( this, enemy, damage );
 			} else {
 				return damage;
 			}
@@ -247,8 +248,8 @@ public class ShadowClone extends ArmorAbility {
 		@Override
 		public int drRoll() {
 			int dr = super.drRoll();
-			int heroRoll = Dungeon.hero.drRoll();
-			heroRoll = Math.round(0.12f * Dungeon.hero.pointsInTalent(Talent.CLONED_ARMOR) * heroRoll);
+			int heroRoll = summoner().drRoll();
+			heroRoll = Math.round(0.12f * summoner().pointsInTalent(Talent.CLONED_ARMOR) * heroRoll);
 			if (heroRoll > 0){
 				dr += heroRoll;
 			}
@@ -257,8 +258,8 @@ public class ShadowClone extends ArmorAbility {
 
 		@Override
 		public int glyphLevel(Class<? extends Armor.Glyph> cls) {
-			if (Dungeon.hero != null && Random.Int(4) < Dungeon.hero.pointsInTalent(Talent.CLONED_ARMOR)){
-				return Math.max(super.glyphLevel(cls), Dungeon.hero.glyphLevel(cls));
+			if (summoner() != null && Random.Int(4) < summoner().pointsInTalent(Talent.CLONED_ARMOR)){
+				return Math.max(super.glyphLevel(cls), summoner().glyphLevel(cls));
 			} else {
 				return super.glyphLevel(cls);
 			}
@@ -267,9 +268,9 @@ public class ShadowClone extends ArmorAbility {
 		@Override
 		public int defenseProc(Char enemy, int damage) {
 			damage = super.defenseProc(enemy, damage);
-			if (Random.Int(4) < Dungeon.hero.pointsInTalent(Talent.CLONED_ARMOR)
-					&& Dungeon.hero.belongings.armor() != null){
-				return Dungeon.hero.belongings.armor().proc( enemy, this, damage );
+			if (Random.Int(4) < summoner().pointsInTalent(Talent.CLONED_ARMOR)
+					&& summoner().belongings.armor() != null){
+				return summoner().belongings.armor().proc( enemy, this, damage );
 			} else {
 				return damage;
 			}
@@ -282,7 +283,7 @@ public class ShadowClone extends ArmorAbility {
 			//moves 2 tiles at a time when returning to the hero
 			if (state == WANDERING
 					&& defendingPos == -1
-					&& Dungeon.level.distance(pos, Dungeon.hero.pos) > 1){
+					&& Dungeon.level.distance(pos, summoner().pos) > 1){
 				speed *= 2;
 			}
 
@@ -293,7 +294,7 @@ public class ShadowClone extends ArmorAbility {
 		public boolean canInteract(Char c) {
 			if (super.canInteract(c)){
 				return true;
-			} else if (Dungeon.level.distance(pos, c.pos) <= Dungeon.hero.pointsInTalent(Talent.PERFECT_COPY)) {
+			} else if (Dungeon.level.distance(pos, c.pos) <= summoner().pointsInTalent(Talent.PERFECT_COPY)) {
 				return true;
 			} else {
 				return false;
@@ -304,16 +305,16 @@ public class ShadowClone extends ArmorAbility {
 		protected boolean canAttack(Char enemy) {
 			if (super.canAttack(enemy)){
 				return true;
-			} else if (shadowBladeRollForProjecting < Dungeon.hero.pointsInTalent(Talent.SHADOW_BLADE)
-					&& Dungeon.hero.belongings.weapon() != null){
-				return Dungeon.hero.belongings.weapon.canReach(this, enemy.pos);
+			} else if (shadowBladeRollForProjecting < summoner().pointsInTalent(Talent.SHADOW_BLADE)
+					&& summoner().belongings.weapon() != null){
+				return summoner().belongings.weapon().canReach(this, enemy.pos);
 			}
 			return false;
 		}
 
 		@Override
 		public boolean interact(Char c) {
-			if (!Dungeon.hero.hasTalent(Talent.PERFECT_COPY)){
+			if (!summoner().hasTalent(Talent.PERFECT_COPY)){
 				return super.interact(c);
 			}
 
@@ -334,8 +335,8 @@ public class ShadowClone extends ArmorAbility {
 			if (PathFinder.distance[pos] == Integer.MAX_VALUE){
 				return true;
 			}
-			appear(this, Dungeon.hero.pos);
-			appear(Dungeon.hero, curPos);
+			appear(this, c.pos);
+			appear(c, curPos);
 			Dungeon.observe();
 			GameScene.updateFog();
 			return true;
@@ -352,7 +353,7 @@ public class ShadowClone extends ArmorAbility {
 			ch.move( pos );
 			if (ch.pos == pos) ch.sprite.place( pos );
 
-			if (Dungeon.level.heroFOV[pos] || ch == Dungeon.hero ) {
+			if (Dungeon.level.heroFOV[pos] || ch instanceof Hero ) {
 				ch.sprite.emitter().burst(SmokeParticle.FACTORY, 10);
 			}
 		}

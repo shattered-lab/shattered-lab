@@ -78,7 +78,7 @@ public class BloodthirstyThorn extends MLWeapon {
 						Messages.get( this, "prick_warn" ), Messages.get( this, "yes" ), Messages.get( this, "no" ) ) {
 					@Override
 					protected void onSelect( int index ) {
-						if (index == 0) prick( Dungeon.hero );
+						if (index == 0) prick( Dungeon.hero() );
 					}
 				} );
 			} else {

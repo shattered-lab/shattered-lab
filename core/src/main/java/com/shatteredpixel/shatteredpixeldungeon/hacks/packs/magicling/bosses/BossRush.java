@@ -266,9 +266,9 @@ public class BossRush extends ModRule {
 	// ---------------------------------------------------------- Rush hooks (piggybacking on existing mod hooks)
 
 	public static void onLevelSwitch(Level level) {
-		if (!active() || Dungeon.hero == null) return;
-		if (difficulty() == DIFF_EASY && Dungeon.hero.buff(RushBuffs.BlessBossRushLow.class) == null) {
-			Buff.affect(Dungeon.hero, RushBuffs.BlessBossRushLow.class);
+		if (!active() || Dungeon.hero() == null) return;
+		if (difficulty() == DIFF_EASY && Dungeon.hero().buff(RushBuffs.BlessBossRushLow.class) == null) {
+			Buff.affect(Dungeon.hero(), RushBuffs.BlessBossRushLow.class);
 		}
 		if (!hintShown && Dungeon.branch == 0 && Dungeon.depth == 1) {
 			hintShown = true;
@@ -363,8 +363,8 @@ public class BossRush extends ModRule {
 				}
 				attempts++;
 			}
-			if (attempts >= 20 && Dungeon.hero != null) {
-				dropPos = Dungeon.hero.pos;
+			if (attempts >= 20 && Dungeon.hero() != null) {
+				dropPos = Dungeon.hero().pos;
 			}
 			Item loot;
 			switch (Random.Int(5)) {
@@ -382,8 +382,8 @@ public class BossRush extends ModRule {
 		if (Dungeon.level == null || item == null) return;
 		int cell = pos;
 		if (!Dungeon.level.insideMap(cell) || Dungeon.level.pit[cell] || Dungeon.level.solid[cell]) {
-			cell = Dungeon.hero != null && Dungeon.level.insideMap(Dungeon.hero.pos)
-					? Dungeon.hero.pos : Dungeon.level.entrance();
+			cell = Dungeon.hero() != null && Dungeon.level.insideMap(Dungeon.hero().pos)
+					? Dungeon.hero().pos : Dungeon.level.entrance();
 		}
 		if (!Dungeon.level.insideMap(cell)) return;
 		Heap h = Dungeon.level.drop(item, cell);

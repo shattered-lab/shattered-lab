@@ -9,6 +9,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.medic.buildings;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -63,9 +64,9 @@ public class MachineGun extends Building {
 
 	@Override
 	public int attackSkill( Char target ) {
-		if (Dungeon.hero != null) {
+		if (summoner() != null) {
 			//same base attack skill as hero, benefits from accuracy ring
-			return (int)((9 + Dungeon.hero.lvl) * RingOfAccuracy.accuracyMultiplier(Dungeon.hero));
+			return (int)((9 + summoner().lvl) * RingOfAccuracy.accuracyMultiplier(summoner()));
 		} else {
 			return 0;
 		}
@@ -88,7 +89,7 @@ public class MachineGun extends Building {
 
 	@Override
 	public boolean interact( Char c ) {
-		if (c != Dungeon.hero){
+		if (!Party.isHero(c)){
 			return true;
 		}
 		Game.runOnRenderThread(new Callback() {

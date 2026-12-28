@@ -78,6 +78,29 @@ public abstract class OptionSlider extends Component {
 
 	protected abstract void onChange();
 
+	//SHD: online coop, the other device shows its own copy of the slider and sends back the value
+	public String[] texts(){
+		return new String[]{ title.text(), minTxt.text(), maxTxt.text() };
+	}
+
+	public int minValue(){
+		return minVal;
+	}
+
+	public int maxValue(){
+		return maxVal;
+	}
+
+	public void remoteChange( int value ){
+		setSelectedValue( Math.max( minVal, Math.min( maxVal, value ) ) );
+		onChange();
+	}
+
+	public void setTitle( String text ){
+		title.text( text );
+		layout();
+	}
+
 	public int getSelectedValue(){
 		return selectedVal;
 	}

@@ -14,6 +14,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.staffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -381,7 +382,7 @@ public abstract class Staff extends Weapon {
 			}
 		}
 		if (n == 0) return 0;
-		if (ch == Dungeon.hero){
+		if (Party.isHero(ch)){
 			GLog.i(Messages.get(Staff.class, "command_follow"));
 		} else if (attack){
 			GLog.i(Messages.get(Staff.class, "command_attack"));
@@ -460,12 +461,12 @@ public abstract class Staff extends Weapon {
 		info += "\n\n" + Messages.get(Staff.class, "stats_known", tier, MinionStats.rankNumeral(r), STRReq(),
 				hp(r), augment.damageFactor(minionMin(r)), augment.damageFactor(minionMax(r)),
 				augment.damageFactor(armor(r)), Attunement.format(requiredAttunement(r)));
-		if (Dungeon.hero != null && STRReq() > Dungeon.hero.STR()){
+		if (Dungeon.hero() != null && STRReq() > Dungeon.hero().STR()){
 			info += " " + Messages.get(Staff.class, "too_heavy");
 		}
-		if (Dungeon.hero != null){
+		if (Dungeon.hero() != null){
 			info += "\n\n" + Messages.get(Staff.class, "attunement_now",
-					Attunement.format(Attunement.used()), Attunement.format(Attunement.max(Dungeon.hero)));
+					Attunement.format(Attunement.used()), Attunement.format(Attunement.max(Dungeon.hero())));
 		}
 
 		String special = statsDesc();
@@ -510,8 +511,7 @@ public abstract class Staff extends Weapon {
 
 		@Override
 		public boolean act(){
-			HackCheats cheats = HackCheats.get();
-			if (cheats != null && cheats.infCharges){
+			if (HackCheats.infCharges(target)){
 				if (curCharges < 1) updateQuickslot();
 				curCharges = 1;
 				partialCharge = 0;

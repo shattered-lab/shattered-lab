@@ -21,6 +21,10 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.sprites;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.MissileLook;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.NetEvents;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.Net;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.HolyLance;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.GnollGeomancer;
@@ -76,6 +80,7 @@ public class MissileSprite extends ItemSprite implements Tweener.Listener {
 	}
 
 	public void reset( PointF from, PointF to, Item item, Callback listener) {
+		if (Net.isHost()) NetEvents.missile( from, to, item );
 		revive();
 
 		if (item == null)   view(0, null);
@@ -134,8 +139,11 @@ public class MissileSprite extends ItemSprite implements Tweener.Listener {
 		speed.set(d).normalize().scale(SPEED);
 		
 		angularSpeed = DEFAULT_ANGULAR_SPEED;
+		//online: what a missile stands for which only exists on the other device
+		Class<?> kind = item == null ? null : item instanceof MissileLook ? ((MissileLook) item).kind : item.getClass();
 		for (Class<?extends Item> cls : ANGULAR_SPEEDS.keySet()){
-			if (cls.isAssignableFrom(item.getClass())){
+			//online a client may get a missile without its item (e.g. one it can't restore)
+			if (kind != null && cls.isAssignableFrom(kind)){
 				angularSpeed = ANGULAR_SPEEDS.get(cls);
 				break;
 			}
@@ -162,13 +170,13 @@ public class MissileSprite extends ItemSprite implements Tweener.Listener {
 		
 		float speed = SPEED;
 		if (item instanceof Dart
-				&& (Dungeon.hero.belongings.weapon() instanceof Crossbow
-				|| Dungeon.hero.belongings.secondWep() instanceof Crossbow)){
+				&& (Party.acting().belongings.weapon() instanceof Crossbow
+				|| Party.acting().belongings.secondWep() instanceof Crossbow)){
 			speed *= 3f;
 			
-		} else if (item instanceof SpiritBow.SpiritArrow
-				|| item instanceof ScorpioSprite.ScorpioShot
-				|| item instanceof TenguSprite.TenguShuriken){
+		} else if (kind == SpiritBow.SpiritArrow.class
+				|| kind == ScorpioSprite.ScorpioShot.class
+				|| kind == TenguSprite.TenguShuriken.class){
 			speed *= 1.5f;
 		}
 		if (item instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.guns.Gun.Bullet){ //SHD: gun shots fly straight and fast

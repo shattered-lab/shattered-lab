@@ -11,6 +11,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -116,7 +117,7 @@ public class PackClasses {
 
 	//the hero is of a pack class (its class badges and other per-class records are skipped)
 	public static boolean packHero(){
-		return Dungeon.hero != null && of(Dungeon.hero.heroClass) != null;
+		return Dungeon.hero() != null && of(Dungeon.hero().heroClass) != null;
 	}
 
 	//---------------- class description (HeroClass, Talent, windows) ----------------
@@ -369,7 +370,7 @@ public class PackClasses {
 	}
 
 	public static float attackMulti(Char attacker, Char defender){
-		Hero hero = Dungeon.hero;
+		Hero hero = attacker instanceof Hero ? (Hero) attacker : defender instanceof Hero ? (Hero) defender : Dungeon.hero();
 		if (hero == null) return 1f;
 		float multi = 1f;
 		for (PackClass c : all()) multi *= c.attackMulti(hero, attacker, defender);
@@ -382,9 +383,10 @@ public class PackClasses {
 		return dr;
 	}
 
-	public static void onKill(Mob mob){
-		if (Dungeon.hero == null) return;
-		for (PackClass c : all()) c.onKill(Dungeon.hero, mob);
+	public static void onKill(Mob mob, Object cause){
+		Hero killer = Party.causer(cause);
+		if (killer == null) return;
+		for (PackClass c : all()) c.onKill(killer, mob);
 	}
 
 	public static boolean eyesClosed(Char c){
@@ -406,10 +408,11 @@ public class PackClasses {
 
 	//text to add to a weapon's info: "" when no class has any
 	public static String weaponInfo(Weapon wep){
-		if (Dungeon.hero == null) return "";
+		Hero hero = Party.holder(wep);
+		if (hero == null) return "";
 		String out = "";
 		for (PackClass c : all()){
-			String s = c.weaponInfo(Dungeon.hero, wep);
+			String s = c.weaponInfo(hero, wep);
 			if (s != null) out += "\n\n" + s;
 		}
 		return out;
@@ -487,17 +490,19 @@ public class PackClasses {
 	}
 
 	//the defender of an attack is the hero's ally and a class has the hero take the hit
-	public static boolean redirect(Char defender){
-		Hero hero = Dungeon.hero;
-		if (hero == null || defender == hero || defender.alignment != Char.Alignment.ALLY
-				|| !Dungeon.level.heroFOV[defender.pos]) return false;
-		for (PackClass c : all()) if (c.takesHitFor(hero, defender)) return true;
-		return false;
+	//the hero who steps in front of the defender and takes the hit, or null
+	public static Hero redirect(Char defender){
+		if (defender.alignment != Char.Alignment.ALLY || !Dungeon.level.heroFOV[defender.pos]) return null;
+		for (Hero hero : Party.heroes){
+			if (defender == hero || !Party.isStanding(hero)) continue;
+			for (PackClass c : all()) if (c.takesHitFor(hero, defender)) return hero;
+		}
+		return null;
 	}
 
-	public static float redirectMulti(){
+	public static float redirectMulti(Hero hero){
 		float multi = 1f;
-		for (PackClass c : all()) multi *= c.hitForMulti(Dungeon.hero);
+		for (PackClass c : all()) multi *= c.hitForMulti(hero);
 		return multi;
 	}
 
@@ -511,14 +516,14 @@ public class PackClasses {
 	}
 
 	public static int armorMax(Armor armor, int lvl, int max){
-		Hero hero = Dungeon.hero;
+		Hero hero = Party.holder(armor);
 		if (hero == null) return max;
 		for (PackClass c : all()) max = c.armorMax(hero, armor, lvl, max);
 		return max;
 	}
 
 	public static int itemBoost(Item item){
-		Hero hero = Dungeon.hero;
+		Hero hero = Party.holder(item);
 		if (hero == null) return 0;
 		int boost = 0;
 		for (PackClass c : all()) boost += c.itemBoost(hero, item);
@@ -571,8 +576,9 @@ public class PackClasses {
 
 	public static void onMobDie(Mob mob, Object cause){
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.BossRush.onMobDie(mob);
-		if (Dungeon.hero == null) return;
-		for (PackClass c : all()) c.onMobDie(Dungeon.hero, mob, cause);
+		Hero hero = Party.causer(cause);
+		if (hero == null) return;
+		for (PackClass c : all()) c.onMobDie(hero, mob, cause);
 	}
 
 	public static void itemActions(Hero hero, Item item, ArrayList<String> actions){
@@ -605,8 +611,13 @@ public class PackClasses {
 	}
 
 	public static boolean itemBlocked(Item item){
-		Hero hero = Dungeon.hero;
-		if (hero == null || item == null) return false;
+		if (item == null || Party.heroes.isEmpty()) return false;
+		for (Hero hero : Party.heroes) if (!itemBlocked(hero, item)) return false;
+		return true;
+	}
+
+	//of no use to this hero; found only as long as somebody of the party can use it
+	public static boolean itemBlocked(Hero hero, Item item){
 		for (PackClass c : all()) if (c.itemBlocked(hero, item)) return true;
 		return false;
 	}
@@ -669,26 +680,29 @@ public class PackClasses {
 	//resist: timed buffs (FlavourBuff, given with a duration by Buff.append, affect and prolong, which multiply it
 	//by the target's resist) last this many times as long on ch; 1 for any other effect
 	private static float timedDuration(Char ch, Class effect){
-		if (Dungeon.hero == null || effect == null || !FlavourBuff.class.isAssignableFrom(effect)) return 1f;
+		Hero hero = ch instanceof Hero ? (Hero) ch : Dungeon.hero();
+		if (hero == null || effect == null || !FlavourBuff.class.isAssignableFrom(effect)) return 1f;
 		float f = 1f;
-		for (PackClass c : all()) f *= c.debuffDuration(Dungeon.hero, ch, effect);
+		for (PackClass c : all()) f *= c.debuffDuration(hero, ch, effect);
 		return f;
 	}
 
 	//Poison, Corrosion and Burning: a factor on the duration they are set to
 	public static float debuffDuration(Buff buff){
-		if (Dungeon.hero == null || buff == null) return 1f;
+		if (buff == null) return 1f;
+		Hero hero = buff.target instanceof Hero ? (Hero) buff.target : Dungeon.hero();
+		if (hero == null) return 1f;
 		synchronized (buffTypes){
 			if (!buffTypes.containsKey(buff.getClass())) buffTypes.put(buff.getClass(), buff.type);
 		}
 		float f = 1f;
-		for (PackClass c : all()) f *= c.debuffDuration(Dungeon.hero, buff.target, buff.getClass());
+		for (PackClass c : all()) f *= c.debuffDuration(hero, buff.target, buff.getClass());
 		return f;
 	}
 
 	//Mob.lootChance
 	public static float lootFactor(Mob mob){
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		if (hero == null) return 1f;
 		float f = 1f;
 		for (PackClass c : all()) f *= c.lootFactor(hero, mob);

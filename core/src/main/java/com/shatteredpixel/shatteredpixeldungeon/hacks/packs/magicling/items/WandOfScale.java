@@ -58,7 +58,7 @@ public class WandOfScale extends DamageWand {
 		if (cone == null) cone = makeCone(bolt);
 		ArrayList<Char> affectedChars = new ArrayList<>();
 		for (int cell : cone.cells){
-			if (cell == bolt.sourcePos) continue;
+			if (cell == bolt.sourcePos || com.shatteredpixel.shatteredpixeldungeon.coop.CoopRules.spared(curUser, Actor.findChar(cell))) continue;
 			if (!Dungeon.level.adjacent(bolt.sourcePos, cell) || Dungeon.level.flamable[cell]){
 				GameScene.add(Blob.seed(cell, 4 + chargesPerCast(), StormCloud.class));
 			}

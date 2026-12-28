@@ -6,6 +6,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.abyss;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -86,8 +87,8 @@ public class LostSpirit extends AbyssalMob implements Callback {
 
 	@Override
 	public void damage(int dmg, Object src) {
-		if (Dungeon.hero != null && Dungeon.level != null) {
-			int distance = Dungeon.level.distance(this.pos, Dungeon.hero.pos) - 1;
+		if (Dungeon.hero() != null && Dungeon.level != null) {
+			int distance = Dungeon.level.distance(this.pos, Dungeon.hero().pos) - 1;
 			float multiplier = Math.min(0.2f, 1f / (1.32f * (float) Math.pow(1.2f, distance)));
 			dmg = Math.round(dmg * multiplier);
 		}
@@ -96,7 +97,7 @@ public class LostSpirit extends AbyssalMob implements Callback {
 
 	@Override
 	protected boolean doAttack(Char enemy) {
-		if (Dungeon.level.adjacent(pos, enemy.pos) && enemy == Dungeon.hero) {
+		if (Dungeon.level.adjacent(pos, enemy.pos) && Party.isHero(enemy)) {
 			if (HP <= HT / 10) {
 				CellEmitter.bottom(pos).burst(ShaftParticle.FACTORY, 20);
 				new SummoningTrap().set(pos).activate();
@@ -161,13 +162,13 @@ public class LostSpirit extends AbyssalMob implements Callback {
 			newEnemy = true;
 		} else if (enemy == null || !enemy.isAlive() || !Actor.chars().contains(enemy) || state == WANDERING) {
 			newEnemy = true;
-		} else if (enemy == Dungeon.hero && !Dungeon.level.adjacent(pos, enemy.pos)) {
+		} else if (Party.isHero(enemy) && !Dungeon.level.adjacent(pos, enemy.pos)) {
 			newEnemy = true;
 		}
 
 		if (newEnemy) {
-			if (Dungeon.hero != null && Dungeon.level.adjacent(pos, Dungeon.hero.pos)) {
-				return Dungeon.hero;
+			if (Dungeon.hero() != null && Dungeon.level.adjacent(pos, Dungeon.hero().pos)) {
+				return Dungeon.hero();
 			}
 
 			HashSet<Char> enemies = new HashSet<>();

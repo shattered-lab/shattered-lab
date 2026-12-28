@@ -48,7 +48,7 @@ public class UnstableAnkh extends ArmorAbility {
 
 		if (hero.hasTalent(Talent.COMPLETE_ANKH) && Random.Int(100) < hero.pointsInTalent(Talent.COMPLETE_ANKH)){
 			Ankh ankh = new Ankh();
-			Dungeon.level.drop(ankh, Dungeon.hero.pos).sprite.drop();
+			Dungeon.level.drop(ankh, Dungeon.hero().pos).sprite.drop();
 			new Flare(6, 32).color(0xFFAA00, true).show(hero.sprite, 4f);
 			GLog.p(Messages.get(this, "ankh_dropped"));
 		}

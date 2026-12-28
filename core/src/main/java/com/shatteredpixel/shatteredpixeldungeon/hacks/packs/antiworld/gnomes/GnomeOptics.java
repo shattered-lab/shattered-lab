@@ -10,6 +10,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.gnomes;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -67,10 +68,10 @@ public final class GnomeOptics {
 			Char c = Actor.findChar( p );
 			if (c == null || !c.isAlive() || c instanceof GnomeMobs.Optic) continue;
 			//the shard's owner is safe from its beam; the wizard can be struck by his own
-			if (source instanceof PrismShard && c == Dungeon.hero) continue;
+			if (source instanceof PrismShard && Party.isHero(c)) continue;
 			int before = c.HP;
 			c.damage( damage, source );
-			if (c == Dungeon.hero && !c.isAlive() && source instanceof GnomeMobs.Wizard) Dungeon.fail( source );
+			if (Party.isHero(c) && !c.isAlive() && source instanceof GnomeMobs.Wizard) Dungeon.fail( source );
 			if (c.alignment == Char.Alignment.ENEMY) total += Math.max( 0, before - c.HP );
 		}
 		return total;

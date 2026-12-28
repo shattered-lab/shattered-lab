@@ -36,7 +36,7 @@ public class TenguEscape extends SproutedTengu {
 
 	@Override
 	public boolean jump(int target) {
-		return super.jump(Dungeon.hero == null ? target : Dungeon.hero.pos);
+		return super.jump(Dungeon.hero() == null ? target : Dungeon.hero().pos);
 	}
 
 	@Override
@@ -77,7 +77,7 @@ public class TenguEscape extends SproutedTengu {
 		SproutedTenguLevel level = Dungeon.level instanceof SproutedTenguLevel ? (SproutedTenguLevel)Dungeon.level : null;
 		if (level != null && level.isEscapePhase(this)) {
 			boolean caught = jumps < JUMPS_TO_ESCAPE;
-			yell(caught ? Messages.get(this, "caught", Dungeon.hero.name()) : Messages.get(this, "escaped"));
+			yell(caught ? Messages.get(this, "caught", Dungeon.hero().name()) : Messages.get(this, "escaped"));
 			level.escapeFinished(this, caught);
 		}
 		destroy();

@@ -11,6 +11,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.knight;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -61,17 +62,17 @@ public class HorseRiding extends Buff implements ActionIndicator.Action, Hero.Do
 	private int horseHT = 0;
 
 	public void set(){
-		horseHT = (15 + Dungeon.hero.lvl * 5);
+		horseHT = (15 + Party.of(this).lvl * 5);
 		horseHP = horseHT;
 	}
 
 	public void set(int HP){
-		horseHT = (15 + Dungeon.hero.lvl * 5);
+		horseHT = (15 + Party.of(this).lvl * 5);
 		horseHP = HP;
 	}
 
 	public void onLevelUp(){
-		horseHT = (15 + Dungeon.hero.lvl * 5);
+		horseHT = (15 + Party.of(this).lvl * 5);
 		BuffIndicator.refreshHero();
 	}
 
@@ -111,7 +112,7 @@ public class HorseRiding extends Buff implements ActionIndicator.Action, Hero.Do
 			detach();
 			PixelScene.shake(2, 1f);
 			GLog.n(Messages.get(this, "fall"));
-			float dmgMulti = 1 - 0.25f * Dungeon.hero.pointsInTalent(Talent.PARKOUR);
+			float dmgMulti = 1 - 0.25f * Party.of(this).pointsInTalent(Talent.PARKOUR);
 			Buff.prolong(target, Cripple.class, Cripple.DURATION);
 
 			//The lower the hero's HP, the more bleed and the less upfront damage.
@@ -126,7 +127,7 @@ public class HorseRiding extends Buff implements ActionIndicator.Action, Hero.Do
 
 	public static int drRoll(){
 		int baseDr = Random.NormalIntRange(2, 16);
-		int armored = Dungeon.hero.pointsInTalent(Talent.ARMORED_HORSE);
+		int armored = Dungeon.hero().pointsInTalent(Talent.ARMORED_HORSE);
 		return baseDr + Random.NormalIntRange(armored, 8 * armored);
 	}
 
@@ -207,7 +208,7 @@ public class HorseRiding extends Buff implements ActionIndicator.Action, Hero.Do
 		@Override
 		public void onSelect(Integer cell){
 			if (cell == null) return;
-			if (cell == Dungeon.hero.pos){
+			if (cell == Dungeon.hero().pos){
 				spawnHorse();
 			} else {
 				Hero hero = (Hero) target;
@@ -373,7 +374,7 @@ public class HorseRiding extends Buff implements ActionIndicator.Action, Hero.Do
 			} else {
 				partialCharge = 0;
 			}
-			if (Dungeon.hero != null && Dungeon.hero.lvl != this.heroLvl) updateHorse(Dungeon.hero);
+			if (summoner() != null && summoner().lvl != this.heroLvl) updateHorse(summoner());
 			return super.act();
 		}
 
@@ -389,7 +390,7 @@ public class HorseRiding extends Buff implements ActionIndicator.Action, Hero.Do
 
 		@Override
 		public void die(Object cause){
-			Buff.affect(Dungeon.hero, RidingCooldown.class).set();
+			Buff.affect(summoner(), RidingCooldown.class).set();
 			super.die(cause);
 		}
 
@@ -417,7 +418,7 @@ public class HorseRiding extends Buff implements ActionIndicator.Action, Hero.Do
 			//moves 2 tiles at a time when returning to the hero
 			if (state == WANDERING
 					&& defendingPos == -1
-					&& Dungeon.level.distance(pos, Dungeon.hero.pos) > 1){
+					&& Dungeon.level.distance(pos, summoner().pos) > 1){
 				speed *= 2;
 			}
 

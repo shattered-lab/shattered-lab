@@ -120,7 +120,7 @@ public class Machete extends PackWeapon {
 
 	//cuts down the tall grass in a cone toward pos
 	public void slash(int pos) {
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		if (pos == hero.pos) {
 			GLog.w(Messages.get(this, "cannot_target"));
 			return;
@@ -154,7 +154,7 @@ public class Machete extends PackWeapon {
 		@Override
 		public void onSelect( Integer target ) {
 			if (target == null) return;
-			Hero hero = Dungeon.hero;
+			Hero hero = Dungeon.hero();
 			Char ch = Actor.findChar(target);
 			if (ch != null && ch != hero && ch.alignment == Char.Alignment.ENEMY) {
 				hero.belongings.abilityWeapon = Machete.this; //the machete attacks even if it isn't wielded

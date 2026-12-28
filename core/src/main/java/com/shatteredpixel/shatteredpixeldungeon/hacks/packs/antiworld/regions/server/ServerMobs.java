@@ -2,6 +2,7 @@
 // Ported from Antiworld Pixel Dungeon, ServerMobs.java.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.server;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.*;
 import com.shatteredpixel.shatteredpixeldungeon.actors.*;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.*;
@@ -106,7 +107,7 @@ public final class ServerMobs {
             if(hit(this,victim,true)){
                 int dmg=Math.round(Random.NormalIntRange(12,18)*AscensionChallenge.statModifier(this));
                 victim.damage(dmg,new Shocking());
-                if(victim==Dungeon.hero && !victim.isAlive()){Badges.validateDeathFromEnemyMagic();Dungeon.fail(this);}
+                if(Party.isHero(victim) && !victim.isAlive()){Badges.validateDeathFromEnemyMagic();Dungeon.fail(this);}
             }else if(victim.sprite!=null)victim.sprite.showStatus(CharSprite.NEUTRAL,victim.defenseVerb());
         }
     }
@@ -132,14 +133,14 @@ public final class ServerMobs {
             if(hit(this,target,true)){
                 int dmg=Math.round(damageRoll()*AscensionChallenge.statModifier(this));
                 target.damage(dmg,new Shocking());
-                if(target==Dungeon.hero && !target.isAlive())Dungeon.fail(this);
+                if(Party.isHero(target) && !target.isAlive())Dungeon.fail(this);
             }else if(target.sprite!=null)target.sprite.showStatus(CharSprite.NEUTRAL,target.defenseVerb());
         }
     }
     public static class BossJunior extends Junior {{properties.add(Property.BOSS_MINION);state=HUNTING;partnerID=-2;}}
     public static class BossSysadmin extends Sysadmin {
         {properties.add(Property.BOSS_MINION);state=HUNTING;}
-        @Override protected void zap(){if(enemy==Dungeon.hero && !(Dungeon.level instanceof ServerBossLevel.Arena))Statistics.bossScores[3]-=400;super.zap();}
+        @Override protected void zap(){if(Party.isHero(enemy) && !(Dungeon.level instanceof ServerBossLevel.Arena))Statistics.bossScores[3]-=400;super.zap();}
     }
     public static class BossMarvel extends Marvel {{properties.add(Property.BOSS_MINION);state=HUNTING;}}
     public static class TeamLead extends Mob {

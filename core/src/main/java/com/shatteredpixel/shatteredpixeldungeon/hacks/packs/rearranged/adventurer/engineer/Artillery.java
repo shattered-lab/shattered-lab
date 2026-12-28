@@ -11,6 +11,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.engineer;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -51,11 +52,11 @@ public abstract class Artillery extends Structure {
 
 	@Override
 	public boolean interact( Char c ) {
-		if (c != Dungeon.hero){
+		if (!Party.isHero(c)){
 			return true;
 		}
 		Game.runOnRenderThread(() -> {
-			if (BulletItem.count(Dungeon.hero) < bulletReq()) {
+			if (BulletItem.count(summoner()) < bulletReq()) {
 				GLog.w(Messages.get(Artillery.class, "no_bullet"));
 				return;
 			}
@@ -67,14 +68,14 @@ public abstract class Artillery extends Structure {
 	//fires at target: the sprite's shell lands and calls onAttackComplete
 	public void fire(int target){
 		cell = landing(target);
-		Dungeon.hero.busy();
+		summoner().busy();
 		sprite.zap(target);
-		Dungeon.hero.sprite.zap(pos);
+		summoner().sprite.zap(pos);
 		CellEmitter.get(pos).burst(SmokeParticle.FACTORY, 4);
 		CellEmitter.center(pos).burst(BlastParticle.FACTORY, 4);
 		Sample.INSTANCE.play(Assets.Sounds.HIT_CRUSH, 0.7f, 0.3f);
 		Sample.INSTANCE.play(Assets.Sounds.HIT_CRUSH, 0.7f, 0.2f);
-		BulletItem.spend(Dungeon.hero, bulletReq());
+		BulletItem.spend(summoner(), bulletReq());
 		Item.updateQuickslot();
 	}
 
@@ -134,7 +135,7 @@ public abstract class Artillery extends Structure {
 				ch.damage(dmg, this);
 			}
 
-			if (ch == Dungeon.hero && !ch.isAlive()) {
+			if (Party.isHero(ch) && !ch.isAlive()) {
 				Badges.validateDeathFromFriendlyMagic();
 				GLog.n(Messages.get(Artillery.class, "ondeath"));
 				Dungeon.fail(this);
@@ -147,7 +148,7 @@ public abstract class Artillery extends Structure {
 
 		cell = -1;
 		next();
-		if (Dungeon.hero.isAlive()) Dungeon.hero.spendAndNext(Actor.TICK*3);
+		if (summoner().isAlive()) summoner().spendAndNext(Actor.TICK*3);
 	}
 
 	private final CellSelector.Listener shooter = new CellSelector.Listener() {

@@ -29,7 +29,7 @@ public class HereticCross extends MissileWeapon {
 	}
 
 	public static boolean tainted(){
-		return Dungeon.hero != null && Dungeon.hero.heroClass.name().startsWith("TAINTED_");
+		return Dungeon.hero() != null && Dungeon.hero().heroClass.name().startsWith("TAINTED_");
 	}
 
 	@Override

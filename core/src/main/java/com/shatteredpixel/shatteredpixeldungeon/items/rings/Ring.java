@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.rings;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
@@ -164,7 +165,7 @@ public class Ring extends KindofMisc {
 				handler.know(this);
 			}
 
-			if (Dungeon.hero.isAlive()) {
+			if (!Party.allDowned()) {
 				Catalog.setSeen(getClass());
 				Statistics.itemTypesDiscovered.add(getClass());
 			}
@@ -193,7 +194,7 @@ public class Ring extends KindofMisc {
 			desc = super.info();
 		}
 
-		if (cursed && isEquipped( Dungeon.hero )) {
+		if (cursed && isEquipped( holder() )) {
 			desc += "\n\n" + Messages.get(Ring.class, "cursed_worn");
 			
 		} else if (cursed && cursedKnown) {
@@ -351,8 +352,8 @@ public class Ring extends KindofMisc {
 	@Override
 	public int buffedLvl() {
 		int lvl = super.buffedLvl();
-		if (Dungeon.hero != null && isEquipped(Dungeon.hero)) lvl += com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.itemBoost(this); //SHD: pack class buffs on worn rings (the Antiworld heretic's cursed charms)
-		if (Dungeon.hero.buff(EnhancedRings.class) != null){
+		if (Party.inRun() && Party.ownerOf(this) != null && isEquipped(Party.ownerOf(this))) lvl += com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.itemBoost(this); //SHD: pack class buffs on worn rings (the Antiworld heretic's cursed charms)
+		if (Char.partyBuff(EnhancedRings.class) != null && Party.ownerOf(this) != null && Party.ownerOf(this).buff(EnhancedRings.class) != null){
 			lvl++;
 		}
 		return lvl;
@@ -393,7 +394,7 @@ public class Ring extends KindofMisc {
 
 	//just used for ring descriptions
 	public int soloBonus(){
-		if (cursed && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.cursedGearWorks(Dungeon.hero)){ //SHD: was if (cursed){; cursed rings work for the Antiworld heretic
+		if (cursed && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.cursedGearWorks(Dungeon.hero())){ //SHD: was if (cursed){; cursed rings work for the Antiworld heretic
 			return Math.min( 0, Ring.this.level()-2 );
 		} else {
 			return Ring.this.level()+1;
@@ -402,7 +403,7 @@ public class Ring extends KindofMisc {
 
 	//just used for ring descriptions
 	public int soloBuffedBonus(){
-		if (cursed && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.cursedGearWorks(Dungeon.hero)){ //SHD: was if (cursed){; cursed rings work for the Antiworld heretic
+		if (cursed && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.cursedGearWorks(Dungeon.hero())){ //SHD: was if (cursed){; cursed rings work for the Antiworld heretic
 			return Math.min( 0, Ring.this.buffedLvl()-2 );
 		} else {
 			return Ring.this.buffedLvl()+1;
@@ -439,7 +440,7 @@ public class Ring extends KindofMisc {
 		public boolean attachTo( Char target ) {
 			if (super.attachTo( target )) {
 				//if we're loading in and the hero has partially spent a turn, delay for 1 turn
-				if (target instanceof Hero && Dungeon.hero == null && cooldown() == 0 && target.cooldown() > 0) {
+				if (target instanceof Hero && !Party.inRun() && cooldown() == 0 && target.cooldown() > 0) {
 					spend(TICK);
 				}
 				return true;

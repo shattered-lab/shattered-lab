@@ -1,8 +1,8 @@
 // From Magic Ling Pixel Dungeon by LingASDJ (GPLv3), based on Shattered Pixel Dungeon.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses;
 
-import static com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -76,8 +76,8 @@ public class QliphothLasher extends Mob implements Hero.Doom {
 
 	@Override
 	public void damage(int dmg, Object src) {
-		LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);
-		if (lock != null && Dungeon.level instanceof ForestPoisonBossLevel) lock.addTime(dmg*2+1);
+		LockedFloor lock = Dungeon.hero().buff(LockedFloor.class);
+		if (lock != null && Dungeon.level instanceof ForestPoisonBossLevel) LockedFloor.addTimeToAll(dmg*2+1);
 		super.damage(dmg, src);
 	}
 
@@ -107,8 +107,8 @@ public class QliphothLasher extends Mob implements Hero.Doom {
 	}
 
 	public void lash() {
-		if (Dungeon.level.distance(pos, hero.pos) <= 4 && Dungeon.level.heroFOV[pos] && state != SLEEPING && hero.invisible != 1) {
-			Hero enemy = hero;
+		if (Dungeon.level.distance(pos, Dungeon.hero().pos) <= 4 && Dungeon.level.heroFOV[pos] && state != SLEEPING && Dungeon.hero().invisible != 1) {
+			Hero enemy = Dungeon.hero();
 			sprite.zap(enemy.pos);
 			if (sprite.visible || enemy.sprite.visible) {
 				((MissileSprite)sprite.parent.recycle( MissileSprite.class )).
@@ -119,14 +119,14 @@ public class QliphothLasher extends Mob implements Hero.Doom {
 									Sample.INSTANCE.play( Assets.Sounds.ZAP );
 									enemy.damage(damageRoll(), new DM100.LightningBolt());
 								} else {
-									attack(hero);
+									attack(enemy);
 								}
 
 							}
 						}
 				);
 			}
-		} else if (enemy != null && enemy != hero) {
+		} else if (enemy != null && !Party.isHero(enemy)) {
 			if (Dungeon.level.distance(pos, enemy.pos) <= 4) {
 				if (sprite.visible || enemy.sprite.visible) {
 					sprite.parent.add(new Beam.LightRay(sprite.center(), enemy.sprite.center()));

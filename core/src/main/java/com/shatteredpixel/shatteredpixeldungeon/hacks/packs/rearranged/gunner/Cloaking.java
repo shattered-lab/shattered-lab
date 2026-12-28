@@ -11,6 +11,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.gunner;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -63,7 +64,7 @@ public class Cloaking extends Invisibility {
 				Buff.affect(hero, GunnerClass.SkillfulRunnerCooldown.class, 30f);
 			}
 		}
-		if (Dungeon.hero != null && Dungeon.level != null) Dungeon.observe();
+		if (Party.of(this) != null && Dungeon.level != null) Dungeon.observe();
 	}
 
 	public int pos = -1;

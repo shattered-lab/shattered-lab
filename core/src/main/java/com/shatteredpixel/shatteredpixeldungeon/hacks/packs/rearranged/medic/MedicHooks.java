@@ -10,6 +10,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.medic;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AllyBuff;
@@ -124,9 +125,11 @@ public class MedicHooks {
 	//---------------- Mob ----------------
 
 	public static void onMobDeath( Mob mob, Object cause ){
-		Hero hero = Dungeon.hero;
-		if (hero == null) return;
+		Hero causer = Party.causer(cause);
+		Party.forEach(hero -> onMobDeath(hero, mob, cause, causer));
+	}
 
+	private static void onMobDeath( Hero hero, Mob mob, Object cause, Hero causer ){
 		//any death lets the Therapist use first aid again
 		FirstAidBuff.FirstAidBuffCooldown cooldown = hero.buff(FirstAidBuff.FirstAidBuffCooldown.class);
 		if (cooldown != null) {
@@ -136,11 +139,11 @@ public class MedicHooks {
 		if (hero.subClass != HeroSubClass.MEDICALOFFICER) return;
 
 		//a non-ally killed by her, her wands or allies gives her command authority
-		if (mob.alignment != Char.Alignment.ALLY && (cause == hero || cause instanceof Wand || cause instanceof DirectableAlly)) {
+		if (mob.alignment != Char.Alignment.ALLY && (cause == hero || causer == hero && (cause instanceof Wand || cause instanceof DirectableAlly))) {
 			Buff.affect(hero, Command.class).kill();
 		}
 		//a kill by her air strike or explosive gives authority even past the maximum
-		if (cause instanceof Command.CASBomb) {
+		if (cause instanceof Command.CASBomb && causer == hero) {
 			Buff.affect(hero, Command.class).kill(true);
 		}
 	}

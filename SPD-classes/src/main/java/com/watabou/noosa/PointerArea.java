@@ -136,6 +136,11 @@ public class PointerArea extends Visual implements Signal.Listener<PointerEvent>
 
 	protected void onHoverEnd( PointerEvent event ) { }
 	
+	//SHD: online coop, a tap on this area on the other device
+	public void remoteClick(){
+		onClick( new PointerEvent( 0, 0, 0, PointerEvent.Type.UP, PointerEvent.LEFT ) );
+	}
+
 	public void reset() {
 		curEvent = null;
 	}

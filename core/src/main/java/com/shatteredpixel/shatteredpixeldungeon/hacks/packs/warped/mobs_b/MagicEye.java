@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.mobs_b;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -100,7 +101,7 @@ public class MagicEye extends Mob {
 					ch.sprite.flash();
 					CellEmitter.center( cell ).burst( PurpleParticle.BURST, Random.IntRange( 1, 2 ) );
 				}
-				if (ch == Dungeon.hero && !ch.isAlive()) heroDied = true;
+				if (Party.isHero(ch) && !ch.isAlive()) heroDied = true;
 			} else if (ch.sprite != null) {
 				ch.sprite.showStatus( com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite.NEUTRAL, ch.defenseVerb() );
 			}

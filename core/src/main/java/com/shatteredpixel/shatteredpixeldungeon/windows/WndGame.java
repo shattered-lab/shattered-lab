@@ -21,6 +21,14 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.Net;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.NetClient;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.NetHost;
+import com.shatteredpixel.shatteredpixeldungeon.ui.CheckBox;
+import com.shatteredpixel.shatteredpixeldungeon.coop.BalanceParam;
+import com.shatteredpixel.shatteredpixeldungeon.coop.CoopUI;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
@@ -61,6 +69,44 @@ public class WndGame extends Window {
 		});
 		curBtn.icon(Icons.get(Icons.PREFS));
 
+		//online: the graph of response times in the bottom left
+		if (Net.isOnline() && !NetHost.bot) {
+			CheckBox graph = new CheckBox( Messages.get(this, "net_graph") ) {
+				@Override
+				protected void onClick() {
+					super.onClick();
+					SPDSettings.coopNetGraph( checked() );
+					GameScene.layoutTags();
+				}
+			};
+			graph.checked( SPDSettings.coopNetGraph() );
+			addButton( graph );
+		}
+
+		//the host can change this at any time, everybody is told
+		if (Party.isCoop() && !Net.isClient()) {
+			CheckBox shots = new CheckBox( Messages.get(WndCoopBalance.class, "shots") ) {
+				@Override
+				protected void onClick() {
+					super.onClick();
+					BalanceParam.SHOTS_PASS.set( checked() ? 1 : 0 );
+					if (Net.isHost()) NetHost.markDirty();
+					GLog.i( CoopUI.systemLog( Messages.get(WndCoopBalance.class, checked() ? "shots_on" : "shots_off") ) );
+				}
+			};
+			shots.checked( BalanceParam.SHOTS_PASS.get() > 0 );
+			addButton( shots );
+
+			addButton( curBtn = new RedButton( Messages.get(WndTurnTimer.class, "title") ) {
+				@Override
+				protected void onClick() {
+					hide();
+					GameScene.show( new WndTurnTimer( true ) );
+				}
+			} );
+			curBtn.icon( new com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite( com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet.ARTIFACT_HOURGLASS ) );
+		}
+
 		// Challenges window
 		if (Dungeon.challenges > 0) {
 			addButton( curBtn = new RedButton( Messages.get(this, "challenges") ) {
@@ -74,14 +120,21 @@ public class WndGame extends Window {
 		}
 
 		// Restart
-		if (Dungeon.hero == null || !Dungeon.hero.isAlive()) {
+		if (!Party.inRun() || Party.allDowned()) {
 
-			addButton( curBtn = new RedButton( Messages.get(this, "start") ) {
+			//coop: a new run starts from the coop menu, the title ends the online game
+			final boolean coop = Party.isCoop() || Net.isOnline();
+			addButton( curBtn = new RedButton( coop ? Messages.get(NetClient.class, "to_title") : Messages.get(this, "start") ) {
 				@Override
 				protected void onClick() {
-					GamesInProgress.selectedClass = Dungeon.hero.heroClass;
-					GamesInProgress.curSlot = GamesInProgress.firstEmpty();
-					ShatteredPixelDungeon.switchScene(HeroSelectScene.class);
+					if (coop) {
+						Net.stopAll();
+						ShatteredPixelDungeon.switchNoFade(TitleScene.class);
+					} else {
+						GamesInProgress.selectedClass = Party.first().heroClass;
+						GamesInProgress.curSlot = GamesInProgress.firstEmpty();
+						ShatteredPixelDungeon.switchScene(HeroSelectScene.class);
+					}
 				}
 			} );
 			curBtn.icon(Icons.get(Icons.ENTER));
@@ -95,6 +148,18 @@ public class WndGame extends Window {
 				}
 			} );
 			curBtn.icon(Icons.get(Icons.RANKINGS));
+		}
+
+		// Save, only where the game runs (the online client has no save of its own) and only in an easy game
+		if (Party.isCoop() && !Net.isClient() && !Party.allDowned() && BalanceParam.savingAllowed()) {
+			addButton( curBtn = new RedButton( Messages.get(this, "save") ) {
+				@Override
+				protected void onClick() {
+					hide();
+					GameScene.show(new WndSaveSlot());
+				}
+			});
+			curBtn.icon(Icons.get(Icons.DATA));
 		}
 
 		// Main menu

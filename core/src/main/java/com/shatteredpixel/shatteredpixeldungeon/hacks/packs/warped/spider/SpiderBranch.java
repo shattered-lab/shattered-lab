@@ -1,6 +1,7 @@
 // From Warped Pixel Dungeon by GabriWar (GPLv3), based on Remixed Dungeon by NYRDS.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.spider;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.ModRules;
 import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.mobs_b.*;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -98,22 +99,22 @@ public class SpiderBranch extends Branch {
 
 	//A loop must keep the original way in.
 	static void arrived(){
-		if (Dungeon.hero == null || Dungeon.depth != FIRST || InterlevelScene.mode != InterlevelScene.Mode.DESCEND) return;
-		WayIn w = Dungeon.hero.buff(WayIn.class);
+		if (Party.keeper() == null || Dungeon.depth != FIRST || InterlevelScene.mode != InterlevelScene.Mode.DESCEND) return;
+		WayIn w = Party.keeper().buff(WayIn.class);
 		if (w != null) return;
 		WayIn.set(false);
 	}
 
 	//true: the hero leaves for the Library (also when the way in is unknown)
 	static boolean backToLibrary(){
-		WayIn w = Dungeon.hero == null ? null : Dungeon.hero.buff(WayIn.class);
+		WayIn w = Party.keeper() == null ? null : Party.keeper().buff(WayIn.class);
 		return w == null || w.library;
 	}
 
 	static boolean leave(Level level){
 		if (level.locked) return false;
 		boolean library = backToLibrary();
-		WayIn w = Dungeon.hero.buff(WayIn.class);
+		WayIn w = Party.keeper().buff(WayIn.class);
 		if (w != null) w.detach();
 		if (library){
 			Branches.toLibrary(Branches.byId(ID));
@@ -132,8 +133,8 @@ public class SpiderBranch extends Branch {
 		public boolean library;
 
 		static void set(boolean library){
-			if (Dungeon.hero == null) return;
-			WayIn w = Buff.affect(Dungeon.hero, WayIn.class);
+			if (Party.keeper() == null) return;
+			WayIn w = Buff.affect(Party.keeper(), WayIn.class);
 			w.library = library;
 		}
 

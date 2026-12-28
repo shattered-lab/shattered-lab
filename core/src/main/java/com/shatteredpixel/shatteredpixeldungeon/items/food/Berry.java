@@ -41,13 +41,13 @@ public class Berry extends Food {
 
 	@Override
 	protected float eatingTime(){
-		if (Dungeon.hero.hasTalent(Talent.IRON_STOMACH)
-				|| Dungeon.hero.hasTalent(Talent.ENERGIZING_MEAL)
-				|| Dungeon.hero.hasTalent(Talent.MYSTICAL_MEAL)
-				|| Dungeon.hero.hasTalent(Talent.INVIGORATING_MEAL)
-				|| Dungeon.hero.hasTalent(Talent.FOCUSED_MEAL)
-				|| Dungeon.hero.hasTalent(Talent.ENLIGHTENING_MEAL)
-				|| com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.quickMeal(Dungeon.hero)){ //SHD: pack class talents
+		if (holder().hasTalent(Talent.IRON_STOMACH)
+				|| holder().hasTalent(Talent.ENERGIZING_MEAL)
+				|| holder().hasTalent(Talent.MYSTICAL_MEAL)
+				|| holder().hasTalent(Talent.INVIGORATING_MEAL)
+				|| holder().hasTalent(Talent.FOCUSED_MEAL)
+				|| holder().hasTalent(Talent.ENLIGHTENING_MEAL)
+				|| com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.quickMeal(holder())){ //SHD: pack class talents
 			return 0;
 		} else {
 			return 1;

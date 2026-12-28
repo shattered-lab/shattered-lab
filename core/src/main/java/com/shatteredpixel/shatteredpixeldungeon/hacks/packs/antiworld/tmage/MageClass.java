@@ -43,7 +43,7 @@ public final class MageClass extends TaintedClass {
         for(Class<?> c:Generator.Category.POTION.classes)((Potion)Reflection.newInstance(c)).setKnown();
         for(Class<?> c:Generator.Category.SCROLL.classes)((Scroll)Reflection.newInstance(c)).setKnown();
         SuperBrewer brewer=new SuperBrewer();brewer.identify();
-        MageSlots.initialize(h,brewer);Dungeon.quickslot.setSlot(0,brewer);
+        MageSlots.initialize(h,brewer);Dungeon.hero().quickslot.setSlot(0,brewer);
         Food food=new Food();if(!Challenges.isItemBlocked(food))MageHooks.give(h,food);
         for(int i=0;i<3;i++){Item potion=Generator.randomUsingDefaults(Generator.Category.POTION);if(!Challenges.isItemBlocked(potion))MageHooks.give(h,potion);}
         MageHooks.give(h,Generator.randomUsingDefaults(Generator.Category.SCROLL));

@@ -36,8 +36,8 @@ public class MindArrow extends MissileWeapon {
 	@Override
 	public int proc(Char attacker, Char defender, int damage) {
 		//bonus psychic damage that ignores armor, scaling with the hero's level
-		if (Dungeon.hero != null) {
-			defender.damage(Dungeon.hero.lvl, this);
+		if (Dungeon.hero() != null) {
+			defender.damage(Dungeon.hero().lvl, this);
 		}
 		if (defender.isAlive()) {
 			Buff.affect(defender, Dread.class).object = attacker.id();

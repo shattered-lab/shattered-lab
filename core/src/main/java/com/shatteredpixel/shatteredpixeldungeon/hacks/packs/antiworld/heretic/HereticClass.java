@@ -143,7 +143,7 @@ public class HereticClass extends TaintedClass {
 		hero.belongings.weapon.activate(hero);
 		AnarchistCookbook book = new AnarchistCookbook();
 		book.collect();
-		Dungeon.quickslot.setSlot(0, book);
+		Dungeon.hero().quickslot.setSlot(0, book);
 		Scroll.getKnown().remove(ScrollOfIdentify.class);
 		Statistics.itemTypesDiscovered.remove(ScrollOfIdentify.class);
 	}

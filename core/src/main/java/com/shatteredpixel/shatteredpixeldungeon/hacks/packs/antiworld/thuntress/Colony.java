@@ -3,6 +3,7 @@
  */
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.thuntress;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -111,12 +112,18 @@ public final class Colony extends Buff {
 		return hero.hasTalent(Talent.MUSHROOM_BOOST) ? state.permanentGrowth / 5 : state.units() / 1000;
 	}
 
+	//the huntress the fungi of the floor belong to: the one whose turn it is, or any
+	public static Hero owner() {
+		Hero hero = Party.one(Colony::huntress);
+		return hero != null ? hero : Dungeon.hero();
+	}
+
 	public static int sporeDamage() {
-		return 1 + units(Dungeon.hero) / 700;
+		return 1 + units(owner()) / 700;
 	}
 
 	public static int interval() {
-		return Math.max(1, 10 - units(Dungeon.hero) / 5000);
+		return Math.max(1, 10 - units(owner()) / 5000);
 	}
 
 	public static boolean gasImmune(Char recipient, Class<?> effect) {
@@ -129,7 +136,10 @@ public final class Colony extends Buff {
 	}
 
 	public static void arrive(Level level) {
-		Hero hero = Dungeon.hero;
+		Party.forEach(hero -> arrive(level, hero));
+	}
+
+	private static void arrive(Level level, Hero hero) {
 		if (!huntress(hero)) return;
 		Colony state = Buff.affect(hero, Colony.class);
 		state.active = level;
@@ -142,7 +152,7 @@ public final class Colony extends Buff {
 			old.lost.clear();
 			for (Fungus.GnollForm fungus : new ArrayList<>(old.parked)) {
 				int cell = fungus.pos;
-				if (!growthCell(level, cell) || level.findMob(cell) != null) cell = availableCell(level, Dungeon.hero.pos);
+				if (!growthCell(level, cell) || level.findMob(cell) != null) cell = availableCell(level, hero.pos);
 				if (cell >= 0) {
 					fungus.pos = cell;
 					level.mobs.add(fungus);
@@ -198,7 +208,7 @@ public final class Colony extends Buff {
 
 	private void lazyTick() {
 		float sum = 0;
-		float swarm = 1f - .25f * Dungeon.hero.pointsInTalent(Talent.SWARM_BOOST);
+		float swarm = 1f - .25f * ((Hero) target).pointsInTalent(Talent.SWARM_BOOST);
 		ArrayList<Floor> candidates = new ArrayList<>();
 		ArrayList<Float> weights = new ArrayList<>();
 		for (Floor floor : floors.values()) {
@@ -226,7 +236,7 @@ public final class Colony extends Buff {
 				if (floor.kinds[j] != 3 && !floor.lost.contains(floor.ids[j])) viable.add(floor.ids[j]);
 			if (!viable.isEmpty()) {
 				floor.lost.add(Random.element(viable));
-				Dungeon.hero.updateHT(false);
+				((Hero) target).updateHT(false);
 			}
 			return;
 		}
@@ -270,7 +280,7 @@ public final class Colony extends Buff {
 		if (level == null || !level.insideMap(cell) || !level.passable[cell] || level.pit[cell] || MetalFloor.covered(level, cell)) return false;
 		int t = level.map[cell];
 		return t != Terrain.ENTRANCE && t != Terrain.EXIT && t != Terrain.UNLOCKED_EXIT
-				&& t != Terrain.OPEN_DOOR && t != Terrain.DOOR && cell != Dungeon.hero.pos;
+				&& t != Terrain.OPEN_DOOR && t != Terrain.DOOR && Party.heroAt(cell) == null;
 	}
 
 	public static int count(Level level) {
@@ -282,7 +292,7 @@ public final class Colony extends Buff {
 	public static boolean room(Level level) {
 		int cells = 0;
 		for (boolean passable : level.passable) if (passable) cells++;
-		Colony state = state(Dungeon.hero);
+		Colony state = state(owner());
 		Floor floor = state == null ? null : state.floors.get(key());
 		return count(level) + (floor == null ? 0 : floor.parked.size()) < cap(cells);
 	}
@@ -298,7 +308,7 @@ public final class Colony extends Buff {
 	}
 
 	public static boolean spawn(int cell, int kind, boolean fragile) {
-		Hero hero = Dungeon.hero;
+		Hero hero = owner();
 		Colony state = state(hero);
 		Level level = Dungeon.level;
 		if (state == null || !growthCell(level, cell) || Actor.findChar(cell) != null || level.findMob(cell) != null
@@ -320,7 +330,7 @@ public final class Colony extends Buff {
 	}
 
 	public static boolean follow(Mob mob) {
-		Colony state = state(Dungeon.hero);
+		Colony state = state(owner());
 		if (state == null || !(mob instanceof Fungus.GnollForm) || !mob.isAlive()) return false;
 		state.origins.put(mob.id(), key());
 		return true;
@@ -340,7 +350,7 @@ public final class Colony extends Buff {
 	}
 
 	public static boolean parkFollower(Mob mob, Level level, int pos, ArrayList<Integer> candidates) {
-		Colony state = state(Dungeon.hero);
+		Colony state = state(owner());
 		if (state == null || !(mob instanceof Fungus.GnollForm)) return false;
 		String origin = state.origins.remove(mob.id());
 		if (origin == null) return false;
@@ -361,10 +371,10 @@ public final class Colony extends Buff {
 	}
 
 	public static void followersArrived(Level level) {
-		Colony state = state(Dungeon.hero);
+		Colony state = state(owner());
 		if (state != null && state.active == level) {
 			state.snapshot(null);
-			Dungeon.hero.updateHT(false);
+			owner().updateHT(false);
 		}
 	}
 
@@ -374,7 +384,7 @@ public final class Colony extends Buff {
 	}
 
 	public static Char preferred(Mob mob) {
-		if (!huntress(Dungeon.hero) || Dungeon.level == null || mob.alignment != Char.Alignment.ENEMY
+		if (!Party.anyHero(Colony::huntress) || Dungeon.level == null || mob.alignment != Char.Alignment.ENEMY
 				|| mob.fieldOfView == null || mob.state == mob.PASSIVE || mob.state == mob.SLEEPING
 				|| mob.buff(Amok.class) != null) return null;
 		Char best = null;

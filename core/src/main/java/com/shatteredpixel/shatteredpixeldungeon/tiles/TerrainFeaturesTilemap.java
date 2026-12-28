@@ -40,6 +40,12 @@ public class TerrainFeaturesTilemap extends DungeonTilemap {
 	private SparseArray<Plant> plants;
 	private SparseArray<Trap> traps;
 
+	//online coop client: the level object is replaced with every snapshot
+	public void setFeatures(SparseArray<Plant> plants, SparseArray<Trap> traps) {
+		this.plants = plants;
+		this.traps = traps;
+	}
+
 	public TerrainFeaturesTilemap(SparseArray<Plant> plants, SparseArray<Trap> traps) {
 		super(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.SaucerAssets.terrainFeatures(plants)); //SHD: append only the two new plants
 

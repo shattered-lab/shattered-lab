@@ -10,6 +10,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.experienced.mimic;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -157,7 +158,7 @@ public class MimicPylon extends Mob {
 			int cycle = EndlessCycles.cycleNow();
 			ch.damage(Random.NormalIntRange(10, 20) + cycle * 60, new Electricity());
 
-			if (ch == Dungeon.hero && !ch.isAlive()) {
+			if (Party.isHero(ch) && !ch.isAlive()) {
 				Dungeon.fail(BlackMimic.class);
 				GLog.n(Messages.get(Electricity.class, "ondeath"));
 			}
@@ -221,10 +222,10 @@ public class MimicPylon extends Mob {
 			dmg = 14 + cycle * 60 + (int) (Math.sqrt(8 * (dmg - 14) + 1) - 1) / 2;
 		}
 
-		LockedFloor lock = Dungeon.hero != null ? Dungeon.hero.buff(LockedFloor.class) : null;
+		LockedFloor lock = Dungeon.hero() != null ? Dungeon.hero().buff(LockedFloor.class) : null;
 		if (lock != null && (src == null || (!isImmune(src.getClass()) && !isInvulnerable(src.getClass())))) {
-			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)) lock.addTime(dmg / 2f);
-			else lock.addTime(dmg);
+			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)) LockedFloor.addTimeToAll(dmg / 2f);
+			else LockedFloor.addTimeToAll(dmg);
 		}
 		super.damage(dmg, src);
 	}

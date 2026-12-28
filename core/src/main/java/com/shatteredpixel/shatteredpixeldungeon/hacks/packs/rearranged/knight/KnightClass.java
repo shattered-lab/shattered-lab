@@ -101,7 +101,7 @@ public class KnightClass extends PackClass {
 
 		ThrowingStone stones = new ThrowingStone();
 		stones.identify().collect();
-		Dungeon.quickslot.setSlot(0, stones);
+		Dungeon.hero().quickslot.setSlot(0, stones);
 
 		new ScrollOfRemoveCurse().identify();
 		new PotionOfParalyticGas().identify();

@@ -187,8 +187,8 @@ public class SproutedGoo extends Mob {
 		super.damage(damage, src);
 		if (Dungeon.level instanceof SproutedGooLevel && Dungeon.level.locked && src != null
 				&& !isImmune(src.getClass()) && !isInvulnerable(src.getClass())){
-			LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);
-			if (lock != null) lock.addTime(damage);
+			LockedFloor lock = Dungeon.hero().buff(LockedFloor.class);
+			if (lock != null) LockedFloor.addTimeToAll(damage);
 		}
 	}
 
@@ -205,7 +205,7 @@ public class SproutedGoo extends Mob {
 	@Override
 	public void rollToDropLoot(){
 		if (Dungeon.level instanceof SproutedGooLevel && !((SproutedGooLevel) Dungeon.level).finished()){
-			int wealth = Ring.getBuffedBonus(Dungeon.hero, RingOfWealth.Wealth.class);
+			int wealth = Ring.getBuffedBonus(Dungeon.hero(), RingOfWealth.Wealth.class);
 			Dungeon.level.drop(reward(SproutedClock.month(), wealth), pos).sprite.drop();
 		}
 	}

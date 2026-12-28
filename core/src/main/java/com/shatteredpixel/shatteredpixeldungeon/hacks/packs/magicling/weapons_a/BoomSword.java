@@ -76,7 +76,7 @@ public class BoomSword extends MLWeapon {
 				GLog.w( Messages.get( BoomSword.this, "cant_reach" ) );
 				return;
 			}
-			final Hero hero = Dungeon.hero;
+			final Hero hero = Dungeon.hero();
 			ammo--;
 			final Bomb bomb = nextBomb != null ? nextBomb : generateBomb();
 			nextBomb = ammo > 0 ? generateBomb() : null;

@@ -30,9 +30,9 @@ public class Chicken extends Minion {
 	public int attackProc(Char enemy, int damage){
 		if (enemy.isAlive()){
 			if (lvl() == 1) Buff.affect(enemy, Cripple.class, 2f);
-			if (lvl() >= 2 && Dungeon.hero != null){
+			if (lvl() >= 2 && summoner() != null){
 				Terror terror = Buff.affect(enemy, Terror.class, 2f);
-				terror.object = Dungeon.hero.id();
+				terror.object = summoner().id();
 				terror.ignoreNextHit = true;
 			}
 		}

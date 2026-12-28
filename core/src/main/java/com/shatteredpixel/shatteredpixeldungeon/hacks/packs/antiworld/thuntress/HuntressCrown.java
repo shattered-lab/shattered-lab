@@ -1,6 +1,7 @@
 /* Ported from Antiworld Pixel Dungeon by artstrnv-code, GPL-3.0-or-later. */
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.thuntress;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -66,7 +67,7 @@ public abstract class HuntressCrown extends CrownAbility {
 			for (int cell = 0; cell < cur.length; cell++) if (cur[cell] > 0) {
 				off[cell] = cur[cell] - 1;
 				volume += off[cell];
-				if (off[cell] == 0 && Colony.huntress(Dungeon.hero)) fill(cell);
+				if (off[cell] == 0 && Party.anyHero(Colony::huntress)) fill(cell);
 			}
 		}
 

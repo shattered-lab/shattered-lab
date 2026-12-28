@@ -21,6 +21,9 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
+import com.shatteredpixel.shatteredpixeldungeon.coop.CoopInput;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.Net;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -31,6 +34,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.AlchemyScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
@@ -57,7 +61,7 @@ public class WndEnergizeItem extends WndInfoItem {
 				@Override
 				protected void onClick() {
 					if (item instanceof Trinket){
-						Game.scene().addToFront(new WndOptions(new ItemSprite(item), Messages.titleCase(item.name()),
+						Window warn = new WndOptions(new ItemSprite(item), Messages.titleCase(item.name()),
 								Messages.get(WndEnergizeItem.class, "trinket_warn"),
 								Messages.get(WndEnergizeItem.class, "trinket_yes"),
 								Messages.get(WndEnergizeItem.class, "trinket_no")){
@@ -75,7 +79,10 @@ public class WndEnergizeItem extends WndInfoItem {
 								super.hide();
 								WndEnergizeItem.this.hide();
 							}
-						});
+						};
+						//coop: in the game scene through GameScene.show, so it reaches the partner's device
+						if (ShatteredPixelDungeon.scene() instanceof GameScene) GameScene.show(warn);
+						else Game.scene().addToFront(warn);
 					} else {
 						energizeAll(item);
 						hide();
@@ -133,24 +140,35 @@ public class WndEnergizeItem extends WndInfoItem {
 
 	public static void energizeAll(Item item ) {
 
-		if (item.isEquipped( Dungeon.hero ) && !((EquipableItem)item).doUnequip( Dungeon.hero, false )) {
+		//online client: the host does it
+		if (Net.isClient()) {
+			CoopInput.energize(item.itemId(), item.quantity());
 			return;
 		}
-		item.detachAll( Dungeon.hero.belongings.backpack );
+
+		if (item.isEquipped( Party.local() ) && !((EquipableItem)item).doUnequip( Party.local(), false )) {
+			return;
+		}
+		item.detachAll( Party.local().belongings.backpack );
 		energize(item);
 	}
 
 	public static void energizeOne( Item item ) {
 
+		if (Net.isClient()) {
+			CoopInput.energize(item.itemId(), 1);
+			return;
+		}
+
 		if (item.quantity() <= 1) {
 			energizeAll( item );
 		} else {
-			energize(item.detach( Dungeon.hero.belongings.backpack ));
+			energize(item.detach( Party.local().belongings.backpack ));
 		}
 	}
 
 	private static void energize(Item item){
-		Hero hero = Dungeon.hero;
+		Hero hero = Party.local();
 
 		if (ShatteredPixelDungeon.scene() instanceof AlchemyScene){
 

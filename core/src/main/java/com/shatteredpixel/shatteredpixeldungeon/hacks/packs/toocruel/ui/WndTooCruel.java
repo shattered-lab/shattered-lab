@@ -381,7 +381,7 @@ public class WndTooCruel extends Window {
 				rebuild();
 				if (!skipped.isEmpty()) ShatteredPixelDungeon.scene().addToFront(new WndMessage(skippedText(skipped)));
 			}
-		});
+		}.code());
 	}
 
 	public static String skippedText(List<Tc> skipped){

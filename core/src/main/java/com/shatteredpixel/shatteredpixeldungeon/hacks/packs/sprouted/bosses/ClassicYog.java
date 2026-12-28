@@ -4,6 +4,7 @@
  */
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -60,7 +61,7 @@ public class ClassicYog extends Mob {
 	static boolean open(Level level, int cell) {
 		return level.insideMap(cell) && (level.passable[cell] || level.avoid[cell])
 				&& !level.solid[cell] && !level.pit[cell] && Actor.findChar(cell) == null
-				&& (Dungeon.hero == null || Dungeon.hero.pos != cell);
+				&& Party.heroAt(cell) == null;
 	}
 
 	static int freeCell(Level level) {
@@ -324,7 +325,7 @@ public class ClassicYog extends Mob {
 				enemy.sprite.flash();
 			}
 			if (enemy.isAlive()) rangedProc(enemy);
-			else if (enemy == Dungeon.hero) {
+			else if (Party.isHero(enemy)) {
 				Dungeon.fail(this);
 				GLog.n(Messages.capitalize(Messages.get(Char.class, "kill", name())));
 			}

@@ -56,9 +56,9 @@ public final class MageSlots extends Buff {
                 @Override protected void onSelect(int n){if(choices.get(n).doUnequip(h,true,false))equip(h,i);}
             });return false;
         }
-        int quick=com.shatteredpixel.shatteredpixeldungeon.Dungeon.quickslot.getSlot(i);
+        int quick=com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero().quickslot.getSlot(i);
         i.detach(h.belongings.backpack);
-        if(quick>=0)com.shatteredpixel.shatteredpixeldungeon.Dungeon.quickslot.setSlot(quick,i);
+        if(quick>=0)com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero().quickslot.setSlot(quick,i);
         Talent.onItemEquipped(h,i);i.activate(h);i.cursedKnown=true;
         if(i.cursed){EquipableItem.equipCursed(h);GLog.n(Messages.get(KindofMisc.class,"equip_cursed",i));}
         h.spendAndNext(1f);return true;

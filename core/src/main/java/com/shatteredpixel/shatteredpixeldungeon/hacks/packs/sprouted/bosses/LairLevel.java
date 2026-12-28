@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Bones;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -192,7 +193,7 @@ public abstract class LairLevel extends Level {
 	@Override
 	public void occupyCell( Char ch ) {
 		super.occupyCell( ch );
-		if (!enteredArena && ch == Dungeon.hero && inHall( ch.pos )) {
+		if (!enteredArena && Party.isHero(ch) && inHall( ch.pos )) {
 			wake();
 		}
 	}

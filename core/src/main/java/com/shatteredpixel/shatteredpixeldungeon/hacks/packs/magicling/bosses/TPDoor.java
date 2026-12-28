@@ -1,6 +1,7 @@
 // From Magic Ling Pixel Dungeon by LingASDJ (GPLv3), based on Shattered Pixel Dungeon.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -20,7 +21,7 @@ public class TPDoor extends NPC {
 	public boolean isInvulnerable(Class effect) { return true; }
 
 	public boolean interact(Char c) {
-		if (c != Dungeon.hero)
+		if (!Party.isHero(c))
 			return false;
 		boolean back = Dungeon.level instanceof MiniChestMazeLevel;
 		Game.runOnRenderThread(

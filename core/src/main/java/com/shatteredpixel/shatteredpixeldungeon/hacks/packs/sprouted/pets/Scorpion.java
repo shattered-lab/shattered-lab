@@ -57,7 +57,7 @@ public class Scorpion extends PET {
 		if (cooldown == 0){
 			Buff.prolong(enemy, Paralysis.class, Random.Float(1, 1.5f + level));
 			heal(this, damage);
-			heal(Dungeon.hero, damage);
+			heal(summoner(), damage);
 			damage += damage;
 			yell(Messages.get(this, "sting"));
 			cooldown = COOLDOWN;

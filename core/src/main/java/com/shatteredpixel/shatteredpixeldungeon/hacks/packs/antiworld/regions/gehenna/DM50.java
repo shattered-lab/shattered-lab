@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.gehenna;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.*;
 import com.shatteredpixel.shatteredpixeldungeon.actors.*;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.*;
@@ -16,5 +17,5 @@ public class DM50 extends Mob {
  @Override public int damageRoll(){return Random.NormalIntRange(4,8);}
  @Override public int attackSkill(Char c){return 11;}
  @Override protected boolean canAttack(Char c){return super.canAttack(c)||new Ballistica(pos,c.pos,Ballistica.MAGIC_BOLT).collisionPos==c.pos;}
- @Override protected boolean doAttack(Char enemy){if(Dungeon.level.adjacent(pos,enemy.pos))return super.doAttack(enemy);Ballistica ray=new Ballistica(pos,enemy.pos,Ballistica.MAGIC_BOLT);spend(4*TICK);Invisibility.dispel(this);for(int cell:ray.subPath(1,ray.dist)){if(!Dungeon.level.solid[cell]){GameScene.add(Blob.seed(cell,2,Fire.class));Fire.burn(cell);}}if(hit(this,enemy,true)){enemy.damage(Math.round(Random.NormalIntRange(3,6)),this);if(enemy==Dungeon.hero&&!enemy.isAlive())Dungeon.fail(this);}if(sprite!=null&&sprite.visible){sprite.zap(enemy.pos,()->{sprite.idle();next();});return false;}return true;}
+ @Override protected boolean doAttack(Char enemy){if(Dungeon.level.adjacent(pos,enemy.pos))return super.doAttack(enemy);Ballistica ray=new Ballistica(pos,enemy.pos,Ballistica.MAGIC_BOLT);spend(4*TICK);Invisibility.dispel(this);for(int cell:ray.subPath(1,ray.dist)){if(!Dungeon.level.solid[cell]){GameScene.add(Blob.seed(cell,2,Fire.class));Fire.burn(cell);}}if(hit(this,enemy,true)){enemy.damage(Math.round(Random.NormalIntRange(3,6)),this);if(Party.isHero(enemy)&&!enemy.isAlive())Dungeon.fail(this);}if(sprite!=null&&sprite.visible){sprite.zap(enemy.pos,()->{sprite.idle();next();});return false;}return true;}
 }

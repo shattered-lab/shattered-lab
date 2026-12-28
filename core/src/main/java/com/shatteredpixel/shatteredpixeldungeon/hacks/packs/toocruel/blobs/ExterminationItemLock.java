@@ -7,6 +7,7 @@
 // its cell from the position the emitter gives it (as the saints' area does).
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.blobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -107,10 +108,10 @@ public class ExterminationItemLock extends Blob {
 				if (level == Dungeon.level){
 					GLog.w(Messages.get(Tc.class, "extermination_second_round", added));
 					Sample.INSTANCE.play(Assets.Sounds.DEGRADE, 0.5f, 1.5f);
-					if (Dungeon.hero != null){
+					if (Dungeon.hero() != null){
 						Dungeon.observe();
 						GameScene.updateFog();
-						Dungeon.hero.checkVisibleMobs();
+						Party.forEach(h -> h.checkVisibleMobs());
 					}
 				}
 				return false;

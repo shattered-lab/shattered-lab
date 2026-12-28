@@ -68,7 +68,7 @@ public class BetrayerMissiles {
 
 		private void returnToHero(){
 			if (durability > 0 && !spawnedForEffect && !collect()){
-				Dungeon.level.drop( this, Dungeon.hero.pos ).sprite.drop();
+				Dungeon.level.drop( this, Dungeon.hero().pos ).sprite.drop();
 			}
 		}
 

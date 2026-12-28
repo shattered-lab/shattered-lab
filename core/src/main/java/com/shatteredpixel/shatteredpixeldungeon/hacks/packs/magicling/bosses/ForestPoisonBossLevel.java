@@ -1,10 +1,10 @@
 // From Magic Ling Pixel Dungeon by LingASDJ (GPLv3), based on Shattered Pixel Dungeon.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.levels.*;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 
-import static com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Bones;
@@ -192,7 +192,7 @@ public class ForestPoisonBossLevel extends Level {
 
 		int entrance = 82;
 
-		if (status == 0 && ch == Dungeon.hero) {
+		if (status == 0 && Party.isHero(ch)) {
 			status++;
 			seal();
 			CellEmitter.get(entrance).start(FlameParticle.FACTORY, 0.1f, 10);
@@ -209,8 +209,8 @@ public class ForestPoisonBossLevel extends Level {
 
 				set( randomElement_D, Terrain.BARRICADE );
 				GameScene.updateMap( randomElement_D );
-				Dungeon.level.drop(new Bomb(),hero.pos);
-				Dungeon.level.drop(new Bomb(),hero.pos);
+				Dungeon.level.drop(new Bomb(),Dungeon.hero().pos);
+				Dungeon.level.drop(new Bomb(),Dungeon.hero().pos);
 			}
 		}
 
@@ -276,7 +276,7 @@ public class ForestPoisonBossLevel extends Level {
 		for (int i : ForestBoss2_LasherPos) {
 			QliphothLasher qliphothLasher = new QliphothLasher();
 
-			Buff.affect( hero, MindVision.class, 5f );
+			for (com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero h : Party.heroes) Buff.affect( h, MindVision.class, 5f );
 			Buff.affect(qliphothLasher,Qliphoth.Lasher_Damage.class);
 			for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])){
 				if(mob instanceof Qliphoth && ((Qliphoth)mob).arena){
@@ -303,7 +303,7 @@ public class ForestPoisonBossLevel extends Level {
 		List<Item> overflow = new ArrayList<>();
 		for (Heap heap : Dungeon.level.heaps.valueList()) {
 			for (Item item : heap.items){
-				if (!(item instanceof Purity) && !item.doPickUp(hero, 962)) overflow.add(item);
+				if (!(item instanceof Purity) && !item.doPickUp(Dungeon.hero(), 962)) overflow.add(item);
 			}
 			heap.items.clear();
 			heap.destroy();
@@ -352,7 +352,7 @@ public class ForestPoisonBossLevel extends Level {
 
 		int doorPos = 647;
 		Mob.holdAllies(this, doorPos);
-		Mob.restoreAllies(this, Dungeon.hero.pos, doorPos);
+		Mob.restoreAllies(this, Party.leader().pos, doorPos);
 	}
 
 	@Override

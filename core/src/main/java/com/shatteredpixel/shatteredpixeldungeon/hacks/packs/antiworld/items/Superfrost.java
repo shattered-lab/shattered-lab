@@ -8,6 +8,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -59,10 +60,10 @@ public class Superfrost extends Brew {
 			Char ch = Actor.findChar( p );
 			if (ch != null){
 				ch.damage( Random.NormalIntRange( MIN_DAMAGE, MAX_DAMAGE ), this );
-				if (ch == Dungeon.hero && !ch.isAlive()) Dungeon.fail( this );
+				if (Party.isHero(ch) && !ch.isAlive()) Dungeon.fail( this );
 			}
 		}
-		if (!Dungeon.hero.isAlive() || Random.Int( 4 ) != 0) return;
+		if (!Dungeon.hero().isAlive() || Random.Int( 4 ) != 0) return;
 		for (Iterator<Integer> i = area.iterator(); i.hasNext(); ){
 			int p = i.next();
 			if (!Dungeon.level.passable[p] || Dungeon.level.pit[p] || Actor.findChar( p ) != null || Dungeon.level.getTransition( p ) != null) i.remove();

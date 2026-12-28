@@ -83,7 +83,7 @@ public class ExpGrinding extends ModRule {
 	public static void drop(Mob mob){
 		if (!ModRules.on(ID) || Random.Float() >= DROP_CHANCE) return;
 		Dungeon.level.drop(Generator.random(), mob.pos).sprite.drop();
-		if (Dungeon.hero != null && Dungeon.hero.buff(Bless.class) != null){
+		if (Dungeon.hero() != null && Dungeon.hero().buff(Bless.class) != null){
 			Dungeon.level.drop(Generator.random(), mob.pos).sprite.drop();
 		}
 	}

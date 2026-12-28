@@ -43,7 +43,7 @@ public class HuntressClass extends TaintedClass {
 		if (!Challenges.isItemBlocked(armor)) (hero.belongings.armor = armor).identify();
 		SporeBag bag = new SporeBag();
 		bag.collect(hero.belongings.backpack);
-		Dungeon.quickslot.setSlot(0, bag);
+		Dungeon.hero().quickslot.setSlot(0, bag);
 		Buff.affect(hero, Colony.class);
 	}
 
@@ -92,7 +92,7 @@ public class HuntressClass extends TaintedClass {
 	}
 
 	@Override public void onMobDie(Hero hero, Mob mob, Object cause) {
-		Colony.mobDied(hero, mob);
+		Colony.mobDied(Colony.owner(), mob);
 	}
 
 	@Override public void onLevelUp(Hero hero) { if (is(hero)) Colony.refresh(); }

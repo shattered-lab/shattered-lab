@@ -375,7 +375,7 @@ public abstract class Gun extends MeleeWeapon {
 	}
 
 	public int maxRound() {
-		return magazineMod.magazineFactor(max_round) + GunTalents.maxRoundBonus();
+		return magazineMod.magazineFactor(max_round) + GunTalents.maxRoundBonus(this);
 	}
 
 	public int round() {
@@ -422,7 +422,7 @@ public abstract class Gun extends MeleeWeapon {
 	public int max(int lvl) {
 		return 3 * (tier() + 1) +
 				lvl * (tier() + 1) +
-				GunTalents.meleeMaxBonus();
+				GunTalents.meleeMaxBonus(this);
 	}
 
 	public int bulletMin(int lvl) {
@@ -445,7 +445,7 @@ public abstract class Gun extends MeleeWeapon {
 	}
 
 	protected static int sharpshooting() {
-		return Dungeon.hero != null ? RingOfSharpshooting.levelDamageBonus(Dungeon.hero) : 0;
+		return Dungeon.hero() != null ? RingOfSharpshooting.levelDamageBonus(Dungeon.hero()) : 0;
 	}
 
 	protected int bulletDamage() {
@@ -501,7 +501,7 @@ public abstract class Gun extends MeleeWeapon {
 	//the shots, the magazine and the reload, for the description
 	protected String shotInfo() {
 		String info;
-		String reload = new DecimalFormat("#.##").format(reloadTime(Dungeon.hero));
+		String reload = new DecimalFormat("#.##").format(reloadTime(Dungeon.hero()));
 		if (levelKnown) {
 			info = Messages.get(Gun.class, "gun_desc",
 					shotPerShoot(), augment.damageFactor(bulletMin(buffedLvl())), augment.damageFactor(bulletMax(buffedLvl())),
@@ -511,8 +511,8 @@ public abstract class Gun extends MeleeWeapon {
 					shotPerShoot(), augment.damageFactor(bulletMin(0)), augment.damageFactor(bulletMax(0)),
 					round, maxRound(), reload, bulletUse());
 		}
-		if (Dungeon.hero != null) {
-			info += " " + Messages.get(Gun.class, "spare", BulletItem.count(Dungeon.hero));
+		if (Dungeon.hero() != null) {
+			info += " " + Messages.get(Gun.class, "spare", BulletItem.count(Dungeon.hero()));
 		}
 		return info;
 	}

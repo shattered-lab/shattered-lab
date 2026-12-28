@@ -4,6 +4,7 @@
  */
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -69,7 +70,7 @@ public class SproutedTower extends Mob {
 
 	@Override
 	public void damage(int damage, Object source){
-		for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])) mob.beckon(Dungeon.hero.pos);
+		for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])) mob.beckon(Dungeon.hero().pos);
 		GLog.w(Messages.get(this, "alert"));
 		CellEmitter.center(pos).start(Speck.factory(Speck.SCREAM), 0.3f, 3);
 		SpatialSound.play(Assets.Sounds.CHALLENGE, pos);
@@ -123,7 +124,7 @@ public class SproutedTower extends Mob {
 			if (ch != null){
 				int damage = Random.NormalIntRange(1, 10 + placedDepth*2) - Random.Int(ch.drRoll());
 				if (damage > 0) ch.damage(damage, this);
-				if (ch == Dungeon.hero && !ch.isAlive()) Dungeon.fail(this);
+				if (Party.isHero(ch) && !ch.isAlive()) Dungeon.fail(this);
 			}
 		}
 		if (changed) Dungeon.observe();

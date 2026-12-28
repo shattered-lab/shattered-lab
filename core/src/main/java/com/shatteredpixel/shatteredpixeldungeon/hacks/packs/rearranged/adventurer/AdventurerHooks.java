@@ -12,6 +12,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -140,10 +141,8 @@ public class AdventurerHooks {
 
 	//sticky ooze: enemies in caustic ooze move slower
 	public static float stickyOoze(Char ch){
-		Hero hero = Dungeon.hero;
-		if (hero == null || ch.alignment == Char.Alignment.ALLY || !hero.hasTalent(Talent.STICKY_OOZE)) return 1f;
-		if (ch.buff(Ooze.class) == null) return 1f;
-		return 1 - 0.1f*hero.pointsInTalent(Talent.STICKY_OOZE);
+		if (ch.alignment == Char.Alignment.ALLY || ch.buff(Ooze.class) == null) return 1f;
+		return 1 - 0.1f*Party.talent(Talent.STICKY_OOZE);
 	}
 
 	//jungle exploration: faster through grass the hero walks without trampling
@@ -285,12 +284,12 @@ public class AdventurerHooks {
 
 	//firewatch +2: scrolls on the floor don't burn
 	public static boolean scrollsFireproof(){
-		return Dungeon.hero != null && Dungeon.hero.pointsInTalent(Talent.FIREWATCH) >= 2;
+		return Party.talent(Talent.FIREWATCH) >= 2;
 	}
 
 	//firewatch: dew on the floor doesn't evaporate
 	public static boolean dewFireproof(){
-		return Dungeon.hero != null && Dungeon.hero.hasTalent(Talent.FIREWATCH);
+		return Party.talent(Talent.FIREWATCH) > 0;
 	}
 
 	//---------------- gold (Gold.doPickUp) ----------------
@@ -306,15 +305,16 @@ public class AdventurerHooks {
 
 	//the Researcher gets the Warden's extra effects from plants
 	public static boolean wardenLike(){
-		return Dungeon.hero != null && Dungeon.hero.subClass == HeroSubClass.RESEARCHER;
+		return Dungeon.hero() != null && Dungeon.hero().subClass == HeroSubClass.RESEARCHER;
 	}
 
 	//activates a plant someone stepped on: weakening poison on enemies, and a Researcher stepping on it
 	//counts as a Warden while it takes effect
 	public static void activatePlant(Plant plant, Char ch){
-		if (ch instanceof Mob && Dungeon.hero != null && Dungeon.hero.hasTalent(Talent.WEAKENING_POISON)) {
-			Buff.affect(ch, Weakness.class, 1f+2*Dungeon.hero.pointsInTalent(Talent.WEAKENING_POISON));
-			Buff.affect(ch, Vulnerable.class, 1f+2*Dungeon.hero.pointsInTalent(Talent.WEAKENING_POISON));
+		int weakening = ch instanceof Mob ? Party.talent(Talent.WEAKENING_POISON) : 0;
+		if (weakening > 0) {
+			Buff.affect(ch, Weakness.class, 1f+2*weakening);
+			Buff.affect(ch, Vulnerable.class, 1f+2*weakening);
 		}
 		if (isSub(ch, HeroSubClass.RESEARCHER)) {
 			Hero hero = (Hero) ch;
@@ -331,7 +331,7 @@ public class AdventurerHooks {
 
 	//rooted: a plant that grows under an enemy roots it
 	public static void plantGrown(int pos){
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		if (hero == null || !hero.hasTalent(Talent.ROOT)) return;
 		Char enemy = Actor.findChar(pos);
 		if (enemy != null && enemy.alignment == Char.Alignment.ENEMY) {

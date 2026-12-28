@@ -10,6 +10,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.barber;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.watabou.noosa.Game;
@@ -51,12 +52,12 @@ public final class BarberMemory {
 	}
 
 	private static Met met(){
-		return Dungeon.hero == null ? null : Dungeon.hero.buff( Met.class );
+		return Party.keeper() == null ? null : Party.keeper().buff( Met.class );
 	}
 
 	private static void rememberGroup( int n ){
-		if (Dungeon.hero == null) return;
-		Buff.affect( Dungeon.hero, Met.class ).group = BarberRules.group( n );
+		if (Party.keeper() == null) return;
+		Buff.affect( Party.keeper(), Met.class ).group = BarberRules.group( n );
 	}
 
 	//the meetings so far, from the file

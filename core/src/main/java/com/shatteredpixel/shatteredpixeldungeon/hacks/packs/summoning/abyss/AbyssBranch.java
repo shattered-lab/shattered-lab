@@ -11,6 +11,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.abyss;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Rankings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -199,7 +200,7 @@ public class AbyssBranch extends Branch {
 	}
 
 	public static void startFromAmulet() {
-		if (Dungeon.hero == null || !Dungeon.hero.isAlive()) return;
+		if (Party.keeper() == null || !Party.keeper().isAlive()) return;
 		WayIn.set(false, true);
 		Level.beforeTransition();
 		InterlevelScene.mode = InterlevelScene.Mode.RETURN;
@@ -212,8 +213,7 @@ public class AbyssBranch extends Branch {
 	// ===== Chaosstone rankings ending =====
 
 	public static Class<?> winCause(Class<?> defaultCause) {
-		if (packOn() && Dungeon.hero != null && Dungeon.hero.belongings != null
-				&& Dungeon.hero.belongings.getItem(Chaosstone.class) != null) {
+		if (packOn() && Party.anyHero(h -> h.belongings.getItem(Chaosstone.class) != null)) {
 			return Chaosstone.class;
 		}
 		return defaultCause;
@@ -246,8 +246,9 @@ public class AbyssBranch extends Branch {
 	}
 
 	public static int chaosScore() {
-		if (!packOn() || Dungeon.hero == null || Dungeon.hero.belongings == null) return 0;
-		int count = countChaosstones(Dungeon.hero.belongings);
+		if (!packOn()) return 0;
+		int count = 0;
+		for (Hero h : Party.heroes) count += countChaosstones(h.belongings);
 		return count * 50_000;
 	}
 
@@ -280,10 +281,10 @@ public class AbyssBranch extends Branch {
 	}
 
 	static void arrived() {
-		if (Dungeon.hero == null || Dungeon.depth != FIRST) return;
+		if (Party.keeper() == null || Dungeon.depth != FIRST) return;
 		if (InterlevelScene.mode == InterlevelScene.Mode.DESCEND
 				|| InterlevelScene.mode == InterlevelScene.Mode.RETURN) {
-			WayIn w = Dungeon.hero.buff(WayIn.class);
+			WayIn w = Party.keeper().buff(WayIn.class);
 			if (w != null && w.pending) {
 				w.pending = false;
 			} else if (w == null) {
@@ -293,7 +294,7 @@ public class AbyssBranch extends Branch {
 	}
 
 	static void showStoryIfNeeded() {
-		if (Dungeon.hero == null || Dungeon.depth != FIRST) return;
+		if (Party.keeper() == null || Dungeon.depth != FIRST) return;
 		AbyssDrops drops = drops();
 		if (drops != null && !drops.storyShown) {
 			drops.storyShown = true;
@@ -303,14 +304,14 @@ public class AbyssBranch extends Branch {
 	}
 
 	static boolean backToLibrary() {
-		WayIn w = Dungeon.hero == null ? null : Dungeon.hero.buff(WayIn.class);
+		WayIn w = Party.keeper() == null ? null : Party.keeper().buff(WayIn.class);
 		return w == null || w.library;
 	}
 
 	static boolean leave(Level level) {
 		if (level.locked) return false;
 		boolean library = backToLibrary();
-		WayIn w = Dungeon.hero == null ? null : Dungeon.hero.buff(WayIn.class);
+		WayIn w = Party.keeper() == null ? null : Party.keeper().buff(WayIn.class);
 		if (w != null) w.detach();
 		if (library) {
 			Branches.toLibrary(Branches.byId(ID));
@@ -326,8 +327,8 @@ public class AbyssBranch extends Branch {
 	}
 
 	public static AbyssDrops drops() {
-		if (Dungeon.hero == null) return null;
-		return Buff.affect(Dungeon.hero, AbyssDrops.class);
+		if (Party.keeper() == null) return null;
+		return Buff.affect(Party.keeper(), AbyssDrops.class);
 	}
 
 	public static class WayIn extends Buff {
@@ -340,8 +341,8 @@ public class AbyssBranch extends Branch {
 		public boolean pending;
 
 		static void set(boolean library, boolean pending) {
-			if (Dungeon.hero == null) return;
-			WayIn w = Buff.affect(Dungeon.hero, WayIn.class);
+			if (Party.keeper() == null) return;
+			WayIn w = Buff.affect(Party.keeper(), WayIn.class);
 			w.library = library;
 			w.pending = pending;
 		}

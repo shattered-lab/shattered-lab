@@ -4,6 +4,7 @@
 // coming to the hero after a boss (Protected Goods) with the items it holds until then.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.blackjack;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -94,7 +95,7 @@ public class BlackjackTracker extends Buff {
 	//a free cell next to the hero
 	private int findGoodKeeperCell(){
 		Level lvl = Dungeon.level;
-		int origin = Dungeon.hero.pos;
+		int origin = Party.of(this).pos;
 		boolean[] blocked = new boolean[lvl.length()];
 		for (Mob m : lvl.mobs) blocked[m.pos] = true;
 		blocked[origin] = true;

@@ -65,7 +65,7 @@ public class WndRushTradeItem extends WndInfoItem {
 
 	//Fork WndRushTradeItem.sell(): 5 stacked items = 1 coupon; LiquidMetal 50+ = 10 coupons once per run.
 	public static boolean sell(Item item) {
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		if (hero == null || item == null) return false;
 
 		if (item.isEquipped(hero) && !((EquipableItem) item).doUnequip(hero, false)) {

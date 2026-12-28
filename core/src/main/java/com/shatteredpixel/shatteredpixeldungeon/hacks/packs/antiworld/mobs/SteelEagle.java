@@ -55,7 +55,7 @@ public class SteelEagle extends Mob {
 	@Override
 	protected boolean act(){
 		Level l = Dungeon.level;
-		Char h = Dungeon.hero;
+		Char h = Dungeon.hero();
 		if (state == HUNTING && h != null && h.isAlive() && buff( Paralysis.class ) == null && buff( Roots.class ) == null
 				&& l.distance( pos, h.pos ) > 1 && l.distance( pos, h.pos ) <= LEAP){
 			Ballistica ray = new Ballistica( pos, h.pos, Ballistica.PROJECTILE );

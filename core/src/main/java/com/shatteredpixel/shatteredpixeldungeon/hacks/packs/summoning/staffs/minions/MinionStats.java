@@ -7,6 +7,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.staffs.minions;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
@@ -84,18 +85,18 @@ public class MinionStats {
 	}
 
 	//the hero's base accuracy, lowered by 1.5x for each point of strength the hero lacks for the staff
-	public int attackSkill(){
-		if (Dungeon.hero == null) return 10;
-		float acc = 9 + Dungeon.hero.lvl;
-		int encumbrance = strength - Dungeon.hero.STR();
+	public int attackSkill(Hero owner){
+		if (owner == null) return 10;
+		float acc = 9 + owner.lvl;
+		int encumbrance = strength - owner.STR();
 		if (encumbrance > 0) acc /= (float)Math.pow(1.5, encumbrance);
 		return Math.max(1, Math.round(acc));
 	}
 
 	//the hero's base evasion with the ring of evasion; a speed augment gives more, a damage augment less
-	public float evasion(){
-		if (Dungeon.hero == null) return 5;
-		float eva = (4 + Dungeon.hero.lvl) * RingOfEvasion.evasionMultiplier(Dungeon.hero);
+	public float evasion(Hero owner){
+		if (owner == null) return 5;
+		float eva = (4 + owner.lvl) * RingOfEvasion.evasionMultiplier(owner);
 		return eva / augment.delayFactor(1f);
 	}
 

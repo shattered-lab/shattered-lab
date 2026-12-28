@@ -149,40 +149,40 @@ public class BluePrint extends Item {
 		} else {
 			MeleeWeapon result = changeWeapon(weapon);
 			if (result != item) {
-				int slot = Dungeon.quickslot.getSlot(item);
-				if (item.isEquipped(Dungeon.hero)) {
+				int slot = Dungeon.hero().quickslot.getSlot(item);
+				if (item.isEquipped(Dungeon.hero())) {
 					item.cursed = false; //to allow it to be unequipped
-					if (Dungeon.hero.belongings.secondWep() == item){
-						weapon.doUnequip(Dungeon.hero, false);
-						result.equipSecondary(Dungeon.hero);
+					if (Dungeon.hero().belongings.secondWep() == item){
+						weapon.doUnequip(Dungeon.hero(), false);
+						result.equipSecondary(Dungeon.hero());
 					} else {
-						weapon.doUnequip(Dungeon.hero, false);
-						result.doEquip(Dungeon.hero);
+						weapon.doUnequip(Dungeon.hero(), false);
+						result.doEquip(Dungeon.hero());
 					}
-					Dungeon.hero.spend(-Dungeon.hero.cooldown()); //cancel equip/unequip time
+					Dungeon.hero().spend(-Dungeon.hero().cooldown()); //cancel equip/unequip time
 				} else {
-					item.detach(Dungeon.hero.belongings.backpack);
+					item.detach(Dungeon.hero().belongings.backpack);
 					if (!result.collect()) {
-						Dungeon.level.drop(result, Dungeon.hero.pos).sprite.drop();
+						Dungeon.level.drop(result, Dungeon.hero().pos).sprite.drop();
 					}
 				}
 				if (slot != -1
 						&& result.defaultAction() != null
-						&& !Dungeon.quickslot.isNonePlaceholder(slot)
-						&& Dungeon.hero.belongings.contains(result)){
-					Dungeon.quickslot.setSlot(slot, result);
+						&& !Dungeon.hero().quickslot.isNonePlaceholder(slot)
+						&& Dungeon.hero().belongings.contains(result)){
+					Dungeon.hero().quickslot.setSlot(slot, result);
 				}
 			}
 			if (result.isIdentified()){
 				Catalog.setSeen(result.getClass());
 			}
 			Sample.INSTANCE.play(Assets.Sounds.READ);
-			Dungeon.hero.spendAndNext(Actor.TICK);
-			Transmuting.show(Dungeon.hero, item, result);
-			Dungeon.hero.sprite.emitter().start(Speck.factory(Speck.CHANGE), 0.2f, 10);
+			Dungeon.hero().spendAndNext(Actor.TICK);
+			Transmuting.show(Dungeon.hero(), item, result);
+			Dungeon.hero().sprite.emitter().start(Speck.factory(Speck.CHANGE), 0.2f, 10);
 			GLog.p( Messages.get(this, "morph") );
 		}
-		detach(Dungeon.hero.belongings.backpack);
+		detach(Dungeon.hero().belongings.backpack);
 
 		Catalog.countUse(getClass());
 	}

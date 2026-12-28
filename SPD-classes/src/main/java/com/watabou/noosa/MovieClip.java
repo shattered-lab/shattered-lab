@@ -50,6 +50,10 @@ public class MovieClip extends Image {
 		}
 	}
 
+	public Animation animation(){ //SHD
+		return curAnim;
+	}
+
 	public boolean looping(){
 		return curAnim != null && curAnim.looped;
 	}

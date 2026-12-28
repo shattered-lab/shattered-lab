@@ -27,6 +27,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.dew;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
@@ -155,7 +156,7 @@ public class DewDraw extends ModRule {
 
 	public static void postCreate( Level level ) {
 		if (!ModRules.on( ID )) return;
-		if (Dungeon.hero == null || !mainFloor( level )) return;
+		if (Dungeon.hero() == null || !mainFloor( level )) return;
 		SproutedState s = SproutedState.get();
 
 		//the floor's goal and its own monsters, before anything else is placed on it (F setPar, originalgen)
@@ -240,7 +241,7 @@ public class DewDraw extends ModRule {
 	public static void onLevelSwitch( Level level ) {
 		if (!ModRules.on( ID )) return;
 		SproutedState s = SproutedState.peek();
-		if (s == null || Dungeon.hero == null) return;
+		if (s == null || Dungeon.hero() == null) return;
 
 		//the stairs down from a floor not cleared: its moves are lost (F Hero.actDescend)
 		if (s.dewDraw && InterlevelScene.mode == InterlevelScene.Mode.DESCEND && Dungeon.branch == 0
@@ -258,7 +259,7 @@ public class DewDraw extends ModRule {
 		if (f != null && !f.visited) {
 			f.visited = true;
 			if (s.dewDraw && chargeable( f.depth )) {
-				Buff.prolong( Dungeon.hero, Dewcharge.class, Dewcharge.DURATION + Math.max( s.drawSpare, 1 ) );
+				for (Hero h : Party.heroes) Buff.prolong( h, Dewcharge.class, Dewcharge.DURATION + Math.max( s.drawSpare, 1 ) );
 				GLog.p( Messages.get( DewDraw.class, "charged" ) );
 			}
 		}
@@ -275,7 +276,8 @@ public class DewDraw extends ModRule {
 		if (!f.cleared && f.originals.length > 0 && clearable( f.depth ) && !originalsLeft( Dungeon.level, f, null )) {
 			clear( f, s );
 		}
-		f.moves++;
+		//the moves of the floor, not of every hero on it
+		if (Party.standing().indexOf( hero ) <= 0) f.moves++;
 	}
 
 	// ===== kills (Mob.die, through SproutedHooks.onEnemyDeath) =====
@@ -284,11 +286,11 @@ public class DewDraw extends ModRule {
 	public static void onEnemyDeath( Mob mob, boolean keyDropped ) {
 		if (!ModRules.on( ID )) return;
 		SproutedState s = SproutedState.peek();
-		if (s == null || !s.dewDraw || Dungeon.hero == null) return;
+		if (s == null || !s.dewDraw || Dungeon.hero() == null) return;
 		Level level = Dungeon.level;
 
 		//while charged every kill bursts into dew, but not the swarms a swarm splits into (F Mob.die)
-		if (Dungeon.hero.buff( Dewcharge.class ) != null && !(mob instanceof Swarm && mob.EXP == 0)) {
+		if (Dungeon.hero().buff( Dewcharge.class ) != null && !(mob instanceof Swarm && mob.EXP == 0)) {
 			explodeHigh( level, mob.pos );
 		}
 		//the key monsters always shed a little dew (F GnollArcher, MossySkeleton, GoldThief, RedWraith,
@@ -336,7 +338,7 @@ public class DewDraw extends ModRule {
 	static void banner() {
 		Game.runOnRenderThread( () -> {
 			Scene scene = ShatteredPixelDungeon.scene();
-			if (!(scene instanceof GameScene) || Dungeon.hero == null || !Dungeon.hero.isAlive()) return;
+			if (!(scene instanceof GameScene) || Dungeon.hero() == null || !Dungeon.hero().isAlive()) return;
 			Banner b = new Banner( DewSheet.LEVEL_CLEARED );
 			b.show( 0xFFFFFF, 0.3f, 5f );
 			b.camera = PixelScene.uiCamera;
@@ -421,7 +423,7 @@ public class DewDraw extends ModRule {
 	// ===== the vial's description (F WndHero: floor moves, floor move goal, previous under goal, dew charge) =====
 
 	public static String vialInfo() {
-		if (!drawing() || Dungeon.hero == null) return "";
+		if (!drawing() || Dungeon.hero() == null) return "";
 		SproutedState s = SproutedState.peek();
 		StringBuilder out = new StringBuilder( "\n\n" );
 		SproutedState.Floor f = floorHere();
@@ -430,7 +432,7 @@ public class DewDraw extends ModRule {
 			if (f.cleared) out.append( Messages.get( DewDraw.class, "info_cleared" ) ).append( ' ' );
 		}
 		out.append( Messages.get( DewDraw.class, "info_spare", s.drawSpare ) );
-		Dewcharge c = Dungeon.hero.buff( Dewcharge.class );
+		Dewcharge c = Dungeon.hero().buff( Dewcharge.class );
 		if (c != null) {
 			out.append( ' ' ).append( Messages.get( DewDraw.class, "info_charge", (int) Math.ceil( c.cooldown() ) ) );
 		}

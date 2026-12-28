@@ -6,6 +6,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.staffs.minions;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -61,7 +62,7 @@ public class Skele extends Minion {
 		float bleed = BLEED[Math.max(0, Math.min(2, lvl()))];
 		for (int n : PathFinder.NEIGHBOURS8){
 			Char ch = Actor.findChar(pos + n);
-			if (ch != null && ch.isAlive() && ch.alignment == Alignment.ENEMY && ch != Dungeon.hero){
+			if (ch != null && ch.isAlive() && ch.alignment == Alignment.ENEMY && !Party.isHero(ch)){
 				//a bomb's blast, as the fork's Bomb.damageRoll
 				int damage = Random.NormalIntRange(4 + Dungeon.scalingDepth(), 12 + 3 * Dungeon.scalingDepth());
 				damage = Math.max(0, damage - ch.drRoll());

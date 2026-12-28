@@ -6,6 +6,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.items;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -116,7 +117,7 @@ public class WandOfBounceBeams extends DamageWand {
 			ArrayList<Char> hit = new ArrayList<>();
 			for (int c : piece) {
 				Char ch = Actor.findChar(c);
-				if (ch != null && ch != Dungeon.hero && !hit.contains(ch)) hit.add(ch);
+				if (ch != null && !Party.isHero(ch) && !hit.contains(ch)) hit.add(ch);
 			}
 			for (Char ch : hit) {
 				wandProc(ch, charges);

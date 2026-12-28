@@ -6,6 +6,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.pantry;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -49,7 +50,7 @@ public class ElixirOfVitality extends PantryPotion {
 		}
 		for (int offset : PathFinder.NEIGHBOURS9) {
 			Char ch = Actor.findChar(cell + offset);
-			if (ch == null || (ch != Dungeon.hero && ch.alignment != Char.Alignment.ALLY)) continue;
+			if (ch == null || (!Party.isHero(ch) && ch.alignment != Char.Alignment.ALLY)) continue;
 			int shield = Math.round(0.25f * ch.HT);
 			Buff.affect(ch, Barrier.class).setShield(shield);
 			if (ch.sprite != null) {

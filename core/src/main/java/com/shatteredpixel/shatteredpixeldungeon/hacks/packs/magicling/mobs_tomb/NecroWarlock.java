@@ -80,7 +80,7 @@ public class NecroWarlock extends TombMob implements TombMob.Necro {
 	//as in the fork: its own 50% roll, which drop bonuses don't change
 	@Override
 	public void rollToDropLoot() {
-		if (Dungeon.hero.lvl > maxLvl + 2) return;
+		if (Dungeon.hero().lvl > maxLvl + 2) return;
 		if (Random.Float() < 0.5f){
 			Item loot = createLoot();
 			if (loot != null) Dungeon.level.drop( loot, pos ).sprite.drop();

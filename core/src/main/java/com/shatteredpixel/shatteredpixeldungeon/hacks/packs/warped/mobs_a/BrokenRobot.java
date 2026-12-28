@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.mobs_a;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -118,7 +119,7 @@ public class BrokenRobot extends Mob {
 					ch.sprite.flash();
 					CellEmitter.center( cell ).burst( PurpleParticle.BURST, Random.IntRange( 1, 2 ) );
 				}
-				if (ch == Dungeon.hero && !ch.isAlive()) {
+				if (Party.isHero(ch) && !ch.isAlive()) {
 					Dungeon.fail( this );
 				}
 			} else if (ch.sprite != null) {
@@ -172,7 +173,7 @@ public class BrokenRobot extends Mob {
 				int maxDamage = 10 + Dungeon.depth * 2;
 				int dmg = Random.NormalIntRange( minDamage, maxDamage ) - ch.drRoll();
 				if (dmg > 0) ch.damage( dmg, this );
-				if (ch == Dungeon.hero && !ch.isAlive()) Dungeon.fail( this );
+				if (Party.isHero(ch) && !ch.isAlive()) Dungeon.fail( this );
 			}
 		}
 		if (terrainAffected) Dungeon.observe();

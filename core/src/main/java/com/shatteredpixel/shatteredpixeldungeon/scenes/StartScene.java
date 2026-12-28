@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.Net;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Journal;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Button;
@@ -39,6 +40,8 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.TitleBackground;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.windows.IconTitle;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndGameInProgress;
+import com.shatteredpixel.shatteredpixeldungeon.ui.ScrollPane;
+import com.watabou.noosa.ui.Component;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
@@ -53,6 +56,14 @@ public class StartScene extends PixelScene {
 	
 	private static final int SLOT_WIDTH = 120;
 	private static final int SLOT_HEIGHT = 22;
+
+	//the list shows the coop runs, which the host continues (a new one starts from the coop menu)
+	public static boolean coopGames = false;
+
+	public static void openCoopGames(){
+		coopGames = true;
+		ShatteredPixelDungeon.switchScene( StartScene.class );
+	}
 	
 	@Override
 	public void create() {
@@ -86,39 +97,77 @@ public class StartScene extends PixelScene {
 		align(title);
 		add(title);
 		
-		ArrayList<GamesInProgress.Info> games = GamesInProgress.checkAll();
-		
-		int slotCount = Math.min(GamesInProgress.MAX_SLOTS, games.size()+1);
-		int slotGap = 10 - slotCount;
-		int slotsHeight = slotCount*SLOT_HEIGHT + (slotCount-1)* slotGap;
-		slotsHeight += 14;
-
-		while (slotGap >= 2 && slotsHeight > (h-title.bottom()-2)){
-			slotGap--;
-			slotsHeight -= slotCount-1;
-		}
-		
-		float yPos = insets.top + (h - slotsHeight + title.bottom() + 2)/2f - 4;
-		yPos = Math.max(yPos, title.bottom()+2);
+		ArrayList<GamesInProgress.Info> games = coopGames ? GamesInProgress.checkCoop() : GamesInProgress.checkAll();
 		float slotLeft = insets.left + (w - SLOT_WIDTH) / 2f;
+		float yPos;
 		
-		for (GamesInProgress.Info game : games) {
-			SaveSlotButton existingGame = new SaveSlotButton();
-			existingGame.set(game.slot);
-			existingGame.setRect(slotLeft, yPos, SLOT_WIDTH, SLOT_HEIGHT);
-			yPos += SLOT_HEIGHT + slotGap;
-			align(existingGame);
-			add(existingGame);
+		if (coopGames) {
+
+			//every run has its own autosave, so the list can be longer than the screen
+			final int slotGap = 4;
+			int slotsHeight = games.size() * (SLOT_HEIGHT + slotGap);
+			float room = insets.top + h - title.bottom() - 2 - 16;
+			float listHeight = Math.min( slotsHeight, room );
+			yPos = title.bottom() + 2 + Math.max( 0, (room - slotsHeight) / 2f );
+
+			final ArrayList<SaveSlotButton> rows = new ArrayList<>();
+			ScrollPane list = new ScrollPane( new Component() ){
+				@Override
+				public void onClick( float x, float y ) {
+					for (SaveSlotButton row : rows) if (row.inside( x, y )) row.choose();
+				}
+			};
+			add( list );
+			float rowY = 0;
+			for (GamesInProgress.Info game : games) {
+				SaveSlotButton existingGame = new SaveSlotButton();
+				existingGame.set(game.slot);
+				existingGame.setRect(0, rowY, SLOT_WIDTH, SLOT_HEIGHT);
+				//the list handles the taps, so that it can be scrolled from everywhere
+				existingGame.active = false;
+				rowY += SLOT_HEIGHT + slotGap;
+				list.content().add(existingGame);
+				rows.add(existingGame);
+			}
+			list.content().setSize( SLOT_WIDTH, rowY );
+			list.setRect( slotLeft, yPos, SLOT_WIDTH + 4, listHeight );
+			list.scrollTo( 0, 0 );
+			yPos += listHeight;
+
+		} else {
+
+			int slotCount = Math.min(GamesInProgress.MAX_SLOTS, games.size()+1);
+			int slotGap = 10 - slotCount;
+			int slotsHeight = slotCount*SLOT_HEIGHT + (slotCount-1)* slotGap;
+			slotsHeight += 14;
+
+			while (slotGap >= 2 && slotsHeight > (h-title.bottom()-2)){
+				slotGap--;
+				slotsHeight -= slotCount-1;
+			}
+		
+			yPos = insets.top + (h - slotsHeight + title.bottom() + 2)/2f - 4;
+			yPos = Math.max(yPos, title.bottom()+2);
+		
+			for (GamesInProgress.Info game : games) {
+				SaveSlotButton existingGame = new SaveSlotButton();
+				existingGame.set(game.slot);
+				existingGame.setRect(slotLeft, yPos, SLOT_WIDTH, SLOT_HEIGHT);
+				yPos += SLOT_HEIGHT + slotGap;
+				align(existingGame);
+				add(existingGame);
 			
-		}
+			}
 		
-		if (games.size() < GamesInProgress.MAX_SLOTS){
-			SaveSlotButton newGame = new SaveSlotButton();
-			newGame.set(GamesInProgress.firstEmpty());
-			newGame.setRect(slotLeft, yPos, SLOT_WIDTH, SLOT_HEIGHT);
-			yPos += SLOT_HEIGHT + slotGap;
-			align(newGame);
-			add(newGame);
+			if (games.size() < GamesInProgress.MAX_SLOTS){
+				SaveSlotButton newGame = new SaveSlotButton();
+				newGame.set(GamesInProgress.firstEmpty());
+				newGame.setRect(slotLeft, yPos, SLOT_WIDTH, SLOT_HEIGHT);
+				yPos += SLOT_HEIGHT + slotGap;
+				align(newGame);
+				add(newGame);
+			}
+
 		}
 		
 		GamesInProgress.curSlot = 0;
@@ -188,10 +237,10 @@ public class StartScene extends PixelScene {
 			bg = Chrome.get(Chrome.Type.TOAST_TR);
 			add( bg );
 			
-			name = PixelScene.renderTextBlock(9);
+			name = PixelScene.renderTextBlock(coopGames ? 7 : 9);
 			add(name);
 
-			lastPlayed = PixelScene.renderTextBlock(6);
+			lastPlayed = PixelScene.renderTextBlock(coopGames ? 5 : 6);
 			add(lastPlayed);
 		}
 		
@@ -220,6 +269,20 @@ public class StartScene extends PixelScene {
 					name.text(Messages.titleCase(info.subClass.title()));
 				} else {
 					name.text(Messages.titleCase(info.heroClass.title()));
+				}
+				//coop: both classes are shown (3.9)
+				if (info.isCoop()){
+					name.text(Messages.get(StartScene.class, "coop_slot_" + Math.min(4, info.partners.size() + 1)));
+				}
+				if (info.isCoop()){
+					if (!info.title.isEmpty()) name.text( info.title );
+					//a long title must not run into the numbers on the right
+					name.setHightlighting( false );
+					String shown = name.text();
+					while (name.width() > SLOT_WIDTH - 68 && shown.length() > 1){
+						shown = shown.substring( 0, shown.length() - 1 );
+						name.text( shown + "..." );
+					}
 				}
 				
 				if (hero == null){
@@ -257,6 +320,16 @@ public class StartScene extends PixelScene {
 					lastPlayed.text(Messages.get(StartScene.class, "months_ago", diff / (30L * 24 * 60 * 60_000)));
 				}
 				
+				if (info.isCoop()){
+					String when = lastPlayed.text();
+					lastPlayed.text( (GamesInProgress.isAutoSlot(slot) ? Messages.get(StartScene.class, "auto_slot")
+							: Messages.get(StartScene.class, "slot", GamesInProgress.slotNumber(slot))) + ", " + when );
+					//must not run into the numbers on the right either, the window of the run has it in full
+					if (lastPlayed.width() > SLOT_WIDTH - 68){
+						lastPlayed.text( GamesInProgress.isAutoSlot(slot) ? when : "#" + GamesInProgress.slotNumber(slot) + ", " + when );
+					}
+				}
+
 				depth.text(Integer.toString(info.depth));
 				depth.measure();
 				
@@ -350,6 +423,11 @@ public class StartScene extends PixelScene {
 		@Override
 		protected void onPointerUp() {
 			bg.resetColor();
+		}
+
+		private void choose(){
+			Sample.INSTANCE.play( Assets.Sounds.CLICK );
+			onClick();
 		}
 
 		@Override

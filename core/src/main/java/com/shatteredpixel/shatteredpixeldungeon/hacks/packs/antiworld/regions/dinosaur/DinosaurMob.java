@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.dinosaur;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.*;
 import com.shatteredpixel.shatteredpixeldungeon.actors.*;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.*;
@@ -20,10 +21,10 @@ public class DinosaurMob extends Mob {
  @Override public int damageRoll(){return Random.NormalIntRange(low,high);}
  @Override public int attackSkill(Char target){return accuracy;}
  @Override public boolean reset(){return true;}
- protected boolean seesHero(){return Dungeon.hero!=null&&Dungeon.hero.isAlive()&&inRange(Dungeon.hero.pos,8);}
+ protected boolean seesHero(){return Dungeon.hero()!=null&&Dungeon.hero().isAlive()&&inRange(Dungeon.hero().pos,8);}
  protected boolean inRange(int p,int d){return Dungeon.level.distance(pos,p)<=d&&new Ballistica(pos,p,Ballistica.PROJECTILE).collisionPos.intValue()==p;}
  protected boolean stepToward(int p){int old=pos;if(getCloser(p)){spend(1f/speed());return moveSprite(old,pos);}spend(TICK);return true;}
- protected void mark(int[] cells){warning=cells;for(int p:cells)if (Dungeon.level.insideMap(p)) GameScene.targetedCell(p,Math.max(1f, Dungeon.hero.cooldown())+.01f);}
+ protected void mark(int[] cells){warning=cells;for(int p:cells)if (Dungeon.level.insideMap(p)) GameScene.targetedCell(p,Math.max(1f, Party.cooldown())+.01f);}
  protected boolean strikeWarning(int min,int max){if(warning.length==0)return false;for(int p:warning){Char c=Actor.findChar(p);if(c!=null&&c!=this)c.damage(Random.NormalIntRange(min,max),this);}warning=new int[0];spend(TICK);return true;}
  public static int spawnNear(Level l,int center,Mob mob,boolean live){ArrayList<Integer> cells=new ArrayList<>();for(int p=0;p<l.length();p++)if(l.insideMap(p)&&l.distance(p,center)<=2&&l.passable[p]&&!l.pit[p]&&l.findMob(p)==null&&p!=l.entrance()&&p!=l.exit()&&(!live||Actor.findChar(p)==null)&&(!mob.properties().contains(Property.LARGE)||l.openSpace[p]))cells.add(p);if(cells.isEmpty())return -1;int p=Random.element(cells);mob.pos=p;if(live)GameScene.add(mob);else l.mobs.add(mob);return p;}
  protected static Mob offspring(){int r=Random.Int(100);return r<80?new Hatchling():r<95?new Stegosaurus():new Tyrannosaurus();}
@@ -32,13 +33,13 @@ public class DinosaurMob extends Mob {
  @Override public void restoreFromBundle(Bundle b){super.restoreFromBundle(b);turns=b.getInt("dino_turns");warning=b.contains("dino_warning")?b.getIntArray("dino_warning"):new int[0];}
  public static class Stegosaurus extends DinosaurMob {
   {spriteClass=DinosaurSprite.Stegosaurus.class;HP=HT=90;low=1;high=4;EXP=9;}
-  @Override protected boolean act(){if(paralysed==0&&seesHero()&&++turns%5==0){for(int p:PathFinder.NEIGHBOURS8)if(DinosaurTerrain.pillar(Dungeon.hero.pos+p)){spend(TICK);return true;}}return super.act();}
+  @Override protected boolean act(){if(paralysed==0&&seesHero()&&++turns%5==0){for(int p:PathFinder.NEIGHBOURS8)if(DinosaurTerrain.pillar(Dungeon.hero().pos+p)){spend(TICK);return true;}}return super.act();}
  }
  public static class Hatchling extends DinosaurMob {{spriteClass=DinosaurSprite.Hatchling.class;HP=HT=12;low=1;high=4;EXP=1;defenseSkill=8;accuracy=12;}}
  public static class Incubator extends DinosaurMob {{spriteClass=DinosaurSprite.Incubator.class;HP=HT=75;low=9;high=17;EXP=10;properties.add(Property.INORGANIC);}
   @Override protected boolean act(){if(paralysed==0&&++turns%6==0&&population()<24){spawnNear(Dungeon.level,pos,offspring(),true);spend(TICK);return true;}return super.act();}}
  public static class Tyrannosaurus extends DinosaurMob {{spriteClass=DinosaurSprite.Tyrannosaurus.class;HP=HT=65;low=14;high=25;EXP=10;}
-  @Override protected boolean act(){if(paralysed==0){if(strikeWarning(low,high))return true;if(seesHero()&&Dungeon.level.distance(pos,Dungeon.hero.pos)==1&&++turns%3==0){int dx=Integer.signum(Dungeon.hero.pos%Dungeon.level.width()-pos%Dungeon.level.width()),dy=Integer.signum(Dungeon.hero.pos/Dungeon.level.width()-pos/Dungeon.level.width());int[] arc= DinosaurRules.arc(pos,Dungeon.level.width(),dx,dy);mark(arc);spend(TICK);return true;}}return super.act();}}
+  @Override protected boolean act(){if(paralysed==0){if(strikeWarning(low,high))return true;if(seesHero()&&Dungeon.level.distance(pos,Dungeon.hero().pos)==1&&++turns%3==0){int dx=Integer.signum(Dungeon.hero().pos%Dungeon.level.width()-pos%Dungeon.level.width()),dy=Integer.signum(Dungeon.hero().pos/Dungeon.level.width()-pos/Dungeon.level.width());int[] arc= DinosaurRules.arc(pos,Dungeon.level.width(),dx,dy);mark(arc);spend(TICK);return true;}}return super.act();}}
  public static class FossilTyrannosaurus extends Tyrannosaurus {{spriteClass=DinosaurSprite.FossilTyrannosaurus.class;HP=HT=100;low=20;high=32;EXP=13;properties.add(Property.INORGANIC);}}
  public static class Egg extends DinosaurMob {{spriteClass=DinosaurSprite.DinosaurEgg.class;HP=HT=6;EXP=0;state=PASSIVE;properties.add(Property.IMMOVABLE);defenseSkill=0;}
   @Override protected boolean act(){spend(TICK);return true;}@Override public int damageRoll(){return 0;}

@@ -6,6 +6,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.abyss;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -103,7 +104,7 @@ public class Trappet extends AbyssalMob implements Callback {
 			if (Dungeon.level.insideMap(cell)
 					&& Dungeon.level.passable[cell]
 					&& Actor.findChar(cell) == null
-					&& (Dungeon.hero == null || cell != Dungeon.hero.pos)) {
+					&& Party.heroAt(cell) == null) {
 				points.add(cell);
 			}
 		}
@@ -130,7 +131,7 @@ public class Trappet extends AbyssalMob implements Callback {
 				t.activate();
 			}
 
-			if (enemy == Dungeon.hero && !enemy.isAlive()) {
+			if (Party.isHero(enemy) && !enemy.isAlive()) {
 				//the trap itself already called Dungeon.fail; a second call (as the fork does) wrote a second rankings record
 				Badges.validateDeathFromEnemyMagic();
 				GLog.n(Messages.get(this, "bolt_kill"));

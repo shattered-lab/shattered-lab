@@ -71,14 +71,14 @@ public class CrystalBall extends Trinket {
 
 	//called when the hero arrives on a floor (hook through ExtrasHooks)
 	public static void onSwitchLevel() {
-		if (Dungeon.hero == null || Dungeon.hero.belongings == null) return;
-		CrystalBall ball = Dungeon.hero.belongings.getItem(CrystalBall.class);
+		if (Dungeon.hero() == null || Dungeon.hero().belongings == null) return;
+		CrystalBall ball = Dungeon.hero().belongings.getItem(CrystalBall.class);
 		if (ball == null || Dungeon.branch != 0 || Dungeon.depth < 0 || Dungeon.depth >= ball.visited.length) return;
 		if (ball.visited[Dungeon.depth]) return;
 		ball.visited[Dungeon.depth] = true;
 
 		if (Random.Float() < itemVisionChance(ball.buffedLvl())) {
-			Buff.affect(Dungeon.hero, Awareness.class, Awareness.DURATION);
+			Buff.affect(Dungeon.hero(), Awareness.class, Awareness.DURATION);
 		}
 		if (Random.Float() < mappingChance(ball.buffedLvl())) {
 			int length = Dungeon.level.length();
@@ -105,7 +105,7 @@ public class CrystalBall extends Trinket {
 			if (noticed) {
 				Sample.INSTANCE.play( Assets.Sounds.SECRET );
 			}
-			SpellSprite.show( Dungeon.hero, SpellSprite.MAP );
+			SpellSprite.show( Dungeon.hero(), SpellSprite.MAP );
 		}
 	}
 }

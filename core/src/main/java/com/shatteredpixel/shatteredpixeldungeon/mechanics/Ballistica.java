@@ -24,6 +24,8 @@ package com.shatteredpixel.shatteredpixeldungeon.mechanics;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.coop.CoopRules;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -111,6 +113,10 @@ public class Ballistica {
 
 		int cell = from;
 
+		//coop: partners on the way don't stop the shot of a hero, unless it is aimed at them
+		Char shooter = stopChars ? Actor.findChar( from ) : null;
+		if (!CoopRules.shootsPast( shooter )) shooter = null;
+
 		int err = dA / 2;
 		while (Dungeon.level.insideMap(cell)) {
 
@@ -134,7 +140,8 @@ public class Ballistica {
 					collide(cell);
 				}
 			}
-			if (collisionPos == null && cell != sourcePos && stopChars && Actor.findChar( cell ) != null) {
+			if (collisionPos == null && cell != sourcePos && stopChars && Actor.findChar( cell ) != null
+					&& (shooter == null || cell == to || !CoopRules.spared( shooter, Actor.findChar( cell ) ))) {
 				collide(cell);
 			}
 			if (collisionPos == null && cell == to && stopTarget){

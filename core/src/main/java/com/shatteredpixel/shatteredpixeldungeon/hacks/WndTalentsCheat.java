@@ -61,19 +61,19 @@ public class WndTalentsCheat extends Window {
 		pos += BTN_H + GAP;
 
 		button(Messages.get(WndCheats.class, "level_max"), new Runnable(){ public void run(){
-			Hero h = Dungeon.hero;
+			Hero h = Dungeon.hero();
 			while (h.lvl < Hero.MAX_LEVEL) h.earnExp(h.maxExp() - h.exp, WndCheats.class);
 			GLog.p(Messages.get(WndCheats.class, "level_now", h.lvl));
 		}});
 
 		button(Messages.get(this, "respec"), new Runnable(){ public void run(){
-			respec(Dungeon.hero);
+			respec(Dungeon.hero());
 			GLog.p(Messages.get(WndTalentsCheat.class, "respec_done"));
 		}});
 
 		button(Messages.get(this, "subclass"), new Runnable(){ public void run(){
 			hide();
-			Hero h = Dungeon.hero;
+			Hero h = Dungeon.hero();
 			h.subClass = HeroSubClass.NONE;
 			respec(h);
 			final Hero user = h;
@@ -86,7 +86,7 @@ public class WndTalentsCheat extends Window {
 
 		button(Messages.get(this, "ability"), new Runnable(){ public void run(){
 			hide();
-			Hero h = Dungeon.hero;
+			Hero h = Dungeon.hero();
 			h.armorAbility = null;
 			respec(h);
 			Armor armor = h.belongings.armor();

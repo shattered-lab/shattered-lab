@@ -7,6 +7,7 @@ package com.shatteredpixel.shatteredpixeldungeon.hacks;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDAction;
+import com.shatteredpixel.shatteredpixeldungeon.coop.CoopInput;
 import com.shatteredpixel.shatteredpixeldungeon.hacks.items.HackerGrimoire;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -50,9 +51,9 @@ public class GrimoireTag extends Tag {
 	@Override
 	protected void onClick() {
 		super.onClick();
-		if (Dungeon.hero != null && Dungeon.hero.ready && Dungeon.hero.isAlive()
+		if (Dungeon.hero() != null && Dungeon.hero().ready && Dungeon.hero().isAlive()
 				&& !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.NormalGame.on()) {
-			GameScene.show(new WndHackMenu());
+			CoopInput.grimoire();
 		}
 	}
 
@@ -63,9 +64,10 @@ public class GrimoireTag extends Tag {
 
 	@Override
 	public void update() {
-		//a normal game has no grimoire
-		visible = active = Dungeon.hero != null && Dungeon.hero.isAlive()
-				&& !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.NormalGame.on();
+		//a normal game has no grimoire and nothing which takes the taps in its place
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.NormalGame.on()) visible = active = false;
+		//a fallen hero may get up again: only hidden, an inactive tag would never come back
+		else visible = Dungeon.hero() != null && Dungeon.hero().isAlive();
 		HackSelfTest.maybeRun();
 		super.update();
 	}

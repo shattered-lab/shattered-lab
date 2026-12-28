@@ -55,7 +55,7 @@ public class QuickSword extends PackWeapon {
 
 	@Override
 	public String statsInfo() {
-		float current = Dungeon.hero != null ? multiplier(Dungeon.hero) : 1f;
+		float current = Dungeon.hero() != null ? multiplier(Dungeon.hero()) : 1f;
 		return Messages.get(this, "stats_desc", Math.round(current * 100) / 100f, maxMultiplier());
 	}
 

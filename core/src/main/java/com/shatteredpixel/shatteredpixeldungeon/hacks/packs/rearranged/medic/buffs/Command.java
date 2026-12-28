@@ -12,8 +12,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.medic.buffs;
 
-import static com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -106,7 +106,7 @@ public class Command extends Buff implements ActionIndicator.Action {
 	@Override
 	public boolean attachTo(Char target) {
 		if (super.attachTo(target)){
-			if (hero != null) {
+			if (Party.of(this) != null) {
 				ActionIndicator.setAction(this);
 			}
 			return true;
@@ -118,7 +118,7 @@ public class Command extends Buff implements ActionIndicator.Action {
 	@Override
 	public void detach() {
 		super.detach();
-		if (hero != null) {
+		if (Party.of(this) != null) {
 			ActionIndicator.clearAction(this);
 		}
 	}
@@ -166,17 +166,17 @@ public class Command extends Buff implements ActionIndicator.Action {
 			case RECRUIT: case MEDICAL_SUPPORT: default:
 				return true;
 			case MOVE:
-				return hero.hasTalent(Talent.MOVE_CMD);
+				return Party.of(this).hasTalent(Talent.MOVE_CMD);
 			case STIMPACK:
-				return hero.hasTalent(Talent.STIMPACK_CMD);
+				return Party.of(this).hasTalent(Talent.STIMPACK_CMD);
 			case ENGINEER:
-				return hero.hasTalent(Talent.ENGINEER_CMD);
+				return Party.of(this).hasTalent(Talent.ENGINEER_CMD);
 			case PROMOTE:
-				return hero.hasTalent(Talent.PROMOTE_CMD);
+				return Party.of(this).hasTalent(Talent.PROMOTE_CMD);
 			case EXPLOSION:
-				return hero.hasTalent(Talent.EXPLOSION_CMD);
+				return Party.of(this).hasTalent(Talent.EXPLOSION_CMD);
 			case CLOSE_AIR_SUPPORT:
-				return hero.hasTalent(Talent.CAS_CMD);
+				return Party.of(this).hasTalent(Talent.CAS_CMD);
 		}
 	}
 
@@ -255,8 +255,8 @@ public class Command extends Buff implements ActionIndicator.Action {
 
 			Sample.INSTANCE.play(Assets.Sounds.BEACON);
 
-			hero.spendAndNext(1f);
-			hero.sprite.operate(hero.pos);
+			hero().spendAndNext(1f);
+			hero().sprite.operate(hero().pos);
 
 			useCharge(CommandMove.MEDICAL_SUPPORT);
 		} else {
@@ -282,14 +282,14 @@ public class Command extends Buff implements ActionIndicator.Action {
 		if (!allies.isEmpty()) {
 
 			for (SupportSoldier ally : allies) {
-				Buff.affect(ally, StimPack.class, 5*hero.pointsInTalent(Talent.STIMPACK_CMD));
+				Buff.affect(ally, StimPack.class, 5*hero().pointsInTalent(Talent.STIMPACK_CMD));
 			}
 
 			useCharge(CommandMove.STIMPACK);
 
 			Sample.INSTANCE.play(Assets.Sounds.BEACON);
-			hero.spendAndNext(1f);
-			hero.sprite.operate(hero.pos);
+			hero().spendAndNext(1f);
+			hero().sprite.operate(hero().pos);
 		} else {
 			GLog.w(Messages.get(Command.class, "no_allies_to_cmd"));
 		}
@@ -327,9 +327,9 @@ public class Command extends Buff implements ActionIndicator.Action {
 				}
 				return allies+1;
 			case MOVE:
-				return hero.pointsInTalent(Talent.MOVE_CMD) < 2 ? 1 : 0;
+				return Dungeon.hero().pointsInTalent(Talent.MOVE_CMD) < 2 ? 1 : 0;
 			case PROMOTE:
-				return hero.pointsInTalent(Talent.PROMOTE_CMD) > 2 ? 2 : 3;
+				return Dungeon.hero().pointsInTalent(Talent.PROMOTE_CMD) > 2 ? 2 : 3;
 		}
 	}
 
@@ -365,21 +365,21 @@ public class Command extends Buff implements ActionIndicator.Action {
 				default:
 					return Messages.get(this, name() + ".desc");
 				case MOVE:
-					return Messages.get(this, name() + ".desc" + (hero.pointsInTalent(Talent.MOVE_CMD) == 3 ? 2 : 1));
+					return Messages.get(this, name() + ".desc" + (Dungeon.hero().pointsInTalent(Talent.MOVE_CMD) == 3 ? 2 : 1));
 				case STIMPACK:
-					talentLv = Math.max(1, hero.pointsInTalent(Talent.STIMPACK_CMD));
+					talentLv = Math.max(1, Dungeon.hero().pointsInTalent(Talent.STIMPACK_CMD));
 					return Messages.get(this, name() + ".desc", 5*talentLv);
 				case ENGINEER:
-					talentLv = Math.max(1, hero.pointsInTalent(Talent.ENGINEER_CMD));
+					talentLv = Math.max(1, Dungeon.hero().pointsInTalent(Talent.ENGINEER_CMD));
 					return Messages.get(this, name() + ".desc" + talentLv);
 				case PROMOTE:
-					talentLv = Math.max(1, hero.pointsInTalent(Talent.PROMOTE_CMD));
+					talentLv = Math.max(1, Dungeon.hero().pointsInTalent(Talent.PROMOTE_CMD));
 					return Messages.get(this, name() + ".desc", 5*talentLv, Messages.decimalFormat("#.#", (1+0.5f*talentLv)));
 				case EXPLOSION:
-					talentLv = Math.max(1, hero.pointsInTalent(Talent.EXPLOSION_CMD));
+					talentLv = Math.max(1, Dungeon.hero().pointsInTalent(Talent.EXPLOSION_CMD));
 					return Messages.get(this, name() + ".desc", talentLv*3);
 				case CLOSE_AIR_SUPPORT:
-					talentLv = Math.max(1, hero.pointsInTalent(Talent.CAS_CMD));
+					talentLv = Math.max(1, Dungeon.hero().pointsInTalent(Talent.CAS_CMD));
 					return Messages.get(this, name() + ".desc", 2+3*talentLv);
 			}
 		}
@@ -394,7 +394,7 @@ public class Command extends Buff implements ActionIndicator.Action {
 				ArrayList<SupportSoldier> allies = new ArrayList<>();
 				for (Char ch : Actor.chars()) {
 					if (ch instanceof SupportSoldier) {
-						if (hero.pointsInTalent(Talent.MOVE_CMD) < 3 && !Dungeon.level.heroFOV[ch.pos]) {
+						if (Dungeon.hero().pointsInTalent(Talent.MOVE_CMD) < 3 && !Dungeon.level.heroFOV[ch.pos]) {
 							continue;
 						}
 						allies.add((SupportSoldier) ch);
@@ -409,8 +409,8 @@ public class Command extends Buff implements ActionIndicator.Action {
 					useCharge(CommandMove.MOVE);
 
 					Sample.INSTANCE.play(Assets.Sounds.BEACON);
-					hero.spendAndNext(1f);
-					hero.sprite.zap(target);
+					Dungeon.hero().spendAndNext(1f);
+					Dungeon.hero().sprite.zap(target);
 				} else {
 					GLog.w(Messages.get(Command.class, "no_allies_to_cmd"));
 				}
@@ -432,7 +432,7 @@ public class Command extends Buff implements ActionIndicator.Action {
 						Trap t;
 						Building b;
 
-						switch (hero.pointsInTalent(Talent.ENGINEER_CMD)) {
+						switch (Dungeon.hero().pointsInTalent(Talent.ENGINEER_CMD)) {
 							case 1: default:
 								b = new MachineGun();
 								break;
@@ -454,8 +454,8 @@ public class Command extends Buff implements ActionIndicator.Action {
 						Dungeon.level.occupyCell(b);
 						GameScene.updateMap(target);
 
-						hero.spendAndNext(1f);
-						hero.sprite.zap(target);
+						Dungeon.hero().spendAndNext(1f);
+						Dungeon.hero().sprite.zap(target);
 
 						CellEmitter.center( target ).burst( Speck.factory( Speck.STAR ), 7 );
 						Sample.INSTANCE.play( Assets.Sounds.EVOKE );
@@ -502,7 +502,7 @@ public class Command extends Buff implements ActionIndicator.Action {
 						ch.sprite.killAndErase();
 						Dungeon.level.mobs.remove(ch);
 
-						if (hero.pointsInTalent(Talent.PROMOTE_CMD) > 1) {
+						if (Dungeon.hero().pointsInTalent(Talent.PROMOTE_CMD) > 1) {
 							newAlly.HP = newAlly.HT;
 						} else {
 							newAlly.HP = Math.max(1, (int)Math.ceil(newAlly.HT * enemyHPPercent));
@@ -516,8 +516,8 @@ public class Command extends Buff implements ActionIndicator.Action {
 
 						Dungeon.level.occupyCell(newAlly);
 
-						hero.spendAndNext(1f);
-						hero.sprite.operate(hero.pos);
+						Dungeon.hero().spendAndNext(1f);
+						Dungeon.hero().sprite.operate(Dungeon.hero().pos);
 						Sample.INSTANCE.play(Assets.Sounds.BEACON);
 
 						useCharge(CommandMove.PROMOTE);
@@ -541,15 +541,15 @@ public class Command extends Buff implements ActionIndicator.Action {
 		public void onSelect(Integer target) {
 			if (target != null) {
 				if (Dungeon.level.heroFOV[target]) {
-					Ballistica aim = new Ballistica(hero.pos, target, Ballistica.STOP_TARGET);
+					Ballistica aim = new Ballistica(Dungeon.hero().pos, target, Ballistica.STOP_TARGET);
 					//the fork planted it through a cursed wand supernova effect with positiveOnly false: it harms allies
-					ExplosiveTracker nova = Buff.append(hero, ExplosiveTracker.class);
+					ExplosiveTracker nova = Buff.append(Dungeon.hero(), ExplosiveTracker.class);
 					nova.pos = aim.collisionPos;
 					nova.harmsAllies = true;
-					MedicHooks.markCell(hero, target);
+					MedicHooks.markCell(Dungeon.hero(), target);
 
-					hero.sprite.operate(hero.pos);
-					hero.spendAndNext(1f);
+					Dungeon.hero().sprite.operate(Dungeon.hero().pos);
+					Dungeon.hero().spendAndNext(1f);
 
 					Sample.INSTANCE.play(Assets.Sounds.BEACON);
 
@@ -570,14 +570,14 @@ public class Command extends Buff implements ActionIndicator.Action {
 		@Override
 		public void onSelect(Integer target) {
 			if (target != null) {
-				Ballistica aim = new Ballistica(hero.pos, target, Ballistica.STOP_TARGET | Ballistica.STOP_SOLID); //the fork's DASH
+				Ballistica aim = new Ballistica(Dungeon.hero().pos, target, Ballistica.STOP_TARGET | Ballistica.STOP_SOLID); //the fork's DASH
 				float delay = 0f;
-				for (int cell : aim.subPath(2, Math.min((2+3*hero.pointsInTalent(Talent.CAS_CMD)), aim.dist))) {
+				for (int cell : aim.subPath(2, Math.min((2+3*Dungeon.hero().pointsInTalent(Talent.CAS_CMD)), aim.dist))) {
 					float finalDelay = delay;
-					hero.sprite.parent.add(new Tweener(hero.sprite.parent, finalDelay) {
+					Dungeon.hero().sprite.parent.add(new Tweener(Dungeon.hero().sprite.parent, finalDelay) {
 						@Override
 						protected void updateValues(float progress) {
-							hero.spendAndNext(0);
+							Dungeon.hero().spendAndNext(0);
 						}
 
 						@Override
@@ -589,8 +589,8 @@ public class Command extends Buff implements ActionIndicator.Action {
 					delay += 0.05f;
 				}
 
-				hero.spendAndNext(1f);
-				hero.sprite.operate(hero.pos);
+				Dungeon.hero().spendAndNext(1f);
+				Dungeon.hero().sprite.operate(Dungeon.hero().pos);
 				Sample.INSTANCE.play(Assets.Sounds.BEACON);
 
 				useCharge(CommandMove.CLOSE_AIR_SUPPORT);
@@ -609,8 +609,8 @@ public class Command extends Buff implements ActionIndicator.Action {
 		{
 			spriteClass = SupportSoldirSprite.class;
 
-			if (hero != null) {
-				HP = HT = hero.HT/4;
+			if (summoner() != null) {
+				HP = HT = summoner().HT/4;
 			}
 
 			viewDistance = Light.DISTANCE;
@@ -626,12 +626,12 @@ public class Command extends Buff implements ActionIndicator.Action {
 
 		@Override
 		public int defenseSkill(Char target) {
-			return 4+hero.lvl; //same with hero's base defenseSkill
+			return 4+summoner().lvl; //same with hero's base defenseSkill
 		}
 
 		@Override
 		public int attackSkill(Char target) {
-			return 9+hero.lvl; //same with hero's base attackSkill
+			return 9+summoner().lvl; //same with hero's base attackSkill
 		}
 
 		@Override
@@ -749,8 +749,8 @@ public class Command extends Buff implements ActionIndicator.Action {
 		{
 			spriteClass = SupportSniperSprite.class;
 
-			if (hero != null) {
-				HP = HT = hero.HT / 8; //less HT
+			if (summoner() != null) {
+				HP = HT = summoner().HT / 8; //less HT
 			}
 
 			viewDistance = Light.DISTANCE+3; //longer viewDistance
@@ -760,7 +760,7 @@ public class Command extends Buff implements ActionIndicator.Action {
 
 		@Override
 		public int attackSkill(Char target) {
-			return (9+hero.lvl)*3; //x3 of hero's base attackSkill
+			return (9+summoner().lvl)*3; //x3 of hero's base attackSkill
 		}
 
 		@Override
@@ -811,8 +811,8 @@ public class Command extends Buff implements ActionIndicator.Action {
 		{
 			spriteClass = SupportShielderSprite.class;
 
-			if (hero != null) {
-				HP = HT = hero.HT/3; //higher HT
+			if (summoner() != null) {
+				HP = HT = summoner().HT/3; //higher HT
 			}
 
 			viewDistance = Light.DISTANCE;
@@ -883,8 +883,8 @@ public class Command extends Buff implements ActionIndicator.Action {
 		{
 			spriteClass = SupportBomberSprite.class;
 
-			if (hero != null) {
-				HP = HT = hero.HT/4;
+			if (summoner() != null) {
+				HP = HT = summoner().HT/4;
 			}
 
 			viewDistance = Light.DISTANCE;
@@ -894,7 +894,7 @@ public class Command extends Buff implements ActionIndicator.Action {
 
 		@Override
 		public int attackSkill(Char target) {
-			return Math.round((9+hero.lvl)*0.67f); //2/3 of hero's base attackSkill
+			return Math.round((9+summoner().lvl)*0.67f); //2/3 of hero's base attackSkill
 		}
 
 		@Override

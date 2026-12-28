@@ -31,7 +31,7 @@ public class RearrangedAlchemy extends ContentPack {
 
 	@Override
 	public boolean usableInRecipe(Item item){
-		return item instanceof MeleeWeapon && !item.isEquipped(Dungeon.hero)
+		return item instanceof MeleeWeapon && !item.isEquipped(Dungeon.hero())
 				&& item.isUpgradable() && item.cursedKnown && !item.cursed;
 	}
 

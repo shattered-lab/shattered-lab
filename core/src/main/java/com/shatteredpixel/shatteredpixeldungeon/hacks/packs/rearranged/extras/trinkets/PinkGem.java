@@ -70,7 +70,7 @@ public class PinkGem extends Trinket {
 	}
 
 	public static float dropChance(int level) {
-		if (Dungeon.hero != null && Dungeon.hero.buff(PreventDropBuff.class) != null) {
+		if (Dungeon.hero() != null && Dungeon.hero().buff(PreventDropBuff.class) != null) {
 			return 0;
 		}
 		switch (level) {

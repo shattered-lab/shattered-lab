@@ -31,6 +31,7 @@ import com.badlogic.gdx.utils.Os;
 import com.badlogic.gdx.utils.SharedLibraryLoader;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.CoopInvite;
 import com.shatteredpixel.shatteredpixeldungeon.services.news.News;
 import com.shatteredpixel.shatteredpixeldungeon.services.news.NewsImpl;
 import com.shatteredpixel.shatteredpixeldungeon.services.updates.UpdateImpl;
@@ -50,6 +51,17 @@ public class DesktopLauncher {
 		}
 
 		Thread.setDefaultUncaughtExceptionHandler(new DesktopCrashHandler());
+
+		//an online coop invite or answer given as file (e.g. opened with the game)
+		for (String arg : args){
+			if (arg.endsWith(".slcoop")){
+				try {
+					CoopInvite.receive(new String(java.nio.file.Files.readAllBytes(new java.io.File(arg).toPath()), "UTF-8"));
+				} catch (Exception e){
+					System.err.println("can't read " + arg + ": " + e);
+				}
+			}
+		}
 
 		//detection for FreeBSD (which is equivalent to linux for us)
 		//TODO might want to merge request this to libGDX
@@ -86,6 +98,9 @@ public class DesktopLauncher {
 			News.service = NewsImpl.getNewsService();
 		}
 		
+		//ended from outside (task manager, shutdown): the other players are told
+		Runtime.getRuntime().addShutdownHook(new Thread(com.shatteredpixel.shatteredpixeldungeon.coop.net.NetSession::goodbye));
+
 		Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
 		
 		config.setTitle( title );

@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.artifacts;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
@@ -183,7 +184,7 @@ public class DriedRose extends Artifact {
 					hero.sprite.operate(hero.pos);
 
 					if (!firstSummon) {
-						ghost.yell( Messages.get(GhostHero.class, "hello", Messages.titleCase(Dungeon.hero.name())) );
+						ghost.yell( Messages.get(GhostHero.class, "hello", Messages.titleCase(hero.name())) );
 						Sample.INSTANCE.play( Assets.Sounds.GHOST );
 						firstSummon = true;
 						
@@ -211,7 +212,7 @@ public class DriedRose extends Artifact {
 			}
 			if (ghost != null && ghost != Stasis.getStasisAlly()){
 				//pan to ghost if it isn't on screen
-				if (!ghost.sprite.isVisible()){
+				if (hero == Party.viewer() && !ghost.sprite.isVisible()){
 					Camera.main.panFollow(ghost.sprite, 5f);
 				}
 				GameScene.selectCell(ghostDirector);
@@ -249,7 +250,7 @@ public class DriedRose extends Artifact {
 		
 		String desc = super.desc();
 
-		if (isEquipped( Dungeon.hero )){
+		if (isEquipped( holder() )){
 			if (!cursed){
 
 				if (level() < levelCap)
@@ -482,8 +483,8 @@ public class DriedRose extends Artifact {
 		@Override
 		public void onSelect(Integer cell) {
 			//pan back to the hero if we panned to the ghost
-			if (Camera.main.followTarget() == ghost.sprite) {
-				Camera.main.panFollow(Dungeon.hero.sprite, 5f);
+			if (curUser == Party.viewer() && Camera.main.followTarget() == ghost.sprite) {
+				Camera.main.panFollow(curUser.sprite, 5f);
 			}
 
 			if (cell == null) return;
@@ -597,7 +598,7 @@ public class DriedRose extends Artifact {
 
 		private void updateRose(){
 			if (rose == null) {
-				rose = Dungeon.hero.belongings.getItem(DriedRose.class);
+				rose = summoner().belongings.getItem(DriedRose.class);
 				if (rose != null) {
 					rose.ghost = this;
 					rose.ghostID = id();
@@ -605,7 +606,7 @@ public class DriedRose extends Artifact {
 			}
 			
 			//same dodge as the hero
-			defenseSkill = (Dungeon.hero.lvl+4);
+			defenseSkill = (summoner().lvl+4);
 			if (rose == null) return;
 			HT = 40 + 10*rose.level();
 		}
@@ -624,8 +625,8 @@ public class DriedRose extends Artifact {
 		protected boolean act() {
 			updateRose();
 			if (rose == null
-					|| !rose.isEquipped(Dungeon.hero)
-					|| Dungeon.hero.buff(MagicImmune.class) != null){
+					|| !rose.isEquipped(summoner())
+					|| summoner().buff(MagicImmune.class) != null){
 				damage(1, new NoRoseDamage());
 			}
 			
@@ -641,7 +642,7 @@ public class DriedRose extends Artifact {
 		public int attackSkill(Char target) {
 			
 			//same accuracy as the hero.
-			int acc = Dungeon.hero.lvl + 9;
+			int acc = summoner().lvl + 9;
 			
 			if (weapon() != null){
 				acc *= weapon().accuracyFactor( this, target );
@@ -689,7 +690,7 @@ public class DriedRose extends Artifact {
 
 			if (weapon() != null) {
 				damage = weapon().proc(this, enemy, damage);
-				if (!enemy.isAlive() && enemy == Dungeon.hero) {
+				if (!enemy.isAlive() && enemy instanceof Hero) {
 					Dungeon.fail(this);
 					GLog.n(Messages.capitalize(Messages.get(Char.class, "kill", name())));
 				}
@@ -721,7 +722,7 @@ public class DriedRose extends Artifact {
 			//moves 2 tiles at a time when returning to the hero
 			if (state == WANDERING
 					&& defendingPos == -1
-					&& Dungeon.level.distance(pos, Dungeon.hero.pos) > 1){
+					&& Dungeon.level.distance(pos, summoner().pos) > 1){
 				speed *= 2;
 			}
 			
@@ -763,7 +764,7 @@ public class DriedRose extends Artifact {
 		@Override
 		public boolean interact(Char c) {
 			updateRose();
-			if (c == Dungeon.hero && rose != null && !rose.talkedTo){
+			if (c instanceof Hero && rose != null && !rose.talkedTo){
 				rose.talkedTo = true;
 				Game.runOnRenderThread(new Callback() {
 					@Override
@@ -797,7 +798,7 @@ public class DriedRose extends Artifact {
 		}
 		
 		public void sayAppeared(){
-			if (Dungeon.hero.buff(AscensionChallenge.class) != null){
+			if (AscensionChallenge.partyCurse() != null){
 				yell( Messages.get( this, "dialogue_ascension_" + Random.IntRange(1, 6) ));
 
 			} else {
@@ -913,8 +914,8 @@ public class DriedRose extends Artifact {
 				protected void onClick() {
 					if (rose.weapon != null){
 						item(new WndBag.Placeholder(ItemSpriteSheet.WEAPON_HOLDER));
-						if (!rose.weapon.doPickUp(Dungeon.hero)){
-							Dungeon.level.drop( rose.weapon, Dungeon.hero.pos);
+						if (!rose.weapon.doPickUp(Party.local())){
+							Dungeon.level.drop( rose.weapon, Party.local().pos);
 						}
 						rose.weapon = null;
 					} else {
@@ -952,10 +953,10 @@ public class DriedRose extends Artifact {
 									GLog.w( Messages.get(WndGhostHero.class, "cant_strength"));
 									hide();
 								} else {
-									if (item.isEquipped(Dungeon.hero)){
-										((MeleeWeapon) item).doUnequip(Dungeon.hero, false, false);
+									if (item.isEquipped(Party.local())){
+										((MeleeWeapon) item).doUnequip(Party.local(), false, false);
 									} else {
-										item.detach(Dungeon.hero.belongings.backpack);
+										item.detach(Party.local().belongings.backpack);
 									}
 									rose.weapon = (MeleeWeapon) item;
 									item(rose.weapon);
@@ -988,8 +989,8 @@ public class DriedRose extends Artifact {
 				protected void onClick() {
 					if (rose.armor != null){
 						item(new WndBag.Placeholder(ItemSpriteSheet.ARMOR_HOLDER));
-						if (!rose.armor.doPickUp(Dungeon.hero)){
-							Dungeon.level.drop( rose.armor, Dungeon.hero.pos);
+						if (!rose.armor.doPickUp(Party.local())){
+							Dungeon.level.drop( rose.armor, Party.local().pos);
 						}
 						rose.armor = null;
 					} else {
@@ -1027,10 +1028,10 @@ public class DriedRose extends Artifact {
 									GLog.w( Messages.get(WndGhostHero.class, "cant_strength"));
 									hide();
 								} else {
-									if (item.isEquipped(Dungeon.hero)){
-										((Armor) item).doUnequip(Dungeon.hero, false, false);
+									if (item.isEquipped(Party.local())){
+										((Armor) item).doUnequip(Party.local(), false, false);
 									} else {
-										item.detach(Dungeon.hero.belongings.backpack);
+										item.detach(Party.local().belongings.backpack);
 									}
 									rose.armor = (Armor) item;
 									item(rose.armor);

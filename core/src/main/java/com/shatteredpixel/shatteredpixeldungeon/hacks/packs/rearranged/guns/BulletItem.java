@@ -64,7 +64,7 @@ public class BulletItem extends Item {
 			if (left <= 0) break;
 			int take = Math.min( left, b.quantity() );
 			if (take >= b.quantity()) {
-				Dungeon.quickslot.convertToPlaceholder( b );
+				Dungeon.hero().quickslot.convertToPlaceholder( b );
 				b.detachAll( hero.belongings.backpack );
 			} else {
 				b.quantity( b.quantity() - take );

@@ -6,6 +6,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.experienced.loot;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -70,7 +71,7 @@ public class Clayball extends MissileWeapon {
 		}
 
 		for (Char target : targets) {
-			if (target == Dungeon.hero || target.alignment == Char.Alignment.ALLY) continue;
+			if (Party.isHero(target) || target.alignment == Char.Alignment.ALLY) continue;
 			if (target.properties().contains(Char.Property.BOSS)
 					|| target.properties().contains(Char.Property.MINIBOSS)) continue;
 			Viscosity.DeferedDamage dmg = Buff.affect(target, Viscosity.DeferedDamage.class);

@@ -72,9 +72,9 @@ public class GhostChicken extends AbyssalMob {
 		if (isAlive()) {
 			HP--;
 			if (HP <= 0) {
-				die(Dungeon.hero);
-			} else if (Dungeon.hero != null) {
-				aggro(Dungeon.hero);
+				die(Dungeon.hero());
+			} else if (Dungeon.hero() != null) {
+				aggro(Dungeon.hero());
 			}
 		}
 		return true;

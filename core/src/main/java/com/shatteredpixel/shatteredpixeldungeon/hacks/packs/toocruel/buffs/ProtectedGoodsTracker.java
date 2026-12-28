@@ -4,6 +4,7 @@
 // Blackjack keeper comes to sell the items themselves).
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Awareness;
@@ -60,7 +61,7 @@ public class ProtectedGoodsTracker extends Buff {
 
 	@Override
 	public boolean act(){
-		BlackjackTracker bj = Dungeon.hero.buff(BlackjackTracker.class);
+		BlackjackTracker bj = Party.keeper().buff(BlackjackTracker.class);
 		if (items.isEmpty()){
 			//the keeper of a boss floor still comes when nothing was protected (the fork lost its items then)
 			if (TooCruel.on(Tc.BLACKJACK) && bj != null && bj.hasPending()) bj.summonKeeper(new ArrayList<Item>());
@@ -77,7 +78,7 @@ public class ProtectedGoodsTracker extends Buff {
 					items.set(i, new BlackjackToken(value));
 				}
 			}
-			affect(Dungeon.hero, BlackjackTracker.class).summonKeeper(forKeeper);
+			affect(Party.keeper(), BlackjackTracker.class).summonKeeper(forKeeper);
 		}
 
 		Level level = Dungeon.level;

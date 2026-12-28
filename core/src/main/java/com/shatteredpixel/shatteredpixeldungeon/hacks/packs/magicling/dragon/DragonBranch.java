@@ -1,6 +1,7 @@
 /* Magic Ling Pixel Dungeon by LingASDJ (GPLv3), based on Shattered Pixel Dungeon. */
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.dragon;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -83,21 +84,21 @@ public class DragonBranch extends Branch {
 	}
 
 	static void arrived(){
-		if (Dungeon.hero == null || Dungeon.depth != FIRST || InterlevelScene.mode != InterlevelScene.Mode.DESCEND) return;
-		WayIn w = Dungeon.hero.buff(WayIn.class);
+		if (Party.keeper() == null || Dungeon.depth != FIRST || InterlevelScene.mode != InterlevelScene.Mode.DESCEND) return;
+		WayIn w = Party.keeper().buff(WayIn.class);
 		if (w != null) return;
 		WayIn.set(false);
 	}
 
 	static boolean backToLibrary(){
-		WayIn w = Dungeon.hero == null ? null : Dungeon.hero.buff(WayIn.class);
+		WayIn w = Party.keeper() == null ? null : Party.keeper().buff(WayIn.class);
 		return w == null || w.library;
 	}
 
 	static boolean leave(Level level){
 		if (level.locked) return false;
 		boolean library = backToLibrary();
-		WayIn w = Dungeon.hero.buff(WayIn.class);
+		WayIn w = Party.keeper().buff(WayIn.class);
 		if (w != null) w.detach();
 		if (library){
 			Branches.toLibrary(Branches.byId(ID));
@@ -115,8 +116,8 @@ public class DragonBranch extends Branch {
 		public boolean library;
 
 		static void set(boolean library){
-			if (Dungeon.hero == null) return;
-			WayIn w = Buff.affect(Dungeon.hero, WayIn.class);
+			if (Party.keeper() == null) return;
+			WayIn w = Buff.affect(Party.keeper(), WayIn.class);
 			w.library = library;
 		}
 

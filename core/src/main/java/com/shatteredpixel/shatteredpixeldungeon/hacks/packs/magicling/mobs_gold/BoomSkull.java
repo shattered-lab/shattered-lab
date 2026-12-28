@@ -32,8 +32,8 @@ public class BoomSkull extends Mob {
 
 	@Override
 	protected boolean act() {
-		if (alignment == Alignment.ENEMY && Dungeon.hero != null && Dungeon.hero.isAlive()) {
-			beckon( Dungeon.hero.pos );
+		if (alignment == Alignment.ENEMY && Dungeon.hero() != null && Dungeon.hero().isAlive()) {
+			beckon( Dungeon.hero().pos );
 		}
 		return super.act();
 	}
@@ -78,6 +78,6 @@ public class BoomSkull extends Mob {
 
 	@Override
 	public int damageRoll() {
-		return Random.Int( Dungeon.hero.lvl * 2 + 4, Dungeon.hero.lvl * 3 + 5 );
+		return Random.Int( Dungeon.hero().lvl * 2 + 4, Dungeon.hero().lvl * 3 + 5 );
 	}
 }

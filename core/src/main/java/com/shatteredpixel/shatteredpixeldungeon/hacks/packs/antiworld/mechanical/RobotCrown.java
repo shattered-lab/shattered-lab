@@ -17,8 +17,8 @@ public abstract class RobotCrown extends CrownAbility {
         s.crownCharge-=chargeUse(h);Item.updateQuickslot();return true;
     }
     private static void fx(int pos,String asset){
-        if(com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero.sprite!=null)
-            com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero.sprite.emitter().burst(com.shatteredpixel.shatteredpixeldungeon.effects.Speck.factory(com.shatteredpixel.shatteredpixeldungeon.effects.Speck.CROWN),6);
+        if(com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero().sprite!=null)
+            com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero().sprite.emitter().burst(com.shatteredpixel.shatteredpixeldungeon.effects.Speck.factory(com.shatteredpixel.shatteredpixeldungeon.effects.Speck.CROWN),6);
     }
     public static class SpringCharge extends RobotCrown {
         public SpringCharge(){super(59,12002,true);}

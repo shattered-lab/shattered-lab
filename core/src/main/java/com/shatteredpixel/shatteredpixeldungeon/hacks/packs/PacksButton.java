@@ -8,6 +8,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs;
 
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.Net;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -77,7 +78,7 @@ public class PacksButton extends IconButton {
 	public void update() {
 		super.update();
 
-		boolean show = !SPDSettings.intro() && !Packs.all().isEmpty();
+		boolean show = !Net.isClient() && !SPDSettings.intro() && !Packs.all().isEmpty();
 		float nx, ny;
 		if (!PixelScene.landscape()){
 			Component anchor = start.visible ? start : title;

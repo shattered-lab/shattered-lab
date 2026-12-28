@@ -21,6 +21,25 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.scenes;
 
+
+import com.shatteredpixel.shatteredpixeldungeon.coop.HangWatch;
+import com.shatteredpixel.shatteredpixeldungeon.coop.DebugLog;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndNetJoin;
+
+import com.shatteredpixel.shatteredpixeldungeon.ui.ActionIndicator;
+
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
+
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.CoopInvite;
+
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndMessage;
+
+import com.shatteredpixel.shatteredpixeldungeon.coop.CrashReport;
+
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.NetHost;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.NetClient;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.Net;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndCoopMenu;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
@@ -70,6 +89,7 @@ public class TitleScene extends PixelScene {
 	private Image signs;
 
 	private StyledButton btnPlay;
+	private StyledButton btnCoop; //SHD
 	private StyledButton btnSupport;
 	private StyledButton btnFeedback; //SHD
 	private StyledButton btnRankings;
@@ -146,6 +166,14 @@ public class TitleScene extends PixelScene {
 		signs.y = title.y;
 		add( signs );
 
+		HeroSelectScene.endCoopSetup();
+		StartScene.coopGames = false;
+		//leaving an online game ends the connection
+		if (Net.isOnline() && (Net.isClient() ? NetClient.state != NetClient.State.LOBBY && NetClient.state != NetClient.State.WAITING
+				: NetHost.gameStarted || NetHost.bot)){
+			Net.stopAll();
+		}
+
 		final Chrome.Type GREY_TR = Chrome.Type.GREY_BUTTON_TR;
 		
 		btnPlay = new StyledButton(GREY_TR, Messages.get(this, "enter")){
@@ -174,6 +202,15 @@ public class TitleScene extends PixelScene {
 		};
 		btnPlay.icon(Icons.get(Icons.ENTER));
 		add(btnPlay);
+
+		btnCoop = new StyledButton(GREY_TR, Messages.get(this, "coop")){ //SHD: hosting, joining, playing with the bot
+			@Override
+			protected void onClick() {
+				ShatteredPixelDungeon.scene().addToFront(new WndCoopMenu());
+			}
+		};
+		btnCoop.icon(Icons.get(Icons.TALENT));
+		add(btnCoop);
 
 		btnFeedback = Feedback.button(this, GREY_TR); //SHD
 		btnSupport = new SupportButton(GREY_TR, btnFeedback == null ? Messages.get(this, "support") : Feedback.label("support")); //SHD
@@ -248,6 +285,7 @@ public class TitleScene extends PixelScene {
 		}
 
 		Feedback.layout(btnFeedback, btnPlay, btnSupport, btnRankings, btnJournal, btnNews, landscape()); //SHD
+		layoutCoop(buttonAreaWidth); //SHD
 
 		version = new BitmapText( "v" + Game.version, pixelFont);
 		version.measure();
@@ -311,6 +349,100 @@ public class TitleScene extends PixelScene {
 		com.shatteredpixel.shatteredpixeldungeon.hacks.HackReports.onTitle(this); //SHD
 
 		fadeIn();
+
+		//the game crashed last time: the report can be shared, e.g. with whoever develops this version
+		final String crash = CrashReport.takePending();
+		if (crash != null){
+			addToFront(new WndOptions(Messages.get(CrashReport.class, "title"),
+					Messages.get(CrashReport.class, "text"),
+					Messages.get(CrashReport.class, "share"),
+					Messages.get(CrashReport.class, "discard")){
+				@Override
+				protected void onSelect( int index ) {
+					if (index != 0) return;
+					String result = Game.platform.shareFile("shattered-lab-crash.txt", "text/plain",
+							crash.getBytes(java.nio.charset.StandardCharsets.UTF_8), crash);
+					if (result != null) ShatteredPixelDungeon.scene().addToFront(new WndMessage(Messages.get(CrashReport.class, "copied")));
+				}
+			});
+		}
+
+		//the game stood still last time and was ended by the system, without a crash report
+		final String hang = HangWatch.takePending();
+		if (hang != null && crash == null){
+			addToFront(new WndOptions(Messages.get(HangWatch.class, "title"),
+					Messages.get(HangWatch.class, "text"),
+					Messages.get(CrashReport.class, "share"),
+					Messages.get(CrashReport.class, "discard")){
+				@Override
+				protected void onSelect( int index ) {
+					if (index != 0) return;
+					String result = Game.platform.shareFile("shattered-lab-hang.txt", "text/plain",
+							hang.getBytes(java.nio.charset.StandardCharsets.UTF_8), hang);
+					if (result != null) ShatteredPixelDungeon.scene().addToFront(new WndMessage(Messages.get(CrashReport.class, "copied")));
+				}
+			});
+		}
+
+		//the online game was left because the host's state couldn't be loaded here
+		if (NetClient.failedOut){
+			NetClient.failedOut = false;
+			addToFront(new WndOptions(Messages.get(NetClient.class, "apply_failed_title"),
+					Messages.get(NetClient.class, "apply_failed"),
+					Messages.get(DebugLog.class, "share"),
+					Messages.get(TitleScene.class, "again_no")){
+				@Override
+				protected void onSelect( int index ) {
+					if (index == 0) DebugLog.share();
+				}
+			});
+		}
+
+		//an online game ended without leaving it (crash, the system closed the app): back into it
+		//(not if the player has just opened an invite)
+		if (!Net.isOnline() && CoopInvite.peekIncoming() == null){
+			final int hostSlot = SPDSettings.coopHostSlot();
+			final boolean withBot = SPDSettings.coopHostBot();
+			final CoopInvite lastInvite = CoopInvite.decode(SPDSettings.coopLastInvite());
+			GamesInProgress.Info hosted = hostSlot >= 0 ? GamesInProgress.check(hostSlot) : null;
+			if (hosted != null && hosted.isCoop()){
+				addToFront(new WndOptions(Messages.get(TitleScene.class, withBot ? "bot_again_title" : "host_again_title"),
+						Messages.get(TitleScene.class, withBot ? "bot_again" : "host_again"),
+						Messages.get(TitleScene.class, withBot ? "bot_again_yes" : "host_again_yes"),
+						Messages.get(TitleScene.class, "again_no")){
+					@Override
+					protected void onSelect( int index ) {
+						if (index != 0){
+							SPDSettings.coopHostSlot(-1);
+							return;
+						}
+						//the partner connects again by itself as soon as the host is back
+						if (withBot) NetHost.startBot();
+						else NetHost.start(Net.DEFAULT_PORT);
+						GamesInProgress.curSlot = hostSlot;
+						Party.reset();
+						Dungeon.daily = Dungeon.dailyReplay = false;
+						ActionIndicator.clearAction();
+						InterlevelScene.mode = InterlevelScene.Mode.CONTINUE;
+						ShatteredPixelDungeon.switchScene(InterlevelScene.class);
+					}
+				});
+			} else if (SPDSettings.coopRejoin() && lastInvite != null){
+				addToFront(new WndOptions(Messages.get(TitleScene.class, "rejoin_title"),
+						Messages.get(TitleScene.class, "rejoin"),
+						Messages.get(TitleScene.class, "rejoin_yes"),
+						Messages.get(TitleScene.class, "again_no")){
+					@Override
+					protected void onSelect( int index ) {
+						if (index != 0){
+							SPDSettings.coopRejoin(false);
+							return;
+						}
+						WndNetJoin.joinWith(SPDSettings.coopLastInvite());
+					}
+				});
+			}
+		}
 	}
 
 	private float uiAlpha;
@@ -324,6 +456,7 @@ public class TitleScene extends PixelScene {
 		//signs.am = alpha; handles this itself
 
 		btnPlay.enable(alpha != 0);
+		btnCoop.enable(alpha != 0);
 		btnSupport.enable(alpha != 0);
 		btnRankings.enable(alpha != 0);
 		btnJournal.enable(alpha != 0);
@@ -333,6 +466,7 @@ public class TitleScene extends PixelScene {
 		btnAbout.enable(alpha != 0);
 
 		btnPlay.alpha(alpha);
+		btnCoop.alpha(alpha);
 		btnSupport.alpha(alpha);
 		btnRankings.alpha(alpha);
 		btnJournal.alpha(alpha);
@@ -349,6 +483,28 @@ public class TitleScene extends PixelScene {
 			btnExit.icon().alpha(alpha);
 		}
 
+	}
+
+	//SHD: the co-op button shares the row of the play button
+	private void layoutCoop( float rowWidth ){
+		float x = btnPlay.left(), y = btnPlay.top(), h = btnPlay.height();
+		btnPlay.text( Feedback.label("play") );
+		if (landscape()){
+			btnSupport.text( Feedback.label("support") );
+			btnSupport.icon( Icons.COIN_SML.get() );
+			StyledButton[] row = btnFeedback == null ? new StyledButton[]{ btnPlay, btnCoop, btnSupport }
+					: new StyledButton[]{ btnPlay, btnCoop, btnSupport, btnFeedback };
+			float free = rowWidth - 2*(row.length-1);
+			for (StyledButton b : row) free -= b.reqWidth();
+			for (StyledButton b : row){
+				float width = b.reqWidth() + free/row.length;
+				b.setRect( x, y, width, h );
+				x = b.right() + 2;
+			}
+		} else {
+			btnPlay.setRect( x, y, rowWidth/2f - 1, h );
+			btnCoop.setRect( btnPlay.right() + 2, y, btnPlay.width(), h );
+		}
 	}
 
 	private Fireball placeTorch(float x, float y ) {

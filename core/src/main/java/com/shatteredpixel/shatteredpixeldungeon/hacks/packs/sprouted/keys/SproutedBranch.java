@@ -53,7 +53,7 @@ public class SproutedBranch extends Branch {
 			case CHASM_BOTTOM: return new ChasmBottomLevel();
 			default:      return null;
 		}
-		if (Dungeon.hero != null) SproutedState.get().keyVisits++;
+		if (Dungeon.hero() != null) SproutedState.get().keyVisits++;
 		return level;
 	}
 

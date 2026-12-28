@@ -9,6 +9,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.bonus;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.hacks.LibraryCatalog;
@@ -73,9 +74,10 @@ public class AntiworldBonus extends ContentPack {
 	//HackCheats.onLevelSwitch (from Dungeon.switchLevel): emotional damage strikes on a descent or a fall,
 	//as in the fork's Dungeon.switchLevel. Nothing happens and nothing random is drawn without the buff.
 	public static void onLevelSwitch( Level level ){
-		if (Dungeon.hero == null) return;
 		if (InterlevelScene.mode != InterlevelScene.Mode.DESCEND && InterlevelScene.mode != InterlevelScene.Mode.FALL) return;
-		BonusBuffs.EmotionalDamage harm = Dungeon.hero.buff( BonusBuffs.EmotionalDamage.class );
-		if (harm != null) harm.onDescent();
+		Party.forEach( h -> {
+			BonusBuffs.EmotionalDamage harm = h.buff( BonusBuffs.EmotionalDamage.class );
+			if (harm != null) harm.onDescent();
+		} );
 	}
 }

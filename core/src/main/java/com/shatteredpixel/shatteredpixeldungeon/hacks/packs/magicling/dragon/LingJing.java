@@ -25,8 +25,8 @@ public class LingJing extends Item {
 	@Override
 	public boolean collect(Bag bag){
 		boolean ok = super.collect(bag);
-		if (ok && Dungeon.hero!=null && Dungeon.hero.belongings.getItem(LingJing.class)!=null){
-			Buff.affect(Dungeon.hero,BlessLingJing.class);
+		if (ok && Dungeon.hero()!=null && Dungeon.hero().belongings.getItem(LingJing.class)!=null){
+			Buff.affect(Dungeon.hero(),BlessLingJing.class);
 		}
 		return ok;
 	}
@@ -34,9 +34,9 @@ public class LingJing extends Item {
 	@Override
 	protected void onDetach(){
 		super.onDetach();
-		if (Dungeon.hero!=null && Dungeon.hero.belongings.getItem(LingJing.class)==null){
-			Buff.detach(Dungeon.hero,BlessLingJing.class);
-			Buff.detach(Dungeon.hero,BlessLingJing.LanterBarrier.class);
+		if (Dungeon.hero()!=null && Dungeon.hero().belongings.getItem(LingJing.class)==null){
+			Buff.detach(Dungeon.hero(),BlessLingJing.class);
+			Buff.detach(Dungeon.hero(),BlessLingJing.LanterBarrier.class);
 		}
 	}
 }

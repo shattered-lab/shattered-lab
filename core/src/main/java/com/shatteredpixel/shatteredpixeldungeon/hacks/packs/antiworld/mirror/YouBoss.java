@@ -24,6 +24,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mirror;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -173,13 +174,13 @@ public class YouBoss extends Mob {
 		int before = HP;
 		super.damage( dmg, src );
 		if (phase == 1 && HP <= 0) falseDeath();
-		LockedFloor lock = Dungeon.hero.buff( LockedFloor.class );
-		if (lock != null) lock.addTime( Math.max( 0, before - HP ) );
+		LockedFloor lock = Dungeon.hero().buff( LockedFloor.class );
+		if (lock != null) LockedFloor.addTimeToAll( Math.max( 0, before - HP ) );
 	}
 
 	//the hero's own clock: it moves on with each of the hero's actions
 	private static float heroTime(){
-		return Actor.now() + Dungeon.hero.cooldown();
+		return Actor.now() + Dungeon.hero().cooldown();
 	}
 
 	//saving pulls every actor's time back by the same amount; the mark goes with them
@@ -231,7 +232,7 @@ public class YouBoss extends Mob {
 			spend( TICK );
 			return true;
 		}
-		if (!started || paralysed > 0 || !Dungeon.hero.isAlive()) return super.act();
+		if (!started || paralysed > 0 || !Dungeon.hero().isAlive()) return super.act();
 
 		if (phase == 1){
 			if (turns++ >= Mirror.FORM_TURNS){
@@ -249,8 +250,8 @@ public class YouBoss extends Mob {
 		}
 		if ((actions++ % 2) == 0 && ability( move )){
 			spend( TICK );
-			if (sprite != null && sprite.visible && Dungeon.hero.isAlive()){
-				sprite.zap( Dungeon.hero.pos, () -> {
+			if (sprite != null && sprite.visible && Dungeon.hero().isAlive()){
+				sprite.zap( Dungeon.hero().pos, () -> {
 					sprite.idle();
 					next();
 				} );
@@ -262,17 +263,17 @@ public class YouBoss extends Mob {
 	}
 
 	private boolean line(){
-		return new Ballistica( pos, Dungeon.hero.pos, Ballistica.MAGIC_BOLT ).collisionPos == Dungeon.hero.pos;
+		return new Ballistica( pos, Dungeon.hero().pos, Ballistica.MAGIC_BOLT ).collisionPos == Dungeon.hero().pos;
 	}
 
 	private void hurt( int min, int max, Object src ){
-		Dungeon.hero.damage( Random.NormalIntRange( min, max ), src );
-		if (!Dungeon.hero.isAlive()) Dungeon.fail( this );
+		Dungeon.hero().damage( Random.NormalIntRange( min, max ), src );
+		if (!Dungeon.hero().isAlive()) Dungeon.fail( this );
 	}
 
 	//true if the skill was used
 	private boolean ability( int skill ){
-		int target = Dungeon.hero.pos;
+		int target = Dungeon.hero().pos;
 		int dist = Dungeon.level.distance( pos, target );
 		switch (skill){
 			case LEAP: {
@@ -285,7 +286,7 @@ public class YouBoss extends Mob {
 				for (Char c : new ArrayList<>( Actor.chars() )){
 					if (c != this && c.alignment != alignment && Dungeon.level.distance( pos, c.pos ) <= 1){
 						c.damage( Random.NormalIntRange( 32, 48 ), this );
-						if (c == Dungeon.hero && !c.isAlive()) Dungeon.fail( this );
+						if (Party.isHero(c) && !c.isAlive()) Dungeon.fail( this );
 					}
 				}
 				return true;
@@ -293,7 +294,7 @@ public class YouBoss extends Mob {
 			case BOLT:
 				if (!line()) return false;
 				hurt( 25, 42, new Warlock.DarkBolt() );
-				Buff.affect( Dungeon.hero, Burning.class ).reignite( Dungeon.hero );
+				Buff.affect( Dungeon.hero(), Burning.class ).reignite( Dungeon.hero() );
 				return true;
 			case VANISH: {
 				Buff.affect( this, Invisibility.class, 2f );
@@ -306,7 +307,7 @@ public class YouBoss extends Mob {
 			}
 			case SHOT:
 				if (!line()) return false;
-				attack( Dungeon.hero, 1.1f, 0f, 1f );
+				attack( Dungeon.hero(), 1.1f, 0f, 1f );
 				for (int p : Mirror.freeCells( target, 2 )){
 					if (Random.Int( 3 ) == 0 && Dungeon.level.map[p] == Terrain.EMPTY){
 						Item seed = Generator.randomUsingDefaults( Generator.Category.SEED );
@@ -318,7 +319,7 @@ public class YouBoss extends Mob {
 			case BLESS:
 				Buff.prolong( this, Bless.class, 5f );
 				Buff.prolong( this, Adrenaline.class, 5f );
-				if (dist <= 1) attack( Dungeon.hero );
+				if (dist <= 1) attack( Dungeon.hero() );
 				return true;
 			default:
 				return summon( false );

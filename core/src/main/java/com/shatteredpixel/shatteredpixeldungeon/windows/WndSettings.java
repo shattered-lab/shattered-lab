@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.DebugLog;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
@@ -30,6 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.TitleScene;
 import com.shatteredpixel.shatteredpixeldungeon.services.news.News;
 import com.shatteredpixel.shatteredpixeldungeon.services.updates.Updates;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
@@ -867,8 +869,11 @@ public class WndSettings extends WndTabbed {
 		CheckBox chkBetas;
 		CheckBox chkWifi;
 		CheckBox chkReports; //SHD
+		CheckBox chkStats; //SHD
 		ColorBlock sep2;
 		RedButton btnBackupRestore;
+		ColorBlock sep3;
+		RedButton btnCoop;
 
 		@Override
 		protected void createChildren() {
@@ -940,6 +945,18 @@ public class WndSettings extends WndTabbed {
 				chkReports.checked(com.shatteredpixel.shatteredpixeldungeon.hacks.HackReports.enabled());
 				add(chkReports);
 			}
+			//SHD: play statistics
+			if (com.shatteredpixel.shatteredpixeldungeon.hacks.HackStats.available()){
+				chkStats = new CheckBox(Messages.get(com.shatteredpixel.shatteredpixeldungeon.hacks.HackStats.class, "setting")){
+					@Override
+					protected void onClick() {
+						super.onClick();
+						com.shatteredpixel.shatteredpixeldungeon.hacks.HackStats.setConsent(checked());
+					}
+				};
+				chkStats.checked(com.shatteredpixel.shatteredpixeldungeon.hacks.HackStats.consent() == com.shatteredpixel.shatteredpixeldungeon.hacks.HackStats.YES);
+				add(chkStats);
+			}
 			//only shown on Android (iOS has sync, Desktop can access files)
 			if (DeviceCompat.isAndroid()) {
 
@@ -958,6 +975,17 @@ public class WndSettings extends WndTabbed {
 				};
 				add(btnBackupRestore);
 			}
+
+			sep3 = new ColorBlock(1, 1, 0xFF000000);
+			add(sep3);
+
+			btnCoop = new RedButton( Messages.get(WndCoopMenu.class, "title") ){
+				@Override
+				protected void onClick() {
+					coopOptions();
+				}
+			};
+			add(btnCoop);
 		}
 
 		@Override
@@ -994,6 +1022,11 @@ public class WndSettings extends WndTabbed {
 				chkReports.setRect(0, pos + GAP, width, BTN_HEIGHT);
 				pos = chkReports.bottom();
 			}
+
+			if (chkStats != null){ //SHD
+				chkStats.setRect(0, pos + GAP, width, BTN_HEIGHT);
+				pos = chkStats.bottom();
+			}
 			if (sep2 != null){
 				sep2.size(width, 1);
 				sep2.y = pos + GAP;
@@ -1005,9 +1038,35 @@ public class WndSettings extends WndTabbed {
 				pos = btnBackupRestore.bottom();
 			}
 
+			sep3.size(width, 1);
+			sep3.y = pos + GAP;
+			pos = sep3.y + 1;
+
+			btnCoop.setRect(0, pos + GAP, width, BTN_HEIGHT);
+			pos = btnCoop.bottom();
+
 			height = pos;
 
 		}
+	}
+
+	//SHD: what the online co-op has to set up. The log is also there in a running game, to report something
+	//right away, the rest may only change on the title screen
+	private static void coopOptions(){
+		String log = Messages.get(DebugLog.class, "share");
+		WndOptions options = new WndOptions( Icons.get(Icons.TALENT), Messages.get(WndCoopMenu.class, "title"), "",
+				ShatteredPixelDungeon.scene() instanceof TitleScene
+						? new String[]{ log, Messages.get(WndCoopMenu.class, "brokers"), Messages.get(WndCoopMenu.class, "saves") }
+						: new String[]{ log } ){
+			@Override
+			protected void onSelect( int index ) {
+				if (index == 0)      DebugLog.share();
+				else if (index == 1) ShatteredPixelDungeon.scene().addToFront(new WndCoopBrokers());
+				else if (index == 2) ShatteredPixelDungeon.scene().addToFront(new WndSaveTransfer());
+			}
+		};
+		if (ShatteredPixelDungeon.scene() instanceof GameScene) GameScene.show(options);
+		else ShatteredPixelDungeon.scene().addToFront(options);
 	}
 
 	private static class AudioTab extends Component {

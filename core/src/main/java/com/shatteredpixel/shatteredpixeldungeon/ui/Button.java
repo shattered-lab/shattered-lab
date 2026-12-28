@@ -122,7 +122,8 @@ public class Button extends Component {
 		KeyEvent.addKeyListener( keyListener = new Signal.Listener<KeyEvent>() {
 			@Override
 			public boolean onSignal ( KeyEvent event ) {
-				if ( active && KeyBindings.getActionForKey( event ) == keyAction()){
+				//isActive also covers buttons of windows mirrored to another device (coop), which are never shown here
+				if ( active && isActive() && KeyBindings.getActionForKey( event ) == keyAction()){
 					if (event.pressed){
 						pressedButton = Button.this;
 						pressTime = 0;
@@ -174,6 +175,34 @@ public class Button extends Component {
 		}
 	}
 	
+	//used by online coop to replay a click from the other device
+	public void remoteClick() {
+		onClick();
+	}
+
+	//SHD: online coop, the button was held on the other device
+	public void remoteLongClick() {
+		if (!onLongClick()) onClick();
+	}
+
+	private static final java.util.HashMap<Class<?>, Boolean> LONG_CLICKS = new java.util.HashMap<>(); //SHD
+
+	/** Whether holding this button does something else than a click. */
+	public boolean hasLongClick() { //SHD
+		Boolean known = LONG_CLICKS.get( getClass() );
+		if (known != null) return known;
+		boolean has = false;
+		for (Class<?> c = getClass(); c != Button.class && c != null && !has; c = c.getSuperclass()){
+			try {
+				has = c.getDeclaredMethod( "onLongClick" ) != null;
+			} catch (NoSuchMethodException e){
+				//inherited
+			}
+		}
+		LONG_CLICKS.put( getClass(), has );
+		return has;
+	}
+
 	protected void onPointerDown() {}
 	protected void onPointerUp() {}
 	protected void onClick() {} //left click, default key type

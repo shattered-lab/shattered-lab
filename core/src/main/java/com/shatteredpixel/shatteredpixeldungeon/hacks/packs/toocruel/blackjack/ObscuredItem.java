@@ -117,7 +117,7 @@ public class ObscuredItem extends Item {
 			if (hero.belongings.backpack.contains(this)){
 				GLog.i(Messages.get(this, "unpacked", Messages.titleCase(item.name())));
 				detach(hero.belongings.backpack);
-				if (!item.doPickUp(Dungeon.hero)){
+				if (!item.doPickUp(Dungeon.hero())){
 					Dungeon.level.drop(item, hero.pos).sprite.drop();
 				}
 			}

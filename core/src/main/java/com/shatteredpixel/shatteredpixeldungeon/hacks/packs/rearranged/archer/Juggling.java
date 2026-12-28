@@ -167,28 +167,28 @@ public class Juggling extends Buff implements ActionIndicator.Action {
 		@Override
 		public void onSelect(Integer cell) {
 			if (cell != null) {
-				Ballistica aim = new Ballistica(Dungeon.hero.pos, cell, Ballistica.PROJECTILE);
+				Ballistica aim = new Ballistica(Dungeon.hero().pos, cell, Ballistica.PROJECTILE);
 				final int destination = aim.collisionPos;
 				while (!weapons.isEmpty()) {
 					MissileWeapon weapon = weapons.poll();
 					if (weapon != null) {
-						if (weapon.STRReq() <= Dungeon.hero.STR()) {
+						if (weapon.STRReq() <= Dungeon.hero().STR()) {
 							//every weapon but the last takes no time of its own; the last takes a turn
-							ArcherMissile.launch(weapon, Dungeon.hero, destination, false, weapons.isEmpty() ? 1 : 0, new Callback() {
+							ArcherMissile.launch(weapon, Dungeon.hero(), destination, false, weapons.isEmpty() ? 1 : 0, new Callback() {
 								@Override
 								public void call() {
-									if (Dungeon.hero.hasTalent(Talent.FANCY_PERFORMANCE)) {
+									if (Dungeon.hero().hasTalent(Talent.FANCY_PERFORMANCE)) {
 										Char ch = Actor.findChar(destination);
 										if (ch != null && ch.alignment == Char.Alignment.ENEMY) {
-											Dungeon.level.drop(new Gold(5 * Dungeon.hero.pointsInTalent(Talent.FANCY_PERFORMANCE)), destination).sprite.drop();
+											Dungeon.level.drop(new Gold(5 * Dungeon.hero().pointsInTalent(Talent.FANCY_PERFORMANCE)), destination).sprite.drop();
 										}
 									}
 								}
 							});
 						} else {
-							Dungeon.level.drop(weapon, Dungeon.hero.pos);
+							Dungeon.level.drop(weapon, Dungeon.hero().pos);
 							if (weapons.isEmpty()) { //a heavy last weapon takes the turn the earlier throws did not
-								Dungeon.hero.spendAndNext(1);
+								Dungeon.hero().spendAndNext(1);
 							}
 						}
 					}
@@ -207,7 +207,7 @@ public class Juggling extends Buff implements ActionIndicator.Action {
 	//the bow an arrow of a juggled shot comes from: the wielded one, or one of the dungeon's depth
 	public static BowWeapon getBow() {
 		BowWeapon bow;
-		if (!(Dungeon.hero.belongings.weapon instanceof BowWeapon)) {
+		if (!(Dungeon.hero().belongings.weapon instanceof BowWeapon)) {
 			switch (Dungeon.scalingDepth() / 5 + 1) {
 				case 1: default:
 					bow = new WornShortBow();
@@ -227,20 +227,20 @@ public class Juggling extends Buff implements ActionIndicator.Action {
 					break;
 			}
 		} else {
-			bow = (BowWeapon) Dungeon.hero.belongings.weapon;
+			bow = (BowWeapon) Dungeon.hero().belongings.weapon;
 		}
 		return bow;
 	}
 
 	//Mob.die: habitual hand adds arrows to the juggle after a kill
 	public static void kill() {
-		if (Dungeon.hero.subClass == HeroSubClass.JUGGLER && ArrowItem.count(Dungeon.hero) > 1 && Dungeon.hero.hasTalent(Talent.HABITUAL_HAND)) {
-			for (int i = 0; i < Dungeon.hero.pointsInTalent(Talent.HABITUAL_HAND); i++) {
-				if (ArrowItem.count(Dungeon.hero) <= 0) break;
+		if (Dungeon.hero().subClass == HeroSubClass.JUGGLER && ArrowItem.count(Dungeon.hero()) > 1 && Dungeon.hero().hasTalent(Talent.HABITUAL_HAND)) {
+			for (int i = 0; i < Dungeon.hero().pointsInTalent(Talent.HABITUAL_HAND); i++) {
+				if (ArrowItem.count(Dungeon.hero()) <= 0) break;
 				BowWeapon.Arrow arrow = getBow().knockArrow();
 				arrow.useArrow = false;
-				Buff.affect(Dungeon.hero, Juggling.class).juggle(Dungeon.hero, arrow, false);
-				ArrowItem.spend(Dungeon.hero, 1);
+				Buff.affect(Dungeon.hero(), Juggling.class).juggle(Dungeon.hero(), arrow, false);
+				ArrowItem.spend(Dungeon.hero(), 1);
 			}
 			Item.updateQuickslot();
 		}
@@ -256,15 +256,15 @@ public class Juggling extends Buff implements ActionIndicator.Action {
 
 	//the hero took a step
 	public static void move() {
-		if (Dungeon.hero.subClass == HeroSubClass.JUGGLER
-				&& ArrowItem.count(Dungeon.hero) > 1
-				&& Dungeon.hero.hasTalent(Talent.TOUR_PERFORMANCE)
-				&& Random.Float() < 0.01f * Dungeon.hero.pointsInTalent(Talent.TOUR_PERFORMANCE)) {
+		if (Dungeon.hero().subClass == HeroSubClass.JUGGLER
+				&& ArrowItem.count(Dungeon.hero()) > 1
+				&& Dungeon.hero().hasTalent(Talent.TOUR_PERFORMANCE)
+				&& Random.Float() < 0.01f * Dungeon.hero().pointsInTalent(Talent.TOUR_PERFORMANCE)) {
 
 			BowWeapon.Arrow arrow = getBow().knockArrow();
 			arrow.useArrow = false;
-			Buff.affect(Dungeon.hero, Juggling.class).juggle(Dungeon.hero, arrow, false);
-			ArrowItem.spend(Dungeon.hero, 1);
+			Buff.affect(Dungeon.hero(), Juggling.class).juggle(Dungeon.hero(), arrow, false);
+			ArrowItem.spend(Dungeon.hero(), 1);
 			Item.updateQuickslot();
 		}
 	}

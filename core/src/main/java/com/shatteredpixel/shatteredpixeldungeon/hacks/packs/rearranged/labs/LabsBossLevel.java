@@ -1,6 +1,7 @@
 // From Re-ARranged Pixel Dungeon by Hoto-Mocha (GPLv3), based on ARranged and Shattered Pixel Dungeon.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.labs;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.levels.*;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Bones;
@@ -139,7 +140,7 @@ public class LabsBossLevel extends Level {
 
 		super.occupyCell(ch);
 
-		if (ch == Dungeon.hero && ch.pos < bottomDoor && !locked && !isCompleted) seal();
+		if (Party.isHero(ch) && !locked && !isCompleted && Party.allStanding(h -> h.pos < bottomDoor)) seal();
 	}
 
 	public Actor addRespawner(){ return null; }
@@ -192,7 +193,7 @@ public class LabsBossLevel extends Level {
 		boss.state = boss.WANDERING;
 		boss.pos = bossPos;
 		GameScene.add( boss );
-		boss.beckon(Dungeon.hero.pos);
+		boss.beckon(Party.nearestOrFirst(boss.pos).pos);
 
 		if (heroFOV[boss.pos]) {
 			boss.notice();
@@ -201,7 +202,7 @@ public class LabsBossLevel extends Level {
 		}
 		int doorPos = bottomDoor;
 		Mob.holdAllies(this, doorPos);
-		Mob.restoreAllies(this, Dungeon.hero.pos, doorPos);
+		Mob.restoreAllies(this, Party.leader().pos, doorPos);
 
 		set(bottomDoor, Terrain.LOCKED_DOOR);
 		GameScene.updateMap(bottomDoor);

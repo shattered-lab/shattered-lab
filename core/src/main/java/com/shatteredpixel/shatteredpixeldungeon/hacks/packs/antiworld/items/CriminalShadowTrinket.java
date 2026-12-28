@@ -7,6 +7,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
@@ -38,15 +39,16 @@ public class CriminalShadowTrinket extends AntiTrinket {
 	//cell farthest from the hero; not in the Library (depth 0) and not below depth 25
 	public static void check(){
 		Level level = Dungeon.level;
-		if (level == null || Dungeon.hero == null || carriedLevel() < 0 || Dungeon.depth < 1 || Dungeon.depth > 25) return;
+		if (level == null || Dungeon.hero() == null || carriedLevel() < 0 || Dungeon.depth < 1 || Dungeon.depth > 25) return;
 		for (Mob mob : level.mobs) if (mob instanceof CriminalShadow) return;
-		int heroCell = Dungeon.hero.pos, best = -1, distance = -1;
+		int heroCell = Dungeon.hero().pos, best = -1, distance = -1;
 		for (int cell = 0; cell < level.length(); cell++){
 			if (cell == heroCell || !level.insideMap( cell ) || !level.passable[cell] || level.solid[cell]
 					|| level.pit[cell] || level.traps.get( cell ) != null || level.heaps.get( cell ) != null
 					|| level.map[cell] == Terrain.DOOR || level.map[cell] == Terrain.OPEN_DOOR
 					|| com.shatteredpixel.shatteredpixeldungeon.actors.Actor.findChar( cell ) != null) continue;
-			int d = level.distance( heroCell, cell );
+			int d = Integer.MAX_VALUE;
+			for (com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero h : Party.heroes) d = Math.min( d, level.distance( h.pos, cell ) );
 			if (d > distance){
 				best = cell;
 				distance = d;

@@ -1,5 +1,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.temple;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
@@ -46,53 +48,62 @@ public class TempleGuard {
 				throwItems();
 			}
 
-			if (Dungeon.hero != null){
-				if (fieldOfView[Dungeon.hero.pos]
-						&& Dungeon.level.map[Dungeon.hero.pos] == Terrain.EMPTY_SP
-						&& Dungeon.hero.buff(LostInventory.class) == null){
+			//coop: it turns on a hero who stands on the special floor in its sight
+			Hero hero = null;
+			for (Hero h : Party.heroes){
+				if (h.isAlive() && fieldOfView[h.pos]
+						&& Dungeon.level.map[h.pos] == Terrain.EMPTY_SP
+						&& h.buff(LostInventory.class) == null){
+					hero = h;
+					break;
+				}
+			}
 
-					if (curChargeDelay > 0.001f){ //helps prevent rounding errors
-						if (curChargeDelay == initialChargeDelay) {
-							((SentrySprite) sprite).charge();
-						}
-						curChargeDelay -= Dungeon.hero.cooldown();
-						//pity mechanic so mistaps don't get people instakilled
-						if (Dungeon.hero.cooldown() >= 0.34f){
-							Dungeon.hero.interrupt();
-						}
-					}
+			if (hero != null){
+				target = hero;
 
-					if (curChargeDelay <= .001f){
-						curChargeDelay = 1f;
-						sprite.zap(Dungeon.hero.pos);
+				if (curChargeDelay > 0.001f){ //helps prevent rounding errors
+					if (curChargeDelay == initialChargeDelay) {
 						((SentrySprite) sprite).charge();
 					}
-
-					spend(Dungeon.hero.cooldown());
-					return true;
-
-				} else {
-					curChargeDelay = initialChargeDelay;
-					sprite.idle();
+					curChargeDelay -= hero.cooldown();
+					//pity mechanic so mistaps don't get people instakilled
+					if (hero.cooldown() >= 0.34f){
+						hero.interrupt();
+					}
 				}
 
-				spend(Dungeon.hero.cooldown());
+				if (curChargeDelay <= .001f){
+					curChargeDelay = 1f;
+					sprite.zap(hero.pos);
+					((SentrySprite) sprite).charge();
+				}
+
+				spend(hero.cooldown());
+			} else if (Party.first() != null){
+				curChargeDelay = initialChargeDelay;
+				sprite.idle();
+				spend(Party.nearestOrFirst(pos).cooldown());
 			} else {
 				spend(1f);
 			}
 			return true;
 		}
 
+		//the hero it is shooting at
+		private Hero target;
+
 		public void onZapComplete(){
-			if (hit(this, Dungeon.hero, true)) {
-				Dungeon.hero.damage(Random.IntRange(1, 3), new Eye.DeathGaze());
-				if (!Dungeon.hero.isAlive()) {
+			Hero hero = target != null ? target : Party.nearestOrFirst(pos);
+			if (hit(this, hero, true)) {
+				hero.damage(Random.IntRange(1, 3), new Eye.DeathGaze());
+				if (!hero.isAlive()) {
 					Badges.validateDeathFromEnemyMagic();
 					Dungeon.fail(this);
 					GLog.n(Messages.capitalize(Messages.get(Char.class, "kill", name())));
 				}
 			} else {
-				Dungeon.hero.sprite.showStatus( CharSprite.NEUTRAL,  Dungeon.hero.defenseVerb() );
+				hero.sprite.showStatus( CharSprite.NEUTRAL,  hero.defenseVerb() );
 			}
 		}
 

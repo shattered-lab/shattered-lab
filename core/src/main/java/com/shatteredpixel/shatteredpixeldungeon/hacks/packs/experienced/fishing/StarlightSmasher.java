@@ -198,7 +198,7 @@ public class StarlightSmasher extends BlacksmithWeapon {
 
 	//a ring of frost rays from a cell
 	private static void flash(int cell, float radius){
-		if (Dungeon.hero == null || Dungeon.hero.sprite == null || Dungeon.hero.sprite.parent == null) return;
+		if (Dungeon.hero() == null || Dungeon.hero().sprite == null || Dungeon.hero().sprite.parent == null) return;
 		Ballistica aim;
 		if (cell % Dungeon.level.width() > 10){
 			aim = new Ballistica(cell, cell - 1, Ballistica.WONT_STOP);
@@ -207,7 +207,7 @@ public class StarlightSmasher extends BlacksmithWeapon {
 		}
 		ConeAOE aoe = new ConeAOE(aim, radius, 360, Ballistica.PROJECTILE);
 		for (Ballistica ray : aoe.rays) {
-			((MagicMissile) Dungeon.hero.sprite.parent.recycle(MagicMissile.class)).reset(
+			((MagicMissile) Dungeon.hero().sprite.parent.recycle(MagicMissile.class)).reset(
 					MagicMissile.FROST,
 					DungeonTilemap.tileCenterToWorld(cell),
 					DungeonTilemap.tileCenterToWorld(ray.path.get(ray.dist)),
@@ -246,7 +246,7 @@ public class StarlightSmasher extends BlacksmithWeapon {
 					@Override
 					public void call() {
 						boolean charged = starlight_power;
-						if (Dungeon.hero.fieldOfView != null && Dungeon.hero.fieldOfView[dest]){
+						if (Dungeon.hero().fieldOfView != null && Dungeon.hero().fieldOfView[dest]){
 							GameScene.flash(0x80FFFFFF);
 						}
 						beforeAbilityUsed(user, null);

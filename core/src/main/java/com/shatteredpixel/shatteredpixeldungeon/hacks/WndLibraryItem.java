@@ -68,7 +68,7 @@ public class WndLibraryItem extends WndInfoItem {
 	}
 
 	public static void take(LibraryCatalog.Maker maker, int n) {
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		Item item = maker.make();
 		if (item == null) return;
 		//dew does not stack in SPD (Dewdrop.quantity caps it at 1): x10/x100 go straight into the Sprouted dew vial

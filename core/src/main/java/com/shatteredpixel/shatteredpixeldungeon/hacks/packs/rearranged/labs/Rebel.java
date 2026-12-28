@@ -193,19 +193,19 @@ public class Rebel extends Mob {
 			soldier.state = soldier.HUNTING;
 			soldier.pos = 3+16*33;
 			GameScene.add( soldier );
-			soldier.beckon(Dungeon.hero.pos);
+			soldier.beckon(Dungeon.hero().pos);
 
 			Researcher researcher = new Researcher();
 			researcher.state = researcher.HUNTING;
 			researcher.pos = 29+16*33;
 			GameScene.add( researcher );
-			researcher.beckon(Dungeon.hero.pos);
+			researcher.beckon(Dungeon.hero().pos);
 
 			Medic medic = new Medic();
 			medic.state = medic.HUNTING;
 			medic.pos = 16+3*33;
 			GameScene.add( medic );
-			medic.beckon(Dungeon.hero.pos);
+			medic.beckon(Dungeon.hero().pos);
 			summonCooldown = (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 20 : 30);
 
 			sprite.centerEmitter().start(Speck.factory(Speck.SCREAM), 0.4f, 2);
@@ -257,7 +257,7 @@ public class Rebel extends Mob {
 			m.die(cause);
 		}
 
-		LloydsBeacon beacon = Dungeon.hero.belongings.getItem(LloydsBeacon.class);
+		LloydsBeacon beacon = Dungeon.hero().belongings.getItem(LloydsBeacon.class);
 		if (beacon != null) {
 			beacon.upgrade();
 		}
@@ -301,7 +301,7 @@ public class Rebel extends Mob {
 				if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)) {
 					GameScene.flash( 0x80FFFFFF );
 					Sample.INSTANCE.play( Assets.Sounds.BLAST );
-					Buff.affect(Dungeon.hero, Blindness.class, 5f);
+					Buff.affect(Dungeon.hero(), Blindness.class, 5f);
 				}
 			}
 			hitCount = 0;

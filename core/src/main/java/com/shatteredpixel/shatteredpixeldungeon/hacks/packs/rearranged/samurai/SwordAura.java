@@ -63,11 +63,7 @@ public class SwordAura extends Buff implements ActionIndicator.Action {
 		return damage;
 	}
 
-	private static Hero hero(){
-		return Dungeon.hero;
-	}
-
-	private static int points(Talent t){
+	private int points(Talent t){
 		return hero() == null ? 0 : hero().pointsInTalent(t);
 	}
 
@@ -278,7 +274,7 @@ public class SwordAura extends Buff implements ActionIndicator.Action {
 				ArrayList<Char> chars = new ArrayList<>();
 				for (int c : aim.subPath(1, aim.dist)){
 					Char ch = Actor.findChar(c);
-					if (ch != null) chars.add(ch);
+					if (ch != null && !com.shatteredpixel.shatteredpixeldungeon.coop.CoopRules.spared(hero, ch)) chars.add(ch);
 				}
 				//a wave that went through a wall (arcane power with projecting) also hits its target
 				Char target = Actor.findChar(cell);

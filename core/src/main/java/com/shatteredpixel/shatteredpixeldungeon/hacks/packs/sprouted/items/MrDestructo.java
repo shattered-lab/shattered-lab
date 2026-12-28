@@ -13,6 +13,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.items;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -93,8 +94,8 @@ public class MrDestructo extends Mob {
 	@Override
 	protected boolean act() {
 		//F act: the scan message while the hero is within 2 cells and there is no target yet
-		if (enemy == null && Dungeon.hero != null && Dungeon.hero.isAlive() && Dungeon.hero.pos != pos
-				&& Dungeon.level.distance( pos, Dungeon.hero.pos ) <= 2) {
+		if (enemy == null && Dungeon.hero() != null && Dungeon.hero().isAlive() && Dungeon.hero().pos != pos
+				&& Dungeon.level.distance( pos, Dungeon.hero().pos ) <= 2) {
 			yell( Messages.get( MrDestructo.class, "scanning" ) );
 		}
 		return super.act();
@@ -165,7 +166,7 @@ public class MrDestructo extends Mob {
 					CellEmitter.center( c ).burst( PurpleParticle.BURST, Random.IntRange( 1, 2 ) );
 				}
 
-				if (!ch.isAlive() && ch == Dungeon.hero) {
+				if (!ch.isAlive() && Party.isHero(ch)) {
 					Dungeon.fail( this );
 					GLog.n( Messages.get( this, "deathray_kill" ) );
 				}

@@ -7,12 +7,17 @@
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs;
 
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.Net;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.hacks.LibraryCatalog;
+import com.watabou.utils.Bundle;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.TreeSet;
 
 public class Packs {
 
@@ -110,8 +115,52 @@ public class Packs {
 	//asks once, at hero select). The headless stand starts with every pack on (-Dshd.packsOn=true).
 	public static boolean defaultOn = Boolean.getBoolean("shd.packsOn");
 
+	private static final String KEY_RUN = "shd_run_packs"; //save of a game with several players
+
+	//the packs of a game with several players: chosen by the host, fixed when the game starts and the same on
+	//every device. Null while this device uses its own switches (a solo game, the host before the start)
+	private static volatile HashSet<String> shared = null;
+
 	public static boolean enabled(ContentPack p){
+		HashSet<String> s = shared;
+		if (s != null && Party.coopSetting()) return s.contains(p.id());
+		return chosen(p);
+	}
+
+	//this device's own switch, whatever the current game uses
+	public static boolean chosen(ContentPack p){
 		return SPDSettings.getBoolean(key(p), defaultOn);
+	}
+
+	public static void share(String[] ids){
+		shared = ids == null ? null : new HashSet<>(Arrays.asList(ids));
+	}
+
+	public static String[] sharedIds(){
+		HashSet<String> s = shared;
+		return s == null ? null : s.toArray(new String[0]);
+	}
+
+	public static String[] chosenIds(){
+		ArrayList<String> out = new ArrayList<>();
+		for (ContentPack p : ALL) if (chosen(p)) out.add(p.id());
+		return out.toArray(new String[0]);
+	}
+
+	//a new run starts (Dungeon.init)
+	public static void startRun(){
+		share(Party.coopSetting() ? chosenIds() : null);
+	}
+
+	public static void store(Bundle bundle){
+		HashSet<String> s = shared;
+		if (s != null && Party.isCoop()) bundle.put(KEY_RUN, new TreeSet<>(s).toArray(new String[0]));
+	}
+
+	//a game with several players saved without the list was played without packs
+	public static void restore(Bundle bundle, boolean coop){
+		if (!coop) share(null);
+		else share(bundle.contains(KEY_RUN) ? bundle.getStringArray(KEY_RUN) : new String[0]);
 	}
 
 	public static int enabledCount(){
@@ -122,6 +171,13 @@ public class Packs {
 
 	public static void enabled(ContentPack p, boolean value){
 		SPDSettings.put(key(p), value);
+		//the host may change the packs of a running game, the others get them with the next state of the game
+		HashSet<String> s = shared;
+		if (s == null || Net.isClient()) return;
+		s = new HashSet<>(s);
+		if (value) s.add(p.id());
+		else s.remove(p.id());
+		shared = s;
 	}
 
 	public static ArrayList<ContentPack> active(){

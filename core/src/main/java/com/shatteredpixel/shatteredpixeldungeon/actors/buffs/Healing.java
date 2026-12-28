@@ -55,7 +55,7 @@ public class Healing extends Buff {
 			target.HP = (int)Math.min(target.HT, (long)target.HP + healingThisTick()); //SHD: no int overflow at huge HP
 
 			if (target.HP == target.HT && target instanceof Hero) {
-				((Hero) target).resting = false;
+				((Hero) target).rested();
 			}
 		}
 
@@ -64,7 +64,7 @@ public class Healing extends Buff {
 		
 		if (healingLeft <= 0){
 			if (target instanceof Hero) {
-				((Hero) target).resting = false;
+				((Hero) target).rested();
 			}
 			detach();
 		}

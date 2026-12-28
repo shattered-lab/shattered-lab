@@ -138,7 +138,7 @@ public class SproutedTengu extends Mob {
 		super.notice();
 		if (!BossHealthBar.isAssigned() && Dungeon.level instanceof SproutedTenguLevel) {
 			BossHealthBar.assignBoss(this);
-			yell(Messages.get(this, "notice", Dungeon.hero.name()));
+			yell(Messages.get(this, "notice", Dungeon.hero().name()));
 		}
 	}
 

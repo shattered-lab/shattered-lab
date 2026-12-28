@@ -6,6 +6,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.items;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -57,7 +58,7 @@ public class WandOfCrystalBullet extends DamageWand {
 			int c = i < 0 ? center : center + PathFinder.NEIGHBOURS8[i];
 			if (c < 0 || c >= Dungeon.level.length()) continue;
 			Char ch = Actor.findChar(c);
-			if (ch != null && ch != Dungeon.hero && ch.alignment != Char.Alignment.ALLY
+			if (ch != null && !Party.isHero(ch) && ch.alignment != Char.Alignment.ALLY
 					&& !targets.contains(ch) && targets.size() < shards(buffedLvl())) {
 				targets.add(ch);
 			}

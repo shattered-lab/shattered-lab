@@ -21,6 +21,11 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.scenes;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.CoopInput;
+import com.shatteredpixel.shatteredpixeldungeon.coop.CoopAlchemy;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.NetClient;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.Net;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
@@ -70,6 +75,7 @@ import com.watabou.input.GameAction;
 import com.watabou.input.KeyBindings;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
+import com.watabou.noosa.Gizmo;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.NinePatch;
 import com.watabou.noosa.SkinnedBlock;
@@ -164,7 +170,7 @@ public class AlchemyScene extends PixelScene {
 		align(title);
 		add(title);
 		
-		if (inputs.length != (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.isMage(Dungeon.hero)?6:3)) inputs=new InputButton[com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.isMage(Dungeon.hero)?6:3]; //SHD
+		if (inputs.length != (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.isMage(Dungeon.hero())?6:3)) inputs=new InputButton[com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.isMage(Dungeon.hero())?6:3]; //SHD
 		int pw = Math.min(50 + w/2, 150);
 		int left = (int)(insets.left) + (w - pw)/2;
 
@@ -234,8 +240,8 @@ public class AlchemyScene extends PixelScene {
 		Button invSelector = new Button(){
 			@Override
 			protected void onClick() {
-						if (Dungeon.hero != null) {
-							ArrayList<Bag> bags = Dungeon.hero.belongings.getBags();
+						if (Party.inRun()) {
+							ArrayList<Bag> bags = Party.local().belongings.getBags();
 
 							String[] names = new String[bags.size()];
 							Image[] images = new Image[bags.size()];
@@ -260,7 +266,7 @@ public class AlchemyScene extends PixelScene {
 									ArrayList<Item> items = (ArrayList<Item>) bag.items.clone();
 
 									for(Item i : bag.items){
-										if (Dungeon.hero.belongings.lostInventory() && !i.keptThroughLostInventory()) items.remove(i);
+										if (Party.local().belongings.lostInventory() && !i.keptThroughLostInventory()) items.remove(i);
 										if (!Recipe.usableInRecipe(i)) items.remove(i);
 									}
 
@@ -294,11 +300,7 @@ public class AlchemyScene extends PixelScene {
 												if (item != null && inputs[0] != null) {
 													for (int i = 0; i < inputs.length; i++) {
 														if (inputs[i].item() == null) {
-															if (item instanceof LiquidMetal || item instanceof MissileWeapon || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.wholeStack(item)){ //SHD: Antiworld category Y meat
-																inputs[i].item(item.detachAll(Dungeon.hero.belongings.backpack));
-															} else {
-																inputs[i].item(item.detach(Dungeon.hero.belongings.backpack));
-															}
+															take(inputs[i], item, Party.local().belongings);
 															break;
 														}
 													}
@@ -347,7 +349,7 @@ public class AlchemyScene extends PixelScene {
 			protected void onClick() {
 				super.onClick();
 				if (lastRecipe != null){
-					populate(lastIngredients, Dungeon.hero.belongings);
+					populate(lastIngredients, Party.local().belongings);
 				}
 			}
 
@@ -519,8 +521,8 @@ public class AlchemyScene extends PixelScene {
 		align(btnGuide);
 		add(btnGuide);
 
-		TrinketCatalyst cata = Dungeon.hero.belongings.getItem(TrinketCatalyst.class);
-		if (cata != null && cata.hasRolledTrinkets()){
+		TrinketCatalyst cata = Party.local().belongings.getItem(TrinketCatalyst.class);
+		if (cata != null && cata.hasRolledTrinkets() && !Net.isClient()){
 			addToFront(new TrinketCatalyst.WndTrinket(cata));
 		}
 
@@ -547,6 +549,65 @@ public class AlchemyScene extends PixelScene {
 		Game.switchScene(GameScene.class);
 	}
 	
+	private void take( InputButton input, Item from, Belongings inventory ){
+		input.source = from.itemId();
+		input.item( from instanceof LiquidMetal || from instanceof MissileWeapon || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.wholeStack(from) //SHD: Antiworld category Y meat
+				? from.detachAll(inventory.backpack) : from.detach(inventory.backpack) );
+	}
+
+	//online client: a new state replaced all objects, the items in the slots are taken from the new ones
+	public void stateApplied(){
+		if (toolkit != null){
+			toolkit = CoopAlchemy.findToolkit(Party.local(), NetClient.alchemyToolkit);
+		}
+		boolean filled = false;
+		synchronized (inputs) {
+			for (InputButton input : inputs) {
+				if (input == null || input.item() == null) continue;
+				Item from = CoopInput.findItem(Party.local(), input.source);
+				input.item(null);
+				if (from != null) take(input, from, Party.local().belongings);
+				filled = true;
+			}
+		}
+		createEnergyText();
+		//with empty slots the last result stays visible
+		if (filled) updateState();
+
+		//an open item selection still shows the items of the state before
+		for (Gizmo g : members.toArray(new Gizmo[0])){
+			if (g instanceof WndBag && ((WndBag) g).getSelector() != null){
+				WndBag old = (WndBag) g;
+				old.hide();
+				addToFront(old.withCurrentItems());
+			}
+		}
+	}
+
+	//online client: the host has brewed (result can be null) or energized something
+	public void hostResult( Item result, boolean energized ){
+		if (energized){
+			bubbleEmitter.start(Speck.factory( Speck.BUBBLE ), 0.01f, 100 );
+			sparkEmitter.burst(SparkParticle.FACTORY, 20);
+			Sample.INSTANCE.play( Assets.Sounds.LIGHTNING );
+			return;
+		}
+		//the used up items are gone, the rest is back in the backpack with the next state
+		synchronized (inputs) {
+			for (InputButton input : inputs) {
+				if (input != null) input.item(null);
+			}
+		}
+		updateState();
+		repeat.enable(lastRecipe != null);
+		if (result != null){
+			bubbleEmitter.start(Speck.factory( Speck.BUBBLE ), 0.01f, 100 );
+			smokeEmitter.burst(Speck.factory( Speck.WOOL ), 10 );
+			Sample.INSTANCE.play( Assets.Sounds.PUFF );
+			outputs[0].item(result);
+		}
+	}
+
 	protected WndBag.ItemSelector itemSelector = new WndBag.ItemSelector() {
 
 		@Override
@@ -565,11 +626,7 @@ public class AlchemyScene extends PixelScene {
 				if (item != null && inputs[0] != null) {
 					for (int i = 0; i < inputs.length; i++) {
 						if (inputs[i].item() == null) {
-							if (item instanceof LiquidMetal || item instanceof MissileWeapon || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.wholeStack(item)){ //SHD: Antiworld category Y meat
-								inputs[i].item(item.detachAll(Dungeon.hero.belongings.backpack));
-							} else {
-								inputs[i].item(item.detach(Dungeon.hero.belongings.backpack));
-							}
+							take(inputs[i], item, Party.local().belongings);
 							break;
 						}
 					}
@@ -636,7 +693,7 @@ public class AlchemyScene extends PixelScene {
 
 			Recipe recipe = recipes.get(i);
 
-			int cost = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.potionCost(Dungeon.hero,recipe,ingredients); //SHD
+			int cost = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.potionCost(Dungeon.hero(),recipe,ingredients); //SHD
 
 			outputs[i].visible = true;
 			outputs[i].setRect(outputs[0].left(), top, BTN_SIZE, BTN_SIZE);
@@ -671,6 +728,26 @@ public class AlchemyScene extends PixelScene {
 		ArrayList<Item> ingredients = filterInput(Item.class);
 		if (ingredients.isEmpty()) return;
 
+		if (Net.isClient()){
+			ArrayList<Recipe> found = Recipe.findRecipes(ingredients);
+			if (found.size() <= slot) return;
+			lastIngredients.clear();
+			int[] ids = new int[ingredients.size()];
+			int n = 0;
+			synchronized (inputs) {
+				for (InputButton input : inputs) {
+					if (input.item() == null) continue;
+					ids[n++] = input.source;
+					lastIngredients.add(input.item().duplicate());
+				}
+			}
+			lastRecipe = found.get(slot);
+			CoopInput.brew(ids, slot, toolkit != null ? NetClient.alchemyToolkit : CoopAlchemy.NO_TOOLKIT);
+			//the trinkets are chosen in a window of the host, which is shown in the game
+			if (lastRecipe instanceof TrinketCatalyst.Recipe) Game.switchScene(GameScene.class);
+			return;
+		}
+
 		lastIngredients.clear();
 		for (Item i : ingredients){
 			lastIngredients.add(i.duplicate());
@@ -684,7 +761,7 @@ public class AlchemyScene extends PixelScene {
 		Item result = null;
 		
 		if (recipe != null){
-			int cost = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.potionCost(Dungeon.hero,recipe,ingredients); //SHD
+			int cost = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.potionCost(Dungeon.hero(),recipe,ingredients); //SHD
 			if (toolkit != null){
 				cost = toolkit.consumeEnergy(cost);
 			}
@@ -708,7 +785,7 @@ public class AlchemyScene extends PixelScene {
 			align(energyAdd);
 			
 			result = recipe.brew(ingredients);
-			if (result != null) com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.crafted(Dungeon.hero,cost); //SHD
+			if (result != null) com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.crafted(Dungeon.hero(),cost); //SHD
 		}
 		
 		if (result != null){
@@ -719,7 +796,7 @@ public class AlchemyScene extends PixelScene {
 
 		boolean foundItems = true;
 		for (Item i : lastIngredients){
-			Item found = Dungeon.hero.belongings.getSimilar(i);
+			Item found = Party.local().belongings.getSimilar(i);
 			if (found == null){ //atm no quantity check as items are always loaded individually
 				//currently found can be true if we need, say, 3x of an item but only have 2x of it
 				foundItems = false;
@@ -751,7 +828,7 @@ public class AlchemyScene extends PixelScene {
 
 		int resultQuantity = result.quantity();
 		if (!result.collect()){
-			Dungeon.level.drop(result, Dungeon.hero.pos);
+			Dungeon.level.drop(result, Party.local().pos);
 		}
 
 		Statistics.itemsCrafted++;
@@ -793,12 +870,14 @@ public class AlchemyScene extends PixelScene {
 			int needed = finding.quantity();
 			ArrayList<Item> found = inventory.getAllSimilar(finding);
 			while (!found.isEmpty() && needed > 0){
+				int sourceId = found.get(0).itemId();
 				Item detached;
 				if (finding instanceof LiquidMetal || finding instanceof MissileWeapon) {
 					detached = found.get(0).detachAll(inventory.backpack);
 				} else {
 					detached = found.get(0).detach(inventory.backpack);
 				}
+				inputs[curslot].source = sourceId;
 				inputs[curslot].item(detached);
 				curslot++;
 				needed -= detached.quantity();
@@ -854,7 +933,7 @@ public class AlchemyScene extends PixelScene {
 				if (inputs[i] != null && inputs[i].item() != null) {
 					Item item = inputs[i].item();
 					if (!item.collect()) {
-						Dungeon.level.drop(item, Dungeon.hero.pos);
+						Dungeon.level.drop(item, Party.local().pos);
 					}
 					inputs[i].item(null);
 				}
@@ -867,7 +946,7 @@ public class AlchemyScene extends PixelScene {
 		}
 	}
 
-	public void createEnergy(){
+	private void createEnergyText(){
 		String energyText = Messages.get(AlchemyScene.class, "energy") + " " + Dungeon.energy;
 		if (toolkit != null){
 			energyText += "+" + toolkit.availableEnergy();
@@ -883,7 +962,10 @@ public class AlchemyScene extends PixelScene {
 
 		energyAdd.setPos(energyLeft.right(), energyAdd.top());
 		align(energyAdd);
+	}
 
+	public void createEnergy(){
+		createEnergyText();
 		bubbleEmitter.start(Speck.factory( Speck.BUBBLE ), 0.01f, 100 );
 		sparkEmitter.burst(SparkParticle.FACTORY, 20);
 		Sample.INSTANCE.play( Assets.Sounds.LIGHTNING );
@@ -969,6 +1051,8 @@ public class AlchemyScene extends PixelScene {
 		protected ItemSlot slot;
 		
 		private Item item = null;
+		//id of the backpack stack the item was taken from
+		private int source = -1;
 		
 		@Override
 		protected void createChildren() {
@@ -993,7 +1077,7 @@ public class AlchemyScene extends PixelScene {
 					Item item = InputButton.this.item;
 					if (item != null) {
 						if (!item.collect()) {
-							Dungeon.level.drop(item, Dungeon.hero.pos);
+							Dungeon.level.drop(item, Party.local().pos);
 						}
 						InputButton.this.item(null);
 						updateState();

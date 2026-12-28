@@ -62,8 +62,8 @@ public class GnollConvict extends HardMob {
 		if (lastTurn){
 			//one final group action; then all members die, once, with ordinary loot
 			for (GnollConvict g : group){
-				if (g.paralysed == 0 && g.isAlive() && Dungeon.hero.isAlive() && Dungeon.level.adjacent( g.pos, Dungeon.hero.pos )){
-					g.attack( Dungeon.hero, 1.5f, 0, 1f );
+				if (g.paralysed == 0 && g.isAlive() && Dungeon.hero().isAlive() && Dungeon.level.adjacent( g.pos, Dungeon.hero().pos )){
+					g.attack( Dungeon.hero(), 1.5f, 0, 1f );
 				}
 			}
 			for (GnollConvict g : group){
@@ -81,11 +81,11 @@ public class GnollConvict extends HardMob {
 		}
 
 		boolean attack = false;
-		if (Dungeon.hero.isAlive() && Dungeon.hero.invisible <= 0){
+		if (Dungeon.hero().isAlive() && Dungeon.hero().invisible <= 0){
 			for (GnollConvict g : group){
-				if (g.paralysed == 0 && Dungeon.level.adjacent( g.pos, Dungeon.hero.pos ) && Dungeon.hero.isAlive()
-						&& !g.isCharmedBy( Dungeon.hero )){
-					g.attack( Dungeon.hero );
+				if (g.paralysed == 0 && Dungeon.level.adjacent( g.pos, Dungeon.hero().pos ) && Dungeon.hero().isAlive()
+						&& !g.isCharmedBy( Dungeon.hero() )){
+					g.attack( Dungeon.hero() );
 					attack = true;
 				}
 			}
@@ -102,7 +102,7 @@ public class GnollConvict extends HardMob {
 		int[] prev = new int[group.size()];
 		for (int i = 0; i < group.size(); i++) prev[i] = group.get( i ).pos;
 		if (mobile){
-			if (seesHero()) getCloser( Dungeon.hero.pos );
+			if (seesHero()) getCloser( Dungeon.hero().pos );
 			else return chainWander( group, prev );
 		}
 		if (pos != old) follow( group, prev );

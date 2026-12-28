@@ -87,7 +87,7 @@ public class AlbinoPiranha extends Mob {
 			die( null );
 			return true;
 		}
-		Char hero = Dungeon.hero;
+		Char hero = Dungeon.hero();
 		if (hero != null && hero.isAlive() && hero.buff( Invisibility.class ) != null && feels( hero )) {
 			hero.buff( Invisibility.class ).detach();
 			GLog.w( Messages.get( AlbinoPiranha.class, "blind" ) );

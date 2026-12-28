@@ -3,6 +3,7 @@
 // items that will be destroyed. It ignores taps in its first 0.2 seconds, so a held stairs tap can't answer it.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.thoughtless;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroAction;
@@ -44,7 +45,7 @@ public class WndThoughtless extends WndOptions {
 	@Override
 	protected void onSelect(int index){
 		if (index == 0 && elapsed > GUARD){
-			if (Dungeon.hero == hero && hero.pos == heroPos){
+			if (Party.isHero(hero) && hero.pos == heroPos){
 				Thoughtless.confirmed();
 				hero.lastAction = new HeroAction.LvlTransition(heroPos);
 				hero.resume();

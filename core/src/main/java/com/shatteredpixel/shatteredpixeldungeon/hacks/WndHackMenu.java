@@ -53,7 +53,10 @@ public class WndHackMenu extends Window {
 			@Override
 			protected void onClick() {
 				hide();
-				GameScene.show(new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.WndPacks());
+				//online the packs belong to the host's game
+				GameScene.show(com.shatteredpixel.shatteredpixeldungeon.coop.net.PlayerPrompts.isRemoteTarget()
+						? new com.shatteredpixel.shatteredpixeldungeon.windows.WndMessage(Messages.get(WndHackMenu.class, "packs_host"))
+						: new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.WndPacks());
 			}
 		};
 		packs.icon(new ItemSprite(ItemSpriteSheet.CHEST));
@@ -72,7 +75,7 @@ public class WndHackMenu extends Window {
 		entries.add(new Entry(new ItemSprite(ItemSpriteSheet.ARTIFACT_TALISMAN), "floor", new Runnable(){ public void run(){ GameScene.show(new WndFloor()); }}));
 		entries.add(new Entry(new ItemSprite(ItemSpriteSheet.ARTIFACT_HOURGLASS), "snapshots", new Runnable(){ public void run(){ GameScene.show(new WndSnapshots()); }}));
 		entries.add(new Entry(new ItemSprite(ItemSpriteSheet.HACK_BESTIARY), "summon", new Runnable(){ public void run(){ GameScene.show(new WndSummon()); }}));
-		entries.add(new Entry(HeroSprite.avatar(Dungeon.hero), "hero", new Runnable(){ public void run(){ GameScene.show(new WndHeroEditor()); }}));
+		entries.add(new Entry(HeroSprite.avatar(Dungeon.hero()), "hero", new Runnable(){ public void run(){ GameScene.show(new WndHeroEditor()); }}));
 		entries.add(new Entry(Icons.get(Icons.TALENT), "talents", new Runnable(){ public void run(){ GameScene.show(new WndTalentsCheat()); }}));
 		entries.add(new Entry(new ItemSprite(ItemSpriteSheet.BACKPACK), "kits", new Runnable(){ public void run(){ GameScene.show(new WndKits()); }}));
 

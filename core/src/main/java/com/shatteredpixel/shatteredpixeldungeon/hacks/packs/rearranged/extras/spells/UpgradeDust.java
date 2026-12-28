@@ -6,6 +6,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.extras.spells;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -55,8 +56,10 @@ public class UpgradeDust extends Spell {
 
 	//the extra levels the hero's equipped weapon or armor have right now (hook in Weapon and Armor buffedLvl)
 	public static int boost( Item item ){
-		if (Dungeon.hero == null || !(item instanceof Weapon || item instanceof Armor) || !item.isEquipped(Dungeon.hero)) return 0;
-		Enhance enhance = Dungeon.hero.buff(Enhance.class);
+		if (!(item instanceof Weapon || item instanceof Armor)) return 0;
+		Hero hero = Party.holder(item);
+		if (hero == null || !item.isEquipped(hero)) return 0;
+		Enhance enhance = hero.buff(Enhance.class);
 		return (enhance == null ? 0 : enhance.level) + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.itemBoost(item); //SHD: pack class buffs (the knight's smithing)
 	}
 

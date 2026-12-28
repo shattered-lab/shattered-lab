@@ -12,6 +12,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
@@ -25,7 +26,7 @@ public class RatKingActions {
 	private static final ArrayList<ActionIndicator.Action> offered = new ArrayList<>();
 
 	private static boolean king(){
-		return Dungeon.hero != null && Dungeon.hero.subClass == HeroSubClass.KING;
+		return Dungeon.hero() != null && Dungeon.hero().subClass == HeroSubClass.KING;
 	}
 
 	//ActionIndicator.setAction: the action to show. Every action is kept, for every hero, as buffs restored from a
@@ -81,9 +82,9 @@ public class RatKingActions {
 	//buffs that ended or belong to another hero (a run left or loaded) are no longer actions. Only called once the
 	//hero is in play (never while buffs are restored from a save).
 	private static void prune(){
-		if (Dungeon.hero == null) return;
+		if (Dungeon.hero() == null) return;
 		for (ActionIndicator.Action a : offered.toArray(new ActionIndicator.Action[0])){
-			if (a instanceof Buff && (((Buff) a).target != Dungeon.hero || !Dungeon.hero.buffs().contains(a))) offered.remove(a);
+			if (a instanceof Buff && (!Party.isHero(((Buff) a).target) || !Dungeon.hero().buffs().contains(a))) offered.remove(a);
 		}
 	}
 }

@@ -12,6 +12,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.engineer;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -98,7 +99,7 @@ public class WireBlob extends Blob {
 	private static void trigger(Char ch){
 		Buff.affect(ch, Cripple.class, Cripple.DURATION/2f);
 		int bleed = Math.round(2+Dungeon.depth/3f);
-		if (Dungeon.hero != null && Dungeon.hero.pointsInTalent(Talent.WIRE) > 1) {
+		if (Party.talent(Talent.WIRE) > 1) {
 			bleed += 3;
 		}
 		Buff.affect(ch, Bleeding.class).set(bleed);

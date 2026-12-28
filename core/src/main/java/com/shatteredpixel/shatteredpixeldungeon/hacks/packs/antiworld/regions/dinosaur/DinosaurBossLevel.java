@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.dinosaur;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
@@ -43,7 +44,7 @@ public class DinosaurBossLevel extends CavesBossLevel {
 
 	@Override public void occupyCell(Char ch) {
 		super.occupyCell(ch);
-		if (ch != Dungeon.hero || locked || map[gate.top*width()+gate.left] != Terrain.CUSTOM_DECO) return;
+		if (!Party.isHero(ch) || Party.anyDowned() || locked || map[gate.top*width()+gate.left] != Terrain.CUSTOM_DECO) return;
 		for (Mob m : mobs) if (m instanceof BreedingMachine && distance(m.pos,ch.pos) <= 7) { seal(); return; }
 	}
 

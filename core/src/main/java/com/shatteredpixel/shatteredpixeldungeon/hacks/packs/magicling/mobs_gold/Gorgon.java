@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.mobs_gold;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -113,7 +114,7 @@ public class Gorgon extends Mob {
 		@Override
 		public boolean act() {
 			if (level >= 100) {
-				if (target == Dungeon.hero) {
+				if (Party.isHero(target)) {
 					Dungeon.fail( Gorgon.class );
 					GLog.n( Messages.capitalize( Messages.get( this, "ondeath" ) ) );
 				}

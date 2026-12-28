@@ -3,6 +3,7 @@
 // Loot Paradise, Cursed, Protected Goods (with Boss Rush's floor 1) and Blackjack.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.level;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -121,8 +122,8 @@ public final class Loot {
 				} else if (head && it instanceof PotionOfStrength && allowed[1] > 0){
 					allowed[1]--;
 					return it;
-				} else if (Dungeon.hero != null){
-					Buff.affect(Dungeon.hero, ProtectedGoodsTracker.class).addItem(it);
+				} else if (Dungeon.hero() != null){
+					Buff.affect(Party.keeper(), ProtectedGoodsTracker.class).addItem(it);
 					return IOU.protectedItem(it);
 				}
 			}
@@ -186,7 +187,7 @@ public final class Loot {
 		keeper.generateExtraLoot();
 
 		if (Dungeon.bossLevel() && TooCruel.on(Tc.PROTECTED_GOODS)){
-			if (Dungeon.hero != null) Buff.affect(Dungeon.hero, BlackjackTracker.class).addItemsToNextSummon(keeper.heldItems);
+			if (Dungeon.hero() != null) Buff.affect(Party.keeper(), BlackjackTracker.class).addItemsToNextSummon(keeper.heldItems);
 		} else {
 			level.mobs.add(keeper);
 			Level.set(keeper.pos, Terrain.PEDESTAL, level);

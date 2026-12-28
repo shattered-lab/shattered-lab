@@ -11,6 +11,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.staffs.minions;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.staffs.Empowered;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -89,12 +90,12 @@ public abstract class StationaryMinion extends Mob implements Summon {
 
 	@Override
 	public int attackSkill(Char target){
-		return stats.attackSkill();
+		return stats.attackSkill(summoner());
 	}
 
 	@Override
 	public int defenseSkill(Char enemy){
-		return Math.round(super.defenseSkill(enemy) * stats.evasion());
+		return Math.round(super.defenseSkill(enemy) * stats.evasion(summoner()));
 	}
 
 	@Override
@@ -142,7 +143,7 @@ public abstract class StationaryMinion extends Mob implements Summon {
 
 	@Override
 	public boolean interact(Char c){
-		if (c != Dungeon.hero) return true;
+		if (!Party.isHero(c)) return true;
 		Game.runOnRenderThread(() -> GameScene.show(new WndOptions(
 				Messages.get(StationaryMinion.class, "dismiss_title"),
 				Messages.get(StationaryMinion.class, "dismiss_body"),

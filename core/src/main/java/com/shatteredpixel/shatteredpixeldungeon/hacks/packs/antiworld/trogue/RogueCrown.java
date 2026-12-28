@@ -31,13 +31,13 @@ public abstract class RogueCrown extends CrownAbility {
 	}
 	public static boolean blockedDamage(Char target,Object src){
 		if (src instanceof Char) return blocked((Char)src,target);
-		return RogueForm.rogue(Dungeon.hero)&&spectral(target)&&(src instanceof Wand||src instanceof ArmorAbility);
+		return RogueForm.rogue(Dungeon.hero())&&spectral(target)&&(src instanceof Wand||src instanceof ArmorAbility);
 	}
 	private static boolean enemy(Mob m){return m.isAlive()&&m.alignment==Char.Alignment.ENEMY;}
 	private static boolean physicalPossible(Hero h){return !Dungeon.level.pit[h.pos]&&!Dungeon.level.solid[h.pos];}
 	private static void physical(Hero h){RogueForm.leave(h);h.HP=Math.max(1,h.HP);}
 	private static void fx(int pos,String asset,int frames){
-		if (Dungeon.hero.sprite==null || Dungeon.hero.sprite.parent==null) return;
+		if (Dungeon.hero().sprite==null || Dungeon.hero().sprite.parent==null) return;
 		GameScene.effect(new Image(RogueArt.DIR+asset){
 			private float time;
 			{point(DungeonTilemap.tileToWorld(pos)); frame(texture.uvRect(0,0,16,16));}

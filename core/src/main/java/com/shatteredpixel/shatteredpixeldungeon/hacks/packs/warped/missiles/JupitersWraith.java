@@ -6,6 +6,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.missiles;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -148,21 +149,22 @@ public class JupitersWraith extends MissileWeapon {
 	@Override
 	protected void rangedHit(Char enemy, int cell) {
 		//infinite uses: no durability is spent
-		Buff.append(Dungeon.hero, CircleBack.class).setup(this, cell, Dungeon.hero.pos, Dungeon.depth, Dungeon.branch);
+		Buff.append(Dungeon.hero(), CircleBack.class).setup(this, cell, Dungeon.hero().pos, Dungeon.depth, Dungeon.branch);
 	}
 
 	@Override
 	protected void rangedMiss(int cell) {
 		parent = null;
-		Buff.append(Dungeon.hero, CircleBack.class).setup(this, cell, Dungeon.hero.pos, Dungeon.depth, Dungeon.branch);
+		Buff.append(Dungeon.hero(), CircleBack.class).setup(this, cell, Dungeon.hero().pos, Dungeon.depth, Dungeon.branch);
 	}
 
 	//the charge ticks while the wraith is in the pack
 	@Override
 	public boolean collect(Bag container) {
 		if (super.collect(container)) {
-			if (Dungeon.hero != null && container == Dungeon.hero.belongings.backpack) {
-				Buff.affect(Dungeon.hero, ExplodeCharge.class);
+			Hero owner = container.owner instanceof Hero ? (Hero) container.owner : null;
+			if (owner != null && owner.belongings != null && container == owner.belongings.backpack) {
+				Buff.affect(owner, ExplodeCharge.class);
 			}
 			return true;
 		}
@@ -239,7 +241,7 @@ public class JupitersWraith extends MissileWeapon {
 				if (left <= 0) {
 					final Char returnTarget = Actor.findChar(returnPos);
 					final Char target = this.target;
-					MissileSprite visual = ((MissileSprite) Dungeon.hero.sprite.parent.recycle(MissileSprite.class));
+					MissileSprite visual = ((MissileSprite) Party.of(this).sprite.parent.recycle(MissileSprite.class));
 					visual.reset(thrownPos, returnPos, wraith, new Callback() {
 						@Override
 						public void call() {

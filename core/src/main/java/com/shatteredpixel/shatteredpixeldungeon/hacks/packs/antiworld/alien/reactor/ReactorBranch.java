@@ -1,5 +1,6 @@
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.reactor;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -24,13 +25,13 @@ public final class ReactorBranch extends Branch {
     @Override public int signColor(){return AntiworldDoor.COLOR;}
     @Override public Document loreDoc(Document doc){return null;}
     @Override public Image icon(){return new Image(AntiworldAlien.SPRITES+"alien_reactor_survivor.png",0,0,48,48);}
-    @Override public boolean open(){return super.open()&&Dungeon.hero!=null&&Dungeon.hero.buff(Access.class)!=null;}
+    @Override public boolean open(){return super.open()&&Party.keeper()!=null&&Party.keeper().buff(Access.class)!=null;}
     @Override public Level newLevel(int depth){return depth<FIRST||depth>LAST?null:depth==LAST?new ReactorLevel.Arena():new ReactorLevel();}
-    public static void unlock(Hero h){if(h!=null)Buff.affect(h,Access.class);}
+    public static void unlock(Hero h){if(h!=null)Buff.affect(Party.keeper(),Access.class);}
     /** Call only from the Saucer Arena's defeated exit. */
     public static boolean enter(Hero h){
         Branch branch=Branches.byId(ID);
-        if(Dungeon.branch!=SAUCER_ID||Dungeon.depth!=SAUCER_BOSS_DEPTH||branch==null||h!=Dungeon.hero||!h.isAlive())return false;
+        if(Dungeon.branch!=SAUCER_ID||Dungeon.depth!=SAUCER_BOSS_DEPTH||branch==null||!Party.isHero(h)||!h.isAlive())return false;
         unlock(h);
         if(!branch.open())return false;
         Branches.enter(branch,new LevelTransition(Dungeon.level,h.pos,LevelTransition.Type.BRANCH_EXIT,FIRST,ID,LevelTransition.Type.REGULAR_ENTRANCE));

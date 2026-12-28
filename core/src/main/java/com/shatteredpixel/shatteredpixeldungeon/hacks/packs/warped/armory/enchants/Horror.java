@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.armory.enchants;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -27,7 +28,7 @@ public class Horror extends Weapon.Enchantment {
 		float procChance = (level + 1f) / (level + 5f) * procChanceMultiplier( attacker );
 		if (Random.Float() < procChance){
 			float powerMulti = Math.max( 1f, procChance );
-			if (defender == Dungeon.hero){
+			if (Party.isHero(defender)){
 				Buff.affect( defender, Vertigo.class, Vertigo.DURATION * powerMulti );
 			} else {
 				Buff.affect( defender, Terror.class, Terror.DURATION * powerMulti ).object = attacker.id();

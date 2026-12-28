@@ -28,15 +28,15 @@ public class FullSceneUpdater extends Buff {
 	}
 
 	private static void request(boolean walls, boolean fog){
-		if (Dungeon.hero == null) return;
-		FullSceneUpdater buff = Buff.affect(Dungeon.hero, FullSceneUpdater.class);
+		if (Dungeon.hero() == null) return;
+		FullSceneUpdater buff = Buff.affect(Dungeon.hero(), FullSceneUpdater.class);
 		if (buff == null) return;
 		buff.walls = buff.walls || walls;
 		buff.fog = buff.fog || fog;
 		buff.timeToNow();
 		//a tiny delay, so the buff acts after the current turn; if the hero's cooldown is negative for some reason, right
 		//before the hero acts
-		buff.spendConstant(Math.min(0.1f, Dungeon.hero.cooldown() - 0.1f));
+		buff.spendConstant(Math.min(0.1f, Dungeon.hero().cooldown() - 0.1f));
 	}
 
 	@Override

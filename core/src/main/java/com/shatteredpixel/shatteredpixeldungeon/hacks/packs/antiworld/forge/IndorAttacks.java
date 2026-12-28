@@ -12,6 +12,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.forge;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -21,6 +22,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.MagicalFireRoom;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
@@ -85,7 +87,7 @@ public final class IndorAttacks {
 			Char c = Actor.findChar( p );
 			if (c != null && c != source && c.isAlive()){
 				c.damage( damage, source );
-				if (c == Dungeon.hero && !c.isAlive()) Dungeon.fail( source );
+				if (Party.isHero(c) && !c.isAlive()) Dungeon.fail( source );
 				if (c.isAlive() && type == FIRE && !c.isImmune( Burning.class )) Buff.affect( c, Burning.class ).reignite( c );
 				if (c.isAlive() && type == FROST) Buff.prolong( c, Chill.class, 5f );
 			}
@@ -105,7 +107,7 @@ public final class IndorAttacks {
 		boolean[] result = new boolean[l.length()];
 		for (int p = 0; p < result.length; p++){
 			Char c = Actor.findChar( p );
-			result[p] = l.insideMap( p ) && l.passable[p] && !l.pit[p] && !l.solid[p] && (c == null || c == Dungeon.hero);
+			result[p] = l.insideMap( p ) && l.passable[p] && !l.pit[p] && !l.solid[p] && (c == null || Party.isHero(c));
 		}
 		return result;
 	}
@@ -128,11 +130,16 @@ public final class IndorAttacks {
 	}
 
 	public static boolean canDodge( int[] cells, int delay ){
+		for (Hero h : Party.standing()) if (!canDodge( h, cells, delay )) return false;
+		return true;
+	}
+
+	public static boolean canDodge( Hero hero, int[] cells, int delay ){
 		Level l = Dungeon.level;
 		boolean[] strike = new boolean[l.length()];
 		for (int p : cells) if (p >= 0 && p < strike.length) strike[p] = true;
-		int steps = Dungeon.hero.rooted || Dungeon.hero.paralysed > 0 ? 0 : Math.max( 0, (int) Math.floor( delay * Dungeon.hero.speed() ) );
-		return ForgeRules.escape( l.width(), l.height(), walkable(), hazards(), strike, Dungeon.hero.pos, steps );
+		int steps = hero.rooted || hero.paralysed > 0 ? 0 : Math.max( 0, (int) Math.floor( delay * hero.speed() ) );
+		return ForgeRules.escape( l.width(), l.height(), walkable(), hazards(), strike, hero.pos, steps );
 	}
 
 	//one green fire, 4 to 8 cells from the hero, that keeps his ways to both stairs and around him open
@@ -140,7 +147,7 @@ public final class IndorAttacks {
 		Level l = Dungeon.level;
 		boolean[] walk = walkable();
 		boolean[] risk = hazards();
-		int hero = Dungeon.hero.pos;
+		int hero = Dungeon.hero().pos;
 		ArrayList<Integer> candidates = new ArrayList<>();
 		for (int p = 0; p < l.length(); p++){
 			if (walk[p] && l.distance( p, hero ) >= 4 && l.distance( p, hero ) <= 8 && l.getTransition( p ) == null && Actor.findChar( p ) == null

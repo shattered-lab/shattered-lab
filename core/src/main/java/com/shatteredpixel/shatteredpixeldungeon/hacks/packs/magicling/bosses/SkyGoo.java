@@ -1,6 +1,7 @@
 // From Magic Ling Pixel Dungeon by LingASDJ (GPLv3), based on Shattered Pixel Dungeon.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -39,7 +40,6 @@ import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 import java.util.Iterator;
-import static com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero;
 
 @SuppressWarnings("all")
 public class SkyGoo extends Boss implements Callback {
@@ -149,7 +149,7 @@ public class SkyGoo extends Boss implements Callback {
 			if (enemy != null) {
 				lastEnemyPos = enemy.pos;
 			} else {
-				lastEnemyPos = hero.pos;
+				lastEnemyPos = Dungeon.hero().pos;
 			}
 		}
 
@@ -166,7 +166,7 @@ public class SkyGoo extends Boss implements Callback {
 					testActor.state = testActor.HUNTING;
 					GameScene.add(testActor);
 					ScrollOfTeleportation.appear(testActor, p);
-					ScrollOfTeleportation.appear(hero, 388);
+					com.shatteredpixel.shatteredpixeldungeon.coop.CoopLevels.moveAll(388);
 					ScrollOfTeleportation.appear(this, 451);
 				}
 			}
@@ -188,7 +188,7 @@ public class SkyGoo extends Boss implements Callback {
 				enemy.sprite.centerEmitter().burst(SparkParticle.FACTORY, 3);
 				enemy.sprite.flash();
 			}
-			if (enemy == Dungeon.hero) {
+			if (Party.isHero(enemy)) {
 				Camera.main.shake(2.0f, 0.3f);
 				if (!enemy.isAlive()) {
 					Dungeon.fail(getClass());
@@ -289,7 +289,7 @@ public class SkyGoo extends Boss implements Callback {
 		boolean result = super.attack(enemy, dmgMulti, dmgBonus, accMulti);
 		if (pumpedUp > 0) {
 			pumpedUp = 0;
-			if (enemy == hero) {
+			if (Party.isHero(enemy)) {
 				Statistics.qualifiedForBossChallengeBadge = false;
 				Statistics.bossScores[0] -= 100;
 			}
@@ -336,9 +336,9 @@ public class SkyGoo extends Boss implements Callback {
 			((GooSprite) this.sprite).spray(true);
 			yell(Messages.get(this, "gluuurp"));
 		}
-		LockedFloor lock = (LockedFloor) Dungeon.hero.buff(LockedFloor.class);
+		LockedFloor lock = (LockedFloor) Dungeon.hero().buff(LockedFloor.class);
 		if (lock != null) {
-			lock.addTime(dmg * 2);
+			LockedFloor.addTimeToAll(dmg * 2);
 		}
 	}
 
@@ -527,7 +527,7 @@ public class SkyGoo extends Boss implements Callback {
 					}
 
 					Ballistica b = new Ballistica(pos, targetPos, Ballistica.STOP_TARGET | Ballistica.STOP_SOLID);
-					//try aiming directly at hero if aiming near them doesn't work
+					//try aiming directly at Dungeon.hero() if aiming near them doesn't work
 					if (b.collisionPos != targetPos && targetPos != enemy.pos) {
 						targetPos = enemy.pos;
 						b = new Ballistica(pos, targetPos, Ballistica.STOP_TARGET | Ballistica.STOP_SOLID);
@@ -541,7 +541,7 @@ public class SkyGoo extends Boss implements Callback {
 							yell(Messages.get(SkyGoo.this, "leap"));
 							GameScene.targetedCell(leapPos, 1f);
 
-							hero.interrupt();
+							Party.interruptAll();
 						}
 						return true;
 					}

@@ -50,6 +50,14 @@ public class LockedFloor extends Buff {
 		left = Math.min(left, 50); //cannot build to more than 50
 	}
 
+	//SHD: a hit on a boss of a pack keeps the regeneration of every hero going
+	public static void addTimeToAll(float time){
+		for (com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero h : com.shatteredpixel.shatteredpixeldungeon.coop.Party.heroes){
+			LockedFloor lock = h.buff(LockedFloor.class);
+			if (lock != null) lock.addTime(time);
+		}
+	}
+
 	public void removeTime(float time){
 		left -= time; //can go negative!
 	}

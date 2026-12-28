@@ -1,6 +1,7 @@
 // From Magic Ling Pixel Dungeon by LingASDJ (GPLv3), based on Shattered Pixel Dungeon.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -26,7 +27,7 @@ public abstract class MazeTreasure extends Item {
 			return false;
 		if (!counted && (Dungeon.level instanceof ColdChestBossLevel || Dungeon.level instanceof MiniChestMazeLevel)) {
 			counted = true;
-			Buff.affect(hero, Score.class).finds++;
+			Buff.affect(Party.keeper(), Score.class).finds++;
 		}
 		return true;
 	}
@@ -54,11 +55,11 @@ public abstract class MazeTreasure extends Item {
 		}
 	}
 	static int finds() {
-		Score score = Dungeon.hero.buff(Score.class);
+		Score score = Party.keeper().buff(Score.class);
 		return score == null ? 0 : score.finds;
 	}
 	static boolean extraKills() {
-		Score score = Dungeon.hero.buff(Score.class);
+		Score score = Party.keeper().buff(Score.class);
 		return score != null && score.kills > 5;
 	}
 

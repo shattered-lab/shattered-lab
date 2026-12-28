@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.arcana;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -40,7 +41,7 @@ public class DizzyBomb extends Bomb {
 			int c = cell + n;
 			if (c < 0 || c >= Dungeon.level.length()) continue;
 			Char ch = Actor.findChar(c);
-			if (ch != null && ch.isAlive() && ch != Dungeon.hero && !(ch instanceof NPC)) {
+			if (ch != null && ch.isAlive() && !Party.isHero(ch) && !(ch instanceof NPC)) {
 				Buff.affect(ch, Vertigo.class, Vertigo.DURATION);
 			}
 		}

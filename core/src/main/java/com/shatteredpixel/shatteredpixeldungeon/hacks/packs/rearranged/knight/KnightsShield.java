@@ -11,6 +11,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.knight;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -71,7 +73,7 @@ public class KnightsShield extends Item {
 	@Override
 	public String info(){
 		String info = desc();
-		if (Dungeon.hero != null){
+		if (Dungeon.hero() != null){
 			info += "\n\n" + Messages.get(this, "stats_desc", this.defenseFactor());
 		}
 		if (glyph != null){
@@ -107,7 +109,8 @@ public class KnightsShield extends Item {
 
 	@Override
 	public int level(){
-		int level = Dungeon.hero == null ? 0 : Dungeon.hero.lvl / 5;
+		Hero holder = Party.holder(this);
+		int level = holder == null ? 0 : holder.lvl / 5;
 		if (curseInfusionBonus) level += 1 + level / 6;
 		return level;
 	}
@@ -120,8 +123,9 @@ public class KnightsShield extends Item {
 
 	public int defenseFactor(){
 		int additionalArmor = 1 + buffedLvl();
-		if (Dungeon.hero != null && Dungeon.hero.hasTalent(Talent.HARD_SHIELD)){
-			additionalArmor += 2 * Dungeon.hero.pointsInTalent(Talent.HARD_SHIELD);
+		Hero holder = Party.holder(this);
+		if (holder != null && holder.hasTalent(Talent.HARD_SHIELD)){
+			additionalArmor += 2 * holder.pointsInTalent(Talent.HARD_SHIELD);
 		}
 		return additionalArmor;
 	}

@@ -33,8 +33,8 @@ public class SubclassBonuses extends ModRule {
 
 	//extra effective level the hero's subclass gives an item. Called by Item.buffedLvl (//SHD hook).
 	public static int bonus(Item item){
-		if (Dungeon.hero == null || !ModRules.on(ID)) return 0;
-		HeroSubClass sub = Dungeon.hero.subClass;
+		if (Dungeon.hero() == null || !ModRules.on(ID)) return 0;
+		HeroSubClass sub = Dungeon.hero().subClass;
 		if (sub == null || sub == HeroSubClass.NONE) return 0;
 		//the spirit bow ignores buffs and has no level of its own to boost
 		if (item instanceof SpiritBow) return 0;
@@ -46,7 +46,7 @@ public class SubclassBonuses extends ModRule {
 			case FREERUNNER:
 				if (item instanceof MissileWeapon) return 2;
 				if (item instanceof Wand) return 1;
-				if (item instanceof Weapon && ((Weapon) item).reachFactor(Dungeon.hero) > 1) return 1;
+				if (item instanceof Weapon && ((Weapon) item).reachFactor(Dungeon.hero()) > 1) return 1;
 				return 0;
 			default:
 				return 0;

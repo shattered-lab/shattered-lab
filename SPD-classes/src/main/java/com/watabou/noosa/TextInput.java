@@ -56,9 +56,21 @@ public class TextInput extends Component {
 
 	private NinePatch bg;
 
+	//SHD: see PlatformSupport.typing
+	private final int fontSize;
+	private final boolean multiline;
+	private volatile boolean code = false;
+	private boolean closed = false;
+	private int maxLength = 0;
+	private String sentText = null;
+	private int sentFrom = -1, sentTo = -1, sentMax = -1;
+	private int seen = 0;
+
 	public TextInput( NinePatch bg, boolean multiline, int size ){
 		super();
 		this.bg = bg;
+		this.fontSize = size;
+		this.multiline = multiline;
 		add(bg);
 
 		//use a custom viewport here to ensure stage camera matches game camera
@@ -140,13 +152,70 @@ public class TextInput extends Component {
 
 		textField.setOnscreenKeyboard(new TextField.DefaultOnscreenKeyboard() {
 			public void show(boolean visible) {
+				if (visible) Game.platform.typingInto(TextInput.this); //SHD
 				Game.platform.setOnscreenKeyboardVisible(visible, multiline);
 			}
 		});
 
 		container.setActor(textField);
 		stage.setKeyboardFocus(textField);
+		Game.platform.typingInto(this); //SHD
 		Game.platform.setOnscreenKeyboardVisible(true, multiline);
+	}
+
+	//SHD: codes, addresses and numbers instead of words: a keyboard without suggestions
+	public void setCode(){
+		code = true;
+		Game.platform.setOnscreenKeyboardVisible(true, multiline);
+	}
+
+	public boolean isCode(){
+		return code;
+	}
+
+	//SHD: the text field of the platform has this text now
+	public void typed(String text, int from, int to, int change){
+		if (closed) return;
+		seen = change;
+		if (!text.equals(textField.getText())){
+			//the font for these letters first, the field leaves out what its font doesn't know
+			BitmapFont f = Game.platform.getFont(fontSize, text, false, false);
+			TextField.TextFieldStyle style = textField.getStyle();
+			if (f != style.font){
+				style.font = f;
+				textField.setStyle(style);
+			}
+			textField.setText(text);
+		}
+		int length = textField.getText().length();
+		from = Math.max(0, Math.min(from, length));
+		to = Math.max(0, Math.min(to, length));
+		if (from == to) textField.setCursorPosition(to);
+		else            textField.setSelection(from, to);
+		sentText = text;
+		sentFrom = Math.min(from, to);
+		sentTo = Math.max(from, to);
+	}
+
+	//SHD: a second press may still be on its way when the first one has closed the window
+	public void enterTyped(){
+		if (!closed) enterPressed();
+	}
+
+	private void sendTyped(){
+		if (closed) return;
+		String text = textField.getText();
+		int from = textField.getCursorPosition(), to = from;
+		if (!textField.getSelection().isEmpty()){
+			from = Math.min(textField.getSelectionStart(), from);
+			to = Math.max(textField.getSelectionStart(), to);
+		}
+		if (text.equals(sentText) && from == sentFrom && to == sentTo && maxLength == sentMax) return;
+		sentText = text;
+		sentFrom = from;
+		sentTo = to;
+		sentMax = maxLength;
+		Game.platform.typedTextChanged(this, text, from, to, maxLength, seen);
 	}
 
 	public void enterPressed(){
@@ -168,6 +237,7 @@ public class TextInput extends Component {
 
 	public void setMaxLength(int maxLength){
 		textField.setMaxLength(maxLength);
+		this.maxLength = maxLength;
 	}
 
 	public String getText(){
@@ -237,6 +307,7 @@ public class TextInput extends Component {
 	public void update() {
 		super.update();
 		stage.act(Game.elapsed);
+		sendTyped(); //SHD
 	}
 
 	@Override
@@ -253,11 +324,12 @@ public class TextInput extends Component {
 	@Override
 	public synchronized void destroy() {
 		super.destroy();
+		closed = true; //SHD
 		if (stage != null) {
 			stage.dispose();
 			skin.dispose();
 			Game.inputHandler.removeInputProcessor(stage);
-			Game.platform.setOnscreenKeyboardVisible(false, false);
+			if (Game.platform.stopTyping(this)) Game.platform.setOnscreenKeyboardVisible(false, false); //SHD: not if another field is open already
 			if (!DeviceCompat.isDesktop()) Game.platform.updateSystemUI();
 			Script.unuse();
 		}

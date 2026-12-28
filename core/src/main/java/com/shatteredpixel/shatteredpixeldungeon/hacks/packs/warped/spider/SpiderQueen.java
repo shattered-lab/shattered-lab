@@ -70,10 +70,10 @@ public class SpiderQueen extends Mob {
 		if (guard && isAlive() && (HP*2 <= HT) && !bleeding) {
 			BossHealthBar.bleed( true );
 		}
-		LockedFloor lock = Dungeon.hero.buff( LockedFloor.class );
+		LockedFloor lock = Dungeon.hero().buff( LockedFloor.class );
 		if (guard && lock != null && !isImmune( src.getClass() ) && !isInvulnerable( src.getClass() )) {
-			if (Dungeon.isChallenged( Challenges.STRONGER_BOSSES )) lock.addTime( dmg );
-			else                                                    lock.addTime( dmg*1.5f );
+			if (Dungeon.isChallenged( Challenges.STRONGER_BOSSES )) LockedFloor.addTimeToAll( dmg );
+			else                                                    LockedFloor.addTimeToAll( dmg*1.5f );
 		}
 	}
 

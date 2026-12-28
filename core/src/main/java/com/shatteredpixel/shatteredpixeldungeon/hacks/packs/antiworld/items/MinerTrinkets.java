@@ -14,6 +14,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
@@ -255,7 +256,7 @@ public final class MinerTrinkets {
 	}
 
 	public static void turn( Hero h, float time ){
-		if (h != Dungeon.hero || Dungeon.level == null || !h.isAlive() || h.belongings == null) return;
+		if (!Party.isHero(h) || Dungeon.level == null || !h.isAlive() || h.belongings == null) return;
 		int l = rank( VLCFA.class ), p = rank( AdvertisingPoster.class ), o = rank( Ossification.class );
 		State s = h.buff( State.class );
 		if (s == null && l < 0 && p < 0 && o < 0) return;
@@ -392,10 +393,10 @@ public final class MinerTrinkets {
 			if (outcome == 4){
 				if (output.stackable){
 					output.quantity( (int) Math.min( Integer.MAX_VALUE, 4L * output.quantity() ) );
-				} else if (Dungeon.hero != null){
+				} else if (Dungeon.hero() != null){
 					for (int i = 0; i < 3; i++){
 						Item copy = output.duplicate();
-						if (copy != null && !copy.collect()) Dungeon.level.drop( copy, Dungeon.hero.pos );
+						if (copy != null && !copy.collect()) Dungeon.level.drop( copy, Dungeon.hero().pos );
 					}
 				}
 				return output;

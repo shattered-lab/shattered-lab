@@ -12,6 +12,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.barber;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -110,7 +111,7 @@ public class BarberBossLevel extends CatacombLevel {
 		if (!endingPending || endingShown) return;
 		endingShown = true;
 		Game.runOnRenderThread( () -> {
-			if (Dungeon.level != this || Dungeon.hero == null || !Dungeon.hero.isAlive()){
+			if (Dungeon.level != this || !Party.anyHero( h -> h.isAlive() )){
 				endingShown = false;
 				return;
 			}

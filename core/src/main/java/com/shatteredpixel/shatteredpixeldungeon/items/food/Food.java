@@ -101,14 +101,14 @@ public class Food extends Item {
 	}
 
 	protected float eatingTime(){
-		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.ghost(Dungeon.hero) && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.rider(Dungeon.hero)) return 7f; //SHD: Antiworld tainted rogue
-		if (Dungeon.hero.hasTalent(Talent.IRON_STOMACH)
-			|| Dungeon.hero.hasTalent(Talent.ENERGIZING_MEAL)
-			|| Dungeon.hero.hasTalent(Talent.MYSTICAL_MEAL)
-			|| Dungeon.hero.hasTalent(Talent.INVIGORATING_MEAL)
-			|| Dungeon.hero.hasTalent(Talent.FOCUSED_MEAL)
-			|| Dungeon.hero.hasTalent(Talent.ENLIGHTENING_MEAL)
-			|| com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.quickMeal(Dungeon.hero)){ //SHD: pack class talents
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.ghost(holder()) && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.rider(holder())) return 7f; //SHD: Antiworld tainted rogue
+		if (holder().hasTalent(Talent.IRON_STOMACH)
+			|| holder().hasTalent(Talent.ENERGIZING_MEAL)
+			|| holder().hasTalent(Talent.MYSTICAL_MEAL)
+			|| holder().hasTalent(Talent.INVIGORATING_MEAL)
+			|| holder().hasTalent(Talent.FOCUSED_MEAL)
+			|| holder().hasTalent(Talent.ENLIGHTENING_MEAL)
+			|| com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.quickMeal(holder())){ //SHD: pack class talents
 			return TIME_TO_EAT - 2;
 		} else {
 			return TIME_TO_EAT;

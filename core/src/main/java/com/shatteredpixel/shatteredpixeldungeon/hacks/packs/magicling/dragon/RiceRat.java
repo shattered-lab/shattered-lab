@@ -1,6 +1,7 @@
 /* Magic Ling Pixel Dungeon by LingASDJ (GPLv3), based on Shattered Pixel Dungeon. */
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.dragon;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -79,7 +80,7 @@ public class RiceRat extends Mob implements Callback {
 				int dmg = Random.NormalIntRange( 10, 12 );
 				enemy.damage( dmg, new ColdMagicRat.DarkBolt() );
 
-				if (enemy == Dungeon.hero && !enemy.isAlive()) {
+				if (Party.isHero(enemy) && !enemy.isAlive()) {
 					Dungeon.fail( this );
 					GLog.n( Messages.get(this, "frost_kill") );
 				}

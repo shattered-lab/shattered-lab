@@ -10,6 +10,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.archer;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -98,10 +99,10 @@ public class ArcherClass extends PackClass {
 		ArrowBelt[] belts = {new ArrowBelt(), new ArrowBelt(), new ArrowBelt()};
 		for (ArrowBelt belt : belts) belt.identify().collect();
 
-		Dungeon.quickslot.setSlot(0, hero.belongings.weapon);
-		Dungeon.quickslot.setSlot(1, knife);
-		Dungeon.quickslot.setSlot(2, bag);
-		Dungeon.quickslot.setSlot(3, belts[0]);
+		Dungeon.hero().quickslot.setSlot(0, hero.belongings.weapon);
+		Dungeon.hero().quickslot.setSlot(1, knife);
+		Dungeon.hero().quickslot.setSlot(2, bag);
+		Dungeon.hero().quickslot.setSlot(3, belts[0]);
 
 		new ScrollOfMagicMapping().identify();
 		new PotionOfHaste().identify();
@@ -271,7 +272,7 @@ public class ArcherClass extends PackClass {
 
 	@Override
 	public String damageText(Char defender, Object src, String text) {
-		if (lastWasCrit && src != null && src == Dungeon.hero && Dungeon.hero.heroClass == HeroClass.ARCHER) {
+		if (lastWasCrit && src != null && Party.isHero(src) && Dungeon.hero().heroClass == HeroClass.ARCHER) {
 			lastWasCrit = false;
 			return text + "!";
 		}
@@ -454,7 +455,7 @@ public class ArcherClass extends PackClass {
 
 	//archer's foresight: arriving on a level may show all its traps (the same on every visit of a level)
 	public static void foresight() {
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		if (hero == null || !hero.hasTalent(Talent.ARCHERS_FORESIGHT)) return;
 		if (!(Dungeon.level instanceof RegularLevel) || Dungeon.branch != 0) return;
 
@@ -497,7 +498,7 @@ public class ArcherClass extends PackClass {
 	}
 
 	public static String juggleDefault(MissileWeapon wep, String normal) {
-		if (Dungeon.hero != null && jugglable(wep, Dungeon.hero)) {
+		if (Dungeon.hero() != null && jugglable(wep, Dungeon.hero())) {
 			wep.usesTargeting = false;
 			return AC_JUGGLE;
 		}
@@ -535,7 +536,7 @@ public class ArcherClass extends PackClass {
 		GLog.p(Messages.get(ArcherClass.class, "scrap"));
 		MissileWeapon result = Generator.randomMissile(true);
 		if (!result.doPickUp(hero, hero.pos)) {
-			GLog.i(Messages.get(Dungeon.hero, "you_now_have", result.name()));
+			GLog.i(Messages.get(Dungeon.hero(), "you_now_have", result.name()));
 			hero.spend(-1);
 			Dungeon.level.drop(result, hero.pos).sprite.drop();
 		}

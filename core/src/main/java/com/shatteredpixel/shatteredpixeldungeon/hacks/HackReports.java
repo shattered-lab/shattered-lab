@@ -43,6 +43,7 @@ public class HackReports {
 	//called by the launcher right after the service is plugged in
 	public static void applyConsent(){
 		CrashReports.setKey("mod_version", Game.version + " (" + Game.versionCode + ")");
+		HackStats.applyConsent();
 		int c = consent();
 		if (c == YES)     CrashReports.enable(true);
 		else if (c == NO) CrashReports.enable(false);
@@ -53,7 +54,28 @@ public class HackReports {
 		if (!CrashReports.available()) return;
 		CrashReports.breadcrumb("title");
 
-		if (consent() == NOTICE){
+		final boolean notice = consent() == NOTICE;
+		final boolean ask = HackStats.available() && HackStats.consent() == HackStats.UNKNOWN;
+		if (ask){
+			//the notice about crash reports and the question about statistics in one window
+			scene.addToFront(new WndOptions(Icons.get(Icons.DATA),
+					Messages.get(HackStats.class, "title"),
+					Messages.get(HackStats.class, notice ? "both" : "body"),
+					Messages.get(HackStats.class, "yes"), Messages.get(HackStats.class, "no")){
+				@Override
+				protected void onSelect(int index) {
+					HackStats.setConsent(index == 0);
+					acknowledged();
+				}
+
+				//not answered: asked again at the next start
+				@Override
+				public void onBackPressed() {
+					super.onBackPressed();
+					acknowledged();
+				}
+			});
+		} else if (notice){
 			scene.addToFront(new WndOptions(Icons.get(Icons.DATA),
 					Messages.get(HackReports.class, "title"),
 					Messages.get(HackReports.class, "body"),
@@ -81,19 +103,19 @@ public class HackReports {
 	}
 
 	public static void onGameScene(){
-		if (!CrashReports.available() || Dungeon.hero == null) return;
+		if (!CrashReports.available() || Dungeon.hero() == null) return;
 		CrashReports.setKey("depth", Dungeon.depth + (Dungeon.branch != 0 ? "/" + Dungeon.branch : ""));
-		CrashReports.setKey("hero", Dungeon.hero.heroClass.name()
-				+ (Dungeon.hero.subClass != HeroSubClass.NONE ? "/" + Dungeon.hero.subClass.name() : ""));
-		CrashReports.setKey("hero_lvl", Dungeon.hero.lvl);
+		CrashReports.setKey("hero", Dungeon.hero().heroClass.name()
+				+ (Dungeon.hero().subClass != HeroSubClass.NONE ? "/" + Dungeon.hero().subClass.name() : ""));
+		CrashReports.setKey("hero_lvl", Dungeon.hero().lvl);
 		CrashReports.setKey("challenges", Dungeon.challenges);
 		CrashReports.setKey("cheats", HackCheats.used());
 		HackCheats c = HackCheats.get();
 		CrashReports.setKey("cheat_flags", c == null ? "-" :
 				(c.god ? "god " : "") + (c.oneShot ? "oneshot " : "") + (c.noHunger ? "nohunger " : "")
 				+ (c.revealMap ? "map " : "") + (c.infCharges ? "charges " : "") + (c.infTalents ? "talents" : ""));
-		CrashReports.setKey("hp", Dungeon.hero.HP + "/" + Dungeon.hero.HT);
-		CrashReports.setKey("str", Dungeon.hero.STR());
+		CrashReports.setKey("hp", Dungeon.hero().HP + "/" + Dungeon.hero().HT);
+		CrashReports.setKey("str", Dungeon.hero().STR());
 		CrashReports.setKey("seed", Dungeon.seed);
 		CrashReports.setKey("custom_seed", !Dungeon.customSeedText.isEmpty());
 		CrashReports.breadcrumb("game depth " + Dungeon.depth);

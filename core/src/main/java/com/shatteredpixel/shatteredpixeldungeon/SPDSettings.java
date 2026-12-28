@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
@@ -214,6 +215,121 @@ public class SPDSettings extends GameSettings {
 		put(KEY_GAMES_SORT, value);
 	}
 
+	//Coop
+
+	public static final String KEY_COOP_HOST_KEY    = "coop_host_key";
+	public static final String KEY_COOP_LAST_INVITE = "coop_last_invite";
+
+	//id and secret of the host's current invite, it stays valid until the host creates a new one
+	public static void coopHostKey( String value ){
+		put( KEY_COOP_HOST_KEY, value );
+	}
+
+	public static String coopHostKey(){
+		return getString( KEY_COOP_HOST_KEY, "" );
+	}
+
+	//the last invite this device joined with, so the player can reconnect without the file
+	public static void coopLastInvite( String value ){
+		put( KEY_COOP_LAST_INVITE, value );
+	}
+
+	public static String coopLastInvite(){
+		return getString( KEY_COOP_LAST_INVITE, "" );
+	}
+
+	//online coop: the addresses a relay broker had last time, in case its name can't be resolved
+	public static void coopRelayAddresses( String host, String addresses ){
+		put( "coop_relay_" + host, addresses );
+	}
+
+	public static String coopRelayAddresses( String host ){
+		return getString( "coop_relay_" + host, "" );
+	}
+
+	public static final String KEY_COOP_BROKERS        = "coop_brokers";
+	public static final String KEY_COOP_BROKERS_CUSTOM = "coop_brokers_custom";
+
+	//online coop: the player's own list of relay brokers (MqttRelay URLs, one per line), an empty list is allowed
+	public static void coopBrokers( String urls ){
+		put( KEY_COOP_BROKERS, urls );
+		put( KEY_COOP_BROKERS_CUSTOM, true );
+	}
+
+	//null while the player hasn't changed the list, then the built-in brokers apply (MqttRelay.DEFAULT_BROKERS)
+	public static String coopBrokers(){
+		return getBoolean( KEY_COOP_BROKERS_CUSTOM, false ) ? getString( KEY_COOP_BROKERS, "" ) : null;
+	}
+
+	public static void coopBrokersReset(){
+		put( KEY_COOP_BROKERS_CUSTOM, false );
+	}
+
+	public static final String KEY_COOP_NET_GRAPH = "coop_net_graph";
+
+	//online coop: the graph of response times in the bottom left
+	public static void coopNetGraph( boolean value ){
+		put( KEY_COOP_NET_GRAPH, value );
+	}
+
+	public static boolean coopNetGraph(){
+		return getBoolean( KEY_COOP_NET_GRAPH, false );
+	}
+
+	public static final String KEY_COOP_FAST_FORWARD = "coop_fast_forward";
+
+	//coop: long walks go on by themselves after the partner's turn
+	public static void coopFastForward( boolean value ){
+		put( KEY_COOP_FAST_FORWARD, value );
+	}
+
+	public static boolean coopFastForward(){
+		return getBoolean( KEY_COOP_FAST_FORWARD, true );
+	}
+
+	public static final String KEY_COOP_TOKEN = "coop_token";
+
+	//online coop: a random name of this installation, so that a host gives it the same hero again
+	public static String coopToken(){
+		String token = getString( KEY_COOP_TOKEN, "" );
+		if (token.isEmpty()){
+			token = new java.math.BigInteger( 128, new java.security.SecureRandom() ).toString( 36 );
+			put( KEY_COOP_TOKEN, token );
+		}
+		return token;
+	}
+
+	public static final String KEY_COOP_REJOIN    = "coop_rejoin";
+	public static final String KEY_COOP_HOST_SLOT = "coop_host_slot";
+	public static final String KEY_COOP_HOST_BOT = "coop_host_bot";
+
+	//true while this device takes part in an online game as player 2, so that it can join again after a crash
+	public static void coopRejoin( boolean value ){
+		put( KEY_COOP_REJOIN, value );
+	}
+
+	public static boolean coopRejoin(){
+		return getBoolean( KEY_COOP_REJOIN, false );
+	}
+
+	//the save slot of the online game this device hosts, -1 if none. Used to host it again after a crash.
+	public static void coopHostSlot( int value ){
+		put( KEY_COOP_HOST_SLOT, value );
+	}
+
+	//true if player 2 of that game was the bot
+	public static void coopHostBot( boolean value ){
+		put( KEY_COOP_HOST_BOT, value );
+	}
+
+	public static boolean coopHostBot(){
+		return getBoolean( KEY_COOP_HOST_BOT, false );
+	}
+
+	public static int coopHostSlot(){
+		return getInt( KEY_COOP_HOST_SLOT, -1 );
+	}
+
 	//Game State
 	
 	public static final String KEY_LAST_CLASS	= "last_class";
@@ -231,7 +347,9 @@ public class SPDSettings extends GameSettings {
 	}
 	
 	public static boolean intro() {
-		return getBoolean( KEY_INTRO, true );
+		//there is no tutorial run in a coop game, no matter which way it is started first, e.g. through an
+		//invite opened on the welcome screen
+		return !Party.coopSetting() && getBoolean( KEY_INTRO, true );
 	}
 	
 	public static void lastClass( int value ) {

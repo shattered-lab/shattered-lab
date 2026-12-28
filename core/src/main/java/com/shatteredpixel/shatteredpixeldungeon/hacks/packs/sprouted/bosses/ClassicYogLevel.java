@@ -5,6 +5,7 @@
  */
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -102,7 +103,7 @@ public class ClassicYogLevel extends Level {
 	@Override
 	public void occupyCell(Char ch) {
 		super.occupyCell(ch);
-		if (entered || ch != Dungeon.hero || ch.pos == PEDESTAL) return;
+		if (entered || !Party.isHero(ch) || ch.pos == PEDESTAL) return;
 		entered = true;
 		seal();
 		for (int y = CENTER - 2; y <= CENTER + 2; y++) {

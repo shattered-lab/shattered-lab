@@ -84,6 +84,8 @@ public class PoundOfFlesh extends Artifact {
 		@Override public boolean act(){
 			if (!(target instanceof Hero) || !RogueForm.rogue((Hero)target)){spend(TICK);return true;}
 			Hero h=(Hero)target;
+			//coop: the form doesn't change while the hero lies on the ground
+			if (h.isDowned()){spend(TICK);return true;}
 			if (h.buff(RogueCrown.MeatForm.class)!=null){spend(TICK);return true;}
 			boolean next=RogueForm.bloodied(h);
 			if (next!=unbounded){unbounded=next;chargeCap=capacity();charge=Math.min(charge,chargeCap);}

@@ -92,6 +92,7 @@ public class WandOfFireblast extends DamageWand {
 			if (cell == bolt.sourcePos){
 				continue;
 			}
+			if (com.shatteredpixel.shatteredpixeldungeon.coop.CoopRules.spared( curUser, Actor.findChar( cell ) )) continue;
 
 			//knock doors open
 			if (Dungeon.level.map[cell] == Terrain.DOOR){

@@ -1,6 +1,8 @@
 // From Magic Ling Pixel Dungeon by LingASDJ (GPLv3), based on Shattered Pixel Dungeon.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.CoopLevels;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Bones;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -8,6 +10,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Levitation;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.CrystalMimic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -23,7 +26,6 @@ import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 import java.util.ArrayList;
-import static com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero;
 import static com.shatteredpixel.shatteredpixeldungeon.Dungeon.level;
 import static com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.ColdChestBossLevel.State.*;
 
@@ -195,13 +197,13 @@ public class ColdChestBossLevel extends Level {
 
 		int doorPos = 647;
 		Mob.holdAllies(this, doorPos);
-		Mob.restoreAllies(this, Dungeon.hero.pos, doorPos);
+		Mob.restoreAllies(this, Party.leader().pos, doorPos);
 	}
 
 	@Override
 	public void occupyCell(Char ch) {
 		super.occupyCell(ch);
-		if (ch != hero)
+		if (!Party.isHero(ch))
 			return;
 		if (ch.pos == LDBossDoor && pro == GO_START)
 			progress();
@@ -212,18 +214,18 @@ public class ColdChestBossLevel extends Level {
 		int from = ch.pos;
 		int to = from == 844 ? 111 : from == 869 ? 133 : from == 181 || from == 203 ? 682 : -1;
 		if (to != -1 && heaps.get(from) == null && Actor.findChar(to) == null)
-			ScrollOfTeleportation.appear(hero, to);
-		if (hero.pos == 682)
-			Buff.detach(hero, Levitation.class);
-		else if (hero.pos == 111 || hero.pos == 133)
-			Buff.affect(hero, Levitation.class, 1e30f);
+			ScrollOfTeleportation.appear(ch, to);
+		if (ch.pos == 682)
+			Buff.detach(ch, Levitation.class);
+		else if (ch.pos == 111 || ch.pos == 133)
+			Buff.affect(ch, Levitation.class, 1e30f);
 	}
 
 	public void progress() {
 		if (pro != GO_START)
 			return;
 		pro = START;
-		Buff.detach(hero, MazeTreasure.Score.class);
+		Buff.detach(Party.keeper(), MazeTreasure.Score.class);
 		drop(new MazeTreasure.Moon(), new int[] {634, 660, 308, 286}[Random.NormalIntRange(0, 3)]);
 		seal();
 		playBossMusic();
@@ -235,22 +237,24 @@ public class ColdChestBossLevel extends Level {
 			set(cell, cell == getBossDoor ? Terrain.LOCKED_DOOR : Terrain.EMPTY);
 			GameScene.updateMap(cell);
 		}
-		for (com.shatteredpixel.shatteredpixeldungeon.items.Ankh a :
-		    hero.belongings.getAllItems(com.shatteredpixel.shatteredpixeldungeon.items.Ankh.class)) {
-			int cell = Actor.findChar(MDX) == null ? MDX : randomRespawnCell(null);
-			GameScene.add(Mimic.spawnAt(cell, CrystalMimic.class, a.detachAll(hero.belongings.backpack)));
+		for (Hero h : Party.heroes) {
+			for (com.shatteredpixel.shatteredpixeldungeon.items.Ankh a :
+			    h.belongings.getAllItems(com.shatteredpixel.shatteredpixeldungeon.items.Ankh.class)) {
+				int cell = Actor.findChar(MDX) == null ? MDX : randomRespawnCell(null);
+				GameScene.add(Mimic.spawnAt(cell, CrystalMimic.class, a.detachAll(h.belongings.backpack)));
+			}
 		}
 		Dungeon.observe();
 	}
 
 	void openMaze(DiamondKnight knight) {
 		pro = MAZE_START;
-		// A crystal mimic may still be guarding the hero's ankh here.
+		// A crystal mimic may still be guarding a hero's ankh here.
 		Char occupant=Actor.findChar(MDX);
 		if(occupant!=null && occupant!=knight) ScrollOfTeleportation.appear(occupant,randomRespawnCell(occupant));
 		ScrollOfTeleportation.appear(knight, MDX);
-		ScrollOfTeleportation.appear(hero, STARTPOS);
-		Buff.detach(hero, Levitation.class);
+		CoopLevels.moveAll(STARTPOS);
+		for (Hero h : Party.heroes) Buff.detach(h, Levitation.class);
 		TPDoor door = new TPDoor();
 		door.pos = 682;
 		GameScene.add(door);
@@ -285,7 +289,7 @@ public class ColdChestBossLevel extends Level {
 		java.util.Arrays.fill(mapped, false);
 		setMapEnd();
 		GameScene.resetMap();
-		ScrollOfTeleportation.appear(hero, 962);
+		CoopLevels.moveAll(962);
 		for (Item item : items)
 			if (!item.collect())
 				drop(item, 962);

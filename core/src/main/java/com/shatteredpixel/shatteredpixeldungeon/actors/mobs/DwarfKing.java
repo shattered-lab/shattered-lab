@@ -22,6 +22,8 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
@@ -479,10 +481,22 @@ public class DwarfKing extends Mob {
 		}
 	}
 
+	//coop: health thresholds scale with the boss' health (3.11)
+	private float hpScale(){
+		return HT / (float)(Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 450 : 300);
+	}
+
+	//what the shield of the second phase loses with each subject. Rounded up: with scaled health the last
+	//subject would otherwise leave a rest of the shield, and the king stays invulnerable forever
+	private int subjectDamage(){
+		int subjects = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 18 : 12;
+		return (HT + subjects - 1) / subjects;
+	}
+
 	@Override
 	public void damage(int dmg, Object src) {
 		//hero counts as unarmed if they aren't attacking with a weapon and aren't benefiting from force
-		if (src == Dungeon.hero && (!RingOfForce.fightingUnarmed(Dungeon.hero) || Dungeon.hero.buff(RingOfForce.Force.class) != null)){
+		if (src instanceof Hero && (!RingOfForce.fightingUnarmed((Hero) src) || ((Hero) src).buff(RingOfForce.Force.class) != null)){
 			Statistics.qualifiedForBossChallengeBadge = false;
 		//Corrosion, corruption, and regrowth do no direct damage and so have their own custom logic
 		//Transfusion damages DK and so doesn't need custom logic
@@ -509,18 +523,21 @@ public class DwarfKing extends Mob {
 		int preHP = HP;
 		super.damage(dmg, src);
 
-		LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);
-		if (lock != null && !isImmune(src.getClass()) && !isInvulnerable(src.getClass())){
-			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES))   lock.addTime(dmg/5f);
-			else                                                    lock.addTime(dmg/3f);
+		//coop: the lock timer of every hero is affected
+		for (Hero lockHero : Party.heroes) {
+			LockedFloor lock = lockHero.buff(LockedFloor.class);
+			if (lock != null && !isImmune(src.getClass()) && !isInvulnerable(src.getClass())){
+				if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES))   lock.addTime(dmg/5f);
+				else                                                    lock.addTime(dmg/3f);
+			}
 		}
 
 		if (phase == 1) {
 			int dmgTaken = preHP - HP;
 			abilityCooldown -= dmgTaken/8f;
 			summonCooldown -= dmgTaken/8f;
-			if (HP <= (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 100 : 50)) {
-				HP = (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 100 : 50);
+			if (HP <= Math.round((Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 100 : 50) * hpScale())) {
+				HP = Math.round((Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 100 : 50) * hpScale());
 				sprite.showStatus(CharSprite.POSITIVE, Messages.get(this, "invulnerable"));
 				ScrollOfTeleportation.appear(this, CityBossLevel.throne);
 				properties.add(Property.IMMOVABLE);
@@ -548,7 +565,7 @@ public class DwarfKing extends Mob {
 			summonsMade = 1; //monk/warlock on 3rd summon
 			sprite.centerEmitter().start( Speck.factory( Speck.SCREAM ), 0.4f, 2 );
 			Sample.INSTANCE.play( Assets.Sounds.CHALLENGE );
-			yell(  Messages.get(this, "enraged", Dungeon.hero.name()) );
+			yell(  Messages.get(this, "enraged", (enemy instanceof Hero ? enemy : Party.nearestOrFirst(pos)).name()) );
 			BossHealthBar.bleed(true);
 			Game.runOnRenderThread(new Callback() {
 				@Override
@@ -561,7 +578,7 @@ public class DwarfKing extends Mob {
 					});
 				}
 			});
-		} else if (phase == 3 && preHP > 20 && HP < 20 && isAlive()){
+		} else if (phase == 3 && preHP > Math.round(20 * hpScale()) && HP < Math.round(20 * hpScale()) && isAlive()){
 			yell( Messages.get(this, "losing") );
 		}
 	}
@@ -586,10 +603,13 @@ public class DwarfKing extends Mob {
 			h.destroy();
 		}
 
-		if (pos == CityBossLevel.throne){
-			Dungeon.level.drop(new KingsCrown(), pos + Dungeon.level.width()).sprite.drop(pos);
-		} else {
-			Dungeon.level.drop(new KingsCrown(), pos).sprite.drop();
+		//coop: one crown per hero (E16)
+		for (int i = 0; i < Math.max(1, Party.size()); i++) {
+			if (pos == CityBossLevel.throne) {
+				Dungeon.level.drop(new KingsCrown(), pos + Dungeon.level.width()).sprite.drop(pos);
+			} else {
+				Dungeon.level.drop(new KingsCrown(), pos).sprite.drop();
+			}
 		}
 
 		Badges.validateBossSlain();
@@ -606,14 +626,16 @@ public class DwarfKing extends Mob {
 		}
 		Bestiary.skipCountingEncounters = false;
 
-		LloydsBeacon beacon = Dungeon.hero.belongings.getItem(LloydsBeacon.class);
-		if (beacon != null) {
-			beacon.upgrade();
-		}
+		for (Hero hero : Party.heroes) {
+			LloydsBeacon beacon = hero.belongings.getItem(LloydsBeacon.class);
+			if (beacon != null) {
+				beacon.upgrade();
+			}
 
-		//cleanses degrade that may have been applied by a DK warlock, mainly for convenience
-		if (Dungeon.hero.buff(Degrade.class) != null){
-			Dungeon.hero.buff(Degrade.class).detach();
+			//cleanses degrade that may have been applied by a DK warlock, mainly for convenience
+			if (hero.buff(Degrade.class) != null) {
+				hero.buff(Degrade.class).detach();
+			}
 		}
 
 		yell( Messages.get(this, "defeated") );
@@ -656,7 +678,7 @@ public class DwarfKing extends Mob {
 
 		@Override
 		protected void zap() {
-			if (enemy == Dungeon.hero){
+			if (enemy instanceof Hero){
 				Statistics.bossScores[3] -= 400;
 			}
 			super.zap();
@@ -734,13 +756,9 @@ public class DwarfKing extends Mob {
 					Char ch = Actor.findChar(pos);
 					ch.damage(Random.NormalIntRange(20, 40), this);
 					if (((DwarfKing)target).phase == 2){
-						if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)){
-							target.damage(target.HT/18, new KingDamager());
-						} else {
-							target.damage(target.HT/12, new KingDamager());
-						}
+						target.damage(((DwarfKing)target).subjectDamage(), new KingDamager());
 					}
-					if (!ch.isAlive() && ch == Dungeon.hero) {
+					if (!ch.isAlive() && ch instanceof Hero) {
 						Dungeon.fail(DwarfKing.class);
 						GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", Messages.get(DwarfKing.class, "name"))));
 					}
@@ -814,9 +832,7 @@ public class DwarfKing extends Mob {
 			super.detach();
 			for (Mob m : Dungeon.level.mobs){
 				if (m instanceof DwarfKing){
-					int totalSummons = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? SECOND_SUMMONS_CHAL : SECOND_PHASE_SUMMONS;
-					int damage = m.HT / totalSummons;
-					m.damage(damage, this);
+					m.damage(((DwarfKing) m).subjectDamage(), this);
 				}
 			}
 		}

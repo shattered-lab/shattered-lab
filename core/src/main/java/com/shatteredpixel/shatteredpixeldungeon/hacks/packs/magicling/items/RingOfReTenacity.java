@@ -49,9 +49,9 @@ public class RingOfReTenacity extends Ring {
 	public String statsInfo() {
 		if (isIdentified()){
 			String info = Messages.get(this, "stats", ele(soloBuffedBonus()), ten(soloBuffedBonus()));
-			if (isEquipped(Dungeon.hero) && soloBuffedBonus() != combinedBuffedBonus(Dungeon.hero)){
+			if (isEquipped(Dungeon.hero()) && soloBuffedBonus() != combinedBuffedBonus(Dungeon.hero())){
 				info += "\n\n" + Messages.get(this, "combined_stats",
-						ele(combinedBuffedBonus(Dungeon.hero)), ten(combinedBuffedBonus(Dungeon.hero)));
+						ele(combinedBuffedBonus(Dungeon.hero())), ten(combinedBuffedBonus(Dungeon.hero())));
 			}
 			return info;
 		} else {

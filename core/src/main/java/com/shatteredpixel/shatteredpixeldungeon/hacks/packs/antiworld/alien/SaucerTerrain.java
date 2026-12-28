@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ported from Antiworld Pixel Dungeon by artstrnv-code, based on Shattered Pixel Dungeon.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.*;
 import com.shatteredpixel.shatteredpixeldungeon.actors.*;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -18,7 +19,7 @@ public final class SaucerTerrain {
         while(!q.isEmpty()){int c=q.remove();if(c==goal)return true;for(int d:new int[]{-1,1,-l.width(),l.width()}){int n=c+d;if(n!=blocked&&l.insideMap(n)&&!seen[n]&&(l.passable[n]&&!l.solid[n]||l.map[n]==Terrain.DOOR)){seen[n]=true;q.add(n);}}}return false;
     }
     public static boolean build(Level l,int p,int t){if(!(l instanceof SaucerLevel)||!breakable(t)||!clear(l,p))return false;
-        if(l instanceof SaucerLevel&&Dungeon.hero!=null&&(!reachable(l,Dungeon.hero.pos,l.exit(),p)||!reachable(l,l.entrance(),l.exit(),p)))return false;Level.set(p,t,l);GameScene.updateMap(p);Dungeon.observe();return true;}
+        if(l instanceof SaucerLevel&&(Party.anyHero(h->!reachable(l,h.pos,l.exit(),p))||!reachable(l,l.entrance(),l.exit(),p)))return false;Level.set(p,t,l);GameScene.updateMap(p);Dungeon.observe();return true;}
     public static boolean breakAt(Level l,int p,boolean bone){if(!(l instanceof SaucerLevel)||!l.insideMap(p))return false;int t=l.map[p];if(!breakable(t)||(bone&&t!=Terrain.SAUCER_GLASS&&t!=Terrain.SAUCER_PANEL))return false;
         Level.set(p,Terrain.EMPTY_DECO,l);GameScene.updateMap(p);
         if(t==Terrain.SAUCER_PANEL){int effect=Random.Int(3);if(effect==0){java.util.HashSet<Char> hit=new java.util.HashSet<>();for(int c:AlienGeometry.square(p,1,l.width(),l.height())){Char ch=Actor.findChar(c);if(ch!=null&&hit.add(ch))ch.damage(12,new PanelShock());}}

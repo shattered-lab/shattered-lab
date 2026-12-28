@@ -1,6 +1,7 @@
 // From Magic Ling Pixel Dungeon by LingASDJ (GPLv3), based on Shattered Pixel Dungeon.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Bones;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
@@ -11,6 +12,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Electricity;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LockedFloor;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BlobEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
@@ -47,7 +49,6 @@ import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 import com.watabou.utils.Rect;
 import java.util.ArrayList;
-import static com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero;
 
 public class CaveTwoBossLevel extends Level {
 	{
@@ -225,10 +226,10 @@ public class CaveTwoBossLevel extends Level {
 
 	@Override
 	public void occupyCell(Char ch) {
-		//seal the level when the hero moves near to a pylon, the level isn't already sealed, and the gate hasn't been destroyed
+		//seal the level when the Dungeon.hero() moves near to a pylon, the level isn't already sealed, and the gate hasn't been destroyed
 
 		int gatePos = pointToCell(new Point(gate.left, gate.top));
-		if (ch == hero && !locked && solid[gatePos]) {
+		if (Party.isHero(ch) && !Party.anyDowned() && !locked && solid[gatePos]) {
 			for (int pos : pylonPositions) {
 				if (Dungeon.level.distance(ch.pos, pos) <= 3) {
 					seal();
@@ -328,13 +329,15 @@ public class CaveTwoBossLevel extends Level {
 		if (pylons.size() == 1) {
 			pylons.get(0).activate();
 		} else if (!pylons.isEmpty()) {
-			PylonCS closest = null;
-			for (PylonCS p : pylons) {
-				if (closest == null || trueDistance(p.pos, hero.pos) < trueDistance(closest.pos, hero.pos)) {
-					closest = p;
+			//coop: the activated pylon is never the one closest to any hero, if possible
+			for (Hero h : Party.heroes) {
+				if (pylons.size() <= 1) break;
+				PylonCS closest = null;
+				for (PylonCS p : pylons) {
+					if (closest == null || trueDistance(p.pos, h.pos) < trueDistance(closest.pos, h.pos)) closest = p;
 				}
+				pylons.remove(closest);
 			}
-			pylons.remove(closest);
 			Random.element(pylons).activate();
 		}
 
@@ -812,7 +815,7 @@ public class CaveTwoBossLevel extends Level {
 					if (off[cell] > 0) {
 						Char ch = Actor.findChar(cell);
 						if (ch != null && !(ch instanceof NewDM720)) {
-							if (hero.buff(StormRation.Insulated.class) != null || hero.buff(LockedFloor.class) == null
+							if (!Dungeon.level.locked
 							    || ch.buff(StormRation.Insulated.class) != null) {
 								return;
 							} else {
@@ -821,7 +824,7 @@ public class CaveTwoBossLevel extends Level {
 							}
 							ch.sprite.flash();
 
-							if (ch == hero && !ch.isAlive()) {
+							if (Party.isHero(ch) && !ch.isAlive()) {
 								Dungeon.fail(NewDM720.class);
 								GLog.n(Messages.get(Electricity.class, "ondeath"));
 							}

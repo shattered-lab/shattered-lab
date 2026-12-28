@@ -67,7 +67,7 @@ public final class GnomeMobs {
 		}
 
 		protected boolean seesHero(){
-			return Dungeon.hero != null && Dungeon.hero.isAlive() && inRange( Dungeon.hero.pos, 8 );
+			return Dungeon.hero() != null && Dungeon.hero().isAlive() && inRange( Dungeon.hero().pos, 8 );
 		}
 
 		protected boolean inRange( int p, int d ){
@@ -86,15 +86,15 @@ public final class GnomeMobs {
 
 		//a free cell next to the gnome farther from the hero, or its own cell
 		protected int retreatCell(){
-			if (Dungeon.hero == null || rooted) return pos;
+			if (Dungeon.hero() == null || rooted) return pos;
 			Level l = Dungeon.level;
 			int old = pos, best = old;
-			int distance = l.distance( old, Dungeon.hero.pos );
+			int distance = l.distance( old, Dungeon.hero().pos );
 			for (int off : PathFinder.NEIGHBOURS8){
 				int p = old + off;
-				if (l.insideMap( p ) && l.passable[p] && !l.pit[p] && Actor.findChar( p ) == null && l.distance( p, Dungeon.hero.pos ) > distance){
+				if (l.insideMap( p ) && l.passable[p] && !l.pit[p] && Actor.findChar( p ) == null && l.distance( p, Dungeon.hero().pos ) > distance){
 					best = p;
-					distance = l.distance( p, Dungeon.hero.pos );
+					distance = l.distance( p, Dungeon.hero().pos );
 				}
 			}
 			return best;
@@ -115,7 +115,7 @@ public final class GnomeMobs {
 		//a gnome that acts on its own notes whether it sees the hero, as the game's monster logic does
 		protected void lookForHero(){
 			updateFov();
-			enemySeen = Dungeon.hero != null && Dungeon.hero.isAlive() && Dungeon.hero.invisible <= 0 && fieldOfView[Dungeon.hero.pos];
+			enemySeen = Dungeon.hero() != null && Dungeon.hero().isAlive() && Dungeon.hero().invisible <= 0 && fieldOfView[Dungeon.hero().pos];
 		}
 
 		//a monster put on a free cell within 2 of center; the cell, or -1
@@ -263,8 +263,8 @@ public final class GnomeMobs {
 				spend( TICK );
 				return true;
 			}
-			if (b != null && Dungeon.hero != null && fieldOfView[Dungeon.hero.pos]) b.aggro( Dungeon.hero );
-			if (Dungeon.hero != null && Dungeon.level.distance( pos, Dungeon.hero.pos ) <= 6){
+			if (b != null && Dungeon.hero() != null && fieldOfView[Dungeon.hero().pos]) b.aggro( Dungeon.hero() );
+			if (Dungeon.hero() != null && Dungeon.level.distance( pos, Dungeon.hero().pos ) <= 6){
 				int p = retreatCell();
 				if (p != pos) return fleeTo( p, TICK );
 			}
@@ -443,7 +443,7 @@ public final class GnomeMobs {
 				cooldown = 1;
 				return true;
 			}
-			if (Dungeon.hero == null) return super.act();
+			if (Dungeon.hero() == null) return super.act();
 			boolean phase = GnomeOpticsRules.phaseTwo( HP, HT );
 			turns++;
 			if (turns % TELEPORT_EVERY == 0 && teleportAway()){
@@ -454,19 +454,19 @@ public final class GnomeMobs {
 				ArrayList<Integer> cells = new ArrayList<>();
 				Level l = Dungeon.level;
 				for (int p = 0; p < l.length(); p++){
-					if (l.insideMap( p ) && l.distance( p, Dungeon.hero.pos ) > 1 && l.distance( p, pos ) <= 8 && l.passable[p]) cells.add( p );
+					if (l.insideMap( p ) && l.distance( p, Dungeon.hero().pos ) > 1 && l.distance( p, pos ) <= 8 && l.passable[p]) cells.add( p );
 				}
 				Random.shuffle( cells );
 				for (int p : cells){
 					if (GnomeOptics.place( l, p, Random.Int( 2 ) == 0, GnomeOpticsRules.aimNormal( GnomeOpticsRules.angle( pos, p, l.width() ),
-							GnomeOpticsRules.angle( p, Dungeon.hero.pos, l.width() ) ), 0, true, Dungeon.hero.pos, pos )){
+							GnomeOpticsRules.angle( p, Dungeon.hero().pos, l.width() ) ), 0, true, Dungeon.hero().pos, pos )){
 						spend( TICK );
 						return true;
 					}
 				}
 			}
 			if (cooldown > 0) cooldown--;
-			if (cooldown == 0 && Dungeon.hero.isAlive()){
+			if (cooldown == 0 && Dungeon.hero().isAlive()){
 				boolean dis = phase && Random.Int( 2 ) == 0;
 				double a = choose( dis );
 				if (Double.isNaN( a ) || !indirect( pos, a, dis )){
@@ -502,7 +502,7 @@ public final class GnomeMobs {
 			ArrayList<Integer> cells = new ArrayList<>();
 			for (int p = 0; p < l.length(); p++){
 				if (l.insideMap( p ) && l.passable[p] && !l.pit[p] && l.findMob( p ) == null && Actor.findChar( p ) == null
-						&& l.distance( p, Dungeon.hero.pos ) >= 8 && l.distance( p, pos ) >= 5) cells.add( p );
+						&& l.distance( p, Dungeon.hero().pos ) >= 8 && l.distance( p, pos ) >= 5) cells.add( p );
 			}
 			Random.shuffle( cells );
 			for (int p : cells) if (ScrollOfTeleportation.teleportToLocation( this, p )) return true;
@@ -510,7 +510,7 @@ public final class GnomeMobs {
 		}
 
 		private boolean indirect( int origin, double a, boolean dis ){
-			return GnomeOptics.trace( origin, a, dis, true, pos ).indirectHits.contains( Dungeon.hero.pos );
+			return GnomeOptics.trace( origin, a, dis, true, pos ).indirectHits.contains( Dungeon.hero().pos );
 		}
 
 		private double choose( boolean dis ){
@@ -521,7 +521,7 @@ public final class GnomeMobs {
 		private double chooseFrom( int origin, boolean dis, boolean indirectOnly ){
 			Level l = Dungeon.level;
 			ArrayList<Double> angles = new ArrayList<>();
-			if (!indirectOnly) angles.add( GnomeOpticsRules.angle( origin, Dungeon.hero.pos, l.width() ) );
+			if (!indirectOnly) angles.add( GnomeOpticsRules.angle( origin, Dungeon.hero().pos, l.width() ) );
 			for (Mob m : l.mobs){
 				if (m instanceof Optic){
 					double a = GnomeOpticsRules.angle( origin, m.pos, l.width() );
@@ -537,8 +537,8 @@ public final class GnomeMobs {
 			int score = Integer.MIN_VALUE;
 			for (double a : angles){
 				GnomeOpticsRules.Trace t = GnomeOptics.trace( origin, a, dis, true, pos );
-				if (!t.hits.contains( Dungeon.hero.pos ) || indirectOnly && !t.indirectHits.contains( Dungeon.hero.pos )) continue;
-				int s = (t.indirectHits.contains( Dungeon.hero.pos ) ? 1000 : 0) - (t.hits.contains( origin ) ? 100 : 0);
+				if (!t.hits.contains( Dungeon.hero().pos ) || indirectOnly && !t.indirectHits.contains( Dungeon.hero().pos )) continue;
+				int s = (t.indirectHits.contains( Dungeon.hero().pos ) ? 1000 : 0) - (t.hits.contains( origin ) ? 100 : 0);
 				if (s > score){
 					score = s;
 					best = a;
@@ -555,7 +555,7 @@ public final class GnomeMobs {
 				int p = pos + off;
 				if (!l.insideMap( p ) || !l.passable[p] || l.pit[p] || Actor.findChar( p ) != null) continue;
 				double angle = chooseFrom( p, dis, true );
-				int distance = l.distance( p, Dungeon.hero.pos );
+				int distance = l.distance( p, Dungeon.hero().pos );
 				if (!Double.isNaN( angle ) && distance > score && distance >= 2){
 					best = p;
 					score = distance;

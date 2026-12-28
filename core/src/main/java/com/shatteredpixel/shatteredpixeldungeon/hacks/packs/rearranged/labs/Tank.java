@@ -1,6 +1,7 @@
 // From Re-ARranged Pixel Dungeon by Hoto-Mocha (GPLv3), based on ARranged and Shattered Pixel Dungeon.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.labs;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
@@ -84,7 +85,7 @@ public class Tank extends Mob {
 		Sample.INSTANCE.play( Assets.Sounds.HIT_CRUSH, 1, Random.Float(0.33f, 0.66f));
 
 		if (hit( this, enemy, true )) {
-			if (enemy == Dungeon.hero && !enemy.isAlive()) {
+			if (Party.isHero(enemy) && !enemy.isAlive()) {
 				Dungeon.fail( getClass() );
 				GLog.n( Messages.get(this, "cannon_kill") );
 			}

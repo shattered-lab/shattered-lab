@@ -6,6 +6,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.experienced.loot;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
@@ -22,7 +23,7 @@ public class DKTreasureBag extends TreasureBag {
 	@Override
 	protected ArrayList<Item> items() {
 		ArrayList<Item> items = new ArrayList<>();
-		items.add(new KingsCrown());
+		for (int i = Party.copies(h -> true); i > 0; i--) items.add(new KingsCrown());
 		items.add(new Gold(goldAmount(1500, 175, 2000, 233)));
 		items.add(Generator.random(Generator.Category.ARTIFACT));
 		items.add(Generator.random(Generator.Category.WEAPON));

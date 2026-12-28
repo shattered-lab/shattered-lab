@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
@@ -127,7 +128,7 @@ public class WndInfoItem extends Window {
 		}
 
 		if (ShatteredPixelDungeon.scene() instanceof GameScene &&
-				(Dungeon.hero.belongings.contains(item)
+				(Party.viewer().belongings.contains(item)
 						|| (item instanceof Potion && !((Potion) item).isAnonymouse())
 						|| (item instanceof Scroll && !((Scroll) item).isAnonymouse())
 						|| (item instanceof Ring && !((Ring) item).isAnonymouse()))){

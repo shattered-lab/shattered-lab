@@ -105,8 +105,8 @@ public class SproutedHooks {
 	}
 
 	private static boolean masteryUnlocked(){
-		if (Dungeon.hero == null) return false;
-		switch (Dungeon.hero.heroClass){
+		if (Dungeon.hero() == null) return false;
+		switch (Dungeon.hero().heroClass){
 			case WARRIOR: return Badges.isUnlocked(Badges.Badge.MASTERY_WARRIOR);
 			case MAGE: return Badges.isUnlocked(Badges.Badge.MASTERY_MAGE);
 			case ROGUE: return Badges.isUnlocked(Badges.Badge.MASTERY_ROGUE);

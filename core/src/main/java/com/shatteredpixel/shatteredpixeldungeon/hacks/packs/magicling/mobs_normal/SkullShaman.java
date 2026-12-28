@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.mobs_normal;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
@@ -101,7 +102,7 @@ public class SkullShaman extends Mob {
 			enemy.damage( dmg, this );
 			enemy.sprite.centerEmitter().burst( SparkParticle.FACTORY, 3 );
 			enemy.sprite.flash();
-			if (enemy == Dungeon.hero) {
+			if (Party.isHero(enemy)) {
 				Camera.main.shake( 2, 0.3f );
 				if (!enemy.isAlive()) {
 					Dungeon.fail( this );

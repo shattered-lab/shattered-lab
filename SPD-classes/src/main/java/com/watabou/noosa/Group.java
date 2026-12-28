@@ -281,6 +281,16 @@ public class Group extends Gizmo {
 		}
 	}
 	
+	//a copy of the members, empty if the group was destroyed
+	public synchronized Gizmo[] membersCopy() {
+		if (members == null) return new Gizmo[0];
+		return members.toArray(new Gizmo[0]);
+	}
+
+	public synchronized boolean isDestroyed() {
+		return members == null;
+	}
+
 	public synchronized void clear() {
 		if (length == 0) return;
 		for (int i=0; i < length; i++) {
@@ -317,7 +327,14 @@ public class Group extends Gizmo {
 		//only sort if we aren't already sorted
 		for (int i=0; i < length-1; i++) {
 			if (c.compare(members.get(i), members.get(i+1)) > 0) {
-				Collections.sort(members, c);
+				//SHD: sprites may move while they are being sorted. That breaks the sort, so it works on a copy and the next call tries again
+				ArrayList<Gizmo> sorted = new ArrayList<>(members);
+				try {
+					Collections.sort(sorted, c);
+				} catch (IllegalArgumentException e) {
+					return;
+				}
+				for (int j=0; j < sorted.size(); j++) members.set(j, sorted.get(j));
 				return;
 			}
 		}

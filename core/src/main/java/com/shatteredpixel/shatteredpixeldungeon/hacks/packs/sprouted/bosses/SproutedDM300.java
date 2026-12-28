@@ -4,6 +4,7 @@
  */
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -93,7 +94,7 @@ public class SproutedDM300 extends Mob {
 				enemy.sprite.centerEmitter().burst(SparkParticle.FACTORY, 3);
 				enemy.sprite.flash();
 			}
-			if (enemy == Dungeon.hero){
+			if (Party.isHero(enemy)){
 				Camera.main.shake(2, 0.3f);
 				if (!enemy.isAlive()){
 					Dungeon.fail(this);
@@ -114,7 +115,7 @@ public class SproutedDM300 extends Mob {
 		if (Dungeon.level.map[step] == Terrain.INACTIVE_TRAP && HP < HT){
 			HP += Random.Int(1, HT - HP);
 			if (sprite != null) sprite.emitter().burst(ElmoParticle.FACTORY, 5);
-			if (Dungeon.level.heroFOV[step] && Dungeon.hero.isAlive()) GLog.n(Messages.get(this, "repair"));
+			if (Dungeon.level.heroFOV[step] && Dungeon.hero().isAlive()) GLog.n(Messages.get(this, "repair"));
 		}
 		int cell = step + PathFinder.NEIGHBOURS8[Random.Int(8)];
 		if (!Dungeon.level.insideMap(cell)) return;

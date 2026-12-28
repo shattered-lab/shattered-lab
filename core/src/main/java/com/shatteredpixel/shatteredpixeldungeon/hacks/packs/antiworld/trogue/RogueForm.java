@@ -4,18 +4,23 @@
  */
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.*;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.*;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.hacks.items.HackerGrimoire;
+import com.shatteredpixel.shatteredpixeldungeon.hacks.items.LibraryCard;
 import com.shatteredpixel.shatteredpixeldungeon.items.*;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClassArmor;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.*;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.HeroSprite;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
@@ -34,7 +39,7 @@ public final class RogueForm {
 	public static boolean canInteract(Hero h){return !ghost(h) || possible(h);}
 	public static boolean canAttack(Hero h){return !ghost(h) || possible(h);}
 	public static boolean canEat(Hero h){return !ghost(h) || rider(h);}
-	public static boolean allowed(Hero h, Item i){return !ghost(h) || i instanceof PoundOfFlesh || rider(h) && i instanceof Food
+	public static boolean allowed(Hero h, Item i){return !ghost(h) || i instanceof PoundOfFlesh || i instanceof HackerGrimoire || i instanceof LibraryCard || rider(h) && i instanceof Food
 			|| rogue(h) && (i instanceof KingsCrown || i instanceof ClassArmor && i.isEquipped(h) && h.armorAbility instanceof RogueCrown);}
 	public static boolean negative(Hero h){
 		for (Buff b : h.buffs()) if (b.type == Buff.buffType.NEGATIVE && !(b instanceof Hunger)) return true;
@@ -49,7 +54,7 @@ public final class RogueForm {
 	}
 	public static float evasion(Hero h){return ghost(h) && rider(h) ? 4f : 1f;}
 	public static int ringBonus(Ring r){
-		Hero h = Dungeon.hero;
+		Hero h = Party.holder(r);
 		int n = rogue(h) ? h.pointsInTalent(Talent.LORD_RINGS) : 0;
 		return (n >= 1 && h.belongings.ring() == r) || (n >= 2 && r.isEquipped(h)) ? 1 : 0;
 	}
@@ -66,7 +71,7 @@ public final class RogueForm {
 		int n=possible(hero)?hero.pointsInTalent(Talent.MEAT_LOVER):0;
 		if (n>0 && !(f instanceof FrozenCarpaccio) && foodFactor(hero,f)>1f && Random.Float()<.10f*n) FrozenCarpaccio.effect(hero);
 	}
-	public static boolean permanentFloorFood(){return rider(Dungeon.hero) && Random.Float() < .35f;}
+	public static boolean permanentFloorFood(){return Party.anyHero(RogueForm::rider) && Random.Float() < .35f;}
 	public static void enter(Hero h, float turns, boolean forced){
 		if (!forced && negative(h)) return;
 		Ghost g = h.buff(Ghost.class);
@@ -90,9 +95,21 @@ public final class RogueForm {
 		refresh(h);
 		return true;
 	}
+	/** Almost nothing works as a ghost: says so, and how to get a body, instead of ignoring the player. */
+	public static void refused(Hero h){
+		if (!ghost(h)) return;
+		PoundOfFlesh f = rogue(h) ? h.belongings.getItem(PoundOfFlesh.class) : null;
+		GLog.only(h, GLog.WARNING + (f == null ? Messages.get(RogueForm.class,"refused")
+				: Messages.get(RogueForm.class, f.charges() > 0 ? "refused_form" : "refused_wait", f.name())));
+	}
+	/** Coop: back on their feet, a ghost keeps the health it got instead of the 0 it fell with. */
+	public static void revived(Hero h){
+		Ghost g = h.buff(Ghost.class);
+		if (g != null) g.hp = h.HP;
+	}
 	private static void refresh(Hero h){
-		if (h.sprite instanceof HeroSprite && Dungeon.hero == h) ((HeroSprite)h.sprite).setRogueFormTexture();
-		if (Dungeon.hero == h && Dungeon.level != null && h.sprite != null) Dungeon.observe();
+		if (h.sprite instanceof HeroSprite && Party.isHero(h)) ((HeroSprite)h.sprite).setRogueFormTexture();
+		if (Party.isHero(h) && Dungeon.level != null && h.sprite != null) Dungeon.observe();
 	}
 	public static String texture(Hero h){return rogue(h) && ghost(h) ? RogueArt.GHOST : h.heroClass.spritesheet();}
 	public static float spriteAlpha(Hero h){return ghost(h) ? (rogue(h)?1f:.4f) : (h.invisible>0?.4f:1f);}
@@ -133,7 +150,12 @@ public final class RogueForm {
 	public static boolean aliveAtZero(Hero h){Ghost g = h.buff(Ghost.class); return g != null && g.hp == 0;}
 	public static boolean survives(Hero h, Object cause){
 		if (cause instanceof Hunger){Ghost g=h.buff(Ghost.class); if (g != null) g.hp=-1; return false;}
-		if (invulnerable(h)) return true;
+		if (invulnerable(h)){
+			//not left without health and without being dead: such a hero could never act again
+			Ghost g = h.buff(Ghost.class);
+			if (h.HP <= 0) h.HP = g.hp = 0;
+			return true;
+		}
 		int n = bloodied(h) ? h.pointsInTalent(Talent.SELF_DESTRUCTION) : 0;
 		if (n > 0 && Random.Float() < .10f*n){
 			h.HP = 0;
@@ -154,7 +176,7 @@ public final class RogueForm {
 		if (f != null) f.directCharge(1);
 	}
 	public static void debuff(Char target, Buff buff){
-		Hero h=Dungeon.hero;
+		Hero h=Dungeon.hero();
 		if (!rogue(h) || Dungeon.level==null || target.alignment!=Char.Alignment.ENEMY) return;
 		int n=h.pointsInTalent(Talent.FRIGHTENING_CLOAK);
 		if (n>0 && (buff instanceof Terror || n>=2 && (buff instanceof Weakness || buff instanceof Cripple

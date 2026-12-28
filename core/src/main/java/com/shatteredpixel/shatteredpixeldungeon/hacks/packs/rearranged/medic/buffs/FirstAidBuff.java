@@ -9,6 +9,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.medic.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -101,7 +102,7 @@ public class FirstAidBuff extends Buff implements ActionIndicator.Action {
 
 	@Override
 	public void doAction() {
-		Hero hero = Dungeon.hero;
+		Hero hero = Party.of(this);
 		if (hero.hasTalent(Talent.OINTMENT)) {
 			float healPercent = 1f/(float)(1+hero.pointsInTalent(Talent.OINTMENT));
 			Healing healing = Buff.affect(hero, Healing.class);
@@ -128,15 +129,15 @@ public class FirstAidBuff extends Buff implements ActionIndicator.Action {
 	}
 
 	public int healAmt() {
-		if (Dungeon.hero.hasTalent(Talent.OINTMENT)) {
-			return Math.max(1, Math.round(recentDamage * 0.4f * (1+0.25f*Dungeon.hero.pointsInTalent(Talent.OINTMENT))));
+		if (Party.of(this).hasTalent(Talent.OINTMENT)) {
+			return Math.max(1, Math.round(recentDamage * 0.4f * (1+0.25f*Party.of(this).pointsInTalent(Talent.OINTMENT))));
 		} else {
 			return Math.max(1, Math.round(recentDamage * 0.4f));
 		}
 	}
 
 	public void onHeal() {
-		Hero hero = Dungeon.hero;
+		Hero hero = Party.of(this);
 		if (hero.hasTalent(Talent.COMPRESS_BANDAGE)) {
 			Buff.prolong(hero, PainKiller.class, hero.pointsInTalent(Talent.COMPRESS_BANDAGE));
 		}
@@ -157,7 +158,7 @@ public class FirstAidBuff extends Buff implements ActionIndicator.Action {
 			}
 		}
 		if (hero.hasTalent(Talent.SPLINT)) {
-			Buff.affect(hero, GreaterHaste.class).set(Dungeon.hero.pointsInTalent(Talent.SPLINT));
+			Buff.affect(hero, GreaterHaste.class).set(Party.of(this).pointsInTalent(Talent.SPLINT));
 		}
 		if (hero.hasTalent(Talent.DEFIBRILLATOR)) {
 			Sample.INSTANCE.play(Assets.Sounds.CHARGEUP);
@@ -215,7 +216,7 @@ public class FirstAidBuff extends Buff implements ActionIndicator.Action {
 		}
 
 		public void set() {
-			switch (Dungeon.hero.pointsInTalent(Talent.QUICK_PREPARE)) {
+			switch (Party.of(this).pointsInTalent(Talent.QUICK_PREPARE)) {
 				case 0: default:
 					maxCoolDown = -1;
 					break;
@@ -234,7 +235,7 @@ public class FirstAidBuff extends Buff implements ActionIndicator.Action {
 
 		@Override
 		public boolean act() {
-			if (Dungeon.hero.hasTalent(Talent.QUICK_PREPARE)) {
+			if (Party.of(this).hasTalent(Talent.QUICK_PREPARE)) {
 				if ((coolDown -= TICK) <= 0) {
 					detach();
 				}

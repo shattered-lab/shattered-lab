@@ -16,6 +16,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.mobs_tomb;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -168,7 +169,7 @@ public class NecroCavalry extends TombMob implements TombMob.Necro {
 			ch.damage( damageRoll() * 2, this );
 			if (ch.isAlive()){
 				Buff.affect( ch, Vulnerable.class, VULNERABLE );
-			} else if (ch == Dungeon.hero){
+			} else if (Party.isHero(ch)){
 				Dungeon.fail( this );
 				GLog.n( Messages.capitalize( Messages.get( Char.class, "kill", name() ) ) );
 			}
@@ -183,7 +184,7 @@ public class NecroCavalry extends TombMob implements TombMob.Necro {
 
 	@Override
 	public void rollToDropLoot() {
-		if (Dungeon.hero.lvl > maxLvl + 2) return;
+		if (Dungeon.hero().lvl > maxLvl + 2) return;
 		Dungeon.level.drop( new PlateArmor().identify(), pos ).sprite.drop();
 		Dungeon.level.drop( new Spear().identify(), pos ).sprite.drop();
 		TombDrops drops = TombDrops.get();

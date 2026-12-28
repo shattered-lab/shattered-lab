@@ -106,9 +106,9 @@ public class GunnerClass extends PackClass {
 		PocketKnife knife = new PocketKnife();
 		knife.identify().collect();
 
-		Dungeon.quickslot.setSlot(0, hero.belongings.weapon);
-		Dungeon.quickslot.setSlot(1, knife);
-		Dungeon.quickslot.setSlot(2, belt);
+		Dungeon.hero().quickslot.setSlot(0, hero.belongings.weapon);
+		Dungeon.hero().quickslot.setSlot(1, knife);
+		Dungeon.hero().quickslot.setSlot(2, belt);
 
 		new PotionOfHaste().identify();
 		new ScrollOfTeleportation().identify();

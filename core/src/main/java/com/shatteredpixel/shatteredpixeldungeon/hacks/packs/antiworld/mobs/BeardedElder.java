@@ -28,7 +28,7 @@ public class BeardedElder extends HardMob {
 	protected boolean act(){
 		if (alarmCooldown > 0) alarmCooldown--;
 		if (paralysed == 0 && alarmCooldown == 0 && seesHero()){
-			summonAlarm( Dungeon.hero.pos );
+			summonAlarm( Dungeon.hero().pos );
 			alarmCooldown = COOLDOWN;
 			spend( TICK );
 			return true;

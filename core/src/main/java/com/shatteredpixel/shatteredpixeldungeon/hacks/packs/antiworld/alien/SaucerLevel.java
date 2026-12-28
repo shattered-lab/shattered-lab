@@ -159,7 +159,7 @@ public class SaucerLevel extends Level {
 		public void victory(){
 			if(defeated)return;
 			defeated=true;unseal();GameScene.bossSlain();
-			SaucerBranch.markCommanderDefeated(Dungeon.hero);
+			SaucerBranch.markCommanderDefeated(Dungeon.hero());
 			Level.set(exit(),Terrain.EXIT,this);
 			transitions.add(new LevelTransition(this,exit(),LevelTransition.Type.REGULAR_EXIT,0,0,LevelTransition.Type.REGULAR_ENTRANCE));
 			Game.runOnRenderThread(()->{

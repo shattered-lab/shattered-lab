@@ -18,6 +18,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -122,7 +123,7 @@ public class Shell extends Mob {
 
 	@Override
 	protected boolean act() {
-		if (Random.Int( charge ) > 20 && Dungeon.hero.isAlive()) {
+		if (Random.Int( charge ) > 20 && Dungeon.hero().isAlive()) {
 			zapAll( 1 );
 		}
 		return super.act();
@@ -144,8 +145,8 @@ public class Shell extends Mob {
 			}
 		}
 
-		Hero hero = Dungeon.hero;
-		if (hero.isAlive() && Dungeon.level.distance( pos, hero.pos ) > 1) {
+		for (Hero hero : Party.standing()) {
+			if (Dungeon.level.distance( pos, hero.pos ) <= 1) continue;
 			int heroDmg = Random.Int( Math.round( charge / 4 ), Math.round( charge / 2 ) );
 			charge -= heroDmg;
 			if (Dungeon.level.water[hero.pos] && !hero.flying) {
@@ -164,7 +165,7 @@ public class Shell extends Mob {
 		for (int n : PathFinder.NEIGHBOURS8) {
 			Char ch = Actor.findChar( pos + n );
 			if (ch == null || !ch.isAlive()) continue;
-			if (ch != Dungeon.hero) {
+			if (!Party.isHero(ch)) {
 				int d = mobDmg;
 				if (Dungeon.level.water[ch.pos] && !ch.flying) {
 					d = (int) (d * 1.5f);
@@ -196,7 +197,7 @@ public class Shell extends Mob {
 			ch.sprite.centerEmitter().burst( SparkParticle.FACTORY, 3 );
 			ch.sprite.flash();
 		}
-		if (ch == Dungeon.hero) {
+		if (Party.isHero(ch)) {
 			PixelScene.shake( 2, 0.3f );
 			if (!ch.isAlive()) {
 				Badges.validateDeathFromEnemyMagic();

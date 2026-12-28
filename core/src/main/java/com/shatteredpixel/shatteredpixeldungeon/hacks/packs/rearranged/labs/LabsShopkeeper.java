@@ -9,6 +9,6 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 public class LabsShopkeeper extends Shopkeeper {
 	@Override
 	public String chatText(){
-		return Dungeon.hero.buff(AscensionChallenge.class) != null ? super.chatText() : Messages.get(this, "talk_labs");
+		return Dungeon.hero().buff(AscensionChallenge.class) != null ? super.chatText() : Messages.get(this, "talk_labs");
 	}
 }

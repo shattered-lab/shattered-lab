@@ -6,6 +6,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.pantry;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -44,9 +45,9 @@ public class ElixirOfRestoration extends PantryPotion {
 		}
 		for (int offset : PathFinder.NEIGHBOURS9) {
 			Char ch = Actor.findChar(cell + offset);
-			if (ch == null || (ch != Dungeon.hero && ch.alignment != Char.Alignment.ALLY)) continue;
-			if (ch == Dungeon.hero && Dungeon.isChallenged(Challenges.NO_HEALING)) {
-				PotionOfHealing.pharmacophobiaProc(Dungeon.hero);
+			if (ch == null || (!Party.isHero(ch) && ch.alignment != Char.Alignment.ALLY)) continue;
+			if (Party.isHero(ch) && Dungeon.isChallenged(Challenges.NO_HEALING)) {
+				PotionOfHealing.pharmacophobiaProc(Dungeon.hero());
 			} else {
 				Buff.affect(ch, Healing.class).setHeal(Math.round(0.25f * ch.HT), 0.25f, 0);
 			}

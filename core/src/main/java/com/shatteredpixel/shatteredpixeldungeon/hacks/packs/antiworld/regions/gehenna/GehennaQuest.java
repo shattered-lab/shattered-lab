@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.gehenna;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -70,9 +71,9 @@ public final class GehennaQuest {
 		{ spriteClass=WandmakerSprite.class; properties.add(Property.IMMOVABLE); }
 		@Override public boolean isInvulnerable(Class effect) { return true; }
 		@Override public boolean interact(Char ch) {
-			if(ch!=Dungeon.hero)return false;
-			Item token=garden ? Dungeon.hero.belongings.getItem(DevilberryPlant.Seed.class)
-					: Dungeon.hero.belongings.getItem(GehennaItems.PutridChunk.class);
+			if(!Party.isHero(ch))return false;
+			Item token=garden ? Dungeon.hero().belongings.getItem(DevilberryPlant.Seed.class)
+					: Dungeon.hero().belongings.getItem(GehennaItems.PutridChunk.class);
 			if(token==null) {
 				Game.runOnRenderThread(() -> GameScene.show(new WndMessage(Messages.get(this,garden?"garden":"crypt"))));
 				return true;
@@ -85,9 +86,9 @@ public final class GehennaQuest {
 					first.name(),second.name(),Messages.get(this,"later")) {
 				@Override protected void onSelect(int n) {
 					if(n>1 || !Wandmaker.this.isAlive())return;
-					token.detach(Dungeon.hero.belongings.backpack);
+					token.detach(Dungeon.hero().belongings.backpack);
 					Item reward=(n==0?first:second).identify();
-					if(!reward.doPickUp(Dungeon.hero))Dungeon.level.drop(reward,Dungeon.hero.pos).sprite.drop();
+					if(!reward.doPickUp(Dungeon.hero()))Dungeon.level.drop(reward,Dungeon.hero().pos).sprite.drop();
 					if(!garden)Statistics.questScores[1]+=2000;
 					Wandmaker.this.die(Wandmaker.this);
 				}

@@ -8,6 +8,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.mobs_tomb;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -92,7 +93,7 @@ public class ThiefSoul extends TombMob {
 
 	@Override
 	public void die( Object cause ) {
-		if (hasStolenSoul && cause != Escaped.class && StolenSoul.recover( Dungeon.hero, id() )){
+		if (hasStolenSoul && cause != Escaped.class && StolenSoul.recover( Dungeon.hero(), id() )){
 			hasStolenSoul = false;
 			GLog.p( Messages.get( this, "soul_recovered" ) );
 		}
@@ -132,7 +133,7 @@ public class ThiefSoul extends TombMob {
 	private class Fleeing extends Mob.Fleeing {
 		@Override
 		protected void escaped() {
-			if (hasStolenSoul && !Dungeon.level.heroFOV[pos] && Dungeon.level.distance( Dungeon.hero.pos, pos ) >= 6) {
+			if (hasStolenSoul && !Dungeon.level.heroFOV[pos] && !Party.anyHero( h -> Dungeon.level.distance( h.pos, pos ) < 6 )) {
 				int count = 32;
 				int newPos;
 				do {
@@ -147,7 +148,7 @@ public class ThiefSoul extends TombMob {
 					if (Dungeon.level.heroFOV[pos]) CellEmitter.get( pos ).burst( Speck.factory( Speck.WOOL ), 6 );
 				}
 
-				StolenSoul.gone( Dungeon.hero, id() );
+				for (Hero h : Party.heroes) StolenSoul.gone( h, id() );
 				die( Escaped.class );
 				GLog.n( Messages.get( ThiefSoul.class, "escapes_with_soul" ) );
 				hasStolenSoul = false;

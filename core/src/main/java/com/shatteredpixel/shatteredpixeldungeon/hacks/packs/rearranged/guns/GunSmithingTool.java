@@ -242,7 +242,7 @@ public class GunSmithingTool extends Item {
 					@Override
 					protected void onClick() {
 						hide();
-						modify(Dungeon.hero, toMod, mod);
+						modify(Dungeon.hero(), toMod, mod);
 					}
 				};
 				btnMod.setRect(MARGIN, pos + MARGIN, width - MARGIN * 2, BUTTON_HEIGHT);

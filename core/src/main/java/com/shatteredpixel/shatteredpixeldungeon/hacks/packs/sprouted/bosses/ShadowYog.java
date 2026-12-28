@@ -53,7 +53,7 @@ public class ShadowYog extends Mob {
 	{
 		spriteClass = BossSprites.ShadowYog.class;
 
-		HP = HT = 50 * (Dungeon.hero != null ? Dungeon.hero.lvl : 1);
+		HP = HT = 50 * (Dungeon.hero() != null ? Dungeon.hero().lvl : 1);
 
 		baseSpeed = 2f;
 		defenseSkill = 32;
@@ -137,7 +137,7 @@ public class ShadowYog extends Mob {
 					pos = newPos;
 				}
 				GLog.n( Messages.get( ShadowYog.class, "vanishes" ) );
-				if (Dungeon.hero != null && level.mobs.size() < Dungeon.hero.lvl * 2) {
+				if (Dungeon.hero() != null && level.mobs.size() < Dungeon.hero().lvl * 2) {
 					ratsAround( newPos );
 				}
 			}

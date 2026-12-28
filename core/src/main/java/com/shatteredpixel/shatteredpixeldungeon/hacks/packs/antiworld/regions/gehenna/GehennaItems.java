@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.gehenna;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ToxicGas;
@@ -31,7 +32,7 @@ public final class GehennaItems {
 		{ image = cell(4); unique=true; cursed=true; cursedKnown=true; }
 		@Override public ArrayList<String> actions(Hero hero) { return new ArrayList<>(); }
 		@Override public boolean doPickUp(Hero h,int p) { if(!super.doPickUp(h,p))return false; Buff.affect(h,Stench.class); return true; }
-		@Override protected void onDetach() { Buff.detach(Dungeon.hero,Stench.class); }
+		@Override protected void onDetach() { Buff.detach(Dungeon.hero(),Stench.class); }
 		@Override public boolean isIdentified() { return true; }
 		@Override public boolean isUpgradable() { return false; }
 	}
@@ -39,7 +40,7 @@ public final class GehennaItems {
 	public static final class Stench extends Buff {
 		{ revivePersists=true; }
 		@Override public boolean act() {
-			if(Dungeon.hero.belongings.getItem(PutridChunk.class)==null) { detach(); return true; }
+			if(Party.of(this).belongings.getItem(PutridChunk.class)==null) { detach(); return true; }
 			GameScene.add(Blob.seed(target.pos,12,ToxicGas.class));
 			spend(8*TICK);
 			return true;

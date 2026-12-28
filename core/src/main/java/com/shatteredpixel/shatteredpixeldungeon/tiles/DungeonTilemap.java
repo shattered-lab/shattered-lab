@@ -73,6 +73,24 @@ public abstract class DungeonTilemap extends Tilemap {
 		}
 	}
 
+	//online client: draws only the cells again which look different now
+	public synchronized void refresh() {
+		for (int i = 0; i < data.length; i++) {
+			int visual = getTileVisual(i, map[i], false);
+			if (visual != data[i]) {
+				data[i] = visual;
+				super.updateMapCell(i);
+			}
+		}
+	}
+
+	//debug interface: cells which are drawn differently from what they should look like now
+	public synchronized int outdated() {
+		int count = map != Dungeon.level.map ? 100000 : 0;
+		for (int i = 0; i < data.length; i++) if (data[i] != getTileVisual(i, map[i], false)) count++;
+		return count;
+	}
+
 	protected abstract int getTileVisual(int pos, int tile, boolean flat);
 
 	public int screenToTile(int x, int y ){

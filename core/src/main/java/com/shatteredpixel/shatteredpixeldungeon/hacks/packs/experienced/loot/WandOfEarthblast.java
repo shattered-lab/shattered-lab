@@ -59,7 +59,7 @@ public class WandOfEarthblast extends DamageWand {
 		boolean mapChanged = false;
 		for (int cell : cone.cells) {
 			//ignore caster cell
-			if (cell == bolt.sourcePos) continue;
+			if (cell == bolt.sourcePos || com.shatteredpixel.shatteredpixeldungeon.coop.CoopRules.spared(curUser, Actor.findChar(cell))) continue;
 
 			CellEmitter.bottom(cell).burst(Speck.factory(Speck.ROCK), 10);
 			//the rockfall flattens plain walls, but never the level's edge or its stairs
@@ -84,7 +84,7 @@ public class WandOfEarthblast extends DamageWand {
 		int charges = chargesPerCast();
 		for (Char ch : affectedChars) {
 			float dmg = damageRoll();
-			switch (Dungeon.level.distance(ch.pos, Dungeon.hero.pos)) {
+			switch (Dungeon.level.distance(ch.pos, Dungeon.hero().pos)) {
 				case 0: case 1: case 2: case 3: case 4: dmg *= 0.66f; break;
 				case 5: case 6: dmg *= 0.33f; break;
 				case 7: case 8: dmg *= 0.16f; break;

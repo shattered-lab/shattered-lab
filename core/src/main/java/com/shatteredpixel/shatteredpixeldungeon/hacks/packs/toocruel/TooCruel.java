@@ -3,6 +3,7 @@
 // Each method gives the vanilla value at once and draws no Random when no Too Cruel rule is on in the run.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -219,7 +220,7 @@ public final class TooCruel {
 		if (t == null || t.type != type) return false;
 		if (force) bypass = true;
 		try {
-			return level.activateTransition(Dungeon.hero, t);
+			return level.activateTransition(Dungeon.hero(), t);
 		} finally {
 			bypass = false;
 		}
@@ -243,10 +244,10 @@ public final class TooCruel {
 	}
 
 	//H25, Chasm.heroFall: EXTERMINATION, a fall from a sealed floor lands somewhere else on it
-	public static boolean heroFall(int pos){
-		if (!any || !on[Tc.EXTERMINATION.ordinal()] || paused() || Dungeon.hero == null || Dungeon.level == null) return false;
-		if (!Exterminating.exterminationDone(Dungeon.level) && Dungeon.hero.isAlive()){
-			Exterminating.fallIntoPit(Dungeon.hero);
+	public static boolean heroFall(Hero hero){
+		if (!any || !on[Tc.EXTERMINATION.ordinal()] || paused() || hero == null || Dungeon.level == null) return false;
+		if (!Exterminating.exterminationDone(Dungeon.level) && hero.isAlive()){
+			Exterminating.fallIntoPit(hero);
 			return true;
 		}
 		return false;
@@ -303,7 +304,7 @@ public final class TooCruel {
 		if (on[Tc.PRISON_EXPRESS.ordinal()]) Buff.affect(hero, PrisonExpress.class);
 		if (on[Tc.BOSS_RUSH.ordinal()]) Buff.affect(hero, BossRush.class);
 		if (on[Tc.BLACKJACK.ordinal()]){
-			Buff.affect(hero, BlackjackTracker.class);
+			if (hero == Party.keeper() || Party.keeper() == null) Buff.affect(hero, BlackjackTracker.class);
 			Buff.affect(hero, TokenPurse.class);
 		}
 		//the fork's heroLiveHook order
@@ -336,26 +337,30 @@ public final class TooCruel {
 	//CROOKED_DIE rests in the Library
 	public static void onLevelSwitch(Level level){
 		Random.crooked_die = any && on[Tc.CROOKED_DIE.ordinal()] && !paused();
-		if (!any || Dungeon.hero == null || paused()) return;
-		for (Buff b : Dungeon.hero.buffs()){
-			if (b instanceof TcBuffs.SwitchLevel) ((TcBuffs.SwitchLevel) b).onSwitchLevel();
-		}
+		if (!any || Dungeon.hero() == null || paused()) return;
+		Party.forEach(h -> {
+			for (Buff b : h.buffs()){
+				if (b instanceof TcBuffs.SwitchLevel) ((TcBuffs.SwitchLevel) b).onSwitchLevel();
+			}
+		});
 	}
 
 	//H56, GameScene.bossSlain: the hero buffs that wait for bosses act, Protected Goods pays out, the Blackjack keeper comes
 	public static void bossSlain(){
-		if (!any || Dungeon.hero == null || paused()) return; //a boss summoned in the Library gives no Too Cruel reward at all (the fork has no Library)
+		if (!any || Dungeon.hero() == null || paused()) return; //a boss summoned in the Library gives no Too Cruel reward at all (the fork has no Library)
 		//Uninspired to Learn, Blessing for the Worthy
 		if (!paused()){
-			for (Buff b : Dungeon.hero.buffs()){
-				if (b instanceof TcBuffs.OnBossSlain) ((TcBuffs.OnBossSlain) b).onBossSlain();
-			}
+			Party.forEach(h -> {
+				for (Buff b : h.buffs()){
+					if (b instanceof TcBuffs.OnBossSlain) ((TcBuffs.OnBossSlain) b).onBossSlain();
+				}
+			});
 		}
-		ProtectedGoodsTracker p = Dungeon.hero.buff(ProtectedGoodsTracker.class);
+		ProtectedGoodsTracker p = Party.keeper().buff(ProtectedGoodsTracker.class);
 		if (p != null){
 			p.onBossSlain();
 		} else if (on[Tc.BLACKJACK.ordinal()]){
-			BlackjackTracker t = Dungeon.hero.buff(BlackjackTracker.class);
+			BlackjackTracker t = Party.keeper().buff(BlackjackTracker.class);
 			if (t != null && t.hasPending()) t.summonKeeper(new ArrayList<Item>());
 		}
 	}
@@ -642,8 +647,8 @@ public final class TooCruel {
 		Level level = Dungeon.level;
 		if (level == null || ch.pos < 0 || ch.pos >= level.length()) return;
 		if (on[Tc.BOMBERMOB.ordinal()]){
-			if ((on[Tc.CONSTELLATION.ordinal()] || Random.Float() < 0.01f) && !isSpecial() && Dungeon.hero != null){
-				SuperNovaTracker nova = Buff.append(Dungeon.hero, SuperNovaTracker.class);
+			if ((on[Tc.CONSTELLATION.ordinal()] || Random.Float() < 0.01f) && !isSpecial() && Dungeon.hero() != null){
+				SuperNovaTracker nova = Buff.append(Dungeon.hero(), SuperNovaTracker.class);
 				nova.pos = ch.pos;
 				nova.harmsAllies = true;
 				GLog.w(Messages.get(CursedWand.class, "supernova"));
@@ -654,11 +659,11 @@ public final class TooCruel {
 		if (on[Tc.BODY_TRAPS.ordinal()] && bodyTrapCell(level, ch.pos)){
 			TcLevels.placeRevealedTrap(level, ch.pos, Reflection.newInstance(TcLevels.randomTrap(level)));
 		}
-		if (on[Tc.ARROWHEAD.ordinal()] && Dungeon.hero != null) Buff.affect(Dungeon.hero, Arrowhead.class).addStack();
+		if (on[Tc.ARROWHEAD.ordinal()] && Dungeon.hero() != null) Buff.affect(Dungeon.hero(), Arrowhead.class).addStack();
 		if (on[Tc.PATRON_SAINTS.ordinal()]){
 			GameScene.add(Blob.seed(ch.pos, PatronSaintsBlob.SEED_SOUL, PatronSaintsBlob.class));
-			if (on[Tc.PERSISTENT_SAINTS.ordinal()] && Dungeon.hero != null){
-				GameScene.add(Blob.seed(Dungeon.hero.pos, PatronSaintsBlob.SEED_SOUL, PatronSaintsBlob.class));
+			if (on[Tc.PERSISTENT_SAINTS.ordinal()] && Dungeon.hero() != null){
+				GameScene.add(Blob.seed(Dungeon.hero().pos, PatronSaintsBlob.SEED_SOUL, PatronSaintsBlob.class));
 			}
 		}
 	}
@@ -812,9 +817,9 @@ public final class TooCruel {
 	//H47, Mob.damage: CARDINAL_DISABILITY, enemies take no damage unless they stand in the hero's row or column
 	public static boolean cardinalImmune(Mob mob){
 		if (!any || !on[Tc.CARDINAL_DISABILITY.ordinal()] || paused()) return false;
-		if (mob.alignment != Char.Alignment.ENEMY || Dungeon.hero == null) return false;
+		if (mob.alignment != Char.Alignment.ENEMY || Dungeon.hero() == null) return false;
 		int w = Dungeon.level.width();
-		int hero = Dungeon.hero.pos;
+		int hero = Dungeon.hero().pos;
 		return mob.pos % w != hero % w && mob.pos / w != hero / w;
 	}
 
@@ -1042,8 +1047,8 @@ public final class TooCruel {
 		toLibrary = false;
 		//CROOKED_DIE shapes the floor the hero goes to (onLevelSwitch turns it off again in the Library)
 		Random.crooked_die = any && on[Tc.CROOKED_DIE.ordinal()];
-		if (!any || !on[Tc.THOUGHTLESS.ordinal()] || paused() || library || Dungeon.hero == null || Dungeon.level == null) return;
-		Thoughtless.clear(Dungeon.hero, Dungeon.level);
+		if (!any || !on[Tc.THOUGHTLESS.ordinal()] || paused() || library || Dungeon.hero() == null || Dungeon.level == null) return;
+		for (Hero h : Party.heroes) Thoughtless.clear(h, Dungeon.level);
 	}
 
 	//H17, Level.drop into a chasm: THOUGHTLESS burns a listed item instead of letting it fall
@@ -1151,15 +1156,15 @@ public final class TooCruel {
 	//H69, H71, MissileWeapon.rangedHit and HeavyBoomerang.rangedHit: PANDEMONIUM may transmute a thrown weapon that hit
 	//before it drops or sticks
 	public static MissileWeapon rerollMissile(MissileWeapon missile){
-		if (!any || !on[Tc.PANDEMONIUM.ordinal()] || paused() || Dungeon.hero == null) return missile;
-		Pandemonium p = Dungeon.hero.buff(Pandemonium.class);
+		if (!any || !on[Tc.PANDEMONIUM.ordinal()] || paused() || Dungeon.hero() == null) return missile;
+		Pandemonium p = Dungeon.hero().buff(Pandemonium.class);
 		return p == null ? missile : p.missileUsed(missile);
 	}
 
 	//H70, SpiritBow.proc (an arrow hit): PANDEMONIUM may turn the bow into a thrown weapon
 	public static void spiritBowUsed(SpiritBow bow){
-		if (!any || !on[Tc.PANDEMONIUM.ordinal()] || paused() || Dungeon.hero == null) return;
-		Pandemonium p = Dungeon.hero.buff(Pandemonium.class);
+		if (!any || !on[Tc.PANDEMONIUM.ordinal()] || paused() || Dungeon.hero() == null) return;
+		Pandemonium p = Dungeon.hero().buff(Pandemonium.class);
 		if (p != null) p.spiritBowUsed(bow);
 	}
 

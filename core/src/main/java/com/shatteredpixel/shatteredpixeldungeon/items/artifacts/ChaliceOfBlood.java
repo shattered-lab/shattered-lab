@@ -107,7 +107,7 @@ public class ChaliceOfBlood extends Artifact {
 					@Override
 					protected void onSelect(int index) {
 						if (index == 0) {
-							prick(Dungeon.hero);
+							prick(curUser);
 						}
 					}
 				}
@@ -208,7 +208,7 @@ public class ChaliceOfBlood extends Artifact {
 			target.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString((int)heal), FloatingText.HEALING);
 
 			if (target.HP == target.HT && target instanceof Hero) {
-				((Hero) target).resting = false;
+				((Hero) target).rested();
 			}
 		}
 	}
@@ -217,7 +217,7 @@ public class ChaliceOfBlood extends Artifact {
 	public String desc() {
 		String desc = super.desc();
 
-		if (isEquipped (Dungeon.hero)){
+		if (isEquipped (holder())){
 			desc += "\n\n";
 			if (cursed)
 				desc += Messages.get(this, "desc_cursed");

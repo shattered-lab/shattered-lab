@@ -10,6 +10,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -179,7 +180,7 @@ public class ExpPerks extends ModRule {
 		if (!ModRules.on(ID) || hero.sprite == null || owed(hero) <= 0) return;
 		Scene scene = Game.scene();
 		Game.runOnRenderThread(() -> {
-			if (scene != Game.scene() || !(scene instanceof GameScene) || hero != Dungeon.hero
+			if (scene != Game.scene() || !(scene instanceof GameScene) || !Party.isHero(hero)
 					|| choosing || !ModRules.on(ID) || !hero.isAlive() || owed(hero) <= 0) return;
 			ArrayList<Perk> offer = offer();
 			if (offer.isEmpty()) return;

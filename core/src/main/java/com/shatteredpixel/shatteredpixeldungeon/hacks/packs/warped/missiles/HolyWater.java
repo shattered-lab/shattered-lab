@@ -72,7 +72,7 @@ public class HolyWater extends MissileWeapon {
 	private void returnToPack(){
 		if (spawnedForEffect) return;
 		parent = null;
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		if (collect( hero.belongings.backpack )){
 			if (hero.sprite != null) hero.sprite.emitter().burst( Speck.factory( Speck.LIGHT ), 3 );
 		} else {
@@ -104,7 +104,7 @@ public class HolyWater extends MissileWeapon {
 	//a miss still shatters the vial where it lands
 	@Override
 	protected void rangedMiss(int cell) {
-		shatter(cell, Dungeon.hero, null, 0);
+		shatter(cell, Dungeon.hero(), null, 0);
 		if (reconstitutes()) returnToPack();
 	}
 

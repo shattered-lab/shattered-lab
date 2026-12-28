@@ -155,7 +155,7 @@ public class AlienLevel extends Level {
 		public void victory(){
 			if(defeated)return;
 			defeated=true;
-			SaucerBranch.markGuardianDefeated(Dungeon.hero);
+			SaucerBranch.markGuardianDefeated(Dungeon.hero());
 			unseal();
 			GameScene.bossSlain();
 			Level.set(exit(),Terrain.EXIT,this);

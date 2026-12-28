@@ -21,6 +21,9 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.scenes;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.coop.CoopLevels;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -106,6 +109,8 @@ public class InterlevelScene extends PixelScene {
 	private IconButton btnHideStory;
 	
 	private static Thread thread;
+	//set when the thread has finished its work, it can still be alive for a moment then
+	private static boolean loaded = false;
 	private static Exception error = null;
 	private float waitingTime;
 
@@ -125,6 +130,16 @@ public class InterlevelScene extends PixelScene {
 		int loadingDepth;
 		fadeTime = NORM_FADE;
 
+		//coop fork: a new or continued run is played (and automatically saved) in the autosave slot,
+		//the numbered slots keep the games the players saved into them. The online client saves nothing.
+		if (!com.shatteredpixel.shatteredpixeldungeon.coop.net.Net.isClient()){
+			if (mode == Mode.CONTINUE){
+				GamesInProgress.useAutoSlot( true );
+			} else if (mode == Mode.DESCEND && !Party.inRun()){
+				GamesInProgress.useAutoSlot( false );
+			}
+		}
+
 		long seed = Dungeon.seed;
 		switch (mode){
 			default:
@@ -135,7 +150,7 @@ public class InterlevelScene extends PixelScene {
 				seed = GamesInProgress.check(GamesInProgress.curSlot).seed;
 				break;
 			case DESCEND:
-				if (Dungeon.hero == null){
+				if (!Party.inRun()){
 					loadingDepth = 1;
 					fadeTime = SLOW_FADE;
 				} else {
@@ -279,7 +294,7 @@ public class InterlevelScene extends PixelScene {
 		add(loadingText);
 
 		if (mode == Mode.DESCEND && lastRegion <= 5 && !DeviceCompat.isDebug()){
-			if (Dungeon.hero == null || (loadingDepth > Statistics.deepestFloor && loadingDepth % 5 == 1)){
+			if (!Party.inRun() || (loadingDepth > Statistics.deepestFloor && loadingDepth % 5 == 1)){
 					storyMessage = PixelScene.renderTextBlock(Document.INTROS.pageBody(region), 6);
 					storyMessage.maxWidth( PixelScene.landscape() ? 180 : 125);
 					storyMessage.setPos(insets.left+(w-storyMessage.width())/2f, insets.top+(h-storyMessage.height())/2f);
@@ -413,6 +428,7 @@ public class InterlevelScene extends PixelScene {
 		timeLeft = fadeTime;
 		
 		if (thread == null) {
+			loaded = false;
 			thread = new Thread() {
 				@Override
 				public void run() {
@@ -452,6 +468,7 @@ public class InterlevelScene extends PixelScene {
 					}
 
 					synchronized (thread) {
+						loaded = true;
 						if (phase == Phase.STATIC && error == null) {
 							afterLoading();
 						}
@@ -499,7 +516,7 @@ public class InterlevelScene extends PixelScene {
 			loadingText.alpha( Math.max(0, fadeTime - (timeLeft-0.333f)));
 			if ((timeLeft -= Game.elapsed) <= 0) {
 				synchronized (thread) {
-					if (!thread.isAlive() && error == null) {
+					if ((loaded || !thread.isAlive()) && error == null) {
 						afterLoading();
 					} else {
 						phase = Phase.STATIC;
@@ -624,7 +641,7 @@ public class InterlevelScene extends PixelScene {
 
 	private void descend() throws IOException {
 
-		if (Dungeon.hero == null) {
+		if (!Party.inRun()) {
 			Mob.clearHeldAllies();
 			Dungeon.init();
 			GameLog.wipe();
@@ -680,7 +697,12 @@ public class InterlevelScene extends PixelScene {
 		
 		Mob.holdAllies( Dungeon.level );
 		
-		Buff.affect( Dungeon.hero, Chasm.Falling.class );
+		//only the heroes who actually fell take fall damage, partners are carried along
+		if (Chasm.fallingHeroes.isEmpty()) Chasm.fallingHeroes.add(Party.leader());
+		for (Hero h : Chasm.fallingHeroes) {
+			Buff.affect( h, Chasm.Falling.class );
+		}
+		Chasm.fallingHeroes.clear();
 		Dungeon.saveAll();
 
 		Level level;
@@ -745,7 +767,10 @@ public class InterlevelScene extends PixelScene {
 			Dungeon.switchLevel( Dungeon.loadLevel( GamesInProgress.curSlot ), -1 );
 		} else {
 			Level level = Dungeon.loadLevel( GamesInProgress.curSlot );
-			Dungeon.switchLevel( level, Dungeon.hero.pos );
+			//all heroes keep their saved positions
+			Party.transitionLeader = Party.first();
+			CoopLevels.keepPartnerPositions = true;
+			Dungeon.switchLevel( level, Party.first().pos );
 		}
 	}
 	
@@ -757,10 +782,10 @@ public class InterlevelScene extends PixelScene {
 		if (Dungeon.level.locked) {
 			ArrayList<Item> preservedItems = Dungeon.level.getItemsToPreserveFromSealedResurrect();
 
-			Dungeon.hero.resurrect();
+			Party.first().resurrect();
 			level = Dungeon.newLevel();
-			Dungeon.hero.pos = level.randomRespawnCell(Dungeon.hero);
-			if (Dungeon.hero.pos == -1) Dungeon.hero.pos = level.entrance();
+			Party.first().pos = level.randomRespawnCell(Party.first());
+			if (Party.first().pos == -1) Party.first().pos = level.entrance();
 
 			for (Item i : preservedItems){
 				int pos = level.randomRespawnCell(null);
@@ -772,8 +797,8 @@ public class InterlevelScene extends PixelScene {
 			level.drop(new LostBackpack(), pos);
 
 			//need to reset key replacement tracking as well
-			if (Dungeon.hero.buff(SkeletonKey.KeyReplacementTracker.class) != null){
-				Dungeon.hero.buff(SkeletonKey.KeyReplacementTracker.class).clearDepth();
+			if (Party.first().buff(SkeletonKey.KeyReplacementTracker.class) != null){
+				Party.first().buff(SkeletonKey.KeyReplacementTracker.class).clearDepth();
 			}
 
 		} else {
@@ -781,28 +806,28 @@ public class InterlevelScene extends PixelScene {
 			BArray.setFalse(level.heroFOV);
 			BArray.setFalse(level.visited);
 			BArray.setFalse(level.mapped);
-			int invPos = Dungeon.hero.pos;
+			int invPos = Party.first().pos;
 			int tries = 0;
 			do {
-				Dungeon.hero.pos = level.randomRespawnCell(Dungeon.hero);
+				Party.first().pos = level.randomRespawnCell(Party.first());
 				tries++;
 
 			//prevents spawning on traps or plants, prefers farther locations first
-			} while (level.traps.get(Dungeon.hero.pos) != null
-					|| (level.plants.get(Dungeon.hero.pos) != null && tries < 500)
-					|| level.trueDistance(invPos, Dungeon.hero.pos) <= 30 - (tries/10));
+			} while (level.traps.get(Party.first().pos) != null
+					|| (level.plants.get(Party.first().pos) != null && tries < 500)
+					|| level.trueDistance(invPos, Party.first().pos) <= 30 - (tries/10));
 
 			//directly trample grass
-			if (level.map[Dungeon.hero.pos] == Terrain.HIGH_GRASS || level.map[Dungeon.hero.pos] == Terrain.FURROWED_GRASS){
-				level.map[Dungeon.hero.pos] = Terrain.GRASS;
+			if (level.map[Party.first().pos] == Terrain.HIGH_GRASS || level.map[Party.first().pos] == Terrain.FURROWED_GRASS){
+				level.map[Party.first().pos] = Terrain.GRASS;
 			}
-			Dungeon.hero.resurrect();
+			Party.first().resurrect();
 			level.drop(new LostBackpack(), invPos);
 		}
 
 		Notes.add(Notes.Landmark.LOST_PACK);
 
-		Dungeon.switchLevel( level, Dungeon.hero.pos );
+		Dungeon.switchLevel( level, Party.first().pos );
 	}
 
 	private void reset() throws IOException {

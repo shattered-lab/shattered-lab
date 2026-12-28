@@ -37,7 +37,7 @@ public class EggWarmth extends Buff {
 
 	//put the buff on the hero if there is an egg to watch
 	public static void watch(){
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		if (hero == null || !hero.isAlive() || hero.buff(EggWarmth.class) != null) return;
 		if (!SproutedHooks.on(SproutedPets.ID)) return;
 		if (anyEgg(hero)) Buff.affect(hero, EggWarmth.class);

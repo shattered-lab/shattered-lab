@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -90,7 +91,7 @@ public class WardingWraith extends Mob {
 		if (hit( this, enemy, true )) {
 			int dmg = alignment == Alignment.ALLY ? Random.Int( 15, 20 ) : Random.Int( 11, 16 );
 			enemy.damage( dmg, new DarkBolt() );
-			if (!enemy.isAlive() && enemy == Dungeon.hero) {
+			if (!enemy.isAlive() && Party.isHero(enemy)) {
 				Dungeon.fail( this );
 				GLog.n( Messages.get( this, "bolt_kill" ) );
 			}

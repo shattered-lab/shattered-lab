@@ -1,6 +1,7 @@
 // From Magic Ling Pixel Dungeon by LingASDJ (GPLv3), based on Shattered Pixel Dungeon.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
@@ -54,7 +55,6 @@ import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
-import static com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero;
 import static com.shatteredpixel.shatteredpixeldungeon.Dungeon.level;
 
 public class CrivusStarFruits extends Boss implements Hero.Doom {
@@ -109,12 +109,12 @@ public class CrivusStarFruits extends Boss implements Hero.Doom {
 			return;
 		}
 
-		LockedFloor lock = hero.buff(LockedFloor.class);
+		LockedFloor lock = Dungeon.hero().buff(LockedFloor.class);
 		if (lock != null) {
 			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES))
-				lock.addTime(dmg);
+				LockedFloor.addTimeToAll(dmg);
 			else
-				lock.addTime(dmg * 1.5f);
+				LockedFloor.addTimeToAll(dmg * 1.5f);
 		}
 
 		if (second()) {
@@ -147,16 +147,16 @@ public class CrivusStarFruits extends Boss implements Hero.Doom {
 
 		int pos = 577;
 
-		SuperNovaTracker nova = Buff.append(Dungeon.hero, SuperNovaTracker.class);
+		SuperNovaTracker nova = Buff.append(Dungeon.hero(), SuperNovaTracker.class);
 		nova.pos = pos;
 		GLog.w(Messages.get(CursedWand.class, "supernova"));
 
 		if (Dungeon.level.heroFOV[pos]) {
 			Sample.INSTANCE.play(Assets.Sounds.BONES);
 		}
-		Purity potionOfPurityLing = Dungeon.hero.belongings.getItem(Purity.class);
-		if (potionOfPurityLing != null) {
-			potionOfPurityLing.detachAll(hero.belongings.backpack);
+		for (Hero h : Party.heroes) {
+			Purity potionOfPurityLing = h.belongings.getItem(Purity.class);
+			if (potionOfPurityLing != null) potionOfPurityLing.detachAll(h.belongings.backpack);
 		}
 
 		Dungeon.level.unseal();
@@ -210,7 +210,7 @@ public class CrivusStarFruits extends Boss implements Hero.Doom {
 			}
 		}
 
-		Buff.detach(hero, MindVision.class);
+		for (Hero h : Party.heroes) Buff.detach(h, MindVision.class);
 	}
 
 	public static class DiedDamager extends Buff {
@@ -269,9 +269,10 @@ public class CrivusStarFruits extends Boss implements Hero.Doom {
 				mobCooldown--;
 			}
 
-			if (enemy != null && enemy == hero && heroCooldown <= 0) {
+			if (enemy != null && Party.isHero(enemy) && heroCooldown <= 0) {
+				Char hit = enemy;
 				MagicMissile.boltFromChar(sprite.parent, MagicMissile.FIRE, sprite, enemy.pos,
-				    () -> hero.damage(damageRoll(), new DM100.LightningBolt()));
+				    () -> hit.damage(damageRoll(), new DM100.LightningBolt()));
 				heroCooldown = 16;
 				yell(TXT_RANDOM[Random.Int(TXT_RANDOM.length)]);
 			} else {

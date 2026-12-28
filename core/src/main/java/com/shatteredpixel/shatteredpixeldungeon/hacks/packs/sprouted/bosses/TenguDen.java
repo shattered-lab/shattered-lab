@@ -102,7 +102,7 @@ public class TenguDen extends LairKing {
 
 	//to a random free cell of the level that is not next to the hero; an assassin comes while the den has room
 	public boolean jump() {
-		int hero = Dungeon.hero == null ? -1 : Dungeon.hero.pos;
+		int hero = Dungeon.hero() == null ? -1 : Dungeon.hero().pos;
 		int newPos = -1;
 		for (int tries = 0; tries < 1000; tries++) {
 			int cell = Random.Int( Dungeon.level.length() );

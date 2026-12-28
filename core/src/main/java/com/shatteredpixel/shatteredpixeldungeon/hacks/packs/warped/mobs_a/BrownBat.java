@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.mobs_a;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
@@ -53,7 +54,7 @@ public class BrownBat extends Mob {
 		damage = super.attackProc( enemy, damage );
 		if (Random.Int( 10 ) == 0) {
 			Buff.prolong( enemy, Blindness.class, Random.IntRange( 3, 9 ) );
-			if (enemy == Dungeon.hero) {
+			if (Party.isHero(enemy)) {
 				GLog.w( Messages.get( this, "blind" ) );
 				Dungeon.observe();
 			}

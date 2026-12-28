@@ -68,7 +68,7 @@ public class ArrowItem extends Item {
 			if (left <= 0) break;
 			int take = Math.min( left, a.quantity() );
 			if (take >= a.quantity()) {
-				Dungeon.quickslot.convertToPlaceholder( a );
+				Dungeon.hero().quickslot.convertToPlaceholder( a );
 				a.detachAll( hero.belongings.backpack );
 			} else {
 				a.quantity( a.quantity() - take );

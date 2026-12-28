@@ -21,10 +21,16 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.BalanceLog;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.Net;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.NetHost;
+
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.TargetedCell;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite; //SHD
@@ -196,7 +202,7 @@ public abstract class Actor implements Bundlable {
 		}
 		TargetedCell.fixTime(min);
 
-		if (Dungeon.hero != null && all.contains( Dungeon.hero )) {
+		if (Party.inRun() && Party.anyHero(h -> all.contains( h ))) {
 			Statistics.duration += min;
 		}
 		now -= min;
@@ -204,7 +210,9 @@ public abstract class Actor implements Bundlable {
 	
 	public static void init() {
 		
-		add( Dungeon.hero );
+		for (Hero h : Party.heroes) {
+			add( h );
+		}
 		
 		for (Mob mob : Dungeon.level.mobs) {
 			add( mob );
@@ -257,6 +265,31 @@ public abstract class Actor implements Bundlable {
 		return current != null;
 	}
 
+	//the actor whose turn is currently being processed, if any
+	public static Actor currentActor(){
+		return current;
+	}
+
+	//coop: the actor whose act() runs right now. Unlike current it stays set after next() or
+	//spendAndNext(), so log lines and prompts after that still know whose turn it was.
+	private static volatile Actor acting = null;
+
+	public static Actor actingActor(){
+		return acting;
+	}
+
+	public static boolean onActorThread(){
+		return Thread.currentThread().getName().equals("SHPD Actor Thread");
+	}
+
+	//true while the actor thread sleeps, e.g. while a hero waits for input. Nothing in the game changes then
+	//except through the render thread, so online coop can read the state there (docs/networking.md, 2.1).
+	private static volatile boolean threadWaiting = false;
+
+	public static boolean threadWaiting(){
+		return threadWaiting;
+	}
+
 	public static int curActorPriority() {
 		return current != null ? current.actPriority() : HERO_PRIO;
 	}
@@ -289,20 +322,27 @@ public abstract class Actor implements Bundlable {
 		do {
 			
 			current = null;
+			if (Net.isHost()) NetHost.betweenActs();
 			if (!interrupted && !Game.switchingScene()) {
 				float earliest = Float.MAX_VALUE;
 
+				//SHD: next() on the render thread may clear "current" while this loop compares
+				Actor first = null;
 				synchronized (Actor.class) {
 					for (Actor actor : all) {
 
 						//some actors will always go before others if time is equal.
 						if (actor.time < earliest ||
-								actor.time == earliest && (current == null || actor.actPriority() > current.actPriority())) {
+								actor.time == earliest && (first == null || actor.actPriority() > first.actPriority()
+										//heroes with equal time act in party order, player 1 first
+										|| (actor.actPriority() == first.actPriority() && actor instanceof Hero && first instanceof Hero
+											&& ((Hero) actor).actedBefore((Hero) first)))) {
 							earliest = actor.time;
-							current = actor;
+							first = actor;
 						}
 
 					}
+					current = first;
 				}
 			}
 
@@ -325,10 +365,16 @@ public abstract class Actor implements Bundlable {
 					current = null;
 				} else if (acting instanceof Char && !stillScheduled(acting)){ //SHD: removed while waiting; still-registered phase actors retain their turn
 					acting.next(); //SHD
-					doNext = Dungeon.hero != null && Dungeon.hero.isAlive(); //SHD
+					doNext = Party.inRun() && !Party.allDowned(); //SHD
 				} else {
-					doNext = acting.act();
-					if (doNext && (Dungeon.hero == null || !Dungeon.hero.isAlive())) {
+					Actor.acting = acting;
+					try {
+						doNext = acting.act();
+						BalanceLog.watchHealing();
+					} finally {
+						Actor.acting = null;
+					}
+					if (doNext && (!Party.inRun() || Party.allDowned())) {
 						doNext = false;
 						current = null;
 					}
@@ -351,9 +397,12 @@ public abstract class Actor implements Bundlable {
 					Thread.currentThread().notify();
 					
 					try {
+						threadWaiting = true;
 						Thread.currentThread().wait();
 					} catch (InterruptedException e) {
 						interrupted = true;
+					} finally {
+						threadWaiting = false;
 					}
 				}
 			}

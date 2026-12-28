@@ -28,6 +28,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.forge;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
@@ -124,7 +126,7 @@ public class IndorBoss extends ForgeMobs.Forged {
 		if (stage == 0 && n > 0) start();
 		if (stage == 3 || stage >= 6) return;
 		//the statue: the hero hurts him only from next to him (on his floor)
-		if (stage <= 2 && src == Dungeon.hero && arena() != null && Dungeon.level.distance( pos, Dungeon.hero.pos ) > 1) return;
+		if (stage <= 2 && Party.isHero(src) && arena() != null && Dungeon.level.distance( pos, ((Char) src).pos ) > 1) return;
 		super.damage( stage <= 2 ? Math.round( n * .55f ) : n, src );
 		if (stage == 1 && ForgeRules.second( HP, HT )) hot();
 		if (stage == 4 && ForgeRules.second( HP, HT )) fallen();
@@ -246,7 +248,7 @@ public class IndorBoss extends ForgeMobs.Forged {
 	protected boolean act(){
 		ForgeBossLevel a = arena();
 		if (!started){
-			if (Dungeon.hero != null && Dungeon.level.distance( pos, Dungeon.hero.pos ) <= radius() + 2) start();
+			if (Dungeon.hero() != null && Dungeon.level.distance( pos, Dungeon.hero().pos ) <= radius() + 2) start();
 			else {
 				spend( TICK );
 				return true;
@@ -298,7 +300,7 @@ public class IndorBoss extends ForgeMobs.Forged {
 			ArrayList<Integer> cells = new ArrayList<>();
 			Level l = Dungeon.level;
 			for (int p = 0; p < l.length(); p++){
-				if (l.insideMap( p ) && l.passable[p] && !l.pit[p] && l.distance( p, Dungeon.hero.pos ) <= 4) cells.add( p );
+				if (l.insideMap( p ) && l.passable[p] && !l.pit[p] && l.distance( p, Dungeon.hero().pos ) <= 4) cells.add( p );
 			}
 			Random.shuffle( cells );
 			warning = new int[Math.min( 5, cells.size() )];
@@ -344,8 +346,8 @@ public class IndorBoss extends ForgeMobs.Forged {
 		}
 
 		turns++;
-		if (Dungeon.hero.isAlive()){
-			int target = Dungeon.hero.pos;
+		if (Dungeon.hero().isAlive()){
+			int target = Dungeon.hero().pos;
 			int choice = Random.Int( 6 );
 			if (stage <= 2){
 				attackType = stage == 2 && choice < 2 ? IndorAttacks.GAS : Random.Int( 3 );

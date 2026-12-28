@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.scenes;
 
+import java.util.ArrayList;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -39,6 +40,8 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TitleBackground;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
+import com.shatteredpixel.shatteredpixeldungeon.coop.PartnerInfo;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.windows.IconTitle;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndDailies;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndRanking;
@@ -53,13 +56,16 @@ import com.watabou.utils.GameMath;
 import com.watabou.utils.RectF;
 
 public class RankingsScene extends PixelScene {
-	
+
 	private static final float ROW_HEIGHT_MAX	= 20;
 	private static final float ROW_HEIGHT_MIN	= 12;
 
 	private static final float MAX_ROW_WIDTH    = 160;
 
 	private static final float GAP	= 4;
+
+	private static boolean showCoop = false;
+	private static boolean openedByToggle = false;
 
 	@Override
 	public void create() {
@@ -85,7 +91,14 @@ public class RankingsScene extends PixelScene {
 
 		Rankings.INSTANCE.load();
 
-		IconTitle title = new IconTitle( Icons.RANKINGS.get(), Messages.get(this, "title"));
+		//coop runs have a table of their own. A game which has just ended shows the table it went into
+		if (!openedByToggle && (Party.isCoop() || Rankings.INSTANCE.records.isEmpty())) showCoop = true;
+		openedByToggle = false;
+		if (Rankings.INSTANCE.coopRecords.isEmpty()) showCoop = false;
+
+		String name = Messages.get(this, "title");
+		if (showCoop) name += ": " + Messages.get(TitleScene.class, "coop").toLowerCase(java.util.Locale.ROOT);
+		IconTitle title = new IconTitle( Icons.RANKINGS.get(), name );
 		title.setSize(200, 0);
 		title.setPos(
 				insets.left + (w - title.reqWidth()) / 2f,
@@ -94,18 +107,21 @@ public class RankingsScene extends PixelScene {
 		align(title);
 		add(title);
 		
-		if (Rankings.INSTANCE.records.size() > 0) {
+		ArrayList<Rankings.Record> shownRecords = showCoop ? Rankings.INSTANCE.coopRecords : Rankings.INSTANCE.records;
+		int shownLast = showCoop ? Rankings.INSTANCE.coopLastRecord : Rankings.INSTANCE.lastRecord;
+
+		if (shownRecords.size() > 0) {
 
 			//attempts to give each record as much space as possible, ideally as much space as portrait mode
-			float rowHeight = GameMath.gate(ROW_HEIGHT_MIN, (h - 26)/Rankings.INSTANCE.records.size(), ROW_HEIGHT_MAX);
+			float rowHeight = GameMath.gate(ROW_HEIGHT_MIN, (h - 26)/shownRecords.size(), ROW_HEIGHT_MAX);
 
 			float left = (w - Math.min( MAX_ROW_WIDTH, w )) / 2 + GAP;
-			float top = (h - rowHeight  * Rankings.INSTANCE.records.size()) / 2;
+			float top = (h - rowHeight  * shownRecords.size()) / 2;
 			
 			int pos = 0;
 			
-			for (Rankings.Record rec : Rankings.INSTANCE.records) {
-				Record row = new Record( pos, pos == Rankings.INSTANCE.lastRecord, rec );
+			for (Rankings.Record rec : shownRecords) {
+				Record row = new Record( pos, pos == shownLast, rec );
 				float offset = 0;
 				if (rowHeight <= 14){
 					offset = (pos % 2 == 1) ? 5 : -5;
@@ -116,7 +132,7 @@ public class RankingsScene extends PixelScene {
 				pos++;
 			}
 			
-			if (Rankings.INSTANCE.totalNumber >= Rankings.TABLE_SIZE) {
+			if (!showCoop && Rankings.INSTANCE.totalNumber >= Rankings.TABLE_SIZE) {
 				
 				RenderedTextBlock label = PixelScene.renderTextBlock( 8 );
 				label.hardlight( 0xCCCCCC );
@@ -169,6 +185,31 @@ public class RankingsScene extends PixelScene {
 			add(btnDailies);
 		}
 
+		if (!Rankings.INSTANCE.coopRecords.isEmpty()) {
+			IconButton btnCoop = new IconButton(Icons.TALENT.get()) {
+				@Override
+				protected void onClick() {
+					showCoop = !showCoop;
+					openedByToggle = true;
+					ShatteredPixelDungeon.seamlessResetScene();
+				}
+
+				@Override
+				protected void onPointerUp() {
+					icon.brightness(showCoop ? 1.5f : 0.6f);
+				}
+
+				@Override
+				protected String hoverText() {
+					return Messages.get(TitleScene.class, "coop");
+				}
+			};
+			btnCoop.icon().brightness(showCoop ? 1.5f : 0.6f);
+			btnCoop.setRect( left, insets.top, 16, 20 );
+			left += 16;
+			add(btnCoop);
+		}
+
 		if (Dungeon.daily){
 			addToFront(new WndDailies());
 		} else if (Badges.isUnlocked(Badges.Badge.VICTORY) && !SPDSettings.victoryNagged()) {
@@ -191,6 +232,15 @@ public class RankingsScene extends PixelScene {
 		ShatteredPixelDungeon.switchNoFade(TitleScene.class);
 	}
 	
+	private static String partners( Rankings.Record rec ){
+		StringBuilder names = new StringBuilder();
+		for (PartnerInfo p : rec.partners){
+			names.append( names.length() > 0 ? ", " : "" ).append( rec.partners.size() > 1 ? p.heroClass.title()
+					: Messages.get(RankingsScene.class, "coop_partner", p.heroClass.title(), p.level) );
+		}
+		return Messages.get(RankingsScene.class, "coop_with", names);
+	}
+
 	public static class Record extends Button {
 		
 		private static final float GAP	= 4;
@@ -229,7 +279,11 @@ public class RankingsScene extends PixelScene {
 				position.text(" ");
 			position.measure();
 			
-			desc.text( Messages.titleCase(rec.desc()) );
+			if (rec.isCoop()){
+				desc.text( Messages.titleCase(rec.desc()) + "\n" + partners( rec ) );
+			} else {
+				desc.text( Messages.titleCase(rec.desc()) );
+			}
 
 			int odd = pos % 2;
 			

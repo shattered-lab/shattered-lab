@@ -84,12 +84,12 @@ public class MedicClass extends PackClass {
 
 		GammaRayGun gammaRayGun = new GammaRayGun();
 		gammaRayGun.collect();
-		Dungeon.quickslot.setSlot(0, gammaRayGun);
+		Dungeon.hero().quickslot.setSlot(0, gammaRayGun);
 
 		MedicKit kit = new MedicKit();
 		(hero.belongings.artifact = kit).identify();
 		hero.belongings.artifact.activate( hero );
-		Dungeon.quickslot.setSlot(1, kit);
+		Dungeon.hero().quickslot.setSlot(1, kit);
 
 		new ScrollOfMirrorImage().identify();
 		new PotionOfHealing().identify();

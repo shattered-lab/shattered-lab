@@ -1,6 +1,7 @@
 /* Magic Ling Pixel Dungeon by LingASDJ (GPLv3), based on Shattered Pixel Dungeon. */
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.dragon;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
@@ -64,7 +65,7 @@ public class HalomethaneBurning extends Buff implements Hero.Doom, Buff.DOTbuff 
 
 		if (target.isAlive() && !target.isImmune(getClass())) {
 
-			int damage = Random.NormalIntRange( 2,4 + Dungeon.depth/5 + Dungeon.hero.lvl/5 );
+			int damage = Random.NormalIntRange( 2,4 + Dungeon.depth/5 + Party.of(this).lvl/5 );
 
 			Buff.detach( target, Chill.class);
 
@@ -168,7 +169,7 @@ public class HalomethaneBurning extends Buff implements Hero.Doom, Buff.DOTbuff 
 	}
 
 	public int totalIncomingDMG(){
-		return Math.round(left*(6+Dungeon.depth/5+Dungeon.hero.lvl/5)*0.5f);
+		return Math.round(left*(6+Dungeon.depth/5+Party.of(this).lvl/5)*0.5f);
 	}
 	@Override
 	public String desc() {

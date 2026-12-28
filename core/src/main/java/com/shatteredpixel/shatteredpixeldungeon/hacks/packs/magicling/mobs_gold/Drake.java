@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.mobs_gold;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -70,21 +71,21 @@ public class Drake extends Mob {
 
 	@Override
 	public boolean interact( Char c ) {
-		if (alignment != Alignment.NEUTRAL || c != Dungeon.hero) {
+		if (alignment != Alignment.NEUTRAL || !Party.isHero(c)) {
 			return super.interact( c );
 		}
 		stopHiding();
 
-		Dungeon.hero.busy();
-		Dungeon.hero.sprite.operate( pos );
-		if (Dungeon.hero.invisible <= 0
-				&& Dungeon.hero.buff( Swiftthistle.TimeBubble.class ) == null
-				&& Dungeon.hero.buff( TimekeepersHourglass.timeFreeze.class ) == null) {
-			return doAttack( Dungeon.hero );
+		Dungeon.hero().busy();
+		Dungeon.hero().sprite.operate( pos );
+		if (Dungeon.hero().invisible <= 0
+				&& Dungeon.hero().buff( Swiftthistle.TimeBubble.class ) == null
+				&& Dungeon.hero().buff( TimekeepersHourglass.timeFreeze.class ) == null) {
+			return doAttack( Dungeon.hero() );
 		} else {
 			sprite.idle();
 			alignment = Alignment.ENEMY;
-			Dungeon.hero.spendAndNext( 1f );
+			Dungeon.hero().spendAndNext( 1f );
 			return true;
 		}
 	}
@@ -94,8 +95,8 @@ public class Drake extends Mob {
 		if (alignment == Alignment.NEUTRAL && state != PASSIVE) {
 			alignment = Alignment.ENEMY;
 		}
-		if (hidden && Dungeon.hero != null) {
-			if (alignment == Alignment.NEUTRAL && Dungeon.level.adjacent( pos, Dungeon.hero.pos ) && !gotClose) {
+		if (hidden && Dungeon.hero() != null) {
+			if (alignment == Alignment.NEUTRAL && Dungeon.level.adjacent( pos, Dungeon.hero().pos ) && !gotClose) {
 				GLog.n( Messages.get( this, "revealing" ) );
 				gotClose = true;
 			}

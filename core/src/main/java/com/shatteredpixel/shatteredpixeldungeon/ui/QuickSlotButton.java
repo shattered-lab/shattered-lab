@@ -21,6 +21,10 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.Net;
+import com.shatteredpixel.shatteredpixeldungeon.coop.CoopInput;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.QuickSlot;
 import com.shatteredpixel.shatteredpixeldungeon.SPDAction;
@@ -83,7 +87,7 @@ public class QuickSlotButton extends Button {
 		slot = new ItemSlot() {
 			@Override
 			protected void onClick() {
-				if (!Dungeon.hero.isAlive() || !Dungeon.hero.ready){
+				if (!Party.local().isAlive() || !Party.canAct()){
 					return;
 				}
 				if (targetingSlot == slotNum && lastTarget != null) {
@@ -97,9 +101,10 @@ public class QuickSlotButton extends Button {
 					}
 				} else {
 					Item item = select(slotNum);
-					if (Dungeon.hero.belongings.contains(item) && !GameScene.cancel()) {
+					if (Party.local().belongings.contains(item) && !GameScene.cancel()) {
 						GameScene.centerNextWndOnInvPane();
-						if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.allowed(Dungeon.hero,item)) return; item.execute(Dungeon.hero); //SHD: Antiworld tainted rogue
+						if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.allowed(Party.local(),item)) { com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.refused(Party.local()); return; } //SHD: Antiworld tainted rogue
+						CoopInput.item(item, null);
 						if (item.usesTargeting) {
 							useTargeting();
 						}
@@ -218,7 +223,7 @@ public class QuickSlotButton extends Button {
 	
 	@Override
 	protected void onClick() {
-		if (Dungeon.hero.ready && !GameScene.cancel()) {
+		if (Party.canAct() && !GameScene.cancel()) {
 			GameScene.selectItem(itemSelector);
 		}
 	}
@@ -272,7 +277,9 @@ public class QuickSlotButton extends Button {
 	}
 
 	public static void set(int slotNum, Item item){
-		Dungeon.quickslot.setSlot( slotNum , item );
+		QuickSlot.of(item).setSlot(slotNum, item);
+		//online clients tell the host about quickslot changes
+		if (Net.isClient()) CoopInput.quickslot(slotNum, item);
 		Item.updateQuickslot();
 
 		//Remember if the player adds the waterskin as one of their first actions.
@@ -286,7 +293,9 @@ public class QuickSlotButton extends Button {
 	}
 
 	private static Item select(int slotNum){
-		return Dungeon.quickslot.getItem( slotNum );
+		//online a client may briefly have no hero, e.g. while a state couldn't be loaded
+		Hero hero = Party.local();
+		return hero == null ? null : hero.quickslot.getItem( slotNum );
 	}
 	
 	public void item( Item item ) {
@@ -304,8 +313,8 @@ public class QuickSlotButton extends Button {
 	}
 	
 	private void enableSlot() {
-		slot.enable(Dungeon.quickslot.isNonePlaceholder( slotNum )
-				&& (!Dungeon.hero.belongings.lostInventory() || Dungeon.quickslot.getItem(slotNum).keptThroughLostInventory()));
+		slot.enable(Party.local().quickslot.isNonePlaceholder( slotNum )
+				&& (!Party.local().belongings.lostInventory() || Party.local().quickslot.getItem(slotNum).keptThroughLostInventory()));
 	}
 
 	public void slotMargins( int left, int top, int right, int bottom){
@@ -351,12 +360,12 @@ public class QuickSlotButton extends Button {
 
 	//FIXME: this is currently very expensive, should either optimize ballistica or this, or both
 	public static int autoAim(Char target, Item item){
-		if (Dungeon.hero == null || target == null){
+		if (!Party.inRun() || target == null){
 			return -1;
 		}
 
 		//first try to directly target
-		if (item.targetingPos(Dungeon.hero, target.pos) == target.pos) {
+		if (item.targetingPos(Party.local(), target.pos) == target.pos) {
 			return target.pos;
 		}
 
@@ -364,7 +373,7 @@ public class QuickSlotButton extends Button {
 		PathFinder.buildDistanceMap( target.pos, BArray.not( new boolean[Dungeon.level.length()], null ), 2 );
 		for (int i = 0; i < PathFinder.distance.length; i++) {
 			if (PathFinder.distance[i] < Integer.MAX_VALUE
-					&& item.targetingPos(Dungeon.hero, i) == target.pos)
+					&& item.targetingPos(Party.local(), i) == target.pos)
 				return i;
 		}
 
@@ -388,7 +397,8 @@ public class QuickSlotButton extends Button {
 			for (int i = 0; i < instance.length; i++) {
 				if (select(i) instanceof Waterskin) containsWaterskin = true;
 			}
-			if (!containsWaterskin) SPDSettings.quickslotWaterskin(false);
+			//only once: every change of the settings is written to the disk
+			if (!containsWaterskin && SPDSettings.quickslotWaterskin()) SPDSettings.quickslotWaterskin(false);
 		}
 	}
 	

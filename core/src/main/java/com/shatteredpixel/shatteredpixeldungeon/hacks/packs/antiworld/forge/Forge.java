@@ -184,7 +184,7 @@ public final class Forge {
 			if (time > 0){
 				Camera.main.snapTo( DungeonTilemap.tileCenterToWorld( cell ) );
 			} else {
-				if (Dungeon.hero != null && Dungeon.hero.sprite != null) Camera.main.panFollow( Dungeon.hero.sprite, 3f );
+				if (Dungeon.hero() != null && Dungeon.hero().sprite != null) Camera.main.panFollow( Dungeon.hero().sprite, 3f );
 				killAndErase();
 			}
 		}

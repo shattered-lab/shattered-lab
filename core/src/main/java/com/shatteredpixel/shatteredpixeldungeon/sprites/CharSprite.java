@@ -21,9 +21,14 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.sprites;
 
+import java.lang.reflect.Field;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.NetEvents;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.Net;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.DarkBlock;
 import com.shatteredpixel.shatteredpixeldungeon.effects.EmoIcon;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
@@ -54,10 +59,12 @@ import com.watabou.noosa.tweeners.AlphaTweener;
 import com.watabou.noosa.tweeners.PosTweener;
 import com.watabou.noosa.tweeners.Tweener;
 import com.watabou.utils.Callback;
+import com.watabou.utils.GameMath;
 import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
 import java.nio.Buffer;
+import java.util.ArrayList;
 import java.util.HashSet;
 
 public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip.Listener {
@@ -143,6 +150,48 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		}
 	}
 	
+	//coop: the pose of a monster can announce its next attack (charging, pumping up ...), so an online client
+	//has to show the same one as the host. "" for the usual ones, which the client plays by itself.
+	public String pose(){
+		if (curAnim == null) return "";
+		for (Class<?> c = getClass(); c != CharSprite.class; c = c.getSuperclass()){
+			for (Field f : c.getDeclaredFields()){
+				if (f.getType() == Animation.class && value(f) == curAnim){
+					//only poses which last, not one-off animations
+					return curAnim.looped || f.getName().equals("crumple") ? f.getName() : "";
+				}
+			}
+		}
+		return "";
+	}
+
+	//coop client: takes over the pose and the direction of the host's sprite
+	public void applyPose( String pose, boolean flip ){
+		flipHorizontal = flip;
+		if (pose.isEmpty()){
+			if (!pose().isEmpty()) idle();
+			return;
+		}
+		for (Class<?> c = getClass(); c != CharSprite.class; c = c.getSuperclass()){
+			for (Field f : c.getDeclaredFields()){
+				if (f.getType() == Animation.class && f.getName().equals(pose)){
+					Animation anim = (Animation) value(f);
+					if (anim != null && anim != curAnim) play(anim);
+					return;
+				}
+			}
+		}
+	}
+
+	private Object value( Field f ){
+		try {
+			f.setAccessible(true);
+			return f.get(this);
+		} catch (IllegalAccessException e){
+			return null;
+		}
+	}
+
 	//intended to be used for placing a character in the game world
 	public void link( Char ch ) {
 		linkVisuals( ch );
@@ -154,7 +203,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		turnTo( ch.pos, Random.Int( Dungeon.level.length() ) );
 		renderShadow = true;
 		
-		if (ch != Dungeon.hero) {
+		if (!(ch instanceof Hero)) {
 			if (health == null) {
 				health = new CharHealthIndicator(ch);
 			} else {
@@ -189,7 +238,195 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	}
 	
 	public void place( int cell ) {
+		if (keepsGliding( cell )) return;
 		point( worldToCamera( cell ) );
+	}
+
+	//online client: Char.pos is always the cell the host said, but the picture walks evenly. The steps of others are
+	//shown a little later, at the pace in which they arrive. The own hero walks ahead of the host along the way it
+	//will take, at the speed of the game alone; the steps of the host only confirm it.
+	private static final float GLIDE_MIN = 0.1f, GLIDE_MAX = 0.45f;
+	//after a frame which took too long the sprite walks on instead of jumping ahead
+	private static final float GLIDE_FRAME = 0.04f;
+	private static final int GLIDE_PAUSE = 800;		//ms, after this the next step belongs to another walk
+	private static final int PREDICTION_LASTS = 1500;	//ms without an answer
+	private static final int MAX_AHEAD = 5;
+
+	//cells the sprite still has to walk to
+	private final ArrayList<Integer> glide = new ArrayList<>();
+	private PointF glideAt;
+	private float glideTime = GLIDE_MIN;	//seconds per cell
+	private float glideSpeed = 0;			//cells per second
+	private long lastGlide = 0;
+	private boolean glideHurry = false;
+
+	//own hero: cells shown before the host has confirmed them, and the rest of the way
+	private final ArrayList<Integer> ahead = new ArrayList<>();
+	private final ArrayList<Integer> plan = new ArrayList<>();
+	private int confirmed = -1;
+	private long confirmedAt = 0;
+	//how far it may be ahead: far while the host keeps up, a single step while it waits for somebody
+	private static int lead = 2;
+
+	private void addGlide( int to ){
+		if (glide.isEmpty()){
+			glideAt = point();
+			glideSpeed = 0;
+		}
+		glide.add( to );
+		isMoving = true;
+		play( run );
+	}
+
+	private void glide( int from, int to ){
+		long now = System.currentTimeMillis();
+		long gap = now - lastGlide;
+		lastGlide = now;
+		if (gap < GLIDE_PAUSE){
+			glideTime += (GameMath.gate( GLIDE_MIN, gap / 1000f, GLIDE_MAX ) - glideTime) * 0.3f;
+		} else {
+			glideTime = Math.min( glideTime, 0.15f );
+		}
+		glideHurry = false;
+		if (!ahead.isEmpty()){
+			int i = ahead.indexOf( to );
+			if (i >= 0){
+				//only as far ahead as this connection needs to walk without a stop
+				float left = glide.isEmpty() ? 0 : glide.size() - 1 + cellsBetween( glideAt, worldToCamera( glide.get(0) ) );
+				if (now - confirmedAt > 450 || left > 2.5f) lead = Math.max( lead - 1, 1 );
+				else if (left < 1.5f) lead = Math.min( lead + 1, MAX_AHEAD );
+				confirmedAt = now;
+				confirmed = to;
+				ahead.subList( 0, i+1 ).clear();
+				walkAhead();
+				return;
+			}
+			walkBack();
+		}
+		confirmed = to;
+		addGlide( to );
+	}
+
+	/** The own hero starts to walk right away, the host's answer is still on its way. */
+	public void predictWalk( int from, java.util.List<Integer> way ){
+		if (way.isEmpty() || !ahead.isEmpty() || !visible || parent == null) return;
+		//the end of the last walk may still be shown, but nothing else
+		if (glide.isEmpty() ? isMoving : glide.get( glide.size()-1 ) != from) return;
+		confirmed = from;
+		confirmedAt = System.currentTimeMillis();
+		glideHurry = false;
+		plan.clear();
+		plan.addAll( way );
+		walkAhead();
+	}
+
+	private void walkAhead(){
+		while (ahead.size() < lead && !plan.isEmpty()){
+			int next = plan.remove( 0 );
+			//somebody stepped into the way meanwhile, the host will look for another one
+			if (Actor.findChar( next ) != null){
+				plan.clear();
+				return;
+			}
+			ahead.add( next );
+			addGlide( next );
+		}
+	}
+
+	/** The player chose another goal, the rest of the way isn't known anymore. */
+	public void forgetPlan(){
+		plan.clear();
+	}
+
+	private void dropPrediction(){
+		glide.removeAll( ahead );
+		ahead.clear();
+		plan.clear();
+	}
+
+	//the same way back to the last confirmed cell, not straight through a corner
+	private void walkBack(){
+		ArrayList<Integer> back = new ArrayList<>( ahead );
+		back.removeAll( glide );
+		boolean onWay = glide.isEmpty() || ahead.contains( glide.get( 0 ) );
+		dropPrediction();
+		if (!onWay) return;
+		for (int i = back.size()-1; i >= 0; i--) addGlide( back.get( i ) );
+		if (confirmed != -1) addGlide( confirmed );
+	}
+
+	/** The host didn't go on: back to where the hero really is. */
+	public void predictionFailed(){
+		plan.clear();
+		if (ahead.isEmpty()) return;
+		walkBack();
+		if (ch != null && (glide.isEmpty() || glide.get( glide.size()-1 ) != ch.pos)) addGlide( ch.pos );
+		if (ch != null) confirmed = ch.pos;
+	}
+
+	//true if the sprite is on its way to this cell anyway, or ahead of it. Every state of the host places all sprites
+	private boolean keepsGliding( int cell ){
+		if (glide.isEmpty() && ahead.isEmpty()) return false;
+		if (cell == confirmed) return true;
+		stopGlide();
+		return false;
+	}
+
+	private void stopGlide(){
+		if (glide.isEmpty() && ahead.isEmpty()) return;
+		glide.clear();
+		dropPrediction();
+		isMoving = false;
+	}
+
+	private void updateGlide(){
+		if (!ahead.isEmpty() && System.currentTimeMillis() - confirmedAt > PREDICTION_LASTS){
+			lead = 1;
+			predictionFailed();
+		}
+		if (glide.isEmpty()) return;
+
+		float time = Math.min( Game.elapsed, GLIDE_FRAME );
+		float cells = glide.size() - 1 + cellsBetween( glideAt, worldToCamera( glide.get(0) ) );
+		if (glideHurry){
+			glideSpeed = 2f / GLIDE_MIN;
+		} else if (!ahead.isEmpty() || !plan.isEmpty()){
+			//the own way: the speed of the game alone, slower only if the host doesn't keep up
+			float speed = (plan.isEmpty() ? 1f : GameMath.gate( 0.3f, cells / 1.5f, 1f )) / GLIDE_MIN;
+			glideSpeed = glideSpeed == 0 ? speed : glideSpeed + (speed - glideSpeed) * Math.min( 1f, time * 10 );
+		} else {
+			//in balance there is always about one cell left, more means the sprite is too far behind
+			float speed = GameMath.gate( 0.6f, cells, 3f ) / glideTime;
+			glideSpeed = glideSpeed == 0 ? speed : glideSpeed + (speed - glideSpeed) * Math.min( 1f, time * 10 );
+		}
+		float way = time * glideSpeed;
+		while (way > 0 && !glide.isEmpty()){
+			PointF next = worldToCamera( glide.get(0) );
+			float left = cellsBetween( glideAt, next );
+			if (next.x > glideAt.x + 0.5f) flipHorizontal = false;
+			else if (next.x < glideAt.x - 0.5f) flipHorizontal = true;
+			if (left <= way){
+				glideAt = next;
+				way -= left;
+				glide.remove( 0 );
+				GameScene.sortMobSprites();
+			} else {
+				glideAt = PointF.inter( glideAt, next, way / left );
+				way = 0;
+			}
+		}
+		point( glideAt );
+
+		if (glide.isEmpty()){
+			isMoving = false;
+			glideHurry = false;
+			//the hero runs on for a moment, see HeroSprite.update()
+			if (!(ch instanceof Hero) && looping()) idle();
+		}
+	}
+
+	private static float cellsBetween( PointF a, PointF b ){
+		return Math.max( Math.abs( a.x - b.x ), Math.abs( a.y - b.y ) ) / DungeonTilemap.SIZE;
 	}
 	
 	public void showStatus( int color, String text, Object... args ) {
@@ -197,10 +434,11 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	}
 
 	public void showStatusWithIcon( int color, String text, int icon, Object... args ) {
+		if (args.length > 0) {
+			text = Messages.format( text, args );
+		}
+		if (Net.isHost()) NetEvents.status( ch, color, text, icon );
 		if (visible) {
-			if (args.length > 0) {
-				text = Messages.format( text, args );
-			}
 			float x = destinationCenter().x;
 			float y = destinationCenter().y - height()/2f;
 			int pos = DungeonTilemap.worldToTile(x, y + height(), Dungeon.level.width());
@@ -216,17 +454,34 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		play(idle);
 	}
 	
+	//coop: back to the idle animation after a walk. In one step: the game's own thread may start an attack right
+	//now, and if its animation was replaced the game would wait for the end of it forever
+	public synchronized void stopWalking() {
+		if (!isMoving && looping()) idle();
+	}
+
 	public void move( int from, int to ) {
+		if (Net.isHost()) NetEvents.move( ch, from, to );
+
+		if (Net.isClient()){
+			glide( from, to );
+			if (visible && Dungeon.level.water[from] && ch != null && !ch.flying) {
+				GameScene.ripple( from );
+			}
+			return;
+		}
+
 		turnTo( from , to );
 
 		play( run );
 		
 		motion = new PosTweener( this, worldToCamera( to ), moveInterval );
 		motion.listener = this;
+		//before the tweener is added: the render thread could finish it right away, and the hero would then
+		//count as moving forever, with the actor thread waiting for the end
+		isMoving = true;
 		parent.add( motion );
 
-		isMoving = true;
-		
 		if (visible && Dungeon.level.water[from] && ch != null && !ch.flying) {
 			GameScene.ripple( from );
 		}
@@ -242,6 +497,9 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		PosTweener motion = this.motion;
 		if (motion != null && motion.elapsed >= 0){
 			return new PointF(motion.end.x + width()/2f, motion.end.y + height()/2f);
+		} else if (!glide.isEmpty()){
+			PointF end = worldToCamera( glide.get( glide.size()-1 ) );
+			return new PointF(end.x + width()/2f, end.y + height()/2f);
 		} else {
 			return center();
 		}
@@ -251,6 +509,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		if (motion != null) {
 			motion.stop(false);
 		}
+		stopGlide();
 	}
 	
 	public void attack( int cell ) {
@@ -258,6 +517,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	}
 	
 	public synchronized void attack( int cell, Callback callback ) {
+		if (Net.isHost()) NetEvents.anim( ch, "a", cell );
 		animCallback = callback;
 		turnTo( ch.pos, cell );
 		play( attack );
@@ -268,6 +528,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	}
 	
 	public synchronized void operate( int cell, Callback callback ) {
+		if (Net.isHost()) NetEvents.anim( ch, "o", cell );
 		animCallback = callback;
 		turnTo( ch.pos, cell );
 		play( operate );
@@ -278,11 +539,43 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	}
 	
 	public synchronized void zap( int cell, Callback callback ) {
+		if (Net.isHost()) NetEvents.anim( ch, "z", cell );
 		animCallback = callback;
 		turnTo( ch.pos, cell );
 		play( zap );
 	}
 	
+	/**
+	 * Online coop client: plays an attack (a), operate (o) or zap (z) animation which happened on the host.
+	 * Sprites may run game logic when these animations end, so they finish with a neutral listener here.
+	 */
+	public synchronized void playRemote( String kind, int cell ) {
+		final Animation anim;
+		switch (kind){
+			case "a": anim = attack; break;
+			case "o": anim = operate; break;
+			case "z": anim = zap; break;
+			case "f": flash(); return;
+			default: anim = null;
+		}
+		if (anim == null || ch == null) return;
+		//the walk is over on the host
+		glideHurry = true;
+		turnTo( ch.pos, cell );
+		listener = new Listener() {
+			@Override
+			public void onComplete( Animation completed ) {
+				listener = CharSprite.this;
+				if (completed == anim) {
+					idle();
+				} else {
+					CharSprite.this.onComplete( completed );
+				}
+			}
+		};
+		play( anim );
+	}
+
 	public void turnTo( int from, int to ) {
 		int fx = from % Dungeon.level.width();
 		int tx = to % Dungeon.level.width();
@@ -299,7 +592,9 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	}
 
 	public void jump( int from, int to, float height, float duration,  Callback callback ) {
+		if (Net.isHost()) NetEvents.jump( ch, from, to, height, duration );
 		jumpCallback = callback;
+		stopGlide();
 
 		jumpTweener = new JumpTweener( this, worldToCamera( to ), height, duration );
 		jumpTweener.listener = this;
@@ -308,7 +603,20 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		turnTo( from, to );
 	}
 
+	//used when a character gets back up after dying, e.g. a downed hero in coop
+	public void revive() {
+		play( idle, true );
+	}
+
+	public boolean showsDeath() {
+		return curAnim != null && curAnim == die;
+	}
+
 	public void die() {
+		if (!ahead.isEmpty()){
+			stopGlide();
+			if (ch != null) place( ch.pos );
+		}
 		sleeping = false;
 		processStateRemoval( State.PARALYSED );
 		play( die );
@@ -357,6 +665,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	}
 	
 	public void flash() {
+		if (Net.isHost()) NetEvents.anim( ch, "f", -1 );
 		ra = ba = ga = 1f;
 		flashTime = FLASH_INTERVAL;
 	}
@@ -574,11 +883,17 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	@Override
 	public void update() {
 		if (paused && ch != null && curAnim != null && !curAnim.looped && !finished){
-			listener.onComplete(curAnim);
-			finished = true;
+			//coop: finished first and in one step, otherwise an animation which starts right now would never end
+			synchronized (this) {
+				if (curAnim != null && !curAnim.looped && !finished){
+					finished = true;
+					listener.onComplete(curAnim);
+				}
+			}
 		}
 		
 		super.update();
+		updateGlide();
 		
 		if (flashTime > 0 && (flashTime -= Game.elapsed) <= 0) {
 			resetColor();
@@ -830,7 +1145,12 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 
 				motion.killAndErase();
 				motion = null;
-				if (ch != null) ch.onMotionComplete();
+				//online clients only show the movement, the host handles what happens after it
+				if (Net.isClient()) {
+					if (looping()) idle();
+				} else if (ch != null) {
+					ch.onMotionComplete();
+				}
 
 				GameScene.sortMobSprites();
 				notifyAll();
@@ -846,6 +1166,10 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 			Callback executing = animCallback;
 			animCallback = null;
 			executing.call();
+		} else if (Net.isClient()) {
+
+			if (anim == attack || anim == operate) idle();
+
 		} else {
 			
 			if (anim == attack) {

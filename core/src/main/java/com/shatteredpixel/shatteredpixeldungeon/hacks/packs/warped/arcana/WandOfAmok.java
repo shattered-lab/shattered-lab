@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.arcana;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -38,7 +39,7 @@ public class WandOfAmok extends Wand {
 	public void onZap(Ballistica bolt) {
 		Char ch = Actor.findChar(bolt.collisionPos);
 		if (ch != null) {
-			if (ch == Dungeon.hero) {
+			if (Party.isHero(ch)) {
 				Buff.affect(ch, Vertigo.class, Vertigo.DURATION);
 			} else {
 				Buff.affect(ch, Amok.class, 3f + buffedLvl());

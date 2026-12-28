@@ -163,7 +163,7 @@ public final class TcItems {
 		if (result == null) return null;
 
 		if (result != item){
-			int slot = Dungeon.quickslot.getSlot(item);
+			int slot = Dungeon.hero().quickslot.getSlot(item);
 			if (item.isEquipped(hero)){
 				item.cursed = false; //to allow it to be unequipped
 				if (item instanceof Artifact && result instanceof Ring){
@@ -193,9 +193,9 @@ public final class TcItems {
 					result = hero.belongings.getSimilar(result);
 				}
 			}
-			if (slot != -1 && result.defaultAction() != null && !Dungeon.quickslot.isNonePlaceholder(slot)
+			if (slot != -1 && result.defaultAction() != null && !Dungeon.hero().quickslot.isNonePlaceholder(slot)
 					&& hero.belongings.contains(result)){
-				Dungeon.quickslot.setSlot(slot, result);
+				Dungeon.hero().quickslot.setSlot(slot, result);
 			}
 		}
 		if (result.isIdentified()){

@@ -6,6 +6,7 @@
 // statue starts wandering before the call, which is what those methods did.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
@@ -28,7 +29,7 @@ public class DelayedBeckon extends Buff implements TcBuffs.OnDamageTaken {
 	@Override
 	public boolean act(){
 		//the Library pauses the run's modifiers
-		if (TooCruel.paused() || Dungeon.hero == null){
+		if (TooCruel.paused() || Party.of(this) == null){
 			spend(TICK);
 			return true;
 		}
@@ -40,13 +41,13 @@ public class DelayedBeckon extends Buff implements TcBuffs.OnDamageTaken {
 				} else if (t instanceof Statue && t.state == t.PASSIVE){
 					t.state = t.WANDERING;
 				}
-				t.beckon(Dungeon.hero.pos);
+				t.beckon(Party.of(this).pos);
 			}
 			diactivate();
 			return true;
 		}
 		if (ticker < 0){
-			if (Dungeon.level.distance(target.pos, Dungeon.hero.pos) <= NOTICE_DISTANCE && hasFov(target.pos, Dungeon.hero.pos)){
+			if (Dungeon.level.distance(target.pos, Party.of(this).pos) <= NOTICE_DISTANCE && hasFov(target.pos, Party.of(this).pos)){
 				start();
 			}
 		}

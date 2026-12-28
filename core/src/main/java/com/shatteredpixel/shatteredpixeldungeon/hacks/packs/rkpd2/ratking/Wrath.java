@@ -191,7 +191,7 @@ public class Wrath extends ArmorAbility {
 
 	@Override
 	public String shortDesc() {
-		if (isShadowStep(Dungeon.hero)) return Messages.get(this, "desc_shadow_step");
+		if (isShadowStep(Dungeon.hero())) return Messages.get(this, "desc_shadow_step");
 		return super.shortDesc();
 	}
 
@@ -1019,8 +1019,8 @@ public class Wrath extends ArmorAbility {
 			alignment = Alignment.ALLY;
 
 			HT = 20;
-			if (Dungeon.hero != null && Dungeon.hero.hasTalent(Talent.SMOKE_AND_MIRRORS)) {
-				HT *= Dungeon.hero.pointsInTalent(Talent.SMOKE_AND_MIRRORS);
+			if (Dungeon.hero() != null && Dungeon.hero().hasTalent(Talent.SMOKE_AND_MIRRORS)) {
+				HT *= Dungeon.hero().pointsInTalent(Talent.SMOKE_AND_MIRRORS);
 			}
 			HP = HT;
 
@@ -1035,8 +1035,8 @@ public class Wrath extends ArmorAbility {
 		@Override
 		public int drRoll() {
 			int dr = super.drRoll();
-			if (Dungeon.hero != null) {
-				int points = Dungeon.hero.pointsInTalent(Talent.SMOKE_AND_MIRRORS);
+			if (Dungeon.hero() != null) {
+				int points = Dungeon.hero().pointsInTalent(Talent.SMOKE_AND_MIRRORS);
 				if (points > 0) {
 					dr += Random.NormalIntRange(points, points * 3);
 				}

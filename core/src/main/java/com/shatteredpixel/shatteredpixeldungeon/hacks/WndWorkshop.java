@@ -185,7 +185,7 @@ public class WndWorkshop extends Window {
 	private void refresh(){
 		HackCheats.markUsed();
 		Item.updateQuickslot();
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		if (hero != null){
 			hero.updateHT(false);
 			if (hero.sprite instanceof HeroSprite) ((HeroSprite) hero.sprite).updateArmor();
@@ -208,7 +208,7 @@ public class WndWorkshop extends Window {
 		}
 		item.levelKnown = true;
 		Item.updateQuickslot();
-		if (Dungeon.hero != null) Dungeon.hero.updateHT(false);
+		if (Dungeon.hero() != null) Dungeon.hero().updateHT(false);
 	}
 
 	private void pickEnchant(final Weapon w){

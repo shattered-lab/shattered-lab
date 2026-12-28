@@ -14,6 +14,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.arms;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -186,7 +187,7 @@ public class BetrayerExtracts {
 			Char ch = Actor.findChar( cell );
 			if (ch != null){
 				ch.damage( Math.max( 0, 60 + Dungeon.scalingDepth() * 4 - ch.drRoll() ), this );
-				if (ch == Dungeon.hero && !ch.isAlive()){
+				if (Party.isHero(ch) && !ch.isAlive()){
 					Dungeon.fail( this );
 					GLog.n( Messages.get( this, "ondeath" ) );
 				}

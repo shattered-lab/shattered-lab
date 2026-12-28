@@ -97,9 +97,9 @@ public class AdventurerClass extends PackClass {
 		ThrowingStone stones = new ThrowingStone();
 		stones.identify().collect();
 
-		Dungeon.quickslot.setSlot(0, shovel);
-		Dungeon.quickslot.setSlot(1, machete);
-		Dungeon.quickslot.setSlot(2, stones);
+		Dungeon.hero().quickslot.setSlot(0, shovel);
+		Dungeon.hero().quickslot.setSlot(1, machete);
+		Dungeon.hero().quickslot.setSlot(2, stones);
 
 		new ScrollOfMagicMapping().identify();
 		new PotionOfPurity().identify();

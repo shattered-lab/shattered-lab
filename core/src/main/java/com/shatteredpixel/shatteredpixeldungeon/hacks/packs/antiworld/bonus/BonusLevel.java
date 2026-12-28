@@ -11,6 +11,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.bonus;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -168,7 +169,7 @@ public abstract class BonusLevel extends Level {
 	@Override
 	public void occupyCell( Char ch ){
 		super.occupyCell( ch );
-		if (!flesh() && ch.isAlive() && !ch.flying && map[ch.pos] == Terrain.CUSTOM_DECO_EMPTY && ch == Dungeon.hero){
+		if (!flesh() && ch.isAlive() && !ch.flying && map[ch.pos] == Terrain.CUSTOM_DECO_EMPTY && Party.isHero(ch)){
 			Buff.affect( ch, BonusBuffs.CausticSlime.class ).refresh();
 		}
 	}

@@ -76,8 +76,8 @@ public class ClearSword extends PackWeapon {
 
 	@Override
 	public String statsInfo() {
-		int life = Dungeon.hero == null ? 100 : Math.round(Dungeon.hero.HP * 100f / Dungeon.hero.HT);
-		int bonus = Dungeon.hero == null ? 0 : Math.round(healthBonus(Dungeon.hero) * 100f);
+		int life = Dungeon.hero() == null ? 100 : Math.round(Dungeon.hero().HP * 100f / Dungeon.hero().HT);
+		int bonus = Dungeon.hero() == null ? 0 : Math.round(healthBonus(Dungeon.hero()) * 100f);
 		return Messages.get(this, "xdesc", 15 + 2 * (isIdentified() ? buffedLvl() : 0), life, bonus);
 	}
 

@@ -9,6 +9,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.mobs_tomb;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -112,7 +113,7 @@ public class Aggregatus extends TombMob implements TombMob.Necro {
 		if (enemy == null) return;
 
 		if (hit( this, enemy, false )) {
-			if (enemy == Dungeon.hero) GLog.w( Messages.get( this, "shriek_hit" ) );
+			if (Party.isHero(enemy)) GLog.w( Messages.get( this, "shriek_hit" ) );
 			enemy.damage( Random.NormalIntRange( 12, 21 ), new SoulShriek() );
 			if (enemy.isAlive()) Buff.affect( enemy, Paralysis.class, PARALYSIS );
 			if (Dungeon.level.heroFOV[enemy.pos]) {
@@ -120,7 +121,7 @@ public class Aggregatus extends TombMob implements TombMob.Necro {
 				Sample.INSTANCE.play( Assets.Sounds.CHALLENGE );
 			}
 		} else {
-			if (enemy == Dungeon.hero) GLog.w( Messages.get( this, "shriek_dodge" ) );
+			if (Party.isHero(enemy)) GLog.w( Messages.get( this, "shriek_dodge" ) );
 			Buff.affect( enemy, Slow.class, SLOW );
 			if (enemy.sprite != null) enemy.sprite.showStatus( CharSprite.NEUTRAL, enemy.defenseVerb() );
 		}

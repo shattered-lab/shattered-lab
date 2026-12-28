@@ -41,7 +41,7 @@ public class SugarplumFairy extends PetFairy {
 
 	@Override
 	protected void gifts() {
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		if (Random.Int(20) == 0){
 			hero.earnExp(5, getClass());
 			if (hero.sprite != null) hero.sprite.showStatus(CharSprite.POSITIVE, Messages.get(this, "exp"));

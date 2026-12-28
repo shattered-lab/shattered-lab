@@ -44,7 +44,7 @@ public class WndPacks extends Window {
 	public WndPacks(){
 		super();
 
-		inGame = Dungeon.hero != null && Game.scene() instanceof GameScene;
+		inGame = Dungeon.hero() != null && Game.scene() instanceof GameScene;
 		int width = PixelScene.landscape() ? WIDTH_L : WIDTH_P;
 
 		RenderedTextBlock title = PixelScene.renderTextBlock(Messages.get(this, "title"), 9);

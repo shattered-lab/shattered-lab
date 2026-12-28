@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.mobs_rare;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -123,7 +124,7 @@ public class DM111 extends Mob {
 				enemy.sprite.flash();
 			}
 
-			if (enemy == Dungeon.hero) {
+			if (Party.isHero(enemy)) {
 				PixelScene.shake( 2, 0.3f );
 				if (!enemy.isAlive()) {
 					Badges.validateDeathFromEnemyMagic();

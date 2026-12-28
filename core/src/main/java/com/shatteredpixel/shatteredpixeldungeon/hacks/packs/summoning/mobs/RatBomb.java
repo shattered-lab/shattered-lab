@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -48,7 +49,7 @@ public class RatBomb extends Bomb {
 					((Mob) ch).clearEnemy();
 					((Mob) ch).state = ((Mob) ch).WANDERING;
 				}
-				if (ch == Dungeon.hero) {
+				if (Party.isHero(ch)) {
 					GameScene.flash( 0xFFFFFF );
 				}
 			}

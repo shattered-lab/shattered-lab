@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
@@ -78,7 +79,7 @@ public class ItemJournalButton extends IconButton {
 				}
 
 				String title;
-				if (Dungeon.hero != null && Dungeon.hero.belongings.contains(item)){
+				if (Party.viewer() != null && Party.viewer().belongings.contains(item)){
 					title = Messages.get(CustomNoteButton.class, "new_inv");
 				} else {
 					title = Messages.get(CustomNoteButton.class, "new_type");

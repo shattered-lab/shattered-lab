@@ -13,6 +13,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.keys;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ToxicGas;
@@ -110,7 +111,7 @@ public class Sentinel extends Mob {
 	public int attackProc( Char enemy, int damage ) {
 		damage = super.attackProc( enemy, damage );
 		damage = weapon().proc( this, enemy, damage );
-		if (!enemy.isAlive() && enemy == Dungeon.hero) {
+		if (!enemy.isAlive() && Party.isHero(enemy)) {
 			Dungeon.fail( this );
 			GLog.n( Messages.capitalize( Messages.get( Char.class, "kill", name() ) ) );
 		}

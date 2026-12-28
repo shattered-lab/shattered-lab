@@ -181,7 +181,7 @@ public class ArrowPotions {
 		} else if (p instanceof PotionOfMindVision) {
 			Buff.append(hero, TalismanOfForesight.CharAwareness.class, 50f).charID = enemy.id();
 			Dungeon.observe();
-			Dungeon.hero.checkVisibleMobs();
+			Dungeon.hero().checkVisibleMobs();
 			GameScene.updateFog();
 		} else if (p instanceof PotionOfParalyticGas) {
 			Buff.prolong(enemy, Paralysis.class, 2f);

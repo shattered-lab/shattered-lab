@@ -66,7 +66,7 @@ public class Hunger extends Buff implements Hero.Doom {
 		if (Dungeon.level.locked
 				|| target.buff(WellFed.class) != null
 				|| SPDSettings.intro()
-				|| com.shatteredpixel.shatteredpixeldungeon.hacks.HackCheats.noHunger() //SHD
+				|| com.shatteredpixel.shatteredpixeldungeon.hacks.HackCheats.noHunger(target) //SHD
 				|| com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.noHunger(target) //SHD: pack class talents
 				|| com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.noHunger() //SHD
 				|| target.buff(ScrollOfChallenge.ChallengeArena.class) != null){
@@ -123,6 +123,11 @@ public class Hunger extends Buff implements Hero.Doom {
 			
 			spend( TICK );
 
+		//coop: a downed hero gets up again, hunger only pauses meanwhile
+		} else if (target instanceof Hero && ((Hero) target).isDowned()) {
+
+			spend( TICK );
+
 		} else {
 
 			diactivate();
@@ -161,7 +166,7 @@ public class Hunger extends Buff implements Hero.Doom {
 			partialDamage += excess * (target.HT/1000f);
 			if (partialDamage > 1f){
 				target.damage( (int)partialDamage, this );
-				if (target == com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero) com.watabou.noosa.PostFx.triggerStarvingFlash(); //SHD
+				if (target == com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero()) com.watabou.noosa.PostFx.triggerStarvingFlash(); //SHD
 				partialDamage -= (int)partialDamage;
 			}
 		}
@@ -171,7 +176,7 @@ public class Hunger extends Buff implements Hero.Doom {
 		} else if (oldLevel < STARVING && level >= STARVING){
 			GLog.n( Messages.get(this, "onstarving") );
 			target.damage( 1, this );
-			if (target == com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero) com.watabou.noosa.PostFx.triggerStarvingFlash(); //SHD
+			if (target == com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero()) com.watabou.noosa.PostFx.triggerStarvingFlash(); //SHD
 		}
 
 		BuffIndicator.refreshHero();

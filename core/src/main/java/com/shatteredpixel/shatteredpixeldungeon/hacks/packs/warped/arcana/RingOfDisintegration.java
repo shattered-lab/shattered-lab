@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.arcana;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -114,7 +115,7 @@ public class RingOfDisintegration extends Artifact {
 	}
 
 	private void discharge(int cell) {
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		Ballistica bolt = new Ballistica(hero.pos, cell, Ballistica.MAGIC_BOLT);
 		int hitcell = bolt.collisionPos;
 
@@ -165,7 +166,7 @@ public class RingOfDisintegration extends Artifact {
 		int dmgMin = lvl * lvl;
 		int dmgMax = 10 + lvl * lvl * 3;
 		for (Char ch : chars) {
-			if (ch == Dungeon.hero || !ch.isAlive()) continue;
+			if (Party.isHero(ch) || !ch.isAlive()) continue;
 			ch.damage(Random.NormalIntRange(dmgMin, dmgMax), this);
 			ch.sprite.centerEmitter().burst(PurpleParticle.BURST, Random.IntRange(1, 2));
 			ch.sprite.flash();
@@ -180,7 +181,7 @@ public class RingOfDisintegration extends Artifact {
 	@Override
 	public String desc() {
 		String desc = Messages.get(this, "desc");
-		if (isEquipped(Dungeon.hero)) {
+		if (isEquipped(Dungeon.hero())) {
 			desc += "\n\n";
 			if (charge < chargeCap)
 				desc += Messages.get(this, "desc_restrained");
@@ -242,7 +243,7 @@ public class RingOfDisintegration extends Artifact {
 		@Override
 		public void onSelect(Item item) {
 			if (item != null) {
-				Hero hero = Dungeon.hero;
+				Hero hero = Dungeon.hero();
 				consumedpts += 10;
 
 				hero.sprite.operate(hero.pos);

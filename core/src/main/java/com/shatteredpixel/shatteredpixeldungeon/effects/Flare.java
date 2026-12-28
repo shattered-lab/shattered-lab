@@ -21,6 +21,9 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.effects;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.NetEvents;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.Net;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.watabou.gltextures.SmartTexture;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.glwrap.Blending;
@@ -52,9 +55,15 @@ public class Flare extends Visual {
 
 	private Visual target;
 	
+	//for an online client, which builds the same flare
+	public final int rays;
+	public final float radius;
+
 	public Flare( int nRays, float radius ) {
 		
 		super( 0, 0, 0, 0 );
+		rays = nRays;
+		this.radius = radius;
 
 		int gradient[] = {0xFFFFFFFF, 0xBBFFFFFF, 0x88FFFFFF, 0x00FFFF, 0x00FFFFFF};
 		texture = TextureCache.createGradient( gradient );
@@ -112,8 +121,18 @@ public class Flare extends Visual {
 		return this;
 	}
 	
+	public boolean lightMode(){
+		return lightMode;
+	}
+
 	public Flare show( Visual visual, float duration ) {
-		point(visual.center());
+		//lasting flares (duration 0) belong to sprite states, which the client sets itself
+		if (Net.isHost() && duration > 0 && visual instanceof CharSprite) NetEvents.flare( this, ((CharSprite) visual).ch, null, duration );
+		if (visual instanceof CharSprite){
+			point(((CharSprite) visual).destinationCenter());
+		} else {
+			point(visual.center());
+		}
 		target = visual;
 		visual.parent.addToBack( this );
 		
@@ -124,6 +143,7 @@ public class Flare extends Visual {
 	}
 
 	public Flare show( Group parent, PointF pos, float duration ) {
+		if (Net.isHost() && duration > 0) NetEvents.flare( this, null, pos, duration );
 		point( pos );
 		parent.add( this );
 

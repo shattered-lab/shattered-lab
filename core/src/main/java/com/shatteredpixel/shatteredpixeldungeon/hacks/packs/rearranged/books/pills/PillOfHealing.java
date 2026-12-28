@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.books.pills;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.books.BooksSheet;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
@@ -22,8 +23,8 @@ public class PillOfHealing extends Pill {
 	@Override
 	public void useEffect( Char appliedCh ) {
 		super.useEffect(appliedCh);
-		if (appliedCh == Dungeon.hero && Dungeon.isChallenged(Challenges.NO_HEALING)) {
-			PotionOfHealing.pharmacophobiaProc(Dungeon.hero);
+		if (Party.isHero(appliedCh) && Dungeon.isChallenged(Challenges.NO_HEALING)) {
+			PotionOfHealing.pharmacophobiaProc(Dungeon.hero());
 		} else {
 			Buff.affect(appliedCh, Healing.class).setHeal((int)(appliedCh.HT * 0.2f), 0, 1);
 		}

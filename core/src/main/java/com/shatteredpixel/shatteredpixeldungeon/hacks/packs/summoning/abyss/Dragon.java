@@ -6,6 +6,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.abyss;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -215,7 +216,7 @@ public class Dragon extends AbyssalMob {
 				enemy.sprite.flash();
 			}
 
-			if (!enemy.isAlive() && visibleFight && enemy == Dungeon.hero) {
+			if (!enemy.isAlive() && visibleFight && Party.isHero(enemy)) {
 				Dungeon.fail(this);
 				GLog.n(Messages.capitalize(Messages.get(Char.class, "kill", name())));
 			}

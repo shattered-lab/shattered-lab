@@ -72,7 +72,7 @@ public abstract class Tinkerer extends NPC {
 
 	//the toadstool is given and the tinkerer goes his way (F WndTinkerer.selectUpgrade)
 	protected void finish( String farewell ) {
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		Toadstool t = hero.belongings.getItem( Toadstool.class );
 		if (t != null) t.detach( hero.belongings.backpack );
 		yell( farewell );
@@ -81,6 +81,6 @@ public abstract class Tinkerer extends NPC {
 	}
 
 	protected static String heroName() {
-		return Messages.titleCase( Dungeon.hero.name() );
+		return Messages.titleCase( Dungeon.hero().name() );
 	}
 }

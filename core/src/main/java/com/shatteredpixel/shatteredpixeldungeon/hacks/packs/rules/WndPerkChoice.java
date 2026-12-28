@@ -37,9 +37,9 @@ public class WndPerkChoice extends WndOptions {
 	@Override
 	protected void onSelect(int index){
 		ExpPerks.doneChoosing();
-		ExpPerks.learn(Dungeon.hero, perks.get(index));
+		ExpPerks.learn(Dungeon.hero(), perks.get(index));
 		//more perks may be owed after a jump of several levels
-		ExpPerks.check(Dungeon.hero);
+		ExpPerks.check(Dungeon.hero());
 	}
 
 	@Override

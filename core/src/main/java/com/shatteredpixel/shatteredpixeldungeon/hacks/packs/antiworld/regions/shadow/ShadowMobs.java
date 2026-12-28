@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.shadow;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -127,14 +128,14 @@ public final class ShadowMobs {
         @Override public boolean attack(Char target, float dmgMulti, float dmgBonus, float accMulti) {
             if (target == null || !target.isAlive()) return false;
             if (hit(this, target, accMulti, true)) {
-                if (target == Dungeon.hero && Random.Int(2) == 0) {
+                if (Party.isHero(target) && Random.Int(2) == 0) {
                     // Exactly the native warlock's degrading curse, not Cripple.
                     Buff.prolong(target, Degrade.class, Degrade.DURATION);
                     Sample.INSTANCE.play(Assets.Sounds.DEGRADE);
                 }
                 int damage = Math.max(0, Math.round((damageRoll() * dmgMulti + dmgBonus) * AscensionChallenge.statModifier(this)));
                 target.damage(damage, new Warlock.DarkBolt());
-                if (target == Dungeon.hero && !target.isAlive()) {
+                if (Party.isHero(target) && !target.isAlive()) {
                     Badges.validateDeathFromEnemyMagic();
                     Dungeon.fail(this);
                     GLog.n(Messages.get(this, "bolt_kill"));

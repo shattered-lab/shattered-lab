@@ -57,7 +57,7 @@ public class ShockBomb extends Bomb {
 			if (power > 0) {
 				//32% to 8% of regular bomb damage
 				int damage = Math.round(Random.NormalIntRange(5 + Dungeon.scalingDepth(), 10 + 2 * Dungeon.scalingDepth()) * (power / 50f));
-				if (Dungeon.hero.heroClass == HeroClass.ROGUE) {
+				if (Dungeon.hero().heroClass == HeroClass.ROGUE) {
 					damage *= 2.5f;
 				}
 				ch.damage(damage, this);
@@ -67,7 +67,7 @@ public class ShockBomb extends Bomb {
 		}
 
 		CellEmitter.center(cell).burst(SparkParticle.FACTORY, 20);
-		Dungeon.hero.sprite.parent.addToFront(new Lightning(arcs, null));
+		Dungeon.hero().sprite.parent.addToFront(new Lightning(arcs, null));
 		Sample.INSTANCE.play(Assets.Sounds.LIGHTNING);
 	}
 

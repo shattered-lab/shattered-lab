@@ -85,7 +85,7 @@ public class EnchantParchment extends InventorySpell {
 			}
 		}
 		Sample.INSTANCE.play(Assets.Sounds.BURNING);
-		Dungeon.hero.sprite.emitter().burst(ElmoParticle.FACTORY, 10);
+		Dungeon.hero().sprite.emitter().burst(ElmoParticle.FACTORY, 10);
 	}
 
 	@Override

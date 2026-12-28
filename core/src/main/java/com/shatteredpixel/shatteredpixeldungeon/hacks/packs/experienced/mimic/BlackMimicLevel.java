@@ -10,6 +10,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.experienced.mimic;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Bones;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -285,7 +286,7 @@ public class BlackMimicLevel extends Level {
 
 		//seal the level when the hero moves within 5 cells of a pylon, the level isn't already sealed, and the gate hasn't been destroyed
 		int gatePos = pointToCell(new Point(gate.left, gate.top));
-		if (ch == Dungeon.hero && !locked && solid[gatePos]) {
+		if (Party.isHero(ch) && !Party.anyDowned() && !locked && solid[gatePos]) {
 			for (int pos : pylonPositions) {
 				if (Dungeon.level.distance(ch.pos, pos) <= 5) {
 					seal();
@@ -343,8 +344,8 @@ public class BlackMimicLevel extends Level {
 	public void unseal() {
 		super.unseal();
 
-		if (Dungeon.hero != null) {
-			for (Tengu.BombAbility b : Dungeon.hero.buffs(Tengu.BombAbility.class)) {
+		for (Hero h : Party.heroes) {
+			for (Tengu.BombAbility b : h.buffs(Tengu.BombAbility.class)) {
 				b.detach();
 			}
 		}
@@ -383,13 +384,15 @@ public class BlackMimicLevel extends Level {
 		if (pylons.size() == 1) {
 			pylons.get(0).activate();
 		} else if (!pylons.isEmpty()) {
-			MimicPylon closest = null;
-			for (MimicPylon p : pylons) {
-				if (closest == null || trueDistance(p.pos, Dungeon.hero.pos) < trueDistance(closest.pos, Dungeon.hero.pos)) {
-					closest = p;
+			//coop: the activated pylon is never the one closest to any hero, if possible
+			for (Hero h : Party.heroes) {
+				if (pylons.size() <= 1) break;
+				MimicPylon closest = null;
+				for (MimicPylon p : pylons) {
+					if (closest == null || trueDistance(p.pos, h.pos) < trueDistance(closest.pos, h.pos)) closest = p;
 				}
+				pylons.remove(closest);
 			}
-			pylons.remove(closest);
 			Random.element(pylons).activate();
 		}
 
@@ -849,7 +852,7 @@ public class BlackMimicLevel extends Level {
 							ch.damage(Random.NormalIntRange(6, 12), new Electricity());
 							if (ch.sprite != null) ch.sprite.flash();
 
-							if (ch == Dungeon.hero && !ch.isAlive()) {
+							if (Party.isHero(ch) && !ch.isAlive()) {
 								Dungeon.fail(BlackMimic.class);
 								GLog.n(Messages.get(Electricity.class, "ondeath"));
 							}

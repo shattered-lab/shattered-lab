@@ -269,6 +269,10 @@ public class ItemSprite extends MovieClip {
 		}
 	}
 	
+	public Glowing glowing(){ //SHD
+		return glowing;
+	}
+
 	public synchronized void glow( Glowing glowing ){
 		this.glowing = glowing;
 		if (glowing == null) resetColor();

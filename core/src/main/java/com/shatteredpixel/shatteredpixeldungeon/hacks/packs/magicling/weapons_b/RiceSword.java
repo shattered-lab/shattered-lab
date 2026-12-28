@@ -67,7 +67,7 @@ public class RiceSword extends PackWeapon {
 
 	@Override
 	public String statsInfo() {
-		int bonus = Dungeon.hero == null ? 0 : hungerBonus(Dungeon.hero, buffedLvl());
+		int bonus = Dungeon.hero() == null ? 0 : hungerBonus(Dungeon.hero(), buffedLvl());
 		return Messages.get(this, "xdesc", bonus, 2 + (isIdentified() ? buffedLvl() / 2f : 0));
 	}
 

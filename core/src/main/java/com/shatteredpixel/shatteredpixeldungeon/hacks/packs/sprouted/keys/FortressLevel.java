@@ -110,7 +110,7 @@ public class FortressLevel extends BookLevel {
 	protected boolean build() {
 		if (!super.build()) return false;
 		//the run's ankh chain went to one of these gardens
-		if (Dungeon.hero != null && BookGardenRoom.hasChain( this )) {
+		if (Dungeon.hero() != null && BookGardenRoom.hasChain( this )) {
 			SproutedState.get().drop( BookGardenRoom.ANKH_CHAIN );
 		}
 		return true;

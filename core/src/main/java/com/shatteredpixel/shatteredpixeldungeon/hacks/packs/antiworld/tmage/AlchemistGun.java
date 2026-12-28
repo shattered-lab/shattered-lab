@@ -1,6 +1,7 @@
 /* Ported from Antiworld Pixel Dungeon by artstrnv-code, GPL-3.0-or-later. */
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -44,7 +45,7 @@ public class AlchemistGun extends Item {
         GameScene.selectCell(new CellSelector.Listener(){
             @Override public String prompt(){return Messages.get(AlchemistGun.this,"target");}
             @Override public void onSelect(Integer cell){
-                if(cell==null||shots<=0||Dungeon.hero!=h||!h.isAlive()||!h.ready
+                if(cell==null||shots<=0||!Party.isHero(h)||!h.isAlive()||!h.ready
                         ||!h.belongings.contains(AlchemistGun.this))return;
                 // Convert to a primitive: Integer reference equality fails for most map cells.
                 final int target=cell.intValue();

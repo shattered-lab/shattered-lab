@@ -11,6 +11,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.arms;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -125,7 +126,7 @@ public class AntiworldArms extends ContentPack {
 	//the Swiss knife takes a pickaxe, a whip and a tier 1 weapon, which the game keeps out of the pot
 	@Override
 	public boolean usableInRecipe( Item item ){
-		return SwissKnife.ingredient( item ) && !item.isEquipped( Dungeon.hero );
+		return SwissKnife.ingredient( item ) && !item.isEquipped( Dungeon.hero() );
 	}
 
 	//---------------- hooks ----------------
@@ -144,8 +145,8 @@ public class AntiworldArms extends ContentPack {
 
 	//an ally of a hero in the emperor's cloak
 	private static boolean boostedAlly( Char c ){
-		return c instanceof Mob && c != Dungeon.hero && c.alignment == Char.Alignment.ALLY
-				&& VampireArmors.wears( Dungeon.hero, VampireArmors.EmperorCloak.class );
+		return c instanceof Mob && !Party.isHero(c) && c.alignment == Char.Alignment.ALLY
+				&& VampireArmors.wears( Dungeon.hero(), VampireArmors.EmperorCloak.class );
 	}
 
 	//Char.attack (through the hub): Twilight, the lion skin, the emperor's cloak

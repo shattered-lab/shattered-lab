@@ -11,6 +11,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tarot;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -233,7 +234,7 @@ public class AntiworldTarot extends ContentPack {
 	}
 
 	private static TarotState stateIfAny(){
-		return Dungeon.hero == null ? null : Dungeon.hero.buff( TarotState.class );
+		return Dungeon.hero() == null ? null : Dungeon.hero().buff( TarotState.class );
 	}
 
 	//Char.attack (through the hub): the reversed Chariot doubles the hero's damage while it roots
@@ -290,7 +291,7 @@ public class AntiworldTarot extends ContentPack {
 	//a boss floor (the fork allowed an unlocked one, which brought a killed boss and its drops back), a rush, or
 	//where a quest giver stands
 	public static String resetRefusal( Item card ){
-		Hero h = Dungeon.hero;
+		Hero h = Dungeon.hero();
 		if (Dungeon.depth < 1 || Dungeon.depth > 25 || Dungeon.branch != 0 || Dungeon.level instanceof LibraryLevel
 				|| Dungeon.level.locked || Dungeon.bossLevel() || rushing( h ) || questGiver( Dungeon.level )
 				|| h.belongings.getItem( com.shatteredpixel.shatteredpixeldungeon.items.Amulet.class ) != null){
@@ -309,7 +310,7 @@ public class AntiworldTarot extends ContentPack {
 	//the reversed Hanged Man: another floor of the hero's region of the main dungeon, where the game's own
 	//teleports between floors may go
 	public static String warpRefusal( Item card ){
-		Hero h = Dungeon.hero;
+		Hero h = Dungeon.hero();
 		if (Dungeon.depth < 1 || Dungeon.depth > 26 || Dungeon.branch != 0 || Dungeon.level instanceof LibraryLevel
 				|| !Dungeon.interfloorTeleportAllowed() || rushing( h )){
 			return Messages.get( TarotCard.class, "cant_here" );
@@ -393,7 +394,7 @@ public class AntiworldTarot extends ContentPack {
 	//new floor, and the High Priestess's extra or missing items
 	public static void afterGeneration( Level l ){
 		//as in the fork: not the quest mine or the vault either
-		if (!on() || Dungeon.hero == null || Dungeon.depth == 0 || l instanceof LibraryLevel || l instanceof DeadEndLevel
+		if (!on() || Dungeon.hero() == null || Dungeon.depth == 0 || l instanceof LibraryLevel || l instanceof DeadEndLevel
 				|| l instanceof MiningLevel || l instanceof VaultLevel) return;
 		int delta = lootDelta();
 		if (lootOn() && !Dungeon.bossLevel() && !(l instanceof LastShopLevel)
@@ -417,10 +418,13 @@ public class AntiworldTarot extends ContentPack {
 
 	//the High Priestess: the first new floor after the one where the card was used
 	private static int lootDelta(){
-		TarotCard.NextFloor b = Dungeon.hero.buff( TarotCard.NextFloor.class );
-		if (b == null || b.source == Dungeon.depth + 1000 * Dungeon.branch) return 0;
-		int result = b.penalty + (b.chances > 0 && Random.Float() < 1 - Math.pow( .8, b.chances ) ? 2 : 0);
-		b.detach();
+		int result = 0;
+		for (Hero h : Party.heroes){
+			TarotCard.NextFloor b = h.buff( TarotCard.NextFloor.class );
+			if (b == null || b.source == Dungeon.depth + 1000 * Dungeon.branch) continue;
+			result += b.penalty + (b.chances > 0 && Random.Float() < 1 - Math.pow( .8, b.chances ) ? 2 : 0);
+			b.detach();
+		}
 		return result;
 	}
 

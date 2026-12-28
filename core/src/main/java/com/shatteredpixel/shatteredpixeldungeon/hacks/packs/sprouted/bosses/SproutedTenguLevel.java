@@ -4,6 +4,7 @@
  */
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Bones;
@@ -187,7 +188,7 @@ public class SproutedTenguLevel extends Level {
 	@Override
 	public void occupyCell(Char ch) {
 		super.occupyCell(ch);
-		if (ch != Dungeon.hero || !inHall(ch.pos) || firstId >= 0 || defeated) return;
+		if (!Party.isHero(ch) || firstId >= 0 || defeated || !Party.allStanding(h -> inHall(h.pos))) return;
 		int spawn = freeCell(-1, ch.pos, true);
 		if (spawn < 0) return;
 		SproutedTengu boss = new SproutedTengu();
@@ -240,8 +241,8 @@ public class SproutedTenguLevel extends Level {
 
 		if (!arena) {
 			drop(new WornKey(Dungeon.depth), cell).sprite.drop();
-			if (Dungeon.hero.subClass == HeroSubClass.NONE) {
-				drop(new TengusMask(), cell).sprite.drop();
+			if (Party.anyHero(h -> h.subClass == HeroSubClass.NONE)) {
+				for (int i = Party.copies(h -> h.subClass == HeroSubClass.NONE); i > 0; i--) drop(new TengusMask(), cell).sprite.drop();
 			} else if (Packs.enabled(Packs.byId("sprouted_pets"))) {
 				drop(new Egg(), cell).sprite.drop();
 			}
@@ -249,7 +250,7 @@ public class SproutedTenguLevel extends Level {
 			Statistics.bossScores[1] += 2000;
 		}
 
-		int spawn = freeCell(cell, Dungeon.hero.pos, false);
+		int spawn = freeCell(cell, Dungeon.hero().pos, false);
 		if (spawn >= 0) {
 			TenguEscape escaping = new TenguEscape();
 			escaping.pos = spawn;

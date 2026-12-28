@@ -27,8 +27,16 @@ public class CheckBox extends RedButton {
 
 	private boolean checked = false;
 	
+	private int size = 9;
+
 	public CheckBox( String label ) {
-		super( label );
+		this( label, 9 );
+	}
+
+	//SHD: lists use the same letters in every row
+	public CheckBox( String label, int size ) {
+		super( label, size );
+		this.size = size;
 		
 		icon( Icons.get( Icons.UNCHECKED ) );
 	}
@@ -48,7 +56,7 @@ public class CheckBox extends RedButton {
 		icon.y = y + margin;
 		PixelScene.align(icon);
 
-		int size = 9;
+		int size = this.size;
 		while (width > 0 && text.right() > icon.x){
 			size--;
 			remove(text);

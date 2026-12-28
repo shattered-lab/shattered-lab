@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.mobs_normal;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -82,7 +83,7 @@ public class IceGolem extends Mob {
 	@Override
 	public int attackProc( Char enemy, int damage ) {
 		damage = super.attackProc( enemy, damage );
-		if (enemy == Dungeon.hero && Random.Int( 3 ) == 0) {
+		if (Party.isHero(enemy) && Random.Int( 3 ) == 0) {
 			damage += 10;
 			ScrollOfTeleportation.teleportChar( enemy );
 		}
@@ -97,12 +98,12 @@ public class IceGolem extends Mob {
 		Invisibility.dispel( this );
 		Char enemy = this.enemy;
 		if (hit( this, enemy, true )) {
-			if (enemy == Dungeon.hero && Random.Int( 2 ) == 0) {
+			if (Party.isHero(enemy) && Random.Int( 2 ) == 0) {
 				Buff.affect( enemy, Chill.class, Chill.DURATION );
 				Sample.INSTANCE.play( Assets.Sounds.DEBUFF );
 			}
 			enemy.damage( Random.NormalIntRange( 15, 25 ), new DarkBolt() );
-			if (enemy == Dungeon.hero && !enemy.isAlive()) {
+			if (Party.isHero(enemy) && !enemy.isAlive()) {
 				Dungeon.fail( this );
 				GLog.n( Messages.get( this, "frost_kill" ) );
 			}

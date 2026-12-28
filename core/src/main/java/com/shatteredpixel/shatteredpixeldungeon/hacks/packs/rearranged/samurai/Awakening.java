@@ -10,6 +10,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.samurai;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -62,7 +63,7 @@ public class Awakening extends Buff implements ActionIndicator.Action {
 
 	public int evasionBonus(int heroLvl, int excessArmorStr){
 		if (isAwaken()){
-			return heroLvl / 2 + excessArmorStr * (Dungeon.hero == null ? 0 : Dungeon.hero.pointsInTalent(Talent.AFTERIMAGE));
+			return heroLvl / 2 + excessArmorStr * (Party.of(this) == null ? 0 : Party.of(this).pointsInTalent(Talent.AFTERIMAGE));
 		} else {
 			return 0;
 		}

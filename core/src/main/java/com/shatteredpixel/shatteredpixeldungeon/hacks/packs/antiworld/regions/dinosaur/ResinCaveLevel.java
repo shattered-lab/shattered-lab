@@ -102,7 +102,7 @@ public class ResinCaveLevel extends Level {
         @Override protected boolean act(){
             if(paralysed==0&&strikeWarning(15,25))return true;
             if(paralysed==0&&seesHero()){
-                int p=Dungeon.hero.pos;
+                int p=Dungeon.hero().pos;
                 switch(++turns%6){
                     case 0:mark(new int[]{p,p-1,p+1});spend(TICK);return true;
                     case 2:if(population()<24)spawnNear(Dungeon.level,p,Random.oneOf(new Hatchling(),new Tyrannosaurus(),new Triceratops()),true);spend(TICK);return true;

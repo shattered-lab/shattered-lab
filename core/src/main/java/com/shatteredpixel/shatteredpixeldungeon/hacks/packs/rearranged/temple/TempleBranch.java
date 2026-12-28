@@ -1,5 +1,6 @@
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.temple;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.hacks.branches.*;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -40,14 +41,14 @@ public class TempleBranch extends Branch {
 	// The mine and temple can have distinct doors on the same Caves floor.
 	public static boolean enter(Level caves, LevelTransition t){
 		if (caves.locked || !Branches.gateOpen(Branches.byId(ID))) return false;
-		Buff.affect(Dungeon.hero,CaveDoor.class).cell = t.cell();
+		Buff.affect(Party.keeper(),CaveDoor.class).cell = t.cell();
 		Branches.enter(Branches.byId(ID),t);
 		return true;
 	}
 
 	static boolean leave(Level level){
 		if (level.locked) return false;
-		CaveDoor door = Dungeon.hero.buff(CaveDoor.class);
+		CaveDoor door = Party.keeper().buff(CaveDoor.class);
 		if (door == null){
 			Branches.toLibrary(Branches.byId(ID));
 		} else {

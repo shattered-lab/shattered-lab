@@ -4,6 +4,7 @@
 // sky hits it for 10 damage. Enemies still in view are marked again, until the charges run out.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -137,7 +138,7 @@ public class SafetyBuffer extends Buff {
 
 		@Override
 		public boolean act(){
-			Hero hero = Dungeon.hero;
+			Hero hero = Party.one(h -> h.buff(SafetyBuffer.class) != null);
 			if (hero == null){
 				detach();
 				return true;

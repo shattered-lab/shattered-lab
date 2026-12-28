@@ -35,7 +35,7 @@ public class BagOfHolding extends Bag {
 		if (Belongings.bundleRestoring) {
 			return false;
 		}
-		if (Dungeon.hero == null || items.contains(item)) {
+		if (Dungeon.hero() == null || items.contains(item)) {
 			return super.canHold(item);
 		}
 
@@ -46,7 +46,7 @@ public class BagOfHolding extends Bag {
 			}
 		}
 
-		Belongings.Backpack bp = Dungeon.hero.belongings.backpack;
+		Belongings.Backpack bp = Dungeon.hero().belongings.backpack;
 
 		//the stack is already in the backpack - let it merge there
 		if (item.stackable) {

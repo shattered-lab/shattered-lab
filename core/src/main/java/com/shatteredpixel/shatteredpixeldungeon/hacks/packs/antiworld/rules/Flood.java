@@ -1,6 +1,7 @@
 /* Adapted from Antiworld Pixel Dungeon by artstrnv-code (GPL-3.0-or-later). */
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -49,7 +50,7 @@ public final class Flood {
 	}
 
 	public static void occupy(Level level, Char ch){
-		if (ch != Dungeon.hero || !ch.isAlive() || !active(level)) return;
+		if (!Party.isHero(ch) || !ch.isAlive() || !active(level)) return;
 		Oxygen air = Buff.affect(ch, Oxygen.class);
 		AirTile tile = at(level, ch.pos);
 		if (tile != null) {

@@ -21,11 +21,27 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.BalanceLog;
+import com.shatteredpixel.shatteredpixeldungeon.coop.BalanceParam;
+import com.shatteredpixel.shatteredpixeldungeon.coop.CoopAlchemy;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Exhausted;
+import com.shatteredpixel.shatteredpixeldungeon.coop.ReviveCooldown;
+import com.shatteredpixel.shatteredpixeldungeon.coop.ReviveShield;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Downed;
+import com.shatteredpixel.shatteredpixeldungeon.coop.CoopRules;
+import com.shatteredpixel.shatteredpixeldungeon.coop.CoopSaves;
+import com.shatteredpixel.shatteredpixeldungeon.coop.CoopBalance;
+import com.shatteredpixel.shatteredpixeldungeon.coop.CoopState;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.Net;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.NetHost;
+import com.shatteredpixel.shatteredpixeldungeon.coop.CoopUI;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Bones;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
+import com.shatteredpixel.shatteredpixeldungeon.QuickSlot;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
@@ -225,13 +241,26 @@ public class Hero extends Char {
 	public boolean damageInterrupt = true;
 	public HeroAction curAction = null;
 	public HeroAction lastAction = null;
+	//coop: turns of the partner since this hero carried out its last input (not saved)
+	public int partnerTurnsSinceInput = 0;
+	public boolean actedSinceInput = false;
+	//coop: game time when this hero last started waiting for input (not saved)
+	public float turnStartTime = Float.NaN;
 
 	//reference to the enemy the hero is currently in the process of attacking
 	private Char attackTarget;
 	
 	public boolean resting = false;
+	//coop: turns left if the player chose how long to wait, 0 to rest until something ends it
+	private int restTurns = 0;
 	
 	public Belongings belongings;
+
+	//each hero has their own quickslots
+	public QuickSlot quickslot = new QuickSlot();
+
+	//downed heroes (coop) have 0 HP and can't act until revived by their partner
+	private boolean downed = false;
 	
 	public int STR;
 	
@@ -286,6 +315,7 @@ public class Hero extends Char {
 			HP = (int)Math.min( (long)HP + Math.max( HT - curHT, 0 ), HT );
 		}
 		HP = Math.min(HP, HT);
+		BalanceLog.syncHealth( this );
 	}
 
 	public int STR() {
@@ -341,6 +371,7 @@ public class Hero extends Char {
 		bundle.put( HTBOOST, HTBoost );
 
 		belongings.storeInBundle( bundle );
+		quickslot.storePlaceholders( bundle );
 	}
 	
 	@Override
@@ -364,6 +395,9 @@ public class Hero extends Char {
 		STR = bundle.getInt( STRENGTH );
 
 		belongings.restoreFromBundle( bundle );
+		if (bundle.contains( "placements" )) {
+			quickslot.restorePlaceholders( bundle );
+		}
 
 		//SHD: saves from before the HT cap: bring an overflowed max or current HP back into range
 		if (HT > HT_CAP || HT < 0) HT = HT_CAP;
@@ -382,6 +416,25 @@ public class Hero extends Char {
 		info.heroClass = bundle.getEnum( CLASS, HeroClass.class );
 		info.subClass = bundle.getEnum( SUBCLASS, HeroSubClass.class );
 		Belongings.preview( info, bundle );
+	}
+
+	//coop: counts hero turns, so that heroes with equal time take turns fairly
+	private static long actCounter = 0;
+	private long lastActed = 0;
+
+	//true if this hero should act before the other one when both have the same time
+	public boolean actedBefore( Hero other ){
+		if (lastActed != other.lastActed) return lastActed < other.lastActed;
+		return Party.indexOf(this) < Party.indexOf(other);
+	}
+
+	public boolean isDowned(){
+		return downed;
+	}
+
+	//only to be called by the Downed buff
+	public void setDowned( boolean downed ){
+		this.downed = downed;
 	}
 
 	public boolean hasTalent( Talent talent ){
@@ -404,6 +457,7 @@ public class Hero extends Char {
 			}
 		}
 		Talent.onTalentUpgraded(this, talent);
+		BalanceLog.talent( this, talent );
 	}
 
 	public int talentPointsSpent(int tier){
@@ -420,7 +474,7 @@ public class Hero extends Char {
 			|| (tier == 3 && subClass == HeroSubClass.NONE)
 			|| (tier == 4 && armorAbility == null)) {
 			return 0;
-		} else if (com.shatteredpixel.shatteredpixeldungeon.hacks.HackCheats.infTalents()) {
+		} else if (com.shatteredpixel.shatteredpixeldungeon.hacks.HackCheats.infTalents(this)) {
 			return 99; //SHD: infinite talent points
 		} else if (tier == 3 && heroClass == HeroClass.RAT_KING){ //SHD
 			return Math.min(lvl - 12, 12) - talentPointsSpent(tier) + bonusTalentPoints(tier); //SHD
@@ -590,6 +644,10 @@ public class Hero extends Char {
 		}
 		accuracy = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.accuracy(this, target, accuracy); //SHD: pack class talents and buffs
 		accuracy *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.heroAccuracy(this); //SHD: Antiworld wedding blessing
+
+		if (buff(Exhausted.class) != null){
+			accuracy *= BalanceParam.EXHAUSTED_ACCURACY.factor();
+		}
 		
 		if (!RingOfForce.fightingUnarmed(this)) {
 			return Math.max(1, Math.round(attackSkill * accuracy * wep.accuracyFactor( this, target )));
@@ -600,6 +658,11 @@ public class Hero extends Char {
 	
 	@Override
 	public int defenseSkill( Char enemy ) {
+
+		//coop: being attacked by an enemy (tanking) counts as taking part in the fight
+		if (enemy instanceof Mob && enemy.alignment == Alignment.ENEMY){
+			((Mob) enemy).addParticipant(this);
+		}
 
 		if (buff(Combo.ParryTracker.class) != null){
 			if (canAttack(enemy) && !isCharmedBy(enemy)){
@@ -743,6 +806,10 @@ public class Hero extends Char {
 			dmg = Math.round(dmg * (1.025f + .025f*pointsInTalent(Talent.WEAPON_RECHARGING)));
 		}
 
+		if (buff(Exhausted.class) != null){
+			dmg = Math.round(dmg * BalanceParam.EXHAUSTED_DAMAGE.factor());
+		}
+
 		if (dmg < 0) dmg = 0;
 		return dmg;
 	}
@@ -819,7 +886,7 @@ public class Hero extends Char {
 		}
 
 		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.MechanicalHunterAPI.robot(this)) return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.MechanicalClass.reaches(this,enemy); //SHD: welded weapon reach
-		KindOfWeapon wep = Dungeon.hero.belongings.attackingWeapon();
+		KindOfWeapon wep = this.belongings.attackingWeapon();
 		if (com.shatteredpixel.shatteredpixeldungeon.hacks.MultiCellBody.canReach(this, enemy, wep)) return true; //SHD: multi-cell melee
 
 		if (wep != null){
@@ -874,6 +941,7 @@ public class Hero extends Char {
 	@Override
 	public void spend( float time ) {
 		super.spend(time);
+		endReviveShield();
 	}
 
 	@Override
@@ -885,6 +953,19 @@ public class Hero extends Char {
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.reactor.ReactorClock.heroAction(this,time); //SHD
 		super.spendConstant(time);
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.spend(this, time); //SHD: Antiworld tainted rogue
+		endReviveShield();
+	}
+
+	//coop: the protection after a revive ends with the hero's first turn
+	private void endReviveShield(){
+		if (downed) return;
+		ReviveShield shield = buff(ReviveShield.class);
+		if (shield != null) shield.detach();
+	}
+
+	@Override
+	public boolean isInvulnerable( Class effect ) {
+		return super.isInvulnerable( effect ) || buff(ReviveShield.class) != null;
 	}
 
 	public void spendAndNextConstant(float time ) {
@@ -901,13 +982,37 @@ public class Hero extends Char {
 	
 	@Override
 	public boolean act() {
+
+		Party.setActing(this);
+		lastActed = ++actCounter;
+
+		//coop: whatever took the last health without an end of its own (a buff which ran out): the hero falls now,
+		//otherwise everybody would wait for someone who can neither act nor be helped up
+		if (Party.isCoop() && !downed && HP <= 0 && !isAlive()){
+			die( Downed.class );
+			if (!downed && HP <= 0 && !isAlive()) becomeDowned( Downed.class );
+			if (downed && Party.allDowned()) return false;
+		}
+
+		//downed heroes just wait to be revived
+		if (downed){
+			if (fieldOfView == null || fieldOfView.length != Dungeon.level.length()){
+				fieldOfView = new boolean[Dungeon.level.length()];
+			}
+			curAction = null;
+			resting = false;
+			spendConstant( TICK );
+			return true;
+		}
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.maintain(this); //SHD: Antiworld tainted rogue
 
 		repairOverflowHP(); //SHD
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.act(this); //SHD: pack class buffs
 		
 		//calls to dungeon.observe will also update hero's local FOV.
-		fieldOfView = Dungeon.level.heroFOV;
+		if (fieldOfView == null || fieldOfView.length != Dungeon.level.length()){
+			fieldOfView = new boolean[Dungeon.level.length()];
+		}
 
 		for (TargetActTriggerBuff b : buffs(TargetActTriggerBuff.class)){
 			b.onTargetAct();
@@ -920,6 +1025,7 @@ public class Hero extends Char {
 			} else {
 				//otherwise just directly re-calculate FOV
 				Dungeon.level.updateFieldOfView(this, fieldOfView);
+				Dungeon.combineHeroFOV();
 			}
 		}
 		
@@ -938,9 +1044,23 @@ public class Hero extends Char {
 			return false;
 		}
 		
+		//coop: fast forward was switched on after the partner's turn cut off this walk: it goes on by itself
+		if (curAction == null && lastAction != null && lastAction == expiredAction && CoopRules.fastForward( this )){
+			curAction = lastAction;
+			lastAction = null;
+		}
+		expiredAction = null;
+
+		//coop: the input was for the time until the partner's turn, which has passed
+		if (CoopRules.inputExpired( this )) {
+			expireInput();
+		}
+		if (curAction != null) actedSinceInput = true;
+
 		boolean actResult;
 		if (curAction == null) {
 			
+			if (restTurns > 0 && --restTurns == 0) resting = false;
 			if (resting) {
 				spendConstant( TIME_TO_REST );
 				next();
@@ -994,6 +1114,9 @@ public class Hero extends Char {
 				
 			} else if (curAction instanceof HeroAction.Alchemy) {
 				actResult = actAlchemy( (HeroAction.Alchemy)curAction );
+
+			} else if (curAction instanceof HeroAction.Revive) {
+				actResult = actRevive( (HeroAction.Revive)curAction );
 				
 			} else {
 				actResult = false;
@@ -1015,10 +1138,14 @@ public class Hero extends Char {
 		waitOrPickup = false;
 		ready = true;
 		canSelfTrample = true;
+		partnerWaits = 0;
+
+		CoopRules.onTurnStart(this);
+		CoopUI.onHeroReady(this);
 
 		AttackIndicator.updateState();
 		
-		GameScene.ready();
+		GameScene.heroReady();
 		//check statistics to see if vault warned?
 		//or just used shared prefs?
 		if (Dungeon.level instanceof VaultLevel
@@ -1056,6 +1183,28 @@ public class Hero extends Char {
 		}
 	}
 	
+	//coop: the action expireInput() cut off, until this hero acts again
+	private HeroAction expiredAction;
+
+	//coop: the partner's turn cut off this hero's action (CoopRules.inputExpired)
+	public void expireInput() {
+		Net.debug("input of hero " + Party.indexOf(this) + " expired at " + pos);
+		HeroAction expired = curAction;
+		interrupt();
+		//a cut-off way to an item, a chest, a door ... can be resumed like a plain walk
+		if (lastAction == null && expired != null && !(expired instanceof HeroAction.Attack) && expired.dst != pos){
+			lastAction = expired;
+		}
+		//interrupt() keeps a plain walk itself
+		if (expired != null && lastAction == expired) expiredAction = expired;
+	}
+
+	//coop: reviving the partner goes on when this hero is attacked or takes damage,
+	//only the hero's own input (or being downed etc.) stops it
+	public boolean ignoresDamageInterrupt() {
+		return curAction instanceof HeroAction.Revive;
+	}
+
 	public void interrupt() {
 		if (isAlive() && curAction != null &&
 			((curAction instanceof HeroAction.Move && curAction.dst != pos) ||
@@ -1104,7 +1253,7 @@ public class Hero extends Char {
 	}
 	
 	private boolean actInteract( HeroAction.Interact action ) {
-		if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.canInteract(this)) { ready(); return false; } //SHD: Antiworld tainted rogue
+		if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.canInteract(this)) { com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.refused(this); ready(); return false; } //SHD: Antiworld tainted rogue
 		
 		Char ch = action.ch;
 
@@ -1116,7 +1265,8 @@ public class Hero extends Char {
 			
 		} else {
 			
-			if ((fieldOfView[ch.pos] || Char.hasProp(ch, Property.OBJECT)) && getCloser( ch.pos )) {
+			//coop: where the partners are is always known, a tap on one far away walks there
+			if ((fieldOfView[ch.pos] || Char.hasProp(ch, Property.OBJECT) || Party.isCoop() && Party.heroes.contains(ch)) && getCloser( ch.pos )) {
 
 				return true;
 
@@ -1129,7 +1279,7 @@ public class Hero extends Char {
 	}
 	
 	private boolean actBuy( HeroAction.Buy action ) {
-		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.ghost(this)) { ready(); return false; } //SHD: Antiworld tainted rogue
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.ghost(this)) { com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.refused(this); ready(); return false; } //SHD: Antiworld tainted rogue
 		int dst = action.dst;
 		if (pos == dst) {
 
@@ -1159,7 +1309,7 @@ public class Hero extends Char {
 	}
 
 	private boolean actAlchemy( HeroAction.Alchemy action ) {
-		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.ghost(this)) { ready(); return false; } //SHD: Antiworld tainted rogue
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.ghost(this)) { com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.refused(this); ready(); return false; } //SHD: Antiworld tainted rogue
 		int dst = action.dst;
 		if (Dungeon.level.distance(dst, pos) <= 1) {
 
@@ -1171,6 +1321,8 @@ public class Hero extends Char {
 				return false;
 			}
 
+			//coop: the partner on the other device gets the alchemy scene there
+			if (CoopAlchemy.openRemote(this, null)) return false;
 			AlchemyScene.clearToolkit();
 			ShatteredPixelDungeon.switchScene(AlchemyScene.class);
 			return false;
@@ -1190,7 +1342,7 @@ public class Hero extends Char {
 	public boolean waitOrPickup = false;
 
 	private boolean actPickUp( HeroAction.PickUp action ) {
-		if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.canInteract(this)) { ready(); return false; } //SHD: Antiworld tainted rogue
+		if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.canInteract(this)) { com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.refused(this); ready(); return false; } //SHD: Antiworld tainted rogue
 		int dst = action.dst;
 		if (pos == dst) {
 			
@@ -1287,7 +1439,7 @@ public class Hero extends Char {
 	}
 	
 	private boolean actOpenChest( HeroAction.OpenChest action ) {
-		if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.canInteract(this)) { ready(); return false; } //SHD: Antiworld tainted rogue
+		if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.canInteract(this)) { com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.refused(this); ready(); return false; } //SHD: Antiworld tainted rogue
 		int dst = action.dst;
 		if (Dungeon.level.adjacent( pos, dst ) || pos == dst) {
 			path = null;
@@ -1295,14 +1447,7 @@ public class Hero extends Char {
 			Heap heap = Dungeon.level.heaps.get( dst );
 			if (heap != null && (heap.type != Type.HEAP && heap.type != Type.FOR_SALE)) {
 
-				boolean noKey = false;
-				if (heap.type == Type.LOCKED_CHEST){
-					noKey = !com.shatteredpixel.shatteredpixeldungeon.hacks.branches.Branches.keys() || Notes.keyCount(new GoldenKey(Dungeon.depth)) < 1; //SHD: keys work on branch floors
-				} else if (heap.type == Type.CRYSTAL_CHEST){
-					noKey = !com.shatteredpixel.shatteredpixeldungeon.hacks.branches.Branches.keys() || Notes.keyCount(new CrystalKey(Dungeon.depth)) < 1; //SHD: keys work on branch floors
-				}
-
-				if (noKey){
+				if (chestKeyMissing( heap )){
 
 						GLog.w( Messages.get(this, "locked_chest") );
 						ready();
@@ -1340,8 +1485,72 @@ public class Hero extends Char {
 		}
 	}
 	
+	private static boolean chestKeyMissing( Heap heap ){
+		if (heap.type == Type.LOCKED_CHEST){
+			return !com.shatteredpixel.shatteredpixeldungeon.hacks.branches.Branches.keys() || Notes.keyCount(new GoldenKey(Dungeon.depth)) < 1; //SHD: keys work on branch floors
+		} else if (heap.type == Type.CRYSTAL_CHEST){
+			return !com.shatteredpixel.shatteredpixeldungeon.hacks.branches.Branches.keys() || Notes.keyCount(new CrystalKey(Dungeon.depth)) < 1; //SHD: keys work on branch floors
+		}
+		return false;
+	}
+
+	//coop: the key check of actUnlock for the doors which simply need a key
+	private static boolean doorKeyMissing( int door ){
+		if (!com.shatteredpixel.shatteredpixeldungeon.hacks.branches.Branches.keys()) return true; //SHD: keys work on branch floors
+		switch (door){
+			case Terrain.LOCKED_DOOR:  return Notes.keyCount(new IronKey(Dungeon.depth)) < 1;
+			case Terrain.CRYSTAL_DOOR: return Notes.keyCount(new CrystalKey(Dungeon.depth)) < 1;
+			case Terrain.LOCKED_EXIT:  return Notes.keyCount(new WornKey(Dungeon.depth)) < 1;
+			default:                   return false;
+		}
+	}
+
+	/**
+	 * Coop: with the shared timeline an input is only carried out once the partner has chosen too. An
+	 * input which can't be carried out at all fails right away instead, so the partner doesn't choose
+	 * for nothing and the player keeps the turn: no way to the goal, no key for the door or chest
+	 * next to the hero, stairs while the partner is too far away. Attacks are left out, the enemy may still move.
+	 */
+	public boolean coopInputFails(){
+		HeroAction a = curAction;
+		if (a == null || Dungeon.level == null) return false;
+		//an enemy in reach is attacked right away, otherwise the hero needs a way to it
+		Char enemy = a instanceof HeroAction.Attack ? ((HeroAction.Attack) a).target : null;
+		if (a instanceof HeroAction.Attack && (enemy == null || !enemy.isAlive() || canAttack( enemy ))) return false;
+		//talking to someone or swapping places with the partner: Interact keeps the character, not a cell
+		int dst = a instanceof HeroAction.Interact ? ((HeroAction.Interact) a).ch.pos
+				: enemy != null ? enemy.pos : a.dst;
+		boolean near = dst == pos || Dungeon.level.adjacent( pos, dst );
+		boolean redDoor = a instanceof HeroAction.Unlock && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.gnomes.RedKey.redDoor( dst ); //SHD: it takes its own key
+		if (a instanceof HeroAction.Unlock && near && (redDoor ? !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.gnomes.RedKey.fits( this, dst ) //SHD
+				: doorKeyMissing( Dungeon.level.map[dst] ))){
+			GLog.w( com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.gnomes.RedKey.lockedText( dst, Messages.get(this, "locked_door") ) ); //SHD
+			return true;
+		}
+		//standing on the stairs of a sealed boss floor, or while the partner is too far away
+		//(canUseStairs tells the player)
+		if (a instanceof HeroAction.LvlTransition){
+			LevelTransition transition = Dungeon.level.getTransition( dst );
+			if (transition != null && transition.inside( pos )
+					&& (Dungeon.level.locked || !CoopRules.canUseStairs( this ))) return true;
+		}
+		if (a instanceof HeroAction.OpenChest && near){
+			Heap heap = Dungeon.level.heaps.get( dst );
+			if (heap != null && chestKeyMissing( heap )){
+				GLog.w( Messages.get(this, "locked_chest") );
+				return true;
+			}
+		}
+		if (!near && (rooted || coopFindPath( dst, knownPassable() ) == null)){
+			if (rooted) PixelScene.shakeFor( this, 1, 1f );
+			Net.debug("hero " + Party.indexOf(this) + " at " + pos + ": no way to " + dst + ", input refused");
+			return true;
+		}
+		return false;
+	}
+
 	private boolean actUnlock( HeroAction.Unlock action ) {
-		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.ghost(this)) { ready(); return false; } //SHD: Antiworld tainted rogue
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.ghost(this)) { com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.refused(this); ready(); return false; } //SHD: Antiworld tainted rogue
 		int doorCell = action.dst;
 		if (Dungeon.level.adjacent( pos, doorCell )) {
 			path = null;
@@ -1406,7 +1615,7 @@ public class Hero extends Char {
 	}
 
 	private boolean actMine(HeroAction.Mine action){
-		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.ghost(this)) { ready(); return false; } //SHD: Antiworld tainted rogue
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.ghost(this)) { com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.refused(this); ready(); return false; } //SHD: Antiworld tainted rogue
 		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.ColdTerrain.freezer(action.dst) && Dungeon.level.adjacent(pos, action.dst)) { //SHD
 			path = null; //SHD
 			sprite.attack(action.dst, () -> { com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.ColdTerrain.breakFreezer(action.dst); spendAndNext(TICK); ready(); }); //SHD
@@ -1434,8 +1643,8 @@ public class Hero extends Char {
 						//1 hunger spent total
 						if (Dungeon.level.map[action.dst] == Terrain.WALL_DECO){
 							DarkGold gold = new DarkGold();
-							if (gold.doPickUp( Dungeon.hero )) {
-								DarkGold existing = Dungeon.hero.belongings.getItem(DarkGold.class);
+							if (gold.doPickUp( Hero.this )) {
+								DarkGold existing = Hero.this.belongings.getItem(DarkGold.class);
 								if (existing != null && existing.quantity()%5 == 0){
 									if (existing.quantity() >= 40) {
 										GLog.p(Messages.get(DarkGold.class, "you_now_have", existing.quantity()));
@@ -1528,16 +1737,121 @@ public class Hero extends Char {
 		}
 	}
 	
+	private boolean actRevive( HeroAction.Revive action ) {
+		Hero partner = action.partner;
+
+		if (!partner.isDowned() || !Party.heroes.contains(partner)){
+			ready();
+			return false;
+		}
+
+		if (Dungeon.level.adjacent( pos, partner.pos )){
+			//revived only a short time ago: takes no turn
+			int wait = ReviveCooldown.turns( partner );
+			if (wait > 0){
+				GLog.w( Messages.get(ReviveCooldown.class, "wait", CoopUI.logName(partner), wait) );
+				ready();
+				return false;
+			}
+			action.progress++;
+			sprite.turnTo( pos, partner.pos );
+			if (action.progress >= BalanceParam.REVIVE_TURNS.get()){
+				curAction = null;
+				//helped up with 1 HP
+				partner.reviveFromDowned( 0, this );
+			} else {
+				sprite.showStatus( CharSprite.POSITIVE, Messages.get(Downed.class, "reviving", action.progress, BalanceParam.REVIVE_TURNS.get()) );
+			}
+			spendAndNext( TICK );
+			return false;
+		} else if (getCloser( partner.pos )){
+			return true;
+		} else {
+			ready();
+			return false;
+		}
+	}
+
+	/**
+	 * Coop: brings a downed hero back on their feet.
+	 * @param hpPercent fraction of max HP the hero gets back
+	 * @param reviver the hero who helped, or null for involuntary floor changes
+	 */
+	public void reviveFromDowned( float hpPercent, Hero reviver ){
+		if (!downed) return;
+		Downed d = buff(Downed.class);
+		if (d != null) d.detach();
+		downed = false;
+		HP = Math.max(1, Math.round(HT * hpPercent));
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.revived(this); //SHD: Antiworld tainted rogue
+		//only who gets up without help is exhausted
+		if (reviver == null) Buff.affect(this, Exhausted.class, BalanceParam.EXHAUSTED_DURATION.get());
+		//can't be harmed until this hero has taken their first turn
+		Buff.affect(this, ReviveShield.class);
+		int wait = BalanceParam.REVIVE_COOLDOWN.get();
+		if (wait > 0) Buff.prolong(this, ReviveCooldown.class, wait);
+		if (sprite != null){
+			sprite.revive();
+			sprite.showStatus(CharSprite.POSITIVE, Messages.get(Downed.class, "revived_status"));
+		}
+		BalanceLog.syncHealth( this );
+		BalanceLog.revive( this, reviver );
+		GLog.p( Messages.get(Downed.class, "revived", CoopUI.logName(this)) );
+		Sample.INSTANCE.play( Assets.Sounds.TELEPORT );
+		if (reviver != null) {
+			CoopState.onSupport(reviver, this);
+		}
+		BuffIndicator.refreshHero();
+	}
+
+	/**
+	 * Coop: this hero has fallen but can be revived by their partner.
+	 */
+	private void becomeDowned( Object cause ){
+		interrupt();
+		curAction = lastAction = null;
+		resting = false;
+		HP = 0;
+		Buff.affect(this, Downed.class);
+		BalanceLog.down( this, cause );
+		CoopState.lastDownedCause = cause;
+		if (sprite != null) sprite.die();
+		int wait = ReviveCooldown.turns( this );
+		if (wait > 0) GLog.n( Messages.get(ReviveCooldown.class, "downed", CoopUI.logName(this), wait) );
+		else GLog.n( Messages.get(Downed.class, "downed", CoopUI.logName(this)) );
+		Sample.INSTANCE.play( Assets.Sounds.DEATH, 0.7f );
+		GameScene.flash(0x80FF0000);
+		BuffIndicator.refreshHero();
+		//downed while the game waited for this hero's input (e.g. through an item): the turn goes on
+		if (ready && Actor.currentActor() == this){
+			ready = false;
+			next();
+		}
+	}
+
+	//coop: next to the stairs a partner stands on, that is close enough to take them
+	private boolean besidePartnerOn( int stairs ){
+		Char ch = Party.isCoop() ? Actor.findChar( stairs ) : null;
+		return ch instanceof Hero && ch != this && Party.heroes.contains( ch ) && Dungeon.level.adjacent( pos, stairs );
+	}
+
 	private boolean actTransition(HeroAction.LvlTransition action ) {
 		int stairs = action.dst;
 		LevelTransition transition = Dungeon.level.getTransition(stairs);
 
+		boolean there = transition != null && (transition.inside(pos) || besidePartnerOn(stairs));
+
+		if (Party.isCoop() && there && !CoopRules.canUseStairs(this)) {
+			ready();
+			return false;
+		}
+
 		if (rooted) {
-			PixelScene.shake(1, 1f);
+			PixelScene.shakeFor(this, 1, 1f);
 			ready();
 			return false;
 
-		} else if (!Dungeon.level.locked && transition != null && transition.inside(pos)) {
+		} else if (!Dungeon.level.locked && there) {
 
 			if (Dungeon.level.activateTransition(this, transition)){
 				curAction = null;
@@ -1558,7 +1872,7 @@ public class Hero extends Char {
 	}
 	
 	private boolean actAttack( HeroAction.Attack action ) {
-		if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.canAttack(this)) { ready(); return false; } //SHD: Antiworld tainted rogue
+		if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.canAttack(this)) { com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.refused(this); ready(); return false; } //SHD: Antiworld tainted rogue
 
 		attackTarget = action.target;
 
@@ -1615,7 +1929,7 @@ public class Hero extends Char {
 			}
 		}
 		if (hasTalent(Talent.PATIENT_STRIKE)){
-			Buff.affect(Dungeon.hero, Talent.PatientStrikeTracker.class).pos = Dungeon.hero.pos;
+			Buff.affect(this, Talent.PatientStrikeTracker.class).pos = this.pos;
 		}
 		if (!fullRest) {
 			if (sprite != null) {
@@ -1623,6 +1937,18 @@ public class Hero extends Char {
 			}
 		}
 		resting = fullRest;
+		restTurns = 0;
+	}
+
+	//coop: waits this many turns, unless something interrupts it like any rest
+	public void waitTurns( int turns ){
+		rest( turns > 1 );
+		restTurns = turns > 1 ? turns : 0;
+	}
+
+	//there is nothing left to heal: ends a rest, but not a wait for a chosen number of turns
+	public void rested(){
+		if (restTurns == 0) resting = false;
 	}
 	
 	@Override
@@ -1745,7 +2071,8 @@ public class Hero extends Char {
 
 		//regular damage interrupt, triggers on any damage except specific mild DOT effects
 		// unless the player recently hit 'continue moving', in which case this is ignored
-		if (!(src instanceof Hunger || src instanceof Viscosity.DeferedDamage) && damageInterrupt) {
+		if (!(src instanceof Hunger || src instanceof Viscosity.DeferedDamage) && damageInterrupt
+				&& !ignoresDamageInterrupt()) {
 			interrupt();
 		}
 
@@ -1827,7 +2154,8 @@ public class Hero extends Char {
 					Sample.INSTANCE.play(Assets.Sounds.HEALTH_WARN, 1/3f + flashIntensity * 4f);
 				}
 				//hero gets interrupted on taking serious damage, regardless of any other factor
-				interrupt();
+				//(coop: except while reviving the partner)
+				if (!ignoresDamageInterrupt()) interrupt();
 				damageInterrupt = true;
 			}
 		}
@@ -1914,6 +2242,30 @@ public class Hero extends Char {
 		}
 	}
 	
+	/**
+	 * Only updates which enemies the hero sees, without any of the effects of checkVisibleMobs.
+	 * Online clients use this: the list isn't part of the state, but the attack button needs it.
+	 */
+	public void refreshVisibleEnemies() {
+		ArrayList<Mob> visible = new ArrayList<>();
+		Mob nearest = null;
+		if (fieldOfView != null && Dungeon.level != null && fieldOfView.length == Dungeon.level.length()) {
+			for (Mob m : Dungeon.level.mobs) {
+				if (fieldOfView[m.pos] && m.alignment == Alignment.ENEMY) {
+					visible.add(m);
+					if (nearest == null || distance(m) < distance(nearest)) nearest = m;
+				}
+			}
+		}
+		visibleEnemies = visible;
+		Char lastTarget = QuickSlotButton.lastTarget;
+		//the auto aim of the quickslots belongs to the hero shown on this device
+		if (this == Party.viewer() && nearest != null
+				&& (lastTarget == null || !lastTarget.isAlive() || !visible.contains(lastTarget))){
+			QuickSlotButton.target(nearest);
+		}
+	}
+
 	public int visibleEnemies() {
 		return visibleEnemies.size();
 	}
@@ -1928,13 +2280,123 @@ public class Hero extends Char {
 	
 	private boolean walkingToVisibleTrapInFog = false;
 	
+	//coop: true if the hero is walking somewhere else, so their cell is free soon
+	private static boolean movesOn( Hero h ){
+		HeroAction a = h.curAction;
+		return a != null && !(a instanceof HeroAction.Attack) && a.dst != h.pos;
+	}
+
+	//cells the hero knows to be passable
+	private boolean[] knownPassable(){
+		int len = Dungeon.level.length();
+		boolean[] p = Dungeon.level.passable;
+		boolean[] v = Dungeon.level.visited;
+		boolean[] m = Dungeon.level.mapped;
+		boolean[] passable = new boolean[len];
+		for (int i = 0; i < len; i++) {
+			passable[i] = p[i] && (v[i] || m[i]);
+		}
+		return passable;
+	}
+
+	private PathFinder.Path coopFindPath( int target, boolean[] passable ){
+		if (fieldOfView == null || fieldOfView.length != Dungeon.level.length()){
+			fieldOfView = new boolean[Dungeon.level.length()];
+			Dungeon.level.updateFieldOfView( this, fieldOfView );
+		}
+		//coop (E78): a partner who is on the way somewhere won't be standing there anymore when this
+		//hero arrives, the way leads through them. Around a partner who stands still only if that is
+		//hardly longer. If they still stand in the way when the hero gets there, it stops (see getCloser).
+		boolean[] pass = Dungeon.findPassable(this, passable, fieldOfView, true);
+		for (Hero h : Party.heroes){
+			if (h != this && h.isAlive() && movesOn(h)) pass[h.pos] = true;
+		}
+		PathFinder.Path path = PathFinder.find(pos, target, pass);
+		boolean[] through = pass.clone();
+		for (Hero h : Party.heroes){
+			if (h != this && h.isAlive()) through[h.pos] = passable[h.pos];
+		}
+		PathFinder.Path direct = PathFinder.find(pos, target, through);
+		//already on the way around this partner: going back through them would only lead to them again
+		boolean detouring = path != null && detourAround != pos && Actor.findChar(detourAround) instanceof Hero;
+		if (direct != null && (path == null || (!detouring && path.size() > direct.size() + BalanceParam.PARTNER_DETOUR.get()))){
+			path = direct;
+		}
+		if (path == null){
+			//someone blocks the way right now, but they may have moved on by the time the hero gets there
+			path = Dungeon.findPath(this, target, passable, fieldOfView, false);
+		}
+		return path;
+	}
+
+	//online client: the way the host will most likely take for a tap on this cell, empty if that isn't clear.
+	//Only for the picture, the host decides
+	public ArrayList<Integer> likelyWay( int target ){
+		ArrayList<Integer> result = new ArrayList<>();
+		if (target < 0 || target >= Dungeon.level.length() || target == pos || rooted || paralysed > 0
+				|| !isAlive() || isDowned() || buff(Vertigo.class) != null
+				|| com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.arms.BetrayerJump.on(this)) return result;
+		//a weapon which reaches the target is used from here
+		Char there = Actor.findChar( target );
+		if (there != null && Dungeon.level.heroFOV[target] && there.alignment != alignment && canAttack( there )) return result;
+		boolean[] passable = knownPassable();
+		//chests, monsters, pots and so on are used from the cell beside them
+		Heap heap = Dungeon.level.heaps.get( target );
+		boolean entered = passable[target] && there == null && Dungeon.level.map[target] != Terrain.ALCHEMY
+				&& (heap == null || heap.type == Type.HEAP);
+		PathFinder.Path way = null;
+		if (!Dungeon.level.adjacent( pos, target )) way = coopFindPath( target, passable );
+		else if (entered) result.add( target );
+		if (way != null) result.addAll( way );
+		if (!entered) result.remove( (Integer) target );
+		//the host asks again after every step while enemies are in view
+		for (int i = 0; i < result.size(); i++){
+			int cell = result.get( i );
+			if (!passable[cell] || Actor.findChar( cell ) != null || (i > 0 && !visibleEnemies.isEmpty())){
+				result.subList( i, result.size() ).clear();
+			}
+		}
+		return result;
+	}
+
+	//coop: the partner's cell which the hero is walking around, see getCloser
+	private int detourAround = -1;
+	private int partnerWaits = 0;
+
+	//coop: the way around a partner on the next step, at most maxLength steps long
+	private PathFinder.Path coopPathAround( int target, int maxLength ){
+		boolean[] known = knownPassable();
+		boolean[] pass = Dungeon.findPassable(this, known, fieldOfView, true);
+		pass[target] = known[target];
+		PathFinder.Path around = PathFinder.find(pos, target, pass);
+		return around != null && !around.isEmpty() && around.size() <= maxLength ? around : null;
+	}
+
+	//coop: gives up a turn because the partner is about to leave the cell the hero wants to enter
+	private boolean coopWaitFor( Hero partner ){
+		if (!movesOn(partner) || partnerWaits >= BalanceParam.PARTNER_WAITS.get()) return false;
+		partnerWaits++;
+		path = null;
+		if (sprite.looping()) sprite.idle();
+		spend( 1 / speed() );
+		return true;
+	}
+
+	//coop: neither of them may be moved to where they can't or shouldn't go
+	private boolean botMakesRoom( Hero bot ){
+		return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.canInteract(this)
+				&& (Dungeon.level.passable[pos] || bot.flying && !Dungeon.level.solid[pos])
+				&& com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.AlchemistEffects.canMove(bot, pos)
+				&& com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.AlchemistEffects.canMove(this, bot.pos);
+	}
+
 	private boolean getCloser( final int target ) {
 
 		if (target == pos)
 			return false;
 
 		if (rooted) {
-			PixelScene.shake( 1, 1f );
+			PixelScene.shakeFor( this, 1, 1f );
 			return false;
 		}
 		
@@ -1943,6 +2405,14 @@ public class Hero extends Char {
 		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.arms.BetrayerJump.on(this)) { path = null; step = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.arms.BetrayerJump.next(this, target); } else if (Dungeon.level.adjacent( pos, target )) { //SHD: was if (Dungeon.level.adjacent( pos, target )) {; Antiworld extract of leaping
 
 			path = null;
+
+			//coop: the partner stands on the goal of the walk. If they stay, the hero has come as close
+			//as it gets and simply stops (E80)
+			Char onTarget = Actor.findChar( target );
+			if (onTarget instanceof Hero && Party.heroes.contains(onTarget) && curAction instanceof HeroAction.Move
+					&& coopWaitFor((Hero) onTarget)){
+				return true;
+			}
 
 			if (Actor.findChar( target ) == null) {
 				if (Dungeon.level.passable[target] || Dungeon.level.avoid[target]) {
@@ -1959,7 +2429,10 @@ public class Hero extends Char {
 		} else {
 
 			boolean newPath = false;
-			if (path == null || path.isEmpty() || !Dungeon.level.adjacent(pos, path.getFirst()))
+			//coop: the partner's turns pass between two steps, an obstacle may be gone (or new) by now
+			if (Party.isCoop())
+				newPath = true;
+			else if (path == null || path.isEmpty() || !Dungeon.level.adjacent(pos, path.getFirst()))
 				newPath = true;
 			else if (path.getLast() != target)
 				newPath = true;
@@ -1971,25 +2444,64 @@ public class Hero extends Char {
 
 			if (newPath) {
 
-				int len = Dungeon.level.length();
-				boolean[] p = Dungeon.level.passable;
-				boolean[] v = Dungeon.level.visited;
-				boolean[] m = Dungeon.level.mapped;
-				boolean[] passable = new boolean[len];
-				for (int i = 0; i < len; i++) {
-					passable[i] = p[i] && (v[i] || m[i]);
-				}
+				boolean[] passable = knownPassable();
 
-				PathFinder.Path newpath = Dungeon.findPath(this, target, passable, fieldOfView, true);
-				if (newpath != null && path != null && newpath.size() > 2*path.size()){
+				PathFinder.Path newpath;
+				if (Party.isCoop()){
+					newpath = coopFindPath(target, passable);
+				} else {
+					newpath = Dungeon.findPath(this, target, passable, fieldOfView, true);
+				}
+				//a much longer way to the same goal means something blocks it: stop. A way left over from
+				//another goal (e.g. a walk the partner's turn cut off) says nothing about the new one.
+				if (newpath != null && path != null && newpath.size() > 2*path.size()
+						&& (!Party.isCoop() || (!path.isEmpty() && path.getLast() == target))){
 					path = null;
 				} else {
 					path = newpath;
 				}
 			}
 
-			if (path == null) return false;
+			if (path == null){
+				if (Party.isCoop()) Net.debug("hero " + Party.indexOf(this) + " at " + pos + ": no way to " + target);
+				return false;
+			}
 			step = path.removeFirst();
+
+			//coop: someone still stands on the next step. The hero stops without spending time and
+			//the player decides again (E78): resume, go around, or swap places with the partner
+			Char blocker = Party.isCoop() ? Actor.findChar(step) : null;
+			//the partner: a way around if there is a reasonable one, or a moment's patience if they
+			//are leaving anyway. Only if neither helps the player has to decide (E80)
+			if (blocker instanceof Hero && Party.heroes.contains(blocker)){
+				int limit = path.size() + 1 + (movesOn((Hero) blocker) ? BalanceParam.PARTNER_DETOUR.get() : BalanceParam.PARTNER_DETOUR_NEAR.get());
+				PathFinder.Path around = coopPathAround(target, limit);
+				if (around != null){
+					path = around;
+					detourAround = blocker.pos;
+					step = path.removeFirst();
+					blocker = null;
+				} else if (NetHost.isBot((Hero) blocker) && !NetHost.isBot(this) && botMakesRoom((Hero) blocker)){
+					//a bot makes room, its player must not have to tap every one of them out of a corridor
+					int before = pos;
+					blocker.interact(this);
+					if (pos != before){
+						path = null;
+						return true;
+					}
+				} else if (coopWaitFor((Hero) blocker)){
+					return true;
+				}
+			}
+			if (blocker != null){
+				path = null;
+				//a bot finds another way by itself, its line would only fill the player's log
+				if (blocker instanceof Hero && Party.heroes.contains(blocker) && !NetHost.isBot(this)){
+					GLog.only( this, GLog.WARNING + Messages.get(this, "way_blocked") );
+				}
+				if (!(curAction instanceof HeroAction.Attack)) lastAction = curAction;
+				return false;
+			}
 
 		}
 
@@ -2009,7 +2521,7 @@ public class Hero extends Char {
 				} else {
 					flying = false;
 					remove(buff(Levitation.class)); //directly remove to prevent cell pressing
-					Chasm.heroFall(target);
+					Chasm.heroFall(this, target);
 				}
 				canSelfTrample = false;
 				return false;
@@ -2025,8 +2537,7 @@ public class Hero extends Char {
 			
 			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.archer.ArcherClass.onStep(); //SHD: bowmaster focus and juggler tour performance
 			step = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.heroStep(this, step); //SHD
-			sprite.move(pos, step);
-
+			partnerWaits = 0;
 			int oldPos = pos;
 			move(step);
 			sprite.move(oldPos, pos);
@@ -2047,6 +2558,16 @@ public class Hero extends Char {
 
 	}
 	
+	//a tap on this cell means leaving the floor
+	private boolean takesStairs( int cell ){
+		return Dungeon.level.getTransition(cell) != null
+				//moving to a transition doesn't automatically trigger it when enemies are near
+				&& (visibleEnemies.size() == 0 || cell == pos)
+				&& !Dungeon.level.locked
+				&& !Dungeon.level.plants.containsKey(cell)
+				&& (Dungeon.depth < 26 || Dungeon.branch == com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.abyss.AbyssBranch.ID || Dungeon.branch == com.shatteredpixel.shatteredpixeldungeon.hacks.packs.lab.arenas.BossArenas.ID || Dungeon.level.getTransition(cell).type == LevelTransition.Type.REGULAR_ENTRANCE); //SHD
+	}
+
 	public boolean handle( int cell ) {
 		
 		if (cell == -1) {
@@ -2070,7 +2591,19 @@ public class Hero extends Char {
 		Char ch = Actor.findChar( cell );
 		Heap heap = Dungeon.level.heaps.get( cell );
 
-		if (Dungeon.level.map[cell] == Terrain.ALCHEMY && cell != pos) {
+		if (ch instanceof Hero && ch != this && Party.heroes.contains(ch)) {
+
+			//coop: revive a downed partner, or swap places with a standing one
+			if (((Hero) ch).isDowned()){
+				curAction = new HeroAction.Revive( (Hero) ch );
+			} else if (takesStairs( cell )){
+				//they already wait on the stairs: everybody who taps there wants to leave, not to take their place
+				curAction = new HeroAction.LvlTransition( cell );
+			} else {
+				curAction = new HeroAction.Interact( ch );
+			}
+
+		} else if (Dungeon.level.map[cell] == Terrain.ALCHEMY && cell != pos) {
 			
 			curAction = new HeroAction.Alchemy( cell );
 			
@@ -2121,12 +2654,7 @@ public class Hero extends Char {
 			
 			curAction = new HeroAction.Unlock( cell );
 			
-		} else if (Dungeon.level.getTransition(cell) != null
-				//moving to a transition doesn't automatically trigger it when enemies are near
-				&& (visibleEnemies.size() == 0 || cell == pos)
-				&& !Dungeon.level.locked
-				&& !Dungeon.level.plants.containsKey(cell)
-				&& (Dungeon.depth < 26 || Dungeon.branch == com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.abyss.AbyssBranch.ID || Dungeon.branch == com.shatteredpixel.shatteredpixeldungeon.hacks.packs.lab.arenas.BossArenas.ID || Dungeon.level.getTransition(cell).type == LevelTransition.Type.REGULAR_ENTRANCE) ) { //SHD
+		} else if (takesStairs( cell )) {
 
 			curAction = new HeroAction.LvlTransition( cell );
 			
@@ -2143,6 +2671,16 @@ public class Hero extends Char {
 	public void tarotLevel(){ lvl++; attackSkill++; defenseSkill++; updateHT(true); } //SHD
 
 	public void earnExp( int exp, Class source ) {
+		//coop: both heroes of a fight get exp, the messages of a level up are about this one, not the acting hero
+		Hero speaker = CoopUI.speaker( this );
+		try {
+			earnExpInner( exp, source );
+		} finally {
+			CoopUI.speaker( speaker );
+		}
+	}
+
+	private void earnExpInner( int exp, Class source ) {
 		exp = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.earnExp(this, exp, source); //SHD
 
 		//xp granted by ascension challenge is only for on-exp gain effects
@@ -2202,6 +2740,7 @@ public class Hero extends Char {
 
 			if (lvl < com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.NoLevelCap.maxLevel()) { //SHD
 				lvl++;
+				BalanceLog.levelUp( this );
 				levelUp = true;
 				
 				if (buff(ElixirOfMight.HTBoost.class) != null){
@@ -2234,7 +2773,7 @@ public class Hero extends Char {
 				if (lvl < Talent.tierLevelThresholds[Talent.MAX_TALENT_TIERS+1]){
 					GLog.newLine();
 					GLog.p( Messages.get(this, "new_talent") );
-					StatusPane.talentBlink = 10f;
+					StatusPane.blinkTalents( this );
 					WndHero.lastIdx = 1;
 				}
 			}
@@ -2269,6 +2808,11 @@ public class Hero extends Char {
 		}
 
 		boolean added = super.add( buff );
+
+		//coop: buffing the partner counts as supporting them in their fights
+		if (added && buff.type == Buff.buffType.POSITIVE && buff.sourceHeroId != -1 && buff.sourceHeroId != id()){
+			CoopState.onSupport(Party.byId(buff.sourceHeroId), this);
+		}
 
 		if (sprite != null && added) {
 			String msg = buff.heroMessage();
@@ -2313,7 +2857,7 @@ public class Hero extends Char {
 		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.survives(this, cause)) return; //SHD: Antiworld tainted rogue
 
 		//SHD: god mode
-		if (com.shatteredpixel.shatteredpixeldungeon.hacks.HackCheats.god()){
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.HackCheats.god(this)){
 			HP = HT;
 			return;
 		}
@@ -2354,6 +2898,11 @@ public class Hero extends Char {
 						return;
 					}
 				}
+			} else if (Party.isCoop()) {
+
+				//coop: the level is never regenerated, the hero gets up again right here (E26)
+				CoopRules.ankhResurrect(this, ankh);
+
 			} else {
 
 				//this is hacky, basically we want to declare that a wndResurrect exists before
@@ -2382,12 +2931,26 @@ public class Hero extends Char {
 			return;
 		}
 		
+		if (Party.isCoop()){
+			//coop: the hero is downed, the run only ends once every hero is down (E5)
+			becomeDowned( cause );
+			if (!Party.allDowned()){
+				return;
+			}
+			Actor.fixTime();
+			reallyDie( cause );
+			Dungeon.fail( cause );
+			return;
+		}
+		
 		Actor.fixTime();
 		super.die( cause );
 		reallyDie( cause );
 	}
 	
 	public static void reallyDie( Object cause ) {
+
+		BalanceLog.gameOver( cause );
 		
 		int length = Dungeon.level.length();
 		int[] map = Dungeon.level.map;
@@ -2412,28 +2975,30 @@ public class Hero extends Char {
 		Dungeon.observe();
 		GameScene.updateFog();
 				
-		Dungeon.hero.belongings.identify();
+		for (Hero hero : Party.heroes) {
+			hero.belongings.identify();
 
-		int pos = Dungeon.hero.pos;
+			int pos = hero.pos;
 
-		ArrayList<Integer> passable = new ArrayList<>();
-		for (Integer ofs : PathFinder.NEIGHBOURS8) {
-			int cell = pos + ofs;
-			if ((Dungeon.level.passable[cell] || Dungeon.level.avoid[cell]) && Dungeon.level.heaps.get( cell ) == null) {
-				passable.add( cell );
+			ArrayList<Integer> passable = new ArrayList<>();
+			for (Integer ofs : PathFinder.NEIGHBOURS8) {
+				int cell = pos + ofs;
+				if ((Dungeon.level.passable[cell] || Dungeon.level.avoid[cell]) && Dungeon.level.heaps.get(cell) == null) {
+					passable.add(cell);
+				}
 			}
-		}
-		Collections.shuffle( passable );
+			Collections.shuffle(passable);
 
-		ArrayList<Item> items = new ArrayList<>(Dungeon.hero.belongings.backpack.items);
-		for (Integer cell : passable) {
-			if (items.isEmpty()) {
-				break;
+			ArrayList<Item> items = new ArrayList<>(hero.belongings.backpack.items);
+			for (Integer cell : passable) {
+				if (items.isEmpty()) {
+					break;
+				}
+
+				Item item = Random.element(items);
+				Dungeon.level.drop(item, cell).sprite.drop(pos);
+				items.remove(item);
 			}
-
-			Item item = Random.element( items );
-			Dungeon.level.drop( item, cell ).sprite.drop( pos );
-			items.remove( item );
 		}
 
 		for (Char c : Actor.chars()){
@@ -2454,7 +3019,16 @@ public class Hero extends Char {
 			((Hero.Doom)cause).onDeath();
 		}
 
-		Dungeon.deleteGame( GamesInProgress.curSlot, true );
+		//the online client has no save of its own, its slots must stay untouched
+		if (!Net.isClient()) {
+			//coop: the last save can still be loaded from the game over screen
+			if (Party.isCoop()) CoopSaves.backup( GamesInProgress.curSlot );
+			//a solo game is gone with its hero. Coop: only the autosave slot is deleted, the numbered
+			//slots are never touched by a defeat
+			if (!Party.isCoop() || GamesInProgress.isAutoSlot( GamesInProgress.curSlot )) {
+				Dungeon.deleteGame( GamesInProgress.curSlot, true );
+			}
+		}
 	}
 
 	//effectively cache this buff to prevent having to call buff(...) a bunch.
@@ -2464,6 +3038,10 @@ public class Hero extends Char {
 
 	@Override
 	public boolean isAlive() {
+
+		if (downed){
+			return false;
+		}
 		if (HP <= 0 && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.aliveAtZero(this)) return true; //SHD: Antiworld tainted rogue
 		
 		if (HP <= 0){
@@ -2536,6 +3114,10 @@ public class Hero extends Char {
 	
 	@Override
 	public void onMotionComplete() {
+		//in coop, a hero who is not controlled right now stops walking after their step
+		if (Party.isCoop() && Party.local() != this && sprite != null && sprite.looping()){
+			sprite.idle();
+		}
 		GameScene.checkKeyHold();
 	}
 	
@@ -2827,7 +3409,7 @@ public class Hero extends Char {
 
 	@Override
 	public void next() {
-		if (isAlive())
+		if (isAlive() || downed)
 			super.next();
 	}
 

@@ -16,6 +16,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.frozen;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
@@ -200,7 +201,7 @@ public class DemonLord extends Mob {
 			ch.damage(Random.NormalIntRange(20, 40), this);
 			if (ch.isAlive()) {
 				Buff.prolong(ch, Chill.class, enraged() ? 8f : 5f);
-			} else if (ch == Dungeon.hero) {
+			} else if (Party.isHero(ch)) {
 				Badges.validateDeathFromEnemyMagic();
 				Dungeon.fail(this);
 				GLog.n(Messages.get(this, "breath_kill"));
@@ -244,10 +245,10 @@ public class DemonLord extends Mob {
 		if (isAlive() && enraged() && !wasEnraged) {
 			enrage();
 		}
-		LockedFloor lock = Dungeon.hero == null ? null : Dungeon.hero.buff(LockedFloor.class);
+		LockedFloor lock = Dungeon.hero() == null ? null : Dungeon.hero().buff(LockedFloor.class);
 		if (lock != null && src != null && !isImmune(src.getClass()) && !isInvulnerable(src.getClass())) {
-			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)) lock.addTime(dmg);
-			else lock.addTime(dmg * 1.5f);
+			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)) LockedFloor.addTimeToAll(dmg);
+			else LockedFloor.addTimeToAll(dmg * 1.5f);
 		}
 	}
 

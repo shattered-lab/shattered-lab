@@ -26,8 +26,8 @@ public final class SaucerMobs {
     public abstract static class Enemy extends HardMob {
         protected int[] pending=new int[0];protected int mode,wait;private int investigate=-1;
         {viewDistance=10;state=HUNTING;}
-        protected boolean visibleHero(){refreshVision();return Dungeon.hero!=null&&Dungeon.hero.isAlive()&&Dungeon.hero.invisible<=0&&fieldOfView[Dungeon.hero.pos];}
-        protected boolean pursue(boolean melee){if(!visibleHero()){if(investigate>=0&&pos!=investigate&&!rooted){int old=pos;if(getCloser(investigate)){spend(1f/speed());return moveSprite(old,pos);}}investigate=-1;return wander();}if(melee&&Dungeon.level.adjacent(pos,Dungeon.hero.pos)){attack(Dungeon.hero);spend(TICK);return true;}int old=pos;if(!rooted&&getCloser(Dungeon.hero.pos)){spend(1f/speed());return moveSprite(old,pos);}spend(TICK);return true;}
+        protected boolean visibleHero(){refreshVision();return Dungeon.hero()!=null&&Dungeon.hero().isAlive()&&Dungeon.hero().invisible<=0&&fieldOfView[Dungeon.hero().pos];}
+        protected boolean pursue(boolean melee){if(!visibleHero()){if(investigate>=0&&pos!=investigate&&!rooted){int old=pos;if(getCloser(investigate)){spend(1f/speed());return moveSprite(old,pos);}}investigate=-1;return wander();}if(melee&&Dungeon.level.adjacent(pos,Dungeon.hero().pos)){attack(Dungeon.hero());spend(TICK);return true;}int old=pos;if(!rooted&&getCloser(Dungeon.hero().pos)){spend(1f/speed());return moveSprite(old,pos);}spend(TICK);return true;}
         @Override public void beckon(int p){super.beckon(p);investigate=p;}
         protected void warn(int[] cells,int type){pending=cells;mode=type;for(int p:cells){com.shatteredpixel.shatteredpixeldungeon.effects.TargetedCell marker=GameScene.targetedCell(p,2);if(marker!=null)marker.hardlight(type==4?0x39FF66:0xFF3333);}}
         protected void fx(int p,String file){if(!Dungeon.level.heroFOV[p])return;com.watabou.noosa.Image im=new com.watabou.noosa.Image(SaucerAssets.EFFECTS+"alien_"+file+".png"){
@@ -41,25 +41,25 @@ public final class SaucerMobs {
     public static class Crawler extends Enemy {
         {spriteClass=AlienSprite.Crawler.class;stats(75,18,28,28,15,5,12,32);baseSpeed=1.7f;properties.add(Property.UNDEAD);}
         @Override protected boolean act(){if(paralysed>0||rooted){spend(TICK);return true;}Level l=Dungeon.level;if(mode!=0){for(int p:pending){if(!l.passable[p]||l.solid[p])break;Char c=Actor.findChar(p);if(c!=null){if(c!=this&&c.alignment!=alignment)c.damage(damageRoll(),this);break;}move(p,false);}if(sprite!=null)sprite.place(pos);mode=0;pending=new int[0];wait=2;spend(TICK);return true;}
-            if(wait>0)wait--;if(wait==0&&visibleHero()){int x=dx(Dungeon.hero.pos),y=dy(Dungeon.hero.pos);if((x!=0||y!=0)&&(x==0||y==0||Math.abs(x)==Math.abs(y))){warn(rayCells(Dungeon.hero.pos,false),1);spend(2*TICK);return true;}}return pursue(true);}
+            if(wait>0)wait--;if(wait==0&&visibleHero()){int x=dx(Dungeon.hero().pos),y=dy(Dungeon.hero().pos);if((x!=0||y!=0)&&(x==0||y==0||Math.abs(x)==Math.abs(y))){warn(rayCells(Dungeon.hero().pos,false),1);spend(2*TICK);return true;}}return pursue(true);}
     }
     public static class Jumper extends Enemy {
         {spriteClass=AlienSprite.Jumper.class;stats(85,15,26,30,16,5,13,32);properties.add(Property.UNDEAD);}
-        @Override protected boolean act(){if(paralysed>0){spend(TICK);return true;}Level l=Dungeon.level;if(mode!=0){if(!rooted&&pending.length>0){int p=pending[0];if(HardMob.free(l,p,true)){int old=pos;move(p,false);if(sprite!=null)sprite.place(pos);}else if(Actor.findChar(p)==Dungeon.hero){for(int q:AlienGeometry.square(p,1,l.width(),l.height()))if(HardMob.free(l,q,true)){int old=pos;move(q,false);if(sprite!=null)sprite.place(pos);break;}}}mode=0;wait=3;spend(TICK);return true;}
-            if(wait>0)wait--;if(wait==0&&!rooted&&visibleHero()&&l.distance(pos,Dungeon.hero.pos)>2){warn(new int[]{Dungeon.hero.pos},1);spend(2*TICK);return true;}return pursue(true);}
+        @Override protected boolean act(){if(paralysed>0){spend(TICK);return true;}Level l=Dungeon.level;if(mode!=0){if(!rooted&&pending.length>0){int p=pending[0];if(HardMob.free(l,p,true)){int old=pos;move(p,false);if(sprite!=null)sprite.place(pos);}else if(com.shatteredpixel.shatteredpixeldungeon.coop.Party.isHero(Actor.findChar(p))){for(int q:AlienGeometry.square(p,1,l.width(),l.height()))if(HardMob.free(l,q,true)){int old=pos;move(q,false);if(sprite!=null)sprite.place(pos);break;}}}mode=0;wait=3;spend(TICK);return true;}
+            if(wait>0)wait--;if(wait==0&&!rooted&&visibleHero()&&l.distance(pos,Dungeon.hero().pos)>2){warn(new int[]{Dungeon.hero().pos},1);spend(2*TICK);return true;}return pursue(true);}
     }
     public static class Spitter extends Enemy {
         {spriteClass=AlienSprite.Spitter.class;stats(68,34,52,28,12,4,13,32);properties.add(Property.UNDEAD);}
-        @Override protected boolean act(){if(paralysed>0){spend(TICK);return true;}if(mode!=0){Level l=Dungeon.level;for(int p:pending){if(l.solid[p]&&!SaucerTerrain.breakAt(l,p,true))break;fx(p,"bone_projectile");Char ch=Actor.findChar(p);if(ch!=null&&ch!=this){ch.damage(damageRoll(),this);break;}}mode=0;pending=new int[0];wait=2;spend(TICK);return true;}if(wait>0)wait--;if(wait==0&&visibleHero()&&pos!=Dungeon.hero.pos){warn(rayCells(Dungeon.hero.pos,true),1);spend(2*TICK);return true;}return pursue(false);}
+        @Override protected boolean act(){if(paralysed>0){spend(TICK);return true;}if(mode!=0){Level l=Dungeon.level;for(int p:pending){if(l.solid[p]&&!SaucerTerrain.breakAt(l,p,true))break;fx(p,"bone_projectile");Char ch=Actor.findChar(p);if(ch!=null&&ch!=this){ch.damage(damageRoll(),this);break;}}mode=0;pending=new int[0];wait=2;spend(TICK);return true;}if(wait>0)wait--;if(wait==0&&visibleHero()&&pos!=Dungeon.hero().pos){warn(rayCells(Dungeon.hero().pos,true),1);spend(2*TICK);return true;}return pursue(false);}
     }
     public static class Builder extends Enemy {
         {spriteClass=AlienSprite.Builder.class;stats(80,10,17,25,12,8,10,32);properties.add(Property.INORGANIC);}
         @Override protected boolean act(){if(paralysed>0){spend(TICK);return true;}Level l=Dungeon.level;if(mode!=0){if(wait<pending.length){SaucerTerrain.build(l,pending[wait++],Terrain.SAUCER_METAL);spend(TICK);return true;}mode=0;wait=5;pending=new int[0];}
-            if(wait>0)wait--;if(wait==0&&turns<3&&visibleHero()){turns++;int h=Dungeon.hero.pos,x=dx(h),y=dy(h);int center=h-Integer.signum(Math.abs(x)>=Math.abs(y)?x:0)-Integer.signum(Math.abs(y)>Math.abs(x)?y:0)*l.width();int step=Math.abs(x)>=Math.abs(y)?l.width():1;pending=new int[]{center,center-step,center+step};mode=1;wait=0;spend(TICK);return true;}return pursue(false);}
+            if(wait>0)wait--;if(wait==0&&turns<3&&visibleHero()){turns++;int h=Dungeon.hero().pos,x=dx(h),y=dy(h);int center=h-Integer.signum(Math.abs(x)>=Math.abs(y)?x:0)-Integer.signum(Math.abs(y)>Math.abs(x)?y:0)*l.width();int step=Math.abs(x)>=Math.abs(y)?l.width():1;pending=new int[]{center,center-step,center+step};mode=1;wait=0;spend(TICK);return true;}return pursue(false);}
     }
     public static class Vendor extends Enemy {
         {spriteClass=AlienSprite.Vendor.class;stats(40,0,0,0,8,2,8,32);properties.add(Property.INORGANIC);}
-        @Override protected boolean act(){if(paralysed>0){spend(TICK);return true;}if(visibleHero()&&Dungeon.level.distance(pos,Dungeon.hero.pos)<=2){int center=pos;Level l=Dungeon.level;die(this);new Bomb().explode(center);for(Char ch:new ArrayList<Char>(Actor.chars()))if(ch.isAlive()&&l.distance(center,ch.pos)<=2&&ch.pos!=center){Ballistica b=new Ballistica(center,ch.pos,Ballistica.WONT_STOP);int i=b.path.indexOf(ch.pos);if(i>=0&&i+1<b.path.size())WandOfBlastWave.throwChar(ch,new Ballistica(ch.pos,b.path.get(i+1),Ballistica.MAGIC_BOLT),2,false,false,this);}spend(TICK);return true;}return pursue(false);}
+        @Override protected boolean act(){if(paralysed>0){spend(TICK);return true;}if(visibleHero()&&Dungeon.level.distance(pos,Dungeon.hero().pos)<=2){int center=pos;Level l=Dungeon.level;die(this);new Bomb().explode(center);for(Char ch:new ArrayList<Char>(Actor.chars()))if(ch.isAlive()&&l.distance(center,ch.pos)<=2&&ch.pos!=center){Ballistica b=new Ballistica(center,ch.pos,Ballistica.WONT_STOP);int i=b.path.indexOf(ch.pos);if(i>=0&&i+1<b.path.size())WandOfBlastWave.throwChar(ch,new Ballistica(ch.pos,b.path.get(i+1),Ballistica.MAGIC_BOLT),2,false,false,this);}spend(TICK);return true;}return pursue(false);}
     }
     public static class Commander extends Enemy implements MultiCellBody {
         private boolean phase2;private int fistID=-1;
@@ -73,11 +73,12 @@ public final class SaucerMobs {
         @Override protected boolean act(){Level l=Dungeon.level;if(l instanceof SaucerLevel.Arena){BossHealthBar.assignBoss(this);if(!l.locked)l.seal();}if(!phase2&&HP<=HT/5)enterPhase2();
             if(paralysed>0){spend(TICK);return true;}
             if(mode!=0){int old=mode;mode=0;HashSet<Char> hits=new HashSet<>();for(int p:pending){if(old==4){GameScene.add(Blob.seed(p,35,CosmoliteGas.class));continue;}Char ch=Actor.findChar(p);if(ch!=null&&ch!=this&&hits.add(ch))ch.damage(old==3?40:damageRoll(),this);if(old==1&&l.heroFOV[p]){com.watabou.utils.PointF a=com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap.tileCenterToWorld(p),b=new com.watabou.utils.PointF(a.x+8,a.y);GameScene.effect(new com.shatteredpixel.shatteredpixeldungeon.effects.Beam.DeathRay(a,b));}if(old==5){fx(p,"fireball");GameScene.add(Blob.seed(p,5,Fire.class));}}
-                if(old==3&&pending.length>0){int p=pending[pending.length/2];for(int q:AlienGeometry.square(p,1,l.width(),l.height()))if(HardMob.free(l,q,true)){Fist f=new Fist();f.owner=id();f.pos=q;GameScene.add(f);fistID=f.id();break;}}
+                if(old==3&&pending.length>0){int p=pending[pending.length/2];int n=com.shatteredpixel.shatteredpixeldungeon.coop.Party.size()>2?3:1;boolean placed=false; //a full party can stand on all cells around
+                    for(int r=1;r<=n&&!placed;r++)for(int q:AlienGeometry.square(p,r,l.width(),l.height()))if(HardMob.free(l,q,true)){Fist f=new Fist();f.owner=id();f.pos=q;GameScene.add(f);fistID=f.id();placed=true;break;}}
                 pending=new int[0];spend(TICK);return true;}
-            int target=Dungeon.hero.pos;if(phase2&&Random.Int(4)==0){int p=target+Random.IntRange(-3,3)+Random.IntRange(-3,3)*l.width();if(l.insideMap(p)&&l.passable[p])target=p;}
+            int target=Dungeon.hero().pos;if(phase2&&Random.Int(4)==0){int p=target+Random.IntRange(-3,3)+Random.IntRange(-3,3)*l.width();if(l.insideMap(p)&&l.passable[p])target=p;}
             if(phase2&&turns%2==0){GameScene.add(Blob.seed(pos,15,CosmoliteGas.class));for(int i=0;i<3;i++){int p=Random.Int(l.length());if(l.insideMap(p)&&l.passable[p]&&!l.solid[p])GameScene.add(Blob.seed(p,24,CosmoliteGas.class));}}
-            if(target==pos)target=Dungeon.hero.pos;
+            if(target==pos)target=Dungeon.hero().pos;
             if(target==pos){spend(TICK);return true;}
             int action=(turns++)%(phase2?7:5);
             if(action==0){warn(AlienGeometry.aimedBeam(pos,dx(target),dy(target),2,1,l.width(),l.height(),p->l.solid[p]),1);}

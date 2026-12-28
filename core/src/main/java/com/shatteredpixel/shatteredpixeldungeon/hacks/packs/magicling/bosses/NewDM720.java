@@ -1,6 +1,7 @@
 // From Magic Ling Pixel Dungeon by LingASDJ (GPLv3), based on Shattered Pixel Dungeon.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
@@ -177,11 +178,11 @@ public class NewDM720 extends MolotovHuntsman {
 			//determine if DM can reach its enemy
 			boolean canReach;
 			if (enemy == null) {
-				if (Dungeon.level.adjacent(pos, Dungeon.hero.pos)) {
+				if (Dungeon.level.adjacent(pos, Dungeon.hero().pos)) {
 					canReach = true;
 				} else {
 					canReach =
-					    (Dungeon.findStep(this, Dungeon.hero.pos, Dungeon.level.openSpace, fieldOfView, true) != -1);
+					    (Dungeon.findStep(this, Dungeon.hero().pos, Dungeon.level.openSpace, fieldOfView, true) != -1);
 				}
 			} else {
 				if (Dungeon.level.adjacent(pos, enemy.pos)) {
@@ -192,12 +193,12 @@ public class NewDM720 extends MolotovHuntsman {
 			}
 
 			if (state != HUNTING) {
-				if (Dungeon.hero.invisible <= 0 && canReach) {
-					beckon(Dungeon.hero.pos);
+				if (Dungeon.hero().invisible <= 0 && canReach) {
+					beckon(Dungeon.hero().pos);
 				}
 			} else {
 				if (enemy == null)
-					enemy = Dungeon.hero;
+					enemy = Dungeon.hero();
 
 				if (!canReach) {
 					if (fieldOfView[enemy.pos] && turnsSinceLastAbility >= MIN_COOLDOWN) {
@@ -267,10 +268,10 @@ public class NewDM720 extends MolotovHuntsman {
 				chargeAnnounced = true;
 			}
 
-			if (state == WANDERING && Dungeon.hero.invisible <= 0) {
-				beckon(Dungeon.hero.pos);
+			if (state == WANDERING && Dungeon.hero().invisible <= 0) {
+				beckon(Dungeon.hero().pos);
 				state = HUNTING;
-				enemy = Dungeon.hero;
+				enemy = Dungeon.hero();
 			}
 		}
 
@@ -281,7 +282,7 @@ public class NewDM720 extends MolotovHuntsman {
 	protected Char chooseEnemy() {
 		Char enemy = super.chooseEnemy();
 		if (supercharged && enemy == null) {
-			enemy = Dungeon.hero;
+			enemy = Dungeon.hero();
 		}
 		return enemy;
 	}
@@ -342,7 +343,7 @@ public class NewDM720 extends MolotovHuntsman {
 
 	public void ventGas(Char target) {
 		if (target != null) {
-			Dungeon.hero.interrupt();
+			Party.interruptAll();
 
 			int gasVented = 0;
 
@@ -370,7 +371,7 @@ public class NewDM720 extends MolotovHuntsman {
 	}
 
 	public void dropRocks(Char target) {
-		Dungeon.hero.interrupt();
+		Party.interruptAll();
 		final int rockCenter;
 
 		//knock back 2 tiles if adjacent
@@ -378,8 +379,8 @@ public class NewDM720 extends MolotovHuntsman {
 			int oppositeAdjacent = target.pos + (target.pos - pos);
 			Ballistica trajectory = new Ballistica(target.pos, oppositeAdjacent, Ballistica.MAGIC_BOLT);
 			WandOfBlastWave.throwChar(target, trajectory, 2, false, false, this);
-			if (target == Dungeon.hero) {
-				Dungeon.hero.interrupt();
+			if (Party.isHero(target)) {
+				Party.interruptAll();
 			}
 			rockCenter = trajectory.path.get(Math.min(trajectory.dist, 2));
 
@@ -388,8 +389,8 @@ public class NewDM720 extends MolotovHuntsman {
 			int oppositeAdjacent = target.pos + (target.pos - pos);
 			Ballistica trajectory = new Ballistica(target.pos, oppositeAdjacent, Ballistica.MAGIC_BOLT);
 			WandOfBlastWave.throwChar(target, trajectory, 1, false, false, this);
-			if (target == Dungeon.hero) {
-				Dungeon.hero.interrupt();
+			if (Party.isHero(target)) {
+				Party.interruptAll();
 			}
 			rockCenter = trajectory.path.get(Math.min(trajectory.dist, 1));
 
@@ -445,9 +446,9 @@ public class NewDM720 extends MolotovHuntsman {
 			return;
 		}
 
-		LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);
+		LockedFloor lock = Dungeon.hero().buff(LockedFloor.class);
 		if (lock != null && !isImmune(src.getClass()))
-			lock.addTime(dmg);
+			LockedFloor.addTimeToAll(dmg);
 
 		int threshold;
 		if (BossRush.rushFloor() || Dungeon.isChallenged(Challenges.STRONGER_BOSSES)) {
@@ -682,7 +683,7 @@ public class NewDM720 extends MolotovHuntsman {
 						Char ch = Actor.findChar(cell);
 						if (ch != null && !(ch instanceof NewDM720)) {
 							Buff.prolong(ch, Paralysis.class, 3);
-							if (ch == Dungeon.hero) {
+							if (Party.isHero(ch)) {
 								Statistics.bossScores[2] -= 400;
 							}
 						}

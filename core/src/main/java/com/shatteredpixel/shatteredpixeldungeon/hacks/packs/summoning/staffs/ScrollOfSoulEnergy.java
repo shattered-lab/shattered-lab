@@ -90,7 +90,7 @@ public class ScrollOfSoulEnergy extends Scroll {
 
 	@Override
 	public String desc(){
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		int lvl = hero != null ? hero.lvl : 1;
 		float att = hero != null ? Attunement.max(hero) : 1f;
 		return Messages.get(this, "desc", SoulFlame.minDamage(lvl), SoulFlame.maxDamage(lvl), SoulFlame.hp(att));

@@ -360,7 +360,7 @@ public class DewVial extends Item {
 
 		@Override
 		public boolean itemSelectable( Item item ) {
-			return item.isUpgradable() && item.trueLevel() < levelLimit( Dungeon.hero ) && UpgradeLimit.allows( item );
+			return item.isUpgradable() && item.trueLevel() < levelLimit( Dungeon.hero() ) && UpgradeLimit.allows( item );
 		}
 
 		@Override
@@ -428,7 +428,7 @@ public class DewVial extends Item {
 	@Override
 	public String info() {
 		String info = super.info();
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		int limit = hero == null ? 5 : levelLimit( hero );
 		info += "\n\n" + Messages.get( this, "desc_dew" );
 		info += "\n\n" + Messages.get( this, "desc_actions", limit );

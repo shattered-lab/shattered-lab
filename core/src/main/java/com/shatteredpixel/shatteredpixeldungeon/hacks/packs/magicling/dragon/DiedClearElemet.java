@@ -1,6 +1,7 @@
 /* Magic Ling Pixel Dungeon by LingASDJ (GPLv3), based on Shattered Pixel Dungeon. */
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.dragon;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -27,7 +28,6 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
-import static com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero;
 
 public abstract class DiedClearElemet extends Mob {
 
@@ -57,14 +57,14 @@ public abstract class DiedClearElemet extends Mob {
 				alerted = true;
 				state = HUNTING;
 
-				target = hero.pos;
+				target = Dungeon.hero().pos;
 			} else {
 
 				enemySeen = false;
 
 				int oldPos = pos;
 
-				target = hero.pos;
+				target = Dungeon.hero().pos;
 
 				if (getCloser( target )) {
 					spend( 1 / speed() );
@@ -84,7 +84,7 @@ public abstract class DiedClearElemet extends Mob {
 
 		if (hit( this, enemy, true )) {
 
-			if (enemy == Dungeon.hero && Random.Int( 2 ) == 0) {
+			if (Party.isHero(enemy) && Random.Int( 2 ) == 0) {
 				Buff.prolong( enemy, Blindness.class, Degrade.DURATION/5 );
 				Sample.INSTANCE.play( Assets.Sounds.DEBUFF );
 			}
@@ -121,10 +121,10 @@ public abstract class DiedClearElemet extends Mob {
 	@Override
 	public void damage(int dmg, Object src) {
 
-		LockedFloor lock = hero.buff(LockedFloor.class);
+		LockedFloor lock = Dungeon.hero().buff(LockedFloor.class);
 		if (lock != null){
-			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES))   lock.addTime(dmg);
-			else													lock.addTime(dmg*1.5f);
+			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES))   LockedFloor.addTimeToAll(dmg);
+			else													LockedFloor.addTimeToAll(dmg*1.5f);
 		}
 
 		super.damage(dmg, src);

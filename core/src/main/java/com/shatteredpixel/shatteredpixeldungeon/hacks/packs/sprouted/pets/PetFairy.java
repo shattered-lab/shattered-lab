@@ -69,9 +69,9 @@ public abstract class PetFairy extends PET {
 
 	@Override
 	protected void eachTurn() {
-		if (cooldown == 0 && Dungeon.hero.isAlive() && Dungeon.level.adjacent(pos, Dungeon.hero.pos) && blesses()){
+		if (cooldown == 0 && summoner().isAlive() && Dungeon.level.adjacent(pos, summoner().pos) && blesses()){
 			int bless = Random.Int(level * level);
-			Scorpion.heal(Dungeon.hero, bless);
+			Scorpion.heal(summoner(), bless);
 			gifts();
 		}
 	}

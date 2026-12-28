@@ -89,7 +89,7 @@ public abstract class SpellBook extends Item {
 	@Override
 	public String info() {
 		String info = super.info();
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		if (hero != null && hero.buff(SpellBookCoolDown.class) == null) {
 			String time = effectInfo(hero);
 			if (time != null) info += "\n\n" + time;

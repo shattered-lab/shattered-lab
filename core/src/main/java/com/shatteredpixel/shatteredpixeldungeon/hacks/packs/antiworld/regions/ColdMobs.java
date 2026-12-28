@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -51,7 +52,7 @@ public final class ColdMobs {
 				if (who == null || !who.isAlive()) continue;
 				int harm = Math.round(Random.NormalIntRange(4, 8) * AscensionChallenge.statModifier(this));
 				who.damage(Math.max(0, harm - who.drRoll() - who.drRoll()), this);
-				if (who == Dungeon.hero && !who.isAlive()) {
+				if (Party.isHero(who) && !who.isAlive()) {
 					Dungeon.fail(this);
 					GLog.n(Messages.get(this, "explo_kill"));
 				}
@@ -67,8 +68,8 @@ public final class ColdMobs {
 		@Override public int attackSkill(Char target) { return 14; }
 
 		boolean seesHero() {
-			return state == HUNTING && Dungeon.hero != null && Dungeon.hero.isAlive() && Dungeon.hero.invisible <= 0
-					&& openRay(Dungeon.hero.pos);
+			return state == HUNTING && Dungeon.hero() != null && Dungeon.hero().isAlive() && Dungeon.hero().invisible <= 0
+					&& openRay(Dungeon.hero().pos);
 		}
 
 		boolean openRay(int target) {
@@ -77,9 +78,9 @@ public final class ColdMobs {
 
 		boolean warn(int[] cells, float extra) {
 			warned = cells;
-			float delay = Math.max(1f, Dungeon.hero.cooldown()) + .01f + extra;
+			float delay = Math.max(1f, Party.cooldown()) + .01f + extra;
 			for (int p : cells) GameScene.targetedCell(p, delay);
-			Dungeon.hero.interrupt();
+			Party.interruptAll();
 			spendConstant(delay);
 			return true;
 		}
@@ -103,7 +104,7 @@ public final class ColdMobs {
 				Char ch = Actor.findChar(p);
 				if (ch != null && ch != this) {
 					ch.damage(Random.NormalIntRange(min,max), this);
-					if (ch == Dungeon.hero && !ch.isAlive()) Dungeon.fail(this);
+					if (Party.isHero(ch) && !ch.isAlive()) Dungeon.fail(this);
 				}
 			}
 			warned = new int[0];
@@ -129,7 +130,7 @@ public final class ColdMobs {
 			if (paralysed > 0) return super.act();
 			if (resolve(5,9)) return true;
 			if (cooldown > 0) cooldown--;
-			else if (seesHero()) return warn(new int[]{Dungeon.hero.pos}, 0);
+			else if (seesHero()) return warn(new int[]{Dungeon.hero().pos}, 0);
 			return super.act();
 		}
 	}
@@ -160,10 +161,10 @@ public final class ColdMobs {
 			if (paralysed > 0) return super.act();
 			if (resolve(14,22)) return true;
 			Level l = Dungeon.level;
-			if (seesHero() && l.distance(pos, Dungeon.hero.pos) <= 2) {
+			if (seesHero() && l.distance(pos, Dungeon.hero().pos) <= 2) {
 				int x = pos % l.width(), y = pos / l.width();
-				int dx = Integer.signum(Dungeon.hero.pos % l.width() - x);
-				int dy = Integer.signum(Dungeon.hero.pos / l.width() - y);
+				int dx = Integer.signum(Dungeon.hero().pos % l.width() - x);
+				int dy = Integer.signum(Dungeon.hero().pos / l.width() - y);
 				ArrayList<Integer> cells = new ArrayList<>();
 				for (int j=-2; j<=2; j++) for (int i=-2; i<=2; i++) {
 					if (i*dx + j*dy <= 0 || x+i < 1 || x+i >= l.width()-1 || y+j < 1 || y+j >= l.height()-1) continue;

@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.CoopInput;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.ui.InventoryPane;
@@ -45,18 +47,19 @@ public class WndUseItem extends WndInfoItem {
 
 		float y = height;
 		
-		if (Dungeon.hero.isAlive() && Dungeon.hero.belongings.contains(item)) {
+		if (Party.local().isAlive() && Party.local().belongings.contains(item)) {
 			y += GAP;
 			ArrayList<RedButton> buttons = new ArrayList<>();
-			for (final String action : item.actions(Dungeon.hero)) {
+			for (final String action : item.actions(Party.local())) {
 
-				RedButton btn = new RedButton(item.actionName(action, Dungeon.hero), 8) {
+				RedButton btn = new RedButton(item.actionName(action, Party.local()), 8) {
 					@Override
 					protected void onClick() {
 						hide();
 						if (owner != null && owner.parent != null) owner.hide();
-						if (Dungeon.hero.isAlive() && Dungeon.hero.belongings.contains(item)) {
-							if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.allowed(Dungeon.hero,item)) item.execute(Dungeon.hero, action); //SHD: Antiworld tainted rogue
+						final Item now = CoopInput.current( item );
+						if (Party.local().isAlive() && Party.local().belongings.contains(now)) {
+							if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.allowed(Party.local(),now)) CoopInput.item(now, action); //SHD: Antiworld tainted rogue
 						}
 						Item.updateQuickslot();
 						if (action.equals(item.defaultAction()) && item.usesTargeting && owner == null) {
@@ -67,7 +70,7 @@ public class WndUseItem extends WndInfoItem {
 				btn.setSize(btn.reqWidth(), BUTTON_HEIGHT);
 				buttons.add(btn);
 				add(btn);
-				if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.allowed(Dungeon.hero,item) || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.actionBanned(item, action)) btn.enable(false); //SHD
+				if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.allowed(Dungeon.hero(),item) || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.actionBanned(item, action)) btn.enable(false); //SHD
 
 				if (action.equals(item.defaultAction())) {
 					btn.textColor(TITLE_COLOR);

@@ -9,6 +9,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.engineer;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AllyBuff;
@@ -41,7 +42,7 @@ public abstract class Structure extends NPC {
 
 	//points the hero has in a talent (0 without a hero, e.g. a building made for the rankings)
 	protected static int talent(Talent t){
-		return Dungeon.hero == null ? 0 : Dungeon.hero.pointsInTalent(t);
+		return Dungeon.hero() == null ? 0 : Dungeon.hero().pointsInTalent(t);
 	}
 
 	//called once when the Engineer puts it up
@@ -55,7 +56,7 @@ public abstract class Structure extends NPC {
 
 	@Override
 	public boolean interact( Char c ) {
-		if (c != Dungeon.hero){
+		if (!Party.isHero(c)){
 			return true;
 		}
 		Game.runOnRenderThread(this::askDismiss);

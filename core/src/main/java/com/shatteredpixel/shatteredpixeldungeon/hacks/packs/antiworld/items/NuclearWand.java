@@ -53,7 +53,7 @@ public class NuclearWand extends Wand {
 
 	@Override
 	public void onZap( Ballistica bolt ){
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		int damage = damage( buffedLvl() );
 		//a copy: boss deaths can add or remove actors
 		for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )){

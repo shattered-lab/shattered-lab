@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.items;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -85,7 +86,7 @@ public class MagneticCrown extends Artifact {
 	@Override
 	public String desc() {
 		String desc = Messages.get(this, "desc");
-		if (isEquipped(Dungeon.hero)){
+		if (isEquipped(Dungeon.hero())){
 			if (cursed) desc += "\n\n" + Messages.get(this, "desc_cursed");
 			else desc += "\n\n" + Messages.get(this, "desc_range", range());
 		}
@@ -94,13 +95,13 @@ public class MagneticCrown extends Artifact {
 
 	@Override
 	public String status() {
-		if (cursed || !isEquipped(Dungeon.hero)) return null;
+		if (cursed || !isEquipped(Dungeon.hero())) return null;
 		return Messages.format("%d/%d", charge, chargeCap);
 	}
 
 	private int priority(Char ch){
 		if (ch.alignment == Char.Alignment.ENEMY) return 3;
-		else if (ch == Dungeon.hero) return 2;
+		else if (Party.isHero(ch)) return 2;
 		else if (ch.alignment == Char.Alignment.ALLY) return 1;
 		else return 0;
 	}
@@ -110,7 +111,7 @@ public class MagneticCrown extends Artifact {
 		@Override
 		public void onSelect(Integer target) {
 			if (target == null) return;
-			Hero hero = Dungeon.hero;
+			Hero hero = Dungeon.hero();
 			if (!Dungeon.level.heroFOV[target]){
 				GLog.w(Messages.get(MagneticCrown.this, "no_vision"));
 				return;

@@ -131,7 +131,7 @@ public class AntiworldDoor extends Branch {
 		protected void onSelect( int i ){
 			if (i < 0 || i >= places.size()) return;
 			Branch b = places.get( i );
-			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.jasg.JasgBranch.markLibraryEntry(b,Dungeon.hero); //SHD
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.jasg.JasgBranch.markLibraryEntry(b,Dungeon.hero()); //SHD
 			Branches.enter( b, new LevelTransition( Dungeon.level, cell, LevelTransition.Type.BRANCH_EXIT,
 					b.entryDepth(), b.id(), LevelTransition.Type.REGULAR_ENTRANCE ) );
 		}

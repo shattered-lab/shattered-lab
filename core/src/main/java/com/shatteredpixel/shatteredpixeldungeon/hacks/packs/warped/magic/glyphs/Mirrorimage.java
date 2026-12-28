@@ -6,6 +6,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.magic.glyphs;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
@@ -25,8 +26,8 @@ public class Mirrorimage extends Armor.Glyph {
 		// lvl 2 - 43%
 		float procChance = (1 + level) / (float)(5 + level) * procChanceMultiplier( defender );
 		float powerMulti = Math.max( 1f, procChance );
-		if (Random.Float() < procChance && defender == Dungeon.hero) {
-			ScrollOfMirrorImage.spawnImages( Dungeon.hero, (int)powerMulti );
+		if (Random.Float() < procChance && Party.isHero(defender)) {
+			ScrollOfMirrorImage.spawnImages( (com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero) defender, (int)powerMulti );
 		}
 		return damage;
 	}

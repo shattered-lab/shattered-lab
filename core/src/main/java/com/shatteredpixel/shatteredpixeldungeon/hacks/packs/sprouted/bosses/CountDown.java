@@ -9,6 +9,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -75,7 +76,7 @@ public class CountDown extends Buff {
 				detach();
 			}
 		}
-		if (!target.isAlive() && target == Dungeon.hero) {
+		if (!target.isAlive() && Party.isHero(target)) {
 			Dungeon.fail( this );
 			GLog.n( Messages.get( CountDown.class, "ondeath" ) );
 		}

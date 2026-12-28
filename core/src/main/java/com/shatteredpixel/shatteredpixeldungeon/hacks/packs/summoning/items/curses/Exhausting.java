@@ -6,6 +6,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.items.curses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -21,7 +22,7 @@ public class Exhausting extends Weapon.Enchantment {
 	@Override
 	public int proc(Weapon weapon, Char attacker, Char defender, int damage) {
 		float procChance = 1 / 15f * procChanceMultiplier(attacker);
-		if (attacker == Dungeon.hero && Random.Float() < procChance) {
+		if (Party.isHero(attacker) && Random.Float() < procChance) {
 			Buff.affect(attacker, Weakness.class, Random.NormalIntRange(5, 20));
 		}
 		return damage;

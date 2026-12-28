@@ -85,7 +85,7 @@ public class PhantomTome extends HolyTome {
 
 	@Override
 	public void spendCharge( float cost ){
-		uses.spend( this, Dungeon.hero );
+		uses.spend( this, Dungeon.hero() );
 	}
 
 	@Override

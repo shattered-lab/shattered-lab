@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.arcana;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -53,7 +54,7 @@ public class DumplingBomb extends Bomb {
 				}
 
 				Char ch = Actor.findChar(c);
-				if (ch != null && ch != Dungeon.hero && !(ch instanceof NPC)
+				if (ch != null && !Party.isHero(ch) && !(ch instanceof NPC)
 						&& ch instanceof Mob && !ch.properties().contains(Char.Property.BOSS)
 						&& !ch.properties().contains(Char.Property.UNDEAD)) {
 

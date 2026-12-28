@@ -6,6 +6,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.experienced.loot;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.TengusMask;
@@ -23,7 +25,7 @@ public class TenguTreasureBag extends TreasureBag {
 	@Override
 	protected ArrayList<Item> items() {
 		ArrayList<Item> items = new ArrayList<>();
-		items.add(new TengusMask());
+		for (int i = Party.copies(h -> h.subClass == HeroSubClass.NONE); i > 0; i--) items.add(new TengusMask());
 		items.add(new Gold(goldAmount(625, 96, 1100, 130)));
 		items.add(new Shuriken().upgrade(1).quantity(Random.Int(2, 10)));
 		return items;

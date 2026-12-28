@@ -75,6 +75,7 @@ public abstract class FT extends Gun {
 
 				ArrayList<Char> chars = new ArrayList<>();
 				for (int c : cone.cells) {
+					if (com.shatteredpixel.shatteredpixeldungeon.coop.CoopRules.spared(curUser, Actor.findChar(c))) continue;
 					if (Dungeon.level.map[c] == Terrain.DOOR) {
 						Level.set(c, Terrain.OPEN_DOOR);
 						GameScene.updateMap(c);

@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -126,8 +127,8 @@ public class DwarfGuardMob extends Mob {
 		enemy.sprite.place( pullPos );
 		Dungeon.level.occupyCell( enemy );
 		Cripple.prolong( enemy, Cripple.class, 4f );
-		if (enemy == Dungeon.hero) {
-			Dungeon.hero.interrupt();
+		if (Party.isHero(enemy)) {
+			Party.interruptAll();
 			Dungeon.observe();
 			GameScene.updateFog();
 		} else {

@@ -1,6 +1,8 @@
 /* Magic Ling Pixel Dungeon by LingASDJ (GPLv3), based on Shattered Pixel Dungeon. */
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.dragon;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
@@ -57,7 +59,6 @@ import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 import java.util.ArrayList;
-import static com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero;
 
 public class FireDragon extends Boss implements Callback {
 
@@ -101,10 +102,10 @@ public class FireDragon extends Boss implements Callback {
 	@Override
 	public void damage(int dmg, Object src) {
 
-		LockedFloor lock = hero.buff(LockedFloor.class);
+		LockedFloor lock = Dungeon.hero().buff(LockedFloor.class);
 		if (lock != null){
-			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES))   lock.addTime(dmg);
-			else													lock.addTime(dmg*1.5f);
+			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES))   LockedFloor.addTimeToAll(dmg);
+			else													LockedFloor.addTimeToAll(dmg*1.5f);
 		}
 
 		super.damage(dmg, src);
@@ -175,7 +176,7 @@ public class FireDragon extends Boss implements Callback {
 		}
 
 		enemy.die(this);
-		Buff.detach(hero,DragonWall.class);
+		unwall();
 	}
 
 	private void eat(Mob food){
@@ -297,12 +298,16 @@ public class FireDragon extends Boss implements Callback {
 		if (victim.sprite != null) victim.sprite.place(pullPos);
 		Dungeon.level.occupyCell(victim);
 		Buff.prolong(this, BleedingEffect.class, BleedingEffect.DURATION);
-		Buff.detach(hero, DragonWall.class);
-		if (victim == Dungeon.hero){
-			Dungeon.hero.interrupt();
+		unwall();
+		if (Party.isHero(victim)){
+			Party.interruptAll();
 			Dungeon.observe();
 			GameScene.updateFog();
 		}
+	}
+
+	private static void unwall(){
+		for (Hero h : Party.heroes) Buff.detach(h, DragonWall.class);
 	}
 
 	private void retreat(){
@@ -316,7 +321,7 @@ public class FireDragon extends Boss implements Callback {
 		if (fireAttackCooldown<21) fireAttackCooldown++;
 		if (state==WANDERING) leapPos = -1;
 		if (paralysed<=0) leapCooldown--;
-		lastEnemyPos = enemy!=null ? enemy.pos : hero.pos;
+		lastEnemyPos = enemy!=null ? enemy.pos : Dungeon.hero().pos;
 		if (buff(SummonColdDown.class)==null && state!=SLEEPING && summonedElementals<=5){
 			spawn(334);
 
@@ -451,7 +456,7 @@ public class FireDragon extends Boss implements Callback {
 			dmg = Math.round(dmg * AscensionChallenge.statModifier(this));
 			enemy.damage(dmg, new Warlock.DarkBolt());
 
-			if (enemy == Dungeon.hero && !enemy.isAlive()) {
+			if (Party.isHero(enemy) && !enemy.isAlive()) {
 				Badges.validateDeathFromEnemyMagic();
 				Dungeon.fail(this);
 				GLog.n(Messages.get(this, "fire_kill"));
@@ -518,7 +523,7 @@ public class FireDragon extends Boss implements Callback {
 
 		Dungeon.level.unseal();
 		GameScene.bossSlain();
-		Buff.detach( hero, DragonWall.class);
+		unwall();
 
 		for (Mob m : Dungeon.level.mobs.toArray(new Mob[0])){
 			if (m instanceof DiedClearElemet) eat(m);
@@ -544,18 +549,20 @@ public class FireDragon extends Boss implements Callback {
 			DragonWater dewdrop = new DragonWater();
 			Dungeon.level.drop(dewdrop,334);
 		}
-		ArrayList<ClearCryStal> clearCryStals = hero.belongings.getAllItems(ClearCryStal.class);
-		for (ClearCryStal w : clearCryStals.toArray(new ClearCryStal[0])){
-			w.detachAll(hero.belongings.backpack);
-			new ClearHStal().quantity(w.quantity()).identify().collect();
+		boolean lingjing = false;
+		for (Hero h : Party.heroes){
+			for (ClearCryStal w : h.belongings.getAllItems(ClearCryStal.class).toArray(new ClearCryStal[0])){
+				w.detachAll(h.belongings.backpack);
+				new ClearHStal().quantity(w.quantity()).identify().collect(h.belongings.backpack);
+			}
+			for (LingJing w : h.belongings.getAllItems(LingJing.class).toArray(new LingJing[0])){
+				w.detachAll(h.belongings.backpack);
+				lingjing = true;
+			}
 		}
 
 		SPDSettings.put("shd_dragon_slain",true);
-		ArrayList<LingJing> lingjing = hero.belongings.getAllItems(LingJing.class);
-		for (LingJing w : lingjing.toArray(new LingJing[0])){
-			w.detachAll(hero.belongings.backpack);
-		}
-		if (!lingjing.isEmpty()) GLog.n(Messages.get(this, "lingjing"));
+		if (lingjing) GLog.n(Messages.get(this, "lingjing"));
 		Statistics.bossScores[0] += 2400;
 		yell( Messages.get(this, "defeated") );
 		GLog.w(Messages.get(this, "clear"));
@@ -572,10 +579,10 @@ public class FireDragon extends Boss implements Callback {
 		state = HUNTING;
 		Dungeon.level.seal();
 		BossHealthBar.assignBoss(this);
-		ScrollOfTeleportation.appear(hero,845);
+		com.shatteredpixel.shatteredpixeldungeon.coop.CoopLevels.moveAll(845);
 		spawn(334);
 		spawn(332);
-		Buff.affect(hero,DragonWall.class).lock(this);
+		for (Hero h : Party.heroes) Buff.affect(h,DragonWall.class).lock(this);
 
 			GameScene.flash(0xFF0000);
 			Camera.main.shake(1f,3f);
@@ -832,7 +839,7 @@ public class FireDragon extends Boss implements Callback {
 							GLog.w(Messages.get(FireDragon.class,"car"));
 							GameScene.targetedCell(leapPos, cooldown());
 							((FireDragonSprite)sprite).leapPrep( leapPos );
-							Dungeon.hero.interrupt();
+							Party.interruptAll();
 						}
 						return true;
 					}

@@ -107,7 +107,7 @@ public class RingOfFrost extends Artifact {
 	@Override
 	public String desc() {
 		String desc = Messages.get(this, "desc");
-		if (isEquipped(Dungeon.hero)) {
+		if (isEquipped(Dungeon.hero())) {
 			desc += "\n\n";
 			if (charge < chargeCap)
 				desc += Messages.get(this, "desc_restrained");
@@ -169,7 +169,7 @@ public class RingOfFrost extends Artifact {
 		@Override
 		public void onSelect(Item item) {
 			if (item != null) {
-				Hero hero = Dungeon.hero;
+				Hero hero = Dungeon.hero();
 				consumedpts += 10;
 
 				hero.sprite.operate(hero.pos);

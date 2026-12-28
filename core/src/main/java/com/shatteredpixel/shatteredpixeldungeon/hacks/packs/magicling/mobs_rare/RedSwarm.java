@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.mobs_rare;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -103,12 +104,12 @@ public class RedSwarm extends Mob {
 		if (enemy == null) return;
 
 		if (hit( this, enemy, true )) {
-			if (enemy == Dungeon.hero && Random.Int( 2 ) == 0) {
+			if (Party.isHero(enemy) && Random.Int( 2 ) == 0) {
 				Buff.affect( enemy, Burning.class ).reignite( enemy );
 				Sample.INSTANCE.play( Assets.Sounds.DEBUFF );
 			}
 			enemy.damage( Random.NormalIntRange( 6, 7 ), new FireBolt() );
-			if (enemy == Dungeon.hero && !enemy.isAlive()) {
+			if (Party.isHero(enemy) && !enemy.isAlive()) {
 				Dungeon.fail( this );
 				GLog.n( Messages.get( this, "fire_kill" ) );
 			}

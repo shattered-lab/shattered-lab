@@ -31,6 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.watabou.input.PointerEvent;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.TextInput;
+import com.watabou.utils.Bundle;
 import com.watabou.utils.DeviceCompat;
 
 public class WndTextInput extends Window {
@@ -41,13 +42,38 @@ public class WndTextInput extends Window {
 	private static final int BUTTON_HEIGHT = 16;
 
 	protected TextInput textBox;
+	private Bundle spec; //SHD
+
+	//SHD: what the window asks for, if it is meant for the player of another device
+	public Bundle spec(){
+		return spec;
+	}
 
 	protected RedButton btnCopy;
 	protected RedButton btnPaste;
 
 	public WndTextInput(final String title, final String body, final String initialValue, final int maxLength,
 	                           final boolean multiLine, final String posTxt, final String negTxt) {
+		this(title, body, initialValue, maxLength, multiLine, posTxt, negTxt, true);
+	}
+
+	//coop: the chat is just one line and its two buttons, without copy and paste
+	public WndTextInput(final String title, final String body, final String initialValue, final int maxLength,
+	                           final boolean multiLine, final String posTxt, final String negTxt, final boolean clipboard) {
 		super();
+
+		//SHD: the player of another device types there, this window only runs its logic
+		if (com.shatteredpixel.shatteredpixeldungeon.coop.net.PlayerPrompts.isRemoteTarget()){
+			spec = new Bundle();
+			if (title != null) spec.put("title", title);
+			if (body != null) spec.put("body", body);
+			if (initialValue != null) spec.put("initial", initialValue);
+			spec.put("max", maxLength);
+			spec.put("lines", multiLine);
+			spec.put("yes", posTxt);
+			if (negTxt != null) spec.put("no", negTxt);
+			return;
+		}
 
 		final int width;
 		if (PixelScene.landscape() && (multiLine || body != null)) {
@@ -95,7 +121,7 @@ public class WndTextInput extends Window {
 			@Override
 			public void onClipBoardUpdate() {
 				super.onClipBoardUpdate();
-				btnPaste.enable(Gdx.app.getClipboard().hasContents());
+				if (btnPaste != null) btnPaste.enable(Gdx.app.getClipboard().hasContents());
 			}
 		};
 		if (initialValue != null) textBox.setText(initialValue);
@@ -109,64 +135,66 @@ public class WndTextInput extends Window {
 			inputHeight = 16;
 		}
 
-		float textBoxWidth = width-3*MARGIN-BUTTON_HEIGHT;
+		float textBoxWidth = clipboard ? width-3*MARGIN-BUTTON_HEIGHT : width-2*MARGIN;
 
 		add(textBox);
 		textBox.setRect(MARGIN, pos, textBoxWidth, inputHeight);
 
-		btnCopy = new RedButton(""){
-			@Override
-			protected void onPointerDown() {
-				super.onPointerDown();
-				PointerEvent.clearKeyboardThisPress = false;
-			}
-
-			@Override
-			protected void onPointerUp() {
-				super.onPointerUp();
-				PointerEvent.clearKeyboardThisPress = false;
-			}
-
-			@Override
-			protected void onClick() {
-				super.onClick();
-				textBox.copyToClipboard();
-			}
-		};
-		btnCopy.icon(Icons.COPY.get());
-		btnCopy.enable(!textBox.getText().isEmpty());
-		add(btnCopy);
-
-		btnPaste = new RedButton(""){
-			@Override
-			protected void onPointerDown() {
-				super.onPointerDown();
-				PointerEvent.clearKeyboardThisPress = false;
-			}
-
-			@Override
-			protected void onPointerUp() {
-				super.onPointerUp();
-				PointerEvent.clearKeyboardThisPress = false;
-			}
-
-			@Override
-			protected void onClick() {
-				super.onClick();
-				if (Gdx.app.getClipboard().hasContents()) {
-					textBox.pasteFromClipboard();
-				} else {
-					enable(false);
+		if (clipboard) {
+			btnCopy = new RedButton(""){
+				@Override
+				protected void onPointerDown() {
+					super.onPointerDown();
+					PointerEvent.clearKeyboardThisPress = false;
 				}
-			}
 
-		};
-		btnPaste.icon(Icons.PASTE.get());
-		btnPaste.enable(Gdx.app.getClipboard().hasContents());
-		add(btnPaste);
+				@Override
+				protected void onPointerUp() {
+					super.onPointerUp();
+					PointerEvent.clearKeyboardThisPress = false;
+				}
 
-		btnCopy.setRect(textBoxWidth + 2*MARGIN, pos, BUTTON_HEIGHT, BUTTON_HEIGHT);
-		btnPaste.setRect(textBoxWidth + 2*MARGIN, btnCopy.bottom()+MARGIN, BUTTON_HEIGHT, BUTTON_HEIGHT);
+				@Override
+				protected void onClick() {
+					super.onClick();
+					textBox.copyToClipboard();
+				}
+			};
+			btnCopy.icon(Icons.COPY.get());
+			btnCopy.enable(!textBox.getText().isEmpty());
+			add(btnCopy);
+
+			btnPaste = new RedButton(""){
+				@Override
+				protected void onPointerDown() {
+					super.onPointerDown();
+					PointerEvent.clearKeyboardThisPress = false;
+				}
+
+				@Override
+				protected void onPointerUp() {
+					super.onPointerUp();
+					PointerEvent.clearKeyboardThisPress = false;
+				}
+
+				@Override
+				protected void onClick() {
+					super.onClick();
+					if (Gdx.app.getClipboard().hasContents()) {
+						textBox.pasteFromClipboard();
+					} else {
+						enable(false);
+					}
+				}
+
+			};
+			btnPaste.icon(Icons.PASTE.get());
+			btnPaste.enable(Gdx.app.getClipboard().hasContents());
+			add(btnPaste);
+
+			btnCopy.setRect(textBoxWidth + 2*MARGIN, pos, BUTTON_HEIGHT, BUTTON_HEIGHT);
+			btnPaste.setRect(textBoxWidth + 2*MARGIN, btnCopy.bottom()+MARGIN, BUTTON_HEIGHT, BUTTON_HEIGHT);
+		}
 
 		pos += inputHeight + MARGIN;
 
@@ -225,6 +253,16 @@ public class WndTextInput extends Window {
 		if (textBox != null){
 			textBox.setRect(textBox.left(), textBox.top(), textBox.width(), textBox.height());
 		}
+	}
+
+	//SHD: for codes, addresses and numbers instead of words
+	public WndTextInput code(){
+		if (textBox != null) textBox.setCode();
+		return this;
+	}
+
+	public void type(String text){ //SHD: testing (coop debug api)
+		textBox.typed(text, text.length(), text.length(), 0);
 	}
 
 	public void onSelect(boolean positive, String text){ }

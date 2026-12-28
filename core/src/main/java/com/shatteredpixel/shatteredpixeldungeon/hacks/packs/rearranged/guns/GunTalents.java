@@ -22,6 +22,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.guns;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -53,7 +54,7 @@ public class GunTalents {
 	//Gun.onReload, before the magazine changes: the elemental bullets of the last magazine are gone,
 	//"safer reload" shields, "elemental bullets" may load new ones into an empty magazine
 	public static void onReload(Gun gun){
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		if (hero == null) return;
 		Buff.detach(hero, FrostBullet.class);
 		Buff.detach(hero, FireBullet.class);
@@ -82,13 +83,14 @@ public class GunTalents {
 	}
 
 	//"larger magazine": more rounds in every gun
-	public static int maxRoundBonus(){
-		return Dungeon.hero == null ? 0 : Dungeon.hero.pointsInTalent(Talent.LARGER_MAGAZINE);
+	public static int maxRoundBonus(Gun gun){
+		Hero hero = Party.holder(gun);
+		return hero == null ? 0 : hero.pointsInTalent(Talent.LARGER_MAGAZINE);
 	}
 
 	//"fast reload", and the Gunner's own turn less
 	public static float reloadTime(Char user, float time){
-		if (user != null && user == Dungeon.hero){
+		if (user != null && Party.isHero(user)){
 			Hero hero = (Hero) user;
 			time -= hero.pointsInTalent(Talent.FAST_RELOAD);
 			if (hero.heroClass == HeroClass.GUNNER){
@@ -99,8 +101,8 @@ public class GunTalents {
 	}
 
 	//"close combat": the gun hits harder as a club
-	public static int meleeMaxBonus(){
-		Hero hero = Dungeon.hero;
+	public static int meleeMaxBonus(Gun gun){
+		Hero hero = Party.holder(gun);
 		return hero != null && hero.hasTalent(Talent.CLOSE_COMBAT) ? 2 * hero.pointsInTalent(Talent.CLOSE_COMBAT) : 0;
 	}
 

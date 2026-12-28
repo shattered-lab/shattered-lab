@@ -11,6 +11,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.samurai;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -118,9 +119,9 @@ public class Sheath extends Item {
 		@Override
 		public boolean attachTo(Char target){
 			if (super.attachTo(target)){
-				if (target == Dungeon.hero){
+				if (Party.isHero(target)){
 					Dungeon.observe();
-					if (canDash(Dungeon.hero)) ActionIndicator.setAction(this);
+					if (canDash(Party.of(this))) ActionIndicator.setAction(this);
 				}
 				return true;
 			} else {
@@ -131,7 +132,7 @@ public class Sheath extends Item {
 		@Override
 		public void detach(){
 			super.detach();
-			if (target == Dungeon.hero){
+			if (Party.isHero(target)){
 				Dungeon.observe();
 				GameScene.updateFog();
 			}
@@ -222,7 +223,7 @@ public class Sheath extends Item {
 		private final CellSelector.Listener attack = new CellSelector.Listener(){
 			@Override
 			public void onSelect(Integer cell){
-				Hero hero = Dungeon.hero;
+				Hero hero = Dungeon.hero();
 				if (cell == null || hero == null) return;
 				final Char enemy = Actor.findChar(cell);
 				if (enemy != null){

@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.arcana;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -63,7 +64,7 @@ public class SmartBomb extends Bomb {
 
 				//it never hurts its user
 				Char ch = Actor.findChar(c);
-				if (ch != null && ch.isAlive() && ch != Dungeon.hero) {
+				if (ch != null && ch.isAlive() && !Party.isHero(ch)) {
 					int minDamage = c == cell ? Dungeon.scalingDepth() + 10 : 10;
 					int maxDamage = 20 + Dungeon.scalingDepth() * 2;
 					int dmg = Random.NormalIntRange(minDamage, maxDamage) - ch.drRoll();

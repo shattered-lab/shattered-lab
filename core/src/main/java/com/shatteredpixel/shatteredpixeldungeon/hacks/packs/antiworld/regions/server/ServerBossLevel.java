@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.server;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Bones;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -349,7 +350,7 @@ public class ServerBossLevel extends Level {
 	@Override
 	public void occupyCell( Char ch ) {
 		if (map[bottomDoor] != Terrain.LOCKED_DOOR && map[topDoor] == Terrain.LOCKED_DOOR
-				&& ch.pos < bottomDoor && ch == Dungeon.hero) {
+				&& Party.isHero(ch) && Party.allStanding(h -> h.pos < bottomDoor)) {
 			seal();
 		}
 
@@ -364,14 +365,14 @@ public class ServerBossLevel extends Level {
 		//moves intelligent allies with the hero, preferring closer pos to entrance door
 		int doorPos = pointToCell(new Point(arena.left + arena.width()/2, arena.bottom));
 		Mob.holdAllies(this, doorPos);
-		Mob.restoreAllies(this, Dungeon.hero.pos, doorPos);
+		Mob.restoreAllies(this, Party.leader().pos, doorPos);
 
 		DwarvenServer boss = new DwarvenServer();
 		serverId = boss.id();
 		boss.state = boss.WANDERING;
 		boss.pos = pointToCell(arena.center());
 		GameScene.add( boss );
-		boss.beckon(Dungeon.hero.pos);
+		boss.beckon(Party.nearestOrFirst(boss.pos).pos);
 
 		if (heroFOV[boss.pos]) {
 			boss.notice();

@@ -3,6 +3,7 @@
 // is pulled next to the hero by chains (once per monster). A monster that can't be pulled now is tried again later.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -103,8 +104,8 @@ public class CasualApproach extends Buff {
 		enemy.pos = pullPos;
 		enemy.sprite.place(pullPos);
 		Dungeon.level.occupyCell(enemy);
-		if (enemy == Dungeon.hero){
-			Dungeon.hero.interrupt();
+		if (Party.isHero(enemy)){
+			Party.interruptAll();
 			Dungeon.observe();
 			GameScene.updateFog();
 		} else if (enemy instanceof Mob){

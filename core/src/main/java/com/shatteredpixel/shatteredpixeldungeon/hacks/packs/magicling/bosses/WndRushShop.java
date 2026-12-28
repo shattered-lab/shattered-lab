@@ -108,10 +108,10 @@ public class WndRushShop extends Window {
 		}
 		BossRush.rushGold -= price;
 		item.identify();
-		if (item.doPickUp(Dungeon.hero)) {
-			GLog.i(Messages.get(Dungeon.hero, "you_now_have", item.name()));
+		if (item.doPickUp(Dungeon.hero())) {
+			GLog.i(Messages.get(Dungeon.hero(), "you_now_have", item.name()));
 		} else {
-			Dungeon.level.drop(item, Dungeon.hero.pos).sprite.drop();
+			Dungeon.level.drop(item, Dungeon.hero().pos).sprite.drop();
 		}
 		merchant.reloadShop();
 		return true;

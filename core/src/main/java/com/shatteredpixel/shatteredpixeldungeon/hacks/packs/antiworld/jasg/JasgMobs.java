@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ported from Antiworld Pixel Dungeon by artstrnv-code, based on Shattered Pixel Dungeon.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.jasg;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.*;
 import com.shatteredpixel.shatteredpixeldungeon.actors.*;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
@@ -30,9 +31,9 @@ public final class JasgMobs {
         Level l=Dungeon.level;if(l==null||from==to)return null;
         Ballistica ray=new Ballistica(from,to,Ballistica.PROJECTILE);int hit=ray.collisionPos;
         // Render a real snowball on the existing missile layer; visual callback does not advance the clock.
-        if(hit!=from&&Dungeon.hero!=null&&Dungeon.hero.sprite!=null&&Dungeon.hero.sprite.parent!=null&&(l.heroFOV[from]||l.heroFOV[hit])){
+        if(hit!=from&&Dungeon.hero()!=null&&Dungeon.hero().sprite!=null&&Dungeon.hero().sprite.parent!=null&&(l.heroFOV[from]||l.heroFOV[hit])){
             if(source!=null&&source.sprite!=null)source.sprite.zap(hit,()->{if(source.sprite!=null)source.sprite.idle();});
-            ((com.shatteredpixel.shatteredpixeldungeon.sprites.MissileSprite)Dungeon.hero.sprite.parent.recycle(com.shatteredpixel.shatteredpixeldungeon.sprites.MissileSprite.class)).reset(from,hit,new SnowballVisual(),null);
+            ((com.shatteredpixel.shatteredpixeldungeon.sprites.MissileSprite)Dungeon.hero().sprite.parent.recycle(com.shatteredpixel.shatteredpixeldungeon.sprites.MissileSprite.class)).reset(from,hit,new SnowballVisual(),null);
         }
         if(l.heroFOV != null && l.heroFOV[hit])CellEmitter.center(hit).burst(SnowParticle.FACTORY,6);
         Char c=Actor.findChar(hit);if(c==null)c=targetAt(hit);
@@ -48,7 +49,7 @@ public final class JasgMobs {
     }
     public static class Thrower extends HardMob {
         {spriteClass=JasgSprite.Thrower.class;stats(26,2,5,15,6,1,4,14);state=HUNTING;properties.add(Property.IMMOVABLE);}
-        protected boolean shot(){if(!seesHero())return false;snowball(pos,Dungeon.hero.pos,this,damageRoll(),4,false);return true;}
+        protected boolean shot(){if(!seesHero())return false;snowball(pos,Dungeon.hero().pos,this,damageRoll(),4,false);return true;}
         @Override protected boolean act(){if(paralysed==0&&++turns%2==0)shot();spend(TICK);return true;}
         @Override public void beckon(int cell){}
     }
@@ -94,7 +95,7 @@ public final class JasgMobs {
         public int[] occupied(){return hasCoordinates()?JasgRules.cells(x,y,Dungeon.level.width(),Dungeon.level.height()):new int[]{pos};}
         public boolean occupies(int c){for(int p:occupied())if(p==c)return true;return false;}
         private boolean valid(float nx,float ny){Level l=Dungeon.level;for(int c:JasgRules.cells(nx,ny,l.width(),l.height())){if(!l.insideMap(c)||!l.passable[c]||l.solid[c]||l.getTransition(c)!=null)return false;Char a=Actor.findChar(c);if(a!=null&&a!=this)return false;}return true;}
-        private void drift(){Level l=Dungeon.level;float dx=Dungeon.hero.pos%l.width()-x,dy=Dungeon.hero.pos/l.width()-y;float length=(float)Math.sqrt(dx*dx+dy*dy);if(length<.001f)return;
+        private void drift(){Level l=Dungeon.level;float dx=Dungeon.hero().pos%l.width()-x,dy=Dungeon.hero().pos/l.width()-y;float length=(float)Math.sqrt(dx*dx+dy*dy);if(length<.001f)return;
             float direction=length>5?1:length<3?-1:0;float vx=direction==0?-dy:dx*direction,vy=direction==0?dx:dy*direction;
             if(Random.Int(2)==0&&direction==0){vx=-vx;vy=-vy;}
             float nx=x+vx/length*JasgRules.STEP,ny=y+vy/length*JasgRules.STEP;
@@ -103,15 +104,15 @@ public final class JasgMobs {
             x=nx;y=ny;if(p!=pos)super.move(p,false);if(sprite instanceof JasgSprite.Player)((JasgSprite.Player)sprite).stride(pos);else if(sprite!=null)sprite.place(pos);
         }
         @Override public void move(int p,boolean travelling){super.move(p,travelling);x=pos%Dungeon.level.width();y=pos/Dungeon.level.width();}
-        @Override protected boolean act(){if(!hasCoordinates()){x=pos%Dungeon.level.width();y=pos/Dungeon.level.width();}if(Dungeon.level instanceof JasgBossLevel){BossHealthBar.assignBoss(this);if(!Dungeon.level.locked)Dungeon.level.seal();}if(paralysed==0){turns++;if(turns%4==0){if(build(this)){if(sprite!=null)sprite.operate(pos,()->{if(sprite!=null)sprite.idle();});}else if(!rooted)drift();}else if(turns%2==0&&seesHero())snowball(pos,Dungeon.hero.pos,this,damageRoll(),5,false);else if(!rooted)drift();}spend(TICK);return true;}
+        @Override protected boolean act(){if(!hasCoordinates()){x=pos%Dungeon.level.width();y=pos/Dungeon.level.width();}if(Dungeon.level instanceof JasgBossLevel){BossHealthBar.assignBoss(this);if(!Dungeon.level.locked)Dungeon.level.seal();}if(paralysed==0){turns++;if(turns%4==0){if(build(this)){if(sprite!=null)sprite.operate(pos,()->{if(sprite!=null)sprite.idle();});}else if(!rooted)drift();}else if(turns%2==0&&seesHero())snowball(pos,Dungeon.hero().pos,this,damageRoll(),5,false);else if(!rooted)drift();}spend(TICK);return true;}
         @Override public void die(Object cause){if(!isAlive()&&Dungeon.level instanceof JasgBossLevel&&((JasgBossLevel)Dungeon.level).defeated())return;int at=pos;super.die(cause);if(Dungeon.level instanceof JasgBossLevel)((JasgBossLevel)Dungeon.level).victory(at);}
         @Override public void storeInBundle(Bundle b){super.storeInBundle(b);if(hasCoordinates()){b.put("jasg_x",x);b.put("jasg_y",y);}}
         @Override public void restoreFromBundle(Bundle b){super.restoreFromBundle(b);x=b.contains("jasg_x")?b.getFloat("jasg_x"):Float.NaN;y=b.contains("jasg_y")?b.getFloat("jasg_y"):Float.NaN;}
     }
     public static class SnowClock extends Blob {
         private int turn;
-        @Override protected void evolve(){System.arraycopy(cur,0,off,0,cur.length);for(int n:off)volume+=n;if(++turn%5!=0||Dungeon.hero==null||!Dungeon.hero.isAlive())return;
-            Level l=Dungeon.level;int x=Dungeon.hero.pos%l.width(),y=Dungeon.hero.pos/l.width();boolean horizontal=Random.Int(2)==0;int lane=(horizontal?y:x)+Random.IntRange(-2,2);if(lane<2||lane>l.width()-3)return;
+        @Override protected void evolve(){System.arraycopy(cur,0,off,0,cur.length);for(int n:off)volume+=n;if(++turn%5!=0)return;com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero hero=com.shatteredpixel.shatteredpixeldungeon.coop.Party.anyone();if(hero==null||!hero.isAlive())return;
+            Level l=Dungeon.level;int x=hero.pos%l.width(),y=hero.pos/l.width();boolean horizontal=Random.Int(2)==0;int lane=(horizontal?y:x)+Random.IntRange(-2,2);if(lane<2||lane>l.width()-3)return;
             int from=horizontal?2+lane*l.width():lane+2*l.width();int to=horizontal?l.width()-3+lane*l.width():lane+(l.height()-3)*l.width();if(Random.Int(2)==0){int t=from;from=to;to=t;}
             if(!l.solid[from])snowball(from,to,null,0,3,false);
         }
@@ -124,10 +125,10 @@ public final class JasgMobs {
         @Override protected boolean act(){spend(TICK);return true;}
         @Override public void damage(int damage,Object source){}
         @Override public boolean interact(Char c){
-            if(c!=Dungeon.hero)return false;
+            if(!Party.isHero(c))return false;
             Scene scene=Game.scene();
             Game.runOnRenderThread(()->{
-                if(scene==Game.scene() && scene instanceof GameScene && c==Dungeon.hero && c.isAlive())
+                if(scene==Game.scene() && scene instanceof GameScene && Party.isHero(c) && c.isAlive())
                     GameScene.show(new WndMessage(Messages.get(this,"advert")));
             });
             return true;

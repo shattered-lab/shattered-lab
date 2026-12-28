@@ -99,7 +99,7 @@ public class OmniAbility extends ArmorAbility {
 	}
 
 	public void setArmorAbility() {
-		setArmorAbility(Dungeon.hero);
+		setArmorAbility(Dungeon.hero());
 	}
 
 	public void setArmorAbility(Hero hero) {
@@ -215,7 +215,7 @@ public class OmniAbility extends ArmorAbility {
 	//---------------- talent transfer and tracking ----------------
 
 	public static boolean isApplicable() {
-		return isApplicable(Dungeon.hero);
+		return isApplicable(Dungeon.hero());
 	}
 
 	public static boolean isApplicable(Hero hero) {
@@ -223,7 +223,7 @@ public class OmniAbility extends ArmorAbility {
 	}
 
 	public static void markAbilityUsed(ArmorAbility ability) {
-		markAbilityUsed(Dungeon.hero, ability);
+		markAbilityUsed(Dungeon.hero(), ability);
 	}
 
 	public static void markAbilityUsed(Hero hero, ArmorAbility ability) {
@@ -236,7 +236,7 @@ public class OmniAbility extends ArmorAbility {
 	}
 
 	public static LinkedHashMap<Talent, Integer> transferTalents(ArmorAbility armorAbility) {
-		return transferTalents(Dungeon.hero, armorAbility);
+		return transferTalents(Dungeon.hero(), armorAbility);
 	}
 
 	public static LinkedHashMap<Talent, Integer> transferTalents(Hero hero, ArmorAbility armorAbility) {
@@ -250,7 +250,7 @@ public class OmniAbility extends ArmorAbility {
 	}
 
 	public static Integer findTalent(Talent talent) {
-		return findTalent(Dungeon.hero, talent);
+		return findTalent(Dungeon.hero(), talent);
 	}
 
 	public static Integer findTalent(Hero hero, Talent talent) {
@@ -264,7 +264,7 @@ public class OmniAbility extends ArmorAbility {
 	}
 
 	public static Set<ArmorAbility> trackedAbilities() {
-		return trackedAbilities(Dungeon.hero);
+		return trackedAbilities(Dungeon.hero());
 	}
 
 	public static Set<ArmorAbility> trackedAbilities(Hero hero) {
@@ -282,7 +282,7 @@ public class OmniAbility extends ArmorAbility {
 	}
 
 	public static Set<ArmorAbility> activeAbilities() {
-		return activeAbilities(Dungeon.hero);
+		return activeAbilities(Dungeon.hero());
 	}
 
 	public static Set<ArmorAbility> activeAbilities(Hero hero) {
@@ -294,7 +294,7 @@ public class OmniAbility extends ArmorAbility {
 	}
 
 	public static Map<String, ArmorAbility> additionalActions() {
-		return additionalActions(Dungeon.hero);
+		return additionalActions(Dungeon.hero());
 	}
 
 	public static Map<String, ArmorAbility> additionalActions(Hero hero) {
@@ -466,8 +466,8 @@ public class OmniAbility extends ArmorAbility {
 
 	//ItemSlot.updateText: overlays a small icon of the held ability on the Rat King's ClassArmor
 	public static Image slotIcon(ItemSlot slot, Item item, BitmapText level) {
-		if (!(item instanceof ClassArmor) || !isApplicable(Dungeon.hero)) return null;
-		ArmorAbility active = ((OmniAbility) Dungeon.hero.armorAbility).activeAbility();
+		if (!(item instanceof ClassArmor) || !isApplicable(Dungeon.hero())) return null;
+		ArmorAbility active = ((OmniAbility) Dungeon.hero().armorAbility).activeAbility();
 		if (active == null) return null;
 
 		Image icon = new HeroIcon(active);
@@ -636,7 +636,7 @@ public class OmniAbility extends ArmorAbility {
 						} else {
 							armor.execute(hero, ability.actionName());
 						}
-						int slotIdx = Dungeon.quickslot.getSlot(armor);
+						int slotIdx = Dungeon.hero().quickslot.getSlot(armor);
 						if (slotIdx != -1 && armor.usesTargeting) {
 							QuickSlotButton.useTargeting(slotIdx);
 						}

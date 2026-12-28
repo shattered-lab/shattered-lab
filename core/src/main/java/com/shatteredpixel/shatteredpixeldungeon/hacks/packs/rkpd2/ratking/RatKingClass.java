@@ -90,9 +90,9 @@ public class RatKingClass extends PackClass {
 		SpiritBow bow = new SpiritBow();
 		bow.identify().collect();
 
-		Dungeon.quickslot.setSlot(0, bow);
-		Dungeon.quickslot.setSlot(1, cloak);
-		Dungeon.quickslot.setSlot(2, staff);
+		Dungeon.hero().quickslot.setSlot(0, bow);
+		Dungeon.hero().quickslot.setSlot(1, cloak);
+		Dungeon.hero().quickslot.setSlot(2, staff);
 	}
 
 	//Ratmogrify, Wrath and Omni-Ability, in rkpd2's order

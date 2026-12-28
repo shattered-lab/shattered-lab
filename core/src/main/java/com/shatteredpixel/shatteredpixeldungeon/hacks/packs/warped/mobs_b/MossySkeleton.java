@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.mobs_b;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -72,7 +73,7 @@ public class MossySkeleton extends Mob {
 			if (ch != null && ch.isAlive()) {
 				int damage = Math.max( 0, Random.NormalIntRange( 3, 8 ) - Random.IntRange( 0, ch.drRoll() / 2 ) );
 				ch.damage( damage, this );
-				if (ch == Dungeon.hero && !ch.isAlive()) heroKilled = true;
+				if (Party.isHero(ch) && !ch.isAlive()) heroKilled = true;
 			}
 		}
 

@@ -1,6 +1,7 @@
 // From Magic Ling Pixel Dungeon by LingASDJ (GPLv3), based on Shattered Pixel Dungeon.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -94,8 +95,8 @@ public class DimandMimic extends Mimic {
 	public void stopHiding() {
 		state = HUNTING;
 		if (Actor.chars().contains(this) && Dungeon.level.heroFOV[pos]) {
-			enemy = Dungeon.hero;
-			target = Dungeon.hero.pos;
+			enemy = Dungeon.hero();
+			target = Dungeon.hero().pos;
 			enemySeen = true;
 			GLog.w(Messages.get(this, "reveal"));
 			CellEmitter.get(pos).burst(Speck.factory(Speck.STAR), 10);
@@ -185,8 +186,8 @@ public class DimandMimic extends Mimic {
 		enemy.sprite.place(pullPos);
 		Dungeon.level.occupyCell(enemy);
 		Cripple.prolong(enemy, Cripple.class, 4f);
-		if (enemy == Dungeon.hero) {
-			Dungeon.hero.interrupt();
+		if (Party.isHero(enemy)) {
+			Party.interruptAll();
 			Dungeon.observe();
 			GameScene.updateFog();
 		}
@@ -204,7 +205,7 @@ public class DimandMimic extends Mimic {
 
 	@Override
 	public int attackSkill(Char target) {
-		return 6 + Dungeon.hero.lvl;
+		return 6 + Dungeon.hero().lvl;
 	}
 
 	@Override

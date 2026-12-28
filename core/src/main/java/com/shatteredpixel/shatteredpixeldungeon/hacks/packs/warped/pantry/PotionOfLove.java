@@ -40,7 +40,7 @@ public class PotionOfLove extends PantryPotion {
 		}
 		for (Mob mob : Pantry.visibleHostiles()) {
 			if (mob.fieldOfView != null && mob.fieldOfView[cell]) {
-				charm(mob, Dungeon.hero);
+				charm(mob, Dungeon.hero());
 			}
 		}
 	}

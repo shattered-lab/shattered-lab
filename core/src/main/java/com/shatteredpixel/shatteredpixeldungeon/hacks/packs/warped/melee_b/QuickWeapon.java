@@ -83,7 +83,7 @@ public abstract class QuickWeapon extends WeaponB {
 		public void onSelect( Integer target ) {
 			if (target != null) {
 				Char ch = Actor.findChar(target);
-				Hero hero = Dungeon.hero;
+				Hero hero = Dungeon.hero();
 				if (ch != null && ch.alignment == Char.Alignment.ENEMY) {
 					KindOfWeapon herosWeapon = hero.belongings.weapon;
 					hero.belongings.weapon = QuickWeapon.this; //attack with this weapon for one blow

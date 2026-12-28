@@ -10,6 +10,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.medic.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -60,7 +61,7 @@ public class ExplosiveTracker extends Buff {
 		}
 
 		Point c = Dungeon.level.cellToPoint(pos);
-		ShadowCaster.castShadow(c.x, c.y, Dungeon.level.width(), fieldOfView, Dungeon.level.solid, Math.min(3*Dungeon.hero.pointsInTalent(Talent.EXPLOSION_CMD), 11-turnsLeft));
+		ShadowCaster.castShadow(c.x, c.y, Dungeon.level.width(), fieldOfView, Dungeon.level.solid, Math.min(3*Party.talent(Talent.EXPLOSION_CMD), 11-turnsLeft));
 
 		if (turnsLeft <= 0){
 			detach();
@@ -74,7 +75,7 @@ public class ExplosiveTracker extends Buff {
 				}
 			}
 
-			switch (Dungeon.hero.pointsInTalent(Talent.EXPLOSION_CMD)) {
+			switch (Party.talent(Talent.EXPLOSION_CMD)) {
 				case 3:
 					Sample.INSTANCE.playDelayed(Assets.Sounds.BLAST, 0.5f);
 				case 2:
@@ -82,7 +83,7 @@ public class ExplosiveTracker extends Buff {
 				case 1: default:
 					Sample.INSTANCE.play(Assets.Sounds.BLAST);
 			}
-			PixelScene.shake( 2+Dungeon.hero.pointsInTalent(Talent.EXPLOSION_CMD), 0.5f*(1+Dungeon.hero.pointsInTalent(Talent.EXPLOSION_CMD)) );
+			PixelScene.shake( 2+Party.talent(Talent.EXPLOSION_CMD), 0.5f*(1+Party.talent(Talent.EXPLOSION_CMD)) );
 			for (int i = 0; i < Dungeon.level.length(); i++){
 				if (fieldOfView[i] && !Dungeon.level.solid[i]){
 					new Command.CASBomb().explode(i); //yes, a bomb at every cell
@@ -91,7 +92,7 @@ public class ExplosiveTracker extends Buff {
 					//6x when along straight edge
 					//3x when outside straight edge
 					Dungeon.level.destroy(i);
-					if (Actor.findChar(i) == Dungeon.hero){
+					if (com.shatteredpixel.shatteredpixeldungeon.coop.Party.isHero(Actor.findChar(i))){
 						GameScene.flash(0x80FFFFFF);
 					}
 				}

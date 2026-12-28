@@ -121,6 +121,12 @@ public class Bundle {
 		return data.optString( key );
 	}
 
+	//SHD: a bundle may come from another player's device: it names classes of the game, never those of the system
+	private static Class gameClass( String name ) {
+		return name.startsWith( "com.shatteredpixel." ) || name.startsWith( "com.watabou." )
+				|| name.startsWith( "shdtest." ) /*the tests' own items*/ ? Reflection.forName( name ) : null;
+	}
+
 	public Class getClass( String key ) {
 		String clName =  getString(key).replace("class ", "");
 		if (!clName.equals("")){
@@ -128,7 +134,7 @@ public class Bundle {
 				clName = aliases.get( clName );
 			}
 
-			return Reflection.forName( clName );
+			return gameClass( clName );
 		}
 		return null;
 	}
@@ -145,10 +151,11 @@ public class Bundle {
 			clName = aliases.get( clName );
 		}
 
-		Class<?> cl = Reflection.forName( clName );
+		Class<?> cl = gameClass( clName );
 		//Skip none-static inner classes as they can't be instantiated through bundle restoring
 		//Classes which make use of none-static inner classes must manage instantiation manually
-		if (cl != null && (!Reflection.isMemberClass(cl) || Reflection.isStatic(cl))) {
+		//SHD: online another player names the class, nothing but game objects may be created
+		if (cl != null && Bundlable.class.isAssignableFrom(cl) && (!Reflection.isMemberClass(cl) || Reflection.isStatic(cl))) {
 			Bundlable object = (Bundlable) Reflection.newInstance(cl);
 			if (object != null) {
 				object.restoreFromBundle(this);
@@ -161,6 +168,41 @@ public class Bundle {
 
 	public Bundlable get( String key ) {
 		return getBundle( key ).get();
+	}
+
+	//creates the object this bundle describes (it must have been stored with put( key, Bundlable ))
+	public Bundlable instantiate() {
+		return get();
+	}
+
+	//online coop: compact tree form of this bundle and back, see StateTree
+	public StateTree.Node toTree() {
+		return StateTree.fromJson( data );
+	}
+
+	public static Bundle fromTree( StateTree.Node node ) {
+		Object json = StateTree.toJson( node );
+		return new Bundle( json instanceof JSONObject ? (JSONObject) json : null );
+	}
+
+	//like fromTree, but quicker for long arrays. The bundle may only be read
+	public static Bundle fromTreeToRead( StateTree.Node node ) {
+		Object json = StateTree.toJson( node, true );
+		return new Bundle( json instanceof JSONObject ? (JSONObject) json : null );
+	}
+
+	private JSONArray array( String key ) throws JSONException {
+		Object raw = data.opt( key );
+		if (raw instanceof int[]) {
+			JSONArray result = new JSONArray();
+			for (int i : (int[]) raw) result.put( i );
+			return result;
+		} else if (raw instanceof boolean[]) {
+			JSONArray result = new JSONArray();
+			for (boolean b : (boolean[]) raw) result.put( b );
+			return result;
+		}
+		return data.getJSONArray( key );
 	}
 
 	public <E extends Enum<E>> E getEnum( String key, Class<E> enumClass ) {
@@ -177,7 +219,8 @@ public class Bundle {
 
 	public int[] getIntArray( String key ) {
 		try {
-			JSONArray array = data.getJSONArray( key );
+			if (data.opt( key ) instanceof int[]) return ((int[]) data.opt( key )).clone();
+			JSONArray array = array( key );
 			int length = array.length();
 			int[] result = new int[length];
 			for (int i=0; i < length; i++) {
@@ -192,7 +235,7 @@ public class Bundle {
 
 	public long[] getLongArray( String key ) {
 		try {
-			JSONArray array = data.getJSONArray( key );
+			JSONArray array = array( key );
 			int length = array.length();
 			long[] result = new long[length];
 			for (int i=0; i < length; i++) {
@@ -207,7 +250,7 @@ public class Bundle {
 
 	public float[] getFloatArray( String key ) {
 		try {
-			JSONArray array = data.getJSONArray( key );
+			JSONArray array = array( key );
 			int length = array.length();
 			float[] result = new float[length];
 			for (int i=0; i < length; i++) {
@@ -222,7 +265,8 @@ public class Bundle {
 
 	public boolean[] getBooleanArray( String key ) {
 		try {
-			JSONArray array = data.getJSONArray( key );
+			if (data.opt( key ) instanceof boolean[]) return ((boolean[]) data.opt( key )).clone();
+			JSONArray array = array( key );
 			int length = array.length();
 			boolean[] result = new boolean[length];
 			for (int i=0; i < length; i++) {
@@ -237,7 +281,7 @@ public class Bundle {
 
 	public String[] getStringArray( String key ) {
 		try {
-			JSONArray array = data.getJSONArray( key );
+			JSONArray array = array( key );
 			int length = array.length();
 			String[] result = new String[length];
 			for (int i=0; i < length; i++) {
@@ -252,7 +296,7 @@ public class Bundle {
 
 	public Class[] getClassArray( String key ) {
 		try {
-			JSONArray array = data.getJSONArray( key );
+			JSONArray array = array( key );
 			int length = array.length();
 			Class[] result = new Class[length];
 			for (int i=0; i < length; i++) {
@@ -260,7 +304,7 @@ public class Bundle {
 				if (aliases.containsKey( clName )) {
 					clName = aliases.get( clName );
 				}
-				Class cl = Reflection.forName( clName );
+				Class cl = gameClass( clName );
 				result[i] = cl;
 			}
 			return result;
@@ -276,7 +320,7 @@ public class Bundle {
 
 	public Bundle[] getBundleArray( String key ){
 		try {
-			JSONArray array = data.getJSONArray( key );
+			JSONArray array = array( key );
 			int length = array.length();
 			Bundle[] result = new Bundle[length];
 			for (int i=0; i < length; i++) {
@@ -294,7 +338,7 @@ public class Bundle {
 		ArrayList<Bundlable> list = new ArrayList<>();
 
 		try {
-			JSONArray array = data.getJSONArray( key );
+			JSONArray array = array( key );
 			for (int i=0; i < array.length(); i++) {
 				Bundlable O = new Bundle( array.getJSONObject( i ) ).get();
 				if (O != null) list.add( O );
@@ -392,6 +436,29 @@ public class Bundle {
 				Game.reportException(e);
 			}
 		}
+	}
+
+	public void put( String key, Bundle[] array ) {
+		try {
+			JSONArray jsonArray = new JSONArray();
+			for (int i=0; i < array.length; i++) {
+				jsonArray.put( i, array[i].data );
+			}
+			data.put( key, jsonArray );
+		} catch (JSONException e) {
+			Game.reportException(e);
+		}
+	}
+
+	//parses a bundle from a single line of JSON, e.g. a network message. Returns null if it is malformed.
+	public static Bundle fromString( String json ) {
+		try {
+			Object o = new JSONTokener( json ).nextValue();
+			if (o instanceof JSONObject) return new Bundle( (JSONObject) o );
+		} catch (Exception e) {
+			//malformed input, handled by the caller
+		}
+		return null;
 	}
 
 	public void put( String key, int[] array ) {

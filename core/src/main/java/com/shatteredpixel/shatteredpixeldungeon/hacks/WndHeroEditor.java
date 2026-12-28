@@ -34,7 +34,7 @@ public class WndHeroEditor extends Window {
 	public WndHeroEditor(){
 		super();
 		width = PixelScene.landscape() ? 150 : 120;
-		final Hero h = Dungeon.hero;
+		final Hero h = Dungeon.hero();
 
 		IconTitle title = new IconTitle(HeroSprite.avatar(h),
 				Messages.titleCase(h.className()));
@@ -117,7 +117,7 @@ public class WndHeroEditor extends Window {
 	}
 
 	public static void setClass(HeroClass c){
-		Hero h = Dungeon.hero;
+		Hero h = Dungeon.hero();
 		if (h.heroClass == c) return;
 		HackCheats.markUsed();
 		HeroClass was = h.heroClass;

@@ -40,7 +40,7 @@ public class RoseWraith extends StationaryMinion {
 
 	@Override
 	public int defenseSkill(Char enemy){
-		return Math.round(stats.attackSkill() * 2.25f);
+		return Math.round(stats.attackSkill(summoner()) * 2.25f);
 	}
 
 	@Override
@@ -69,7 +69,7 @@ public class RoseWraith extends StationaryMinion {
 		if (cells.isEmpty()) return null;
 
 		RoseSpirit w = new RoseSpirit();
-		w.setStats(stats.minDamage, stats.maxDamage, stats.attackSkill());
+		w.setStats(stats.minDamage, stats.maxDamage, stats.attackSkill(summoner()));
 		w.pos = Random.element(cells);
 		w.state = w.HUNTING;
 		GameScene.add(w);

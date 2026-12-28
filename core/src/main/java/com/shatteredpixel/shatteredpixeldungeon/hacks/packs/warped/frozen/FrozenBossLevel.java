@@ -12,6 +12,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.frozen;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -168,7 +169,7 @@ public class FrozenBossLevel extends Level {
 	public void occupyCell(Char ch) {
 		super.occupyCell(ch);
 
-		if (ch == Dungeon.hero && !locked && insideArena(ch.pos)) {
+		if (Party.isHero(ch) && !locked && insideArena(ch.pos)) {
 			for (Mob mob : mobs.toArray(new Mob[0])) {
 				if (mob instanceof DemonLord && mob.isAlive() && mob.state != mob.HUNTING) {
 					mob.state = mob.HUNTING;

@@ -15,6 +15,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mirror;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -145,7 +146,7 @@ public final class MirrorMobs {
 			}
 			if (effect.valid( origin, this, bolt, false )) effect.effect( origin, this, bolt, false );
 			else enemy.damage( 20, new Warlock.DarkBolt() );
-			if (enemy == Dungeon.hero && !enemy.isAlive()) Dungeon.fail( this );
+			if (Party.isHero(enemy) && !enemy.isAlive()) Dungeon.fail( this );
 		}
 	}
 
@@ -256,7 +257,7 @@ public final class MirrorMobs {
 					Char ch = Actor.findChar( c );
 					if (ch != null && ch.alignment != alignment){
 						ch.damage( Random.NormalIntRange( 45, 65 ), new Eye.DeathGaze() );
-						if (ch == Dungeon.hero && !ch.isAlive()) Dungeon.fail( this );
+						if (Party.isHero(ch) && !ch.isAlive()) Dungeon.fail( this );
 					}
 				}
 				spend( 1f );

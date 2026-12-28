@@ -106,7 +106,7 @@ public class CandleOfMindVision extends Artifact {
 	@Override
 	public String desc() {
 		String desc = Messages.get( this, "desc" );
-		if (isEquipped( Dungeon.hero )) {
+		if (isEquipped( Dungeon.hero() )) {
 			desc += "\n\n" + Messages.get( this, lit ? "desc_lit" : "desc_unlit" );
 		}
 		return desc;

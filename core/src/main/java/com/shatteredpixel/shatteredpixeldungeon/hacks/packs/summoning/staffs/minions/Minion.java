@@ -10,6 +10,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.staffs.minions;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.staffs.Empowered;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -80,12 +81,12 @@ public abstract class Minion extends DirectableAlly implements Summon {
 
 	@Override
 	public int attackSkill(Char target){
-		return stats.attackSkill();
+		return stats.attackSkill(summoner());
 	}
 
 	@Override
 	public int defenseSkill(Char enemy){
-		return Math.round(super.defenseSkill(enemy) * stats.evasion());
+		return Math.round(super.defenseSkill(enemy) * stats.evasion(summoner()));
 	}
 
 	@Override
@@ -104,7 +105,7 @@ public abstract class Minion extends DirectableAlly implements Summon {
 		float speed = super.speed() / stats.delayFactor() * Empowered.speed(this);
 		//moves 2 tiles at a time when returning to the hero
 		if (state == WANDERING && defendingPos == -1
-				&& Dungeon.hero != null && Dungeon.level.distance(pos, Dungeon.hero.pos) > 1){
+				&& summoner() != null && Dungeon.level.distance(pos, summoner().pos) > 1){
 			speed *= 2;
 		}
 		return speed;
@@ -128,13 +129,13 @@ public abstract class Minion extends DirectableAlly implements Summon {
 				return (Char) a;
 			}
 		}
-		if (enemy == null || enemy == Dungeon.hero || Dungeon.hero == null) return enemy;
+		if (enemy == null || Party.isHero(enemy) || summoner() == null) return enemy;
 		//fleeing from something: always knows what it flees from
 		if (buff(Terror.class) != null || buff(Dread.class) != null) return enemy;
 		if (enemy.id() == orderedTarget) return enemy;
 
 		//never wanders off after things far from the hero or from the cell it defends
-		int from = defendingPos != -1 ? defendingPos : Dungeon.hero.pos;
+		int from = defendingPos != -1 ? defendingPos : summoner().pos;
 		if (Dungeon.level.distance(enemy.pos, from) > independenceRange) return null;
 		return enemy;
 	}

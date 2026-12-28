@@ -168,8 +168,8 @@ public abstract class FishingRod extends Item {
 	}
 
 	private boolean hasOtherRod(){
-		if (Dungeon.hero == null) return false;
-		for (Item i : Dungeon.hero.belongings.backpack){
+		if (Dungeon.hero() == null) return false;
+		for (Item i : Dungeon.hero().belongings.backpack){
 			if (i instanceof FishingRod && i != this) return true;
 		}
 		return false;

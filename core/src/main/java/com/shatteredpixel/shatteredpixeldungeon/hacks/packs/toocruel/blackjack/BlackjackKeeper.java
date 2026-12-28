@@ -4,6 +4,7 @@
 // they are sold for tokens. He leaves the floor once the hero comes back from the shop.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.blackjack;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -35,11 +36,11 @@ public class BlackjackKeeper extends NPC {
 
 	@Override
 	protected boolean act(){
-		if (sprite != null) sprite.turnTo(pos, Dungeon.hero.pos);
+		if (sprite != null) sprite.turnTo(pos, Dungeon.hero().pos);
 		throwItems();
 		if (!seenHero && Dungeon.level.heroFOV[pos]){
 			if (!(Dungeon.level instanceof BlackjackShopLevel)){
-				yell(Messages.get(this, "greeting", Messages.titleCase(Dungeon.hero.name())));
+				yell(Messages.get(this, "greeting", Messages.titleCase(Dungeon.hero().name())));
 			}
 			seenHero = true;
 		}
@@ -97,7 +98,7 @@ public class BlackjackKeeper extends NPC {
 
 	@Override
 	public boolean interact(Char c){
-		if (c != Dungeon.hero) return true;
+		if (!Party.isHero(c)) return true;
 		if (Dungeon.level.locked){
 			yell(Messages.get(this, "locked"));
 			return true;
@@ -131,13 +132,13 @@ public class BlackjackKeeper extends NPC {
 
 	//the window's "Enter shop"
 	public void enterShop(){
-		Buff.affect(Dungeon.hero, BlackjackTracker.class).enterShop();
+		Buff.affect(Party.keeper(), BlackjackTracker.class).enterShop();
 		BlackjackShopLevel.enter(heldItems);
 	}
 
 	//the window's "Leave shop"
 	public static void leaveShop(BlackjackShopLevel shop){
-		Buff.affect(Dungeon.hero, BlackjackTracker.class).leaveShop();
+		Buff.affect(Party.keeper(), BlackjackTracker.class).leaveShop();
 		shop.exitShop();
 	}
 

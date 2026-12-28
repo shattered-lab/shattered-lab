@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.effects;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.NetEvents;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.Net;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.watabou.glwrap.Blending;
 import com.watabou.noosa.Game;
@@ -51,6 +53,7 @@ public class Beam extends Image {
 		
 		timeLeft = this.duration = duration;
 		com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene.addBloomObject( this ); //SHD
+		if (Net.isHost()) NetEvents.beam( getClass().getSimpleName(), s, e );
 	}
 
 	public static class DeathRay extends Beam{

@@ -76,7 +76,8 @@ public class Messages {
 			Assets.Messages.SCENES,
 			Assets.Messages.UI,
 			Assets.Messages.WINDOWS,
-			"messages/hacks/hacks" //SHD
+			"messages/hacks/hacks", //SHD
+			Assets.Messages.COOP
 	};
 
 	static{

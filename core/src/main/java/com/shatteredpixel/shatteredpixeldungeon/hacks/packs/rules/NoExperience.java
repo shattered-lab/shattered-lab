@@ -25,14 +25,14 @@ public class NoExperience extends ModRule {
 	}
 
 	//experience a hero gets for a killed (or corrupted) monster; vanilla when the rule is off
-	public static int mobExp(Mob mob, int vanilla){
+	public static int mobExp(Mob mob, Hero hero, int vanilla){
 		if (!ModRules.on(ID)) return vanilla;
-		if (mob.properties().contains(Char.Property.BOSS)) return hero().maxExp();
+		if (mob.properties().contains(Char.Property.BOSS)) return hero.maxExp();
 		return 0;
 	}
 
 	private static Hero hero(){
-		return com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero;
+		return com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero();
 	}
 
 	//potion of experience: true if the rule took over (the potion blessed instead of levelling)

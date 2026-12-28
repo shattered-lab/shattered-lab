@@ -6,6 +6,7 @@
 // only its class and made a new one.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -207,7 +208,7 @@ public class StoredHeapData implements Bundlable {
 
 	//the hero counts only on his own level (the fork also matched his cell on a level being made)
 	private static Char charAt(Level level, int pos){
-		if (level == Dungeon.level && Dungeon.hero != null && Dungeon.hero.pos == pos) return Dungeon.hero;
+		if (level == Dungeon.level && Party.heroAt(pos) != null) return Party.heroAt(pos);
 		return level.findMob(pos);
 	}
 

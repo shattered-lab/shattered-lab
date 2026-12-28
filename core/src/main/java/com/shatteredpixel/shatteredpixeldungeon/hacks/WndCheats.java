@@ -46,13 +46,13 @@ public class WndCheats extends Window {
 		check("oneshot", c.oneShot, new Toggle(){ public void set(boolean v){ c.oneShot = v; }});
 		check("nohunger", c.noHunger, new Toggle(){ public void set(boolean v){
 			c.noHunger = v;
-			Hunger h = Dungeon.hero.buff(Hunger.class);
+			Hunger h = Dungeon.hero().buff(Hunger.class);
 			if (v && h != null) h.satisfy(Hunger.STARVING);
 		}});
 		check("map", c.revealMap, new Toggle(){ public void set(boolean v){ c.revealMap = v; c.applyReveal(); }});
 		check("charges", c.infCharges, new Toggle(){ public void set(boolean v){
 			c.infCharges = v;
-			if (v) HackCheats.refill(Dungeon.hero);
+			if (v) HackCheats.refill(Dungeon.hero());
 		}});
 		check("talents", c.infTalents, new Toggle(){ public void set(boolean v){ c.infTalents = v; }});
 
@@ -64,7 +64,7 @@ public class WndCheats extends Window {
 			pos += 2;
 		}
 		button(Messages.get(this, "heal"), new Runnable(){ public void run(){
-			Hero h = Dungeon.hero;
+			Hero h = Dungeon.hero();
 			h.HP = h.HT;
 			h.sprite.showStatus(CharSprite.POSITIVE, Messages.get(WndCheats.class, "healed"));
 		}});
@@ -83,7 +83,7 @@ public class WndCheats extends Window {
 	}
 
 	private static void levelUp(int times){
-		Hero h = Dungeon.hero;
+		Hero h = Dungeon.hero();
 		for (int i = 0; i < times && h.lvl < Hero.MAX_LEVEL; i++){
 			h.earnExp(h.maxExp() - h.exp, WndCheats.class);
 		}
@@ -92,7 +92,7 @@ public class WndCheats extends Window {
 
 	//gives the Amulet and turns on ascension mode, like after beating Yog-Dzewa
 	public static void startAscension(){
-		Hero h = Dungeon.hero;
+		Hero h = Dungeon.hero();
 		if (h.belongings.getItem(com.shatteredpixel.shatteredpixeldungeon.items.Amulet.class) == null){
 			com.shatteredpixel.shatteredpixeldungeon.Statistics.amuletObtained = true;
 			com.shatteredpixel.shatteredpixeldungeon.items.Amulet a = new com.shatteredpixel.shatteredpixeldungeon.items.Amulet();

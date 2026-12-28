@@ -42,14 +42,14 @@ public class Barricade extends Structure {
 
 	@Override
 	protected boolean act() {
-		if (Dungeon.hero != null) {
+		if (summoner() != null) {
 			for (Char ch : Actor.chars()) {
 				if (ch instanceof Mob) {
 					Mob enemy = (Mob) ch;
 					if (enemy.isTargeting(this)
 							&& enemy.fieldOfView != null
-							&& enemy.fieldOfView[Dungeon.hero.pos]) {
-						enemy.aggro(Dungeon.hero);
+							&& enemy.fieldOfView[summoner().pos]) {
+						enemy.aggro(summoner());
 					}
 				}
 			}

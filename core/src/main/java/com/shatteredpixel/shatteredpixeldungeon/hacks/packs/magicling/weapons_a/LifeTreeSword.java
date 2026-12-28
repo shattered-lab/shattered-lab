@@ -44,7 +44,7 @@ public class LifeTreeSword extends MLWeapon {
 
 	@Override
 	public String defaultAction() {
-		return charge >= MAX_CHARGE && isEquipped( Dungeon.hero ) ? AC_SUMMON : super.defaultAction();
+		return charge >= MAX_CHARGE && isEquipped( Dungeon.hero() ) ? AC_SUMMON : super.defaultAction();
 	}
 
 	@Override
@@ -57,7 +57,7 @@ public class LifeTreeSword extends MLWeapon {
 
 	@Override
 	public String status() {
-		return isEquipped( Dungeon.hero ) ? charge + "/" + MAX_CHARGE : null;
+		return isEquipped( Dungeon.hero() ) ? charge + "/" + MAX_CHARGE : null;
 	}
 
 	@Override
@@ -111,7 +111,7 @@ public class LifeTreeSword extends MLWeapon {
 		CellEmitter.get( pos ).burst( Speck.factory( Speck.EVOKE ), 6 );
 		charge = 0;
 		updateQuickslot();
-		Dungeon.hero.spendAndNext( 1f );
+		Dungeon.hero().spendAndNext( 1f );
 	}
 
 	private final CellSelector.Listener summoner = new CellSelector.Listener() {

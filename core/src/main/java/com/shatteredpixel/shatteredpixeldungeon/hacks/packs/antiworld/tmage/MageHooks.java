@@ -1,5 +1,6 @@
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.*;
@@ -20,7 +21,7 @@ public final class MageHooks {
     public static boolean isMage(Hero h){return h!=null&&h.heroClass==HeroClass.TAINTED_MAGE;}
     public static boolean jeweler(Hero h){return isMage(h)&&h.subClass==HeroSubClass.JEWELER;}
     public static float snackTime(float base){
-        Hero h=Dungeon.hero;if(!isMage(h))return base;
+        Hero h=Dungeon.hero();if(!isMage(h))return base;
         int points=h.pointsInTalent(Talent.IMPROVED_SNACK);return points>=2?1f:Math.max(1f,base-points);
     }
     public static void cleanseSnack(Hero h){
@@ -40,10 +41,10 @@ public final class MageHooks {
         });
     }
     public static boolean recipeItem(Item i){
-        return forbidden(Dungeon.hero,i)||isMage(Dungeon.hero)&&(i instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AstronomersSnack||i instanceof com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket);
+        return forbidden(Dungeon.hero(),i)||isMage(Dungeon.hero())&&(i instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AstronomersSnack||i instanceof com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket);
     }
     public static boolean primary(Artifact a){
-        Hero h=Dungeon.hero;
+        Hero h=Party.holder(a);
         return jeweler(h)&&h.belongings.artifact()==a&&h.pointsInTalent(Talent.ARTIFACT_POWER)>=3;
     }
     public static boolean forbidden(Hero h,Item i){return isMage(h)&&(i instanceof KindOfWeapon||i instanceof Armor);}
@@ -60,16 +61,17 @@ public final class MageHooks {
             default:return Generator.randomUsingDefaults(Generator.Category.STONE).quantity(2);
         }
     }
-    public static Item substitute(Item i){return wand(Dungeon.hero,i)?component():i;}
+    public static Item substitute(Item i){return Party.allHeroes(h->wand(h,i))?component():i;}
     public static void afterGeneration(Level l){
-        Hero h=Dungeon.hero;if(!isMage(h))return;
+        Hero h=Party.one(MageHooks::isMage);if(!isMage(h))return;
+        boolean alone=Party.allHeroes(MageHooks::isMage); //somebody else can use the wands and the gear
         int potions=0;
         for(Heap heap:l.heaps.valueList()){
             boolean chest=heap.type==Heap.Type.CHEST||heap.type==Heap.Type.LOCKED_CHEST||heap.type==Heap.Type.CRYSTAL_CHEST;
             java.util.ListIterator<Item> it=heap.items.listIterator();
             while(it.hasNext()){
                 Item i=it.next();
-                if(wand(h,i)||chest&&forbidden(h,i))it.set(component());
+                if(alone&&(wand(h,i)||chest&&forbidden(h,i)))it.set(component());
                 if(i instanceof Potion)potions+=i.quantity();
             }
         }
@@ -98,7 +100,7 @@ public final class MageHooks {
         choices.removeIf(a->a==source||a.cursed||!a.isEquipped(h));
         if(!choices.isEmpty())Random.element(choices).mageCharge(amount);
     }
-    public static boolean enhanced(Artifact a){return a!=null&&jeweler(Dungeon.hero)&&a.isEquipped(Dungeon.hero);}
+    public static boolean enhanced(Artifact a){Hero h=a==null?null:Party.holder(a);return jeweler(h)&&a.isEquipped(h);}
     public static boolean preserve(Artifact a){return enhanced(a)&&Random.Float()<.20f;}
     public static void chains(Artifact a, Hero h, Char enemy,int charge){
         if(preserve(a))Buff.affect(h,Barrier.class).incShield(3);
@@ -122,12 +124,12 @@ public final class MageHooks {
         return enhanced(a)?com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfWealth.dropChanceMultiplier(h):1f;
     }
     public static int virtualLevel(Artifact a){
-        Hero h=Dungeon.hero;
+        Hero h=Party.holder(a);
         return jeweler(h)&&a.isEquipped(h)&&h.pointsInTalent(Talent.POWER_FROM_ARTIFACT)>=3?1:0;
     }
     public static float recharge(Char target){
-        if(target!=Dungeon.hero||!jeweler(Dungeon.hero))return 1f;
-        return TaintedMageRules.recharge(Dungeon.hero.belongings.getAllItems(Artifact.class).size(),Dungeon.hero.pointsInTalent(Talent.POWER_FROM_ARTIFACT));
+        if(!Party.isHero(target)||!jeweler((Hero)target))return 1f;
+        return TaintedMageRules.recharge(((Hero)target).belongings.getAllItems(Artifact.class).size(),((Hero)target).pointsInTalent(Talent.POWER_FROM_ARTIFACT));
     }
     public static int potionCost(Hero h,Recipe recipe,java.util.ArrayList<Item> ingredients){
         int cost=recipe.cost(ingredients);

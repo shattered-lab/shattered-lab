@@ -3,6 +3,7 @@
  */
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -84,15 +85,15 @@ public class Zot extends Mob {
 
 	@Override
 	public void damage(int damage, Object source) {
-		if (isAlive() && Dungeon.hero != null && Dungeon.level != null && huntress() && num(ZotPhase.class) <= 10) {
+		if (isAlive() && Dungeon.hero() != null && Dungeon.level != null && huntress() && num(ZotPhase.class) <= 10) {
 			// Sprouted checks the phase count, not the eye count, on the Huntress damage reaction.
-			summon(new Eye(), Dungeon.hero.pos);
+			summon(new Eye(), Dungeon.hero().pos);
 		}
 		super.damage(guardedDamage(damage, source), source);
 	}
 
 	private boolean huntress() {
-		return Dungeon.hero != null && Dungeon.hero.heroClass == HeroClass.HUNTRESS;
+		return Dungeon.hero() != null && Dungeon.hero().heroClass == HeroClass.HUNTRESS;
 	}
 
 	private int num(Class<? extends Mob> type) {
@@ -105,13 +106,13 @@ public class Zot extends Mob {
 	protected boolean act() {
 		if (paralysed > 0) {
 			yell(Messages.get(this, "paralysed"));
-			if (Dungeon.hero != null && num(MagicEye.class) <= (huntress() ? 30 : 20)) {
-				summon(new Eye(), Dungeon.hero.pos);
+			if (Dungeon.hero() != null && num(MagicEye.class) <= (huntress() ? 30 : 20)) {
+				summon(new Eye(), Dungeon.hero().pos);
 			}
 			heal(200);
 		}
 		boolean result = super.act();
-		if (isAlive()) heal(AutoPotion.worn(Dungeon.hero) ? 1 : Random.IntRange(50, 100));
+		if (isAlive()) heal(AutoPotion.worn(Dungeon.hero()) ? 1 : Random.IntRange(50, 100));
 		return result;
 	}
 
@@ -205,8 +206,8 @@ public class Zot extends Mob {
 				GameScene.updateMap(cell);
 				changed = true;
 			}
-			Hero hero = Dungeon.hero;
-			if (hero != null && hero.pos == cell) {
+			Hero hero = Party.heroAt(cell);
+			if (hero != null) {
 				// The fork's depth 99 determines the blast's numbers.
 				int damage = Random.NormalIntRange(cell == center ? 104 : 1, 208) - Random.Int(hero.drRoll());
 				if (damage > 0) hero.damage(damage, this);

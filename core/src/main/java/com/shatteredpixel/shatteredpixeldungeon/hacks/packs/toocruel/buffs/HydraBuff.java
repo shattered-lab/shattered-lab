@@ -4,6 +4,7 @@
 // as soon as there is.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -67,9 +68,9 @@ public class HydraBuff extends Buff {
 
 		@Override
 		public void onDeathProc(){
-			if (Dungeon.hero == null || !Dungeon.hero.isAlive()) return;
+			if (Party.of(this) == null || !Party.of(this).isAlive()) return;
 			if (target.alignment == Char.Alignment.ALLY) return;
-			Buff.affect(Dungeon.hero, HydraBuff.class).addSpawns(SPAWNS);
+			Buff.affect(Party.of(this), HydraBuff.class).addSpawns(SPAWNS);
 		}
 	}
 }

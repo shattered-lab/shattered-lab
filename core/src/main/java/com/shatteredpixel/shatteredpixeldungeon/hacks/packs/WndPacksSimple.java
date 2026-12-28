@@ -136,11 +136,19 @@ public class WndPacksSimple extends Window {
 		add(pane);
 		Component content = pane.content();
 
+		//the letters which fit the longest row
+		int size = 9;
+		for (java.util.Map.Entry<String, ArrayList<ContentPack>> e : groups().entrySet()){
+			int n = e.getValue().size();
+			String longest = n > 1 ? Messages.get(this, "row_part", name(e.getKey()), n - 1, n) : name(e.getKey());
+			while (size > 6 && PixelScene.renderTextBlock(longest, size).width() > width - 2*ROW_H - 5) size--;
+		}
+
 		float pos = 0;
 		for (final java.util.Map.Entry<String, ArrayList<ContentPack>> e : groups().entrySet()){
 			final String mod = e.getKey();
 			final ArrayList<ContentPack> packs = e.getValue();
-			CheckBox cb = new CheckBox(label(mod, packs)){
+			CheckBox cb = new CheckBox(label(mod, packs), size){
 				@Override
 				protected void onClick() {
 					super.onClick();

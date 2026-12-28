@@ -13,6 +13,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.ratcity;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -118,8 +120,8 @@ public class Multirat extends Mob {
 		startFight();
 		int before = HP;
 		super.damage( src instanceof NuclearWand ? dmg : reduced( dmg ), src );
-		LockedFloor lock = Dungeon.hero.buff( LockedFloor.class );
-		if (lock != null) lock.addTime( Math.max( 0, before - HP ) * 1.5f );
+		LockedFloor lock = Dungeon.hero().buff( LockedFloor.class );
+		if (lock != null) LockedFloor.addTimeToAll( Math.max( 0, before - HP ) * 1.5f );
 	}
 
 	private boolean valid( int p ){
@@ -154,13 +156,13 @@ public class Multirat extends Mob {
 			return super.act();
 		}
 		if (leapTarget >= 0) return resolveLeap();
-		if (started && Dungeon.hero.isAlive() && state == HUNTING){
+		if (started && Dungeon.hero().isAlive() && state == HUNTING){
 			if (invisible > 0){
 				spend( TICK );
 				return true;
 			}
 			if (cooldown > 0) cooldown--;
-			else if (Dungeon.hero.invisible <= 0){
+			else if (Dungeon.hero().invisible <= 0){
 				//the rotation goes on past a skill it can't use now; no random repeats
 				for (int i = 0; i < SKILLS; i++){
 					int action = actionIndex++ % SKILLS;
@@ -172,14 +174,14 @@ public class Multirat extends Mob {
 								spend( TICK );
 							} );
 						case MAGIC:
-							if (line( Dungeon.hero )){
+							if (line( Dungeon.hero() )){
 								cooldown = 2;
-								return magic( Dungeon.hero );
+								return magic( Dungeon.hero() );
 							}
 							break;
 						case BOW: {
 							RicochetPath.Shot shot = RicochetPath.find( Dungeon.level.width(), Dungeon.level.height(),
-									Dungeon.level.solid, pos, Dungeon.hero.pos );
+									Dungeon.level.solid, pos, Dungeon.hero().pos );
 							if (shot != null){
 								cooldown = 2;
 								return bow( shot );
@@ -187,7 +189,7 @@ public class Multirat extends Mob {
 							break;
 						}
 						case LEAP: {
-							int p = Dungeon.hero.pos;
+							int p = Dungeon.hero().pos;
 							if (valid( p ) && p != pos){
 								cooldown = 2;
 								return warnLeap( p );
@@ -197,7 +199,7 @@ public class Multirat extends Mob {
 						case SUMMON:
 							if (minions() < SUMMON_CAP){
 								cooldown = 3;
-								return animate( "summon", Dungeon.hero.pos, () -> {
+								return animate( "summon", Dungeon.hero().pos, () -> {
 									summon();
 									spend( TICK );
 								} );
@@ -270,10 +272,10 @@ public class Multirat extends Mob {
 
 	private boolean warnLeap( final int p ){
 		leapTarget = p;
-		final float delay = warningTime( Dungeon.hero.cooldown() );
+		final float delay = warningTime( Party.cooldown() );
 		GameScene.targetedCell( p, delay );
 		GLog.w( Messages.get( this, "leap_warn" ) );
-		Dungeon.hero.interrupt();
+		Party.interruptAll();
 		return animate( "prepare", p, () -> spendConstant( delay ) );
 	}
 
@@ -325,7 +327,7 @@ public class Multirat extends Mob {
 
 	private void hurt( Char target, int dmg, Object src ){
 		target.damage( dmg, src );
-		if (target == Dungeon.hero && !target.isAlive()) Dungeon.fail( this );
+		if (Party.isHero(target) && !target.isAlive()) Dungeon.fail( this );
 	}
 
 	public static boolean isMinion( Mob m ){
@@ -398,7 +400,7 @@ public class Multirat extends Mob {
 		if (!(Dungeon.level instanceof RatCityBossLevel)) return;
 		((RatCityBossLevel) Dungeon.level).bossDefeated();
 		GameScene.bossSlain();
-		Dungeon.level.drop( new RatDream(), pos ).sprite.drop();
+		for (int i = Party.copies( h -> h.subClass == HeroSubClass.NONE ); i > 0; i--) Dungeon.level.drop( new RatDream(), pos ).sprite.drop();
 		for (Mob m : new ArrayList<>( Dungeon.level.mobs )) if (isMinion( m )) m.die( cause );
 	}
 

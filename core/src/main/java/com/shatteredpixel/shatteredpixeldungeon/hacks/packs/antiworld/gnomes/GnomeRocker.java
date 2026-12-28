@@ -13,6 +13,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.gnomes;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -70,8 +71,8 @@ public class GnomeRocker extends NPC {
 
 	@Override
 	public boolean interact( Char c ){
-		if (c != Dungeon.hero) return false;
-		Hero h = Dungeon.hero;
+		if (!Party.isHero(c)) return false;
+		Hero h = Dungeon.hero();
 		if (completed){
 			dialog( "done" );
 			return true;
@@ -182,7 +183,7 @@ public class GnomeRocker extends NPC {
 					for (Char c : new ArrayList<>( Actor.chars() )){
 						if (c != this && Dungeon.level.distance( c.pos, p ) <= 1){
 							c.damage( Random.NormalIntRange( 12, 20 ), this );
-							if (c == Dungeon.hero && !c.isAlive()) Dungeon.fail( this );
+							if (Party.isHero(c) && !c.isAlive()) Dungeon.fail( this );
 						}
 					}
 					Sample.INSTANCE.play( Assets.Sounds.BLAST );
@@ -197,8 +198,8 @@ public class GnomeRocker extends NPC {
 			if (cooldown > 0) cooldown--;
 			if (seesHero()){
 				if (!noticed) notice();
-				if (cooldown == 0 && Dungeon.level.distance( pos, Dungeon.hero.pos ) > 1){
-					targetCell = Dungeon.hero.pos;
+				if (cooldown == 0 && Dungeon.level.distance( pos, Dungeon.hero().pos ) > 1){
+					targetCell = Dungeon.hero().pos;
 					delay = THROW_DELAY;
 					warnRock( 2f );
 					GameScene.effect( new GnomeEffects.Rock( pos, targetCell ) );

@@ -31,7 +31,7 @@ public class ChasmBottomLevel extends DeadEndLevel {
 	@Override
 	public void create() {
 		super.create();
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		if (hero == null) return;
 		SanChikarahTranscend piece = hero.belongings.getItem( SanChikarahTranscend.class );
 		if (piece != null) {

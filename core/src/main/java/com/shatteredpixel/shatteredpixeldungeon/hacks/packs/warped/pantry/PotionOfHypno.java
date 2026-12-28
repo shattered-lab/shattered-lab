@@ -36,7 +36,7 @@ public class PotionOfHypno extends PantryPotion {
 			if (!Pantry.boss(mob) && !mob.isImmune(Corruption.class)
 					&& mob.fieldOfView != null && mob.fieldOfView[cell]) {
 				Corruption.corruptionHeal(mob);
-				AllyBuff.affectAndLoot(mob, Dungeon.hero, Corruption.class);
+				AllyBuff.affectAndLoot(mob, Dungeon.hero(), Corruption.class);
 			}
 		}
 	}

@@ -33,8 +33,8 @@ public final class ReactorMobs {
     public static class ThirdArm extends Enemy {
         {spriteClass=Sprites.ThirdArm.class;stats(100,9,15,34,16,6,15,35);properties.add(Property.UNDEAD);}
         @Override protected boolean act(){
-            if(paralysed<=0&&seesHero()&&Dungeon.level.adjacent(pos,Dungeon.hero.pos)){
-                for(int i=0;i<3&&Dungeon.hero.isAlive();i++)attack(Dungeon.hero);
+            if(paralysed<=0&&seesHero()&&Dungeon.level.adjacent(pos,Dungeon.hero().pos)){
+                for(int i=0;i<3&&Dungeon.hero().isAlive();i++)attack(Dungeon.hero());
                 spend(TICK);return true;
             }
             return super.act();
@@ -73,7 +73,7 @@ public final class ReactorMobs {
         {spriteClass=Sprites.Slimed.class;stats(110,19,29,33,17,6,16,35);properties.add(Property.UNDEAD);}
         @Override protected boolean act(){
             if(paralysed>0||rooted||!seesHero())return super.act();
-            Level l=Dungeon.level;int target=Dungeon.hero.pos;
+            Level l=Dungeon.level;int target=Dungeon.hero().pos;
             if(l.distance(pos,target)<3||l.distance(pos,target)>6)return super.act();
             int best=pos;
             for(int p:AlienGeometry.square(target,1,l.width(),l.height()))
@@ -118,10 +118,10 @@ public final class ReactorMobs {
                 }
                 pending=new int[0];spend(TICK);return true;
             }
-            if(a.distance(pos,Dungeon.hero.pos)<=2&&Random.Int(3)==0){attack(Dungeon.hero);spend(TICK);return true;}
+            if(a.distance(pos,Dungeon.hero().pos)<=2&&Random.Int(3)==0){attack(Dungeon.hero());spend(TICK);return true;}
             int action=turns++%2;
             ArrayList<Integer> cells=new ArrayList<>();
-            for(int p:AlienGeometry.square(Dungeon.hero.pos,action==0?2:4,a.width(),a.height()))
+            for(int p:AlienGeometry.square(Dungeon.hero().pos,action==0?2:4,a.width(),a.height()))
                 if(a.insideMap(p)&&ReactorLiquids.floor(a.map[p])&&!HardMob.transition(a,p))cells.add(p);
             Random.shuffle(cells);
             int[] targets=new int[Math.min(cells.size(),action==0?8:2)];

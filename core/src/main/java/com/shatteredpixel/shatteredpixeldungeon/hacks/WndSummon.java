@@ -155,11 +155,11 @@ public class WndSummon extends WndPick {
 	}
 
 	public static void spawn(Class<? extends Mob> cls, boolean ally, int count){
-		spawn(cls, ally, count, Dungeon.hero.pos);
+		spawn(cls, ally, count, Dungeon.hero().pos);
 	}
 
 	public static void spawn(Class<? extends Mob> cls, boolean ally, int count, int center){
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		HackCheats.markUsed();
 		int w = Dungeon.level.width();
 		int placed = 0;

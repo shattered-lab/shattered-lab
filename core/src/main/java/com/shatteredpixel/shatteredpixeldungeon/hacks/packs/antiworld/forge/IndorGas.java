@@ -8,6 +8,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.forge;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -27,7 +28,7 @@ public class IndorGas extends Blob {
 			Char c = Actor.findChar( p );
 			if (c != null && !(c instanceof IndorBoss) && c.isAlive() && !c.isImmune( getClass() )){
 				c.damage( 1, this );
-				if (c == Dungeon.hero && !c.isAlive()) Dungeon.fail( this );
+				if (Party.isHero(c) && !c.isAlive()) Dungeon.fail( this );
 			}
 		}
 	}

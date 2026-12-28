@@ -14,6 +14,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.heretic;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -79,7 +80,7 @@ public class AnarchistCookbook extends Item {
 
 	@Override
 	public String status(){
-		return charges + "/" + HereticRules.capacity(Dungeon.hero == null ? 1 : Dungeon.hero.lvl);
+		return charges + "/" + HereticRules.capacity(Dungeon.hero() == null ? 1 : Dungeon.hero().lvl);
 	}
 
 	@Override
@@ -109,7 +110,7 @@ public class AnarchistCookbook extends Item {
 	}
 
 	private boolean valid(Hero h, int id){
-		return h == Dungeon.hero && h.isAlive() && h.ready && h.belongings.contains(this) && HereticClass.heretic(h)
+		return Party.isHero(h) && h.isAlive() && h.ready && h.belongings.contains(this) && HereticClass.heretic(h)
 				&& charges >= COST[id] && spellAllowed(h, id);
 	}
 

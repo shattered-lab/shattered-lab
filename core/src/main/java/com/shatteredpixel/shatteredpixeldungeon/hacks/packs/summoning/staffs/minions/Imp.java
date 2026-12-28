@@ -28,7 +28,7 @@ public class Imp extends Minion {
 		for (Mob m : Dungeon.level.mobs.toArray(new Mob[0])){
 			if (m instanceof ImpQueen && m.isAlive()) return m.pos;
 		}
-		return Dungeon.hero.pos;
+		return summoner().pos;
 	}
 
 	//the game's ally wandering (DirectableAlly) with the queen in place of the hero

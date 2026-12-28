@@ -4,6 +4,7 @@
 // 20 turns without a kill (420 with Thunderstruck, which starts the run with 9001 stacks).
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
@@ -98,7 +99,7 @@ public class Arrowhead extends Buff implements TcBuffs.DamageAmplification {
 
 		@Override
 		public float damageMultiplier(Object source){
-			Arrowhead a = Dungeon.hero == null ? null : Dungeon.hero.buff(Arrowhead.class);
+			Arrowhead a = Party.of(this) == null ? null : Party.of(this).buff(Arrowhead.class);
 			if (a == null) return 1f;
 			return 1 + a.stacks * 0.1f;
 		}

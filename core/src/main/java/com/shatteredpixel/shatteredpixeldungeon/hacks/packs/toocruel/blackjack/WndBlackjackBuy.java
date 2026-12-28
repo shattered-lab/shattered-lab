@@ -66,7 +66,7 @@ public class WndBlackjackBuy extends WndInfoItem {
 		item = heap.pickUp();
 		TcState.tokens = Math.max(0, TcState.tokens - price);
 		Catalog.countUses(BlackjackToken.class, price);
-		if (!item.doPickUp(Dungeon.hero)){
+		if (!item.doPickUp(Dungeon.hero())){
 			Heap h = Dungeon.level.drop(item, heap.pos);
 			if (h.sprite != null) h.sprite.drop();
 		}

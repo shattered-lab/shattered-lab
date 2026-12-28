@@ -1,6 +1,7 @@
 /* Magic Ling Pixel Dungeon by LingASDJ (GPLv3), based on Shattered Pixel Dungeon. */
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.dragon;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -63,7 +64,7 @@ public class PirahaKing extends Boss {
 	public void damage(int dmg, Object src) {
 		Char dmgSource = null;
 		if (src instanceof Char) dmgSource = (Char)src;
-		if (src instanceof Wand) dmgSource = Dungeon.hero;
+		if (src instanceof Wand) dmgSource = Party.causer(src);
 
 		if (dmgSource == null || !Dungeon.level.adjacent(pos, dmgSource.pos)){
 			dmg = Math.round(dmg/2f);
@@ -129,7 +130,7 @@ public class PirahaKing extends Boss {
 	@Override
 	public int attackProc(Char enemy, int damage) {
 		int dmg = super.attackProc(enemy, damage);
-		if (enemy == Dungeon.hero && !Dungeon.level.adjacent(pos, enemy.pos) && dmg > 12){
+		if (Party.isHero(enemy) && !Dungeon.level.adjacent(pos, enemy.pos) && dmg > 12){
 			Buff.affect(enemy, Chill.class, 5f);
 			GLog.n(Messages.get(this, "spear"));
 		}
@@ -300,7 +301,7 @@ public class PirahaKing extends Boss {
 
 							GameScene.targetedCell(leapPos, cooldown());
 							((PirahaKingSprite)sprite).leapPrep( leapPos );
-							Dungeon.hero.interrupt();
+							Party.interruptAll();
 						}
 						return true;
 					}
@@ -437,7 +438,7 @@ public class PirahaKing extends Boss {
 			if (enemy != null) {
 				lastEnemyPos = enemy.pos;
 			} else {
-				lastEnemyPos = Dungeon.hero.pos;
+				lastEnemyPos = Dungeon.hero().pos;
 			}
 		}
 
@@ -477,7 +478,7 @@ public class PirahaKing extends Boss {
 						ch.sprite.flash();
 						CellEmitter.center(pos).burst(Speck.factory(Speck.COIN), Random.IntRange(6,12));
 					}
-					if (!ch.isAlive() && ch == Dungeon.hero) {
+					if (!ch.isAlive() && Party.isHero(ch)) {
 						Dungeon.fail(this);
 						GLog.n(Messages.get(Char.class, "kill", name()));
 					}
@@ -504,7 +505,7 @@ public class PirahaKing extends Boss {
 				}
 
 				spend(TICK * 1.5f);
-				Dungeon.hero.interrupt();
+				Party.interruptAll();
 				abilityCooldown += Random.NormalFloat(MIN_ABILITY_CD - 2 * (1 - (HP * 1f / HT)),
 						MAX_ABILITY_CD - 5 * (1 - (HP * 1f / HT)));
 			} else {
@@ -516,15 +517,15 @@ public class PirahaKing extends Boss {
 
 	public void dropRocks( Char target ) {
 
-		Dungeon.hero.interrupt();
+		Party.interruptAll();
 		final int rockCenter;
 
 		if (Dungeon.level.adjacent(pos, target.pos)){
 			int oppositeAdjacent = target.pos + (target.pos - pos);
 			Ballistica trajectory = new Ballistica(target.pos, oppositeAdjacent, Ballistica.MAGIC_BOLT);
 			WandOfBlastWave.throwChar(target, trajectory, 2, false, false, this);
-			if (target == Dungeon.hero){
-				Dungeon.hero.interrupt();
+			if (Party.isHero(target)){
+				Party.interruptAll();
 			}
 			rockCenter = trajectory.path.get(Math.min(trajectory.dist, 2));
 
@@ -532,8 +533,8 @@ public class PirahaKing extends Boss {
 			int oppositeAdjacent = target.pos + (target.pos - pos);
 			Ballistica trajectory = new Ballistica(target.pos, oppositeAdjacent, Ballistica.MAGIC_BOLT);
 			WandOfBlastWave.throwChar(target, trajectory, 1, false, false, this);
-			if (target == Dungeon.hero){
-				Dungeon.hero.interrupt();
+			if (Party.isHero(target)){
+				Party.interruptAll();
 			}
 			rockCenter = trajectory.path.get(Math.min(trajectory.dist, 1));
 

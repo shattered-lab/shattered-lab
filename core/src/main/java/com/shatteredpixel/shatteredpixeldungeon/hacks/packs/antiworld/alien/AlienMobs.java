@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ported from Antiworld Pixel Dungeon by artstrnv-code, based on Shattered Pixel Dungeon.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.*;
 import com.shatteredpixel.shatteredpixeldungeon.actors.*;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -33,7 +34,7 @@ public final class AlienMobs {
         {properties.add(Property.INORGANIC);immunities.add(Poison.class);state=WANDERING;viewDistance=8;}
         protected boolean step(boolean contact){
             Level l=Dungeon.level;if(direction<0)direction=Random.Int(8);int old=pos;
-            for(int i=0;i<8;i++){int d=i==0?direction:(direction+i)%8;int x=pos%l.width()+DIR[d][0],y=pos/l.width()+DIR[d][1];if(x<=0||y<=0||x>=l.width()-1||y>=l.height()-1)continue;int p=x+y*l.width();if(!(l.passable[p]||l.avoid[p])||l.solid[p]||l.pit[p])continue;Char ch=Actor.findChar(p);if(ch!=null&&ch==Dungeon.hero&&contact){ch.damage(damageRoll(),this);direction=(d+4)%8;break;}if(ch!=null)continue;direction=d;move(p);break;}
+            for(int i=0;i<8;i++){int d=i==0?direction:(direction+i)%8;int x=pos%l.width()+DIR[d][0],y=pos/l.width()+DIR[d][1];if(x<=0||y<=0||x>=l.width()-1||y>=l.height()-1)continue;int p=x+y*l.width();if(!(l.passable[p]||l.avoid[p])||l.solid[p]||l.pit[p])continue;Char ch=Actor.findChar(p);if(ch!=null&&Party.isHero(ch)&&contact){ch.damage(damageRoll(),this);direction=(d+4)%8;break;}if(ch!=null)continue;direction=d;move(p);break;}
             spend(TICK);return old==pos||moveSprite(old,pos);
         }
         protected int[] line(int dx,int dy,int radius,int width){Level l=Dungeon.level;return AlienGeometry.beam(pos,dx,dy,radius,width,l.width(),l.height(),p->l.solid[p]&&(!(this instanceof Guardian)||l.map[p]!=AntiworldAlien.SHELF));}
@@ -64,11 +65,11 @@ public final class AlienMobs {
     }
     public static class Linear extends Droid {
         {spriteClass=AlienSprite.Linear.class;stats(38,10,19,24,14,3,9,28);flying=true;}
-        @Override protected boolean act(){if(paralysed>0){spend(TICK);return true;}if(pendingShot())return true;Level l=Dungeon.level;int dx=Dungeon.hero.pos%l.width()-pos%l.width(),dy=Dungeon.hero.pos/l.width()-pos/l.width();if(++turns%2==0&&seesHero()&&(dx==0||dy==0||Math.abs(dx)==Math.abs(dy))&&(dx!=0||dy!=0)){pending=line(Integer.signum(dx),Integer.signum(dy),0,0);warning=1;mark(pending,1);spend(TICK);return true;}return step(false);}
+        @Override protected boolean act(){if(paralysed>0){spend(TICK);return true;}if(pendingShot())return true;Level l=Dungeon.level;int dx=Dungeon.hero().pos%l.width()-pos%l.width(),dy=Dungeon.hero().pos/l.width()-pos/l.width();if(++turns%2==0&&seesHero()&&(dx==0||dy==0||Math.abs(dx)==Math.abs(dy))&&(dx!=0||dy!=0)){pending=line(Integer.signum(dx),Integer.signum(dy),0,0);warning=1;mark(pending,1);spend(TICK);return true;}return step(false);}
     }
     public static class Aimed extends Droid {
         {spriteClass=AlienSprite.Aimed.class;stats(46,6,12,25,15,3,10,28);flying=true;}
-        @Override protected boolean act(){if(paralysed>0){spend(TICK);return true;}if(++turns%3==0&&seesHero()){Ballistica b=new Ballistica(pos,Dungeon.hero.pos,Ballistica.PROJECTILE);fire(new int[]{b.collisionPos},false);if(sprite!=null&&sprite.parent!=null)sprite.parent.add(new Beam.DeathRay(DungeonTilemap.tileCenterToWorld(pos),DungeonTilemap.tileCenterToWorld(b.collisionPos)));spend(TICK);return true;}return step(false);}
+        @Override protected boolean act(){if(paralysed>0){spend(TICK);return true;}if(++turns%3==0&&seesHero()){Ballistica b=new Ballistica(pos,Dungeon.hero().pos,Ballistica.PROJECTILE);fire(new int[]{b.collisionPos},false);if(sprite!=null&&sprite.parent!=null)sprite.parent.add(new Beam.DeathRay(DungeonTilemap.tileCenterToWorld(pos),DungeonTilemap.tileCenterToWorld(b.collisionPos)));spend(TICK);return true;}return step(false);}
     }
     public static class Scatter extends Droid {
         {spriteClass=AlienSprite.Scatter.class;stats(80,12,21,25,10,6,13,28);}
@@ -140,7 +141,7 @@ public final class AlienMobs {
             ArrayList<Integer> candidates=new ArrayList<>();
             for(int p=0;p<l.length();p++)if(l.insideMap(p)&&l.passable[p]&&!l.solid[p]&&!occupies(l,p))candidates.add(p);
             // One blast aims at the hero's current position, the others are scattered through the arena.
-            if(candidates.remove(Integer.valueOf(Dungeon.hero.pos)))centers.add(Dungeon.hero.pos);
+            if(candidates.remove(Integer.valueOf(Dungeon.hero().pos)))centers.add(Dungeon.hero().pos);
             int n=Random.IntRange(4,6);
             while(centers.size()<n&&!candidates.isEmpty())centers.add(candidates.remove(Random.Int(candidates.size())));
             for(int center:centers)for(int p:AlienGeometry.square(center,1,l.width(),l.height()))
@@ -178,7 +179,7 @@ public final class AlienMobs {
                 spend(TICK);return true;
             }
             Level l=Dungeon.level;
-            int dx=Dungeon.hero.pos%l.width()-pos%l.width(),dy=Dungeon.hero.pos/l.width()-pos/l.width();turns++;
+            int dx=Dungeon.hero().pos%l.width()-pos%l.width(),dy=Dungeon.hero().pos/l.width()-pos/l.width();turns++;
             if(turns%5==0)reinforce(2,AlienGuardianProtocol.FIRST_PHASE_CAP);
             else if(turns%2==0)aim(l,dx,dy);
             else if(!rooted)shift(Integer.signum(dx),Integer.signum(dy));

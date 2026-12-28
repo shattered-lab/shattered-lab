@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.barber;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -92,7 +93,7 @@ public class BarberBoss extends ForgeMobs.Forged {
 	@Override
 	public void aggro( Char ch ){
 		super.aggro( ch );
-		if (ch == Dungeon.hero && arena() == null) start();
+		if (Party.isHero(ch) && arena() == null) start();
 	}
 
 	private void greet(){
@@ -139,8 +140,8 @@ public class BarberBoss extends ForgeMobs.Forged {
 		if (!started) start();
 		super.damage( n, source );
 		if (!defeated){
-			LockedFloor lock = Dungeon.hero == null ? null : Dungeon.hero.buff( LockedFloor.class );
-			if (lock != null) lock.addTime( Math.max( 0, n ) );
+			LockedFloor lock = Dungeon.hero() == null ? null : Dungeon.hero().buff( LockedFloor.class );
+			if (lock != null) LockedFloor.addTimeToAll( Math.max( 0, n ) );
 		}
 	}
 
@@ -150,8 +151,8 @@ public class BarberBoss extends ForgeMobs.Forged {
 
 	//a knife along a clear line to the hero, if he can still step out of it in time
 	private boolean prepareKnife(){
-		Ballistica ray = new Ballistica( pos, Dungeon.hero.pos, Ballistica.PROJECTILE );
-		if (ray.collisionPos != Dungeon.hero.pos) return false;
+		Ballistica ray = new Ballistica( pos, Dungeon.hero().pos, Ballistica.PROJECTILE );
+		if (ray.collisionPos != Dungeon.hero().pos) return false;
 		List<Integer> path = ray.subPath( 1, ray.dist );
 		warning = new int[path.size()];
 		for (int i = 0; i < warning.length; i++) warning[i] = path.get( i );
@@ -175,7 +176,7 @@ public class BarberBoss extends ForgeMobs.Forged {
 			Char c = Actor.findChar( p );
 			if (c != null && c != this){
 				c.damage( Random.NormalIntRange( 30, 40 ), this );
-				if (c == Dungeon.hero && !c.isAlive()) Dungeon.fail( this );
+				if (Party.isHero(c) && !c.isAlive()) Dungeon.fail( this );
 				break;
 			}
 		}
@@ -187,7 +188,7 @@ public class BarberBoss extends ForgeMobs.Forged {
 	private boolean approach(){
 		if (rooted) return false;
 		Level l = Dungeon.level;
-		int hero = Dungeon.hero.pos;
+		int hero = Dungeon.hero().pos;
 		ArrayList<Integer> cells = new ArrayList<>();
 		for (int p = 0; p < l.length(); p++){
 			if (l.insideMap( p ) && l.passable[p] && !l.solid[p] && !l.pit[p] && Actor.findChar( p ) == null
@@ -203,7 +204,7 @@ public class BarberBoss extends ForgeMobs.Forged {
 	@Override
 	protected boolean act(){
 		greet();
-		if (!started || Dungeon.hero == null || !Dungeon.hero.isAlive()){
+		if (!started || Dungeon.hero() == null || !Dungeon.hero().isAlive()){
 			spend( TICK );
 			return true;
 		}
@@ -223,11 +224,11 @@ public class BarberBoss extends ForgeMobs.Forged {
 			return true;
 		}
 		lookForHero();
-		if (Dungeon.hero.invisible > 0){
+		if (Dungeon.hero().invisible > 0){
 			spend( TICK );
 			return true;
 		}
-		int d = Dungeon.level.distance( pos, Dungeon.hero.pos );
+		int d = Dungeon.level.distance( pos, Dungeon.hero().pos );
 		if (d > 3 && teleportWait == 0 && approach()){
 			spend( TICK );
 			return true;
@@ -243,11 +244,11 @@ public class BarberBoss extends ForgeMobs.Forged {
 			return true;
 		}
 		if (d == 1){
-			enemy = Dungeon.hero;
+			enemy = Dungeon.hero();
 			Invisibility.dispel( this );
 			return doAttack( enemy );
 		}
-		return stepToward( Dungeon.hero.pos );
+		return stepToward( Dungeon.hero().pos );
 	}
 
 	@Override

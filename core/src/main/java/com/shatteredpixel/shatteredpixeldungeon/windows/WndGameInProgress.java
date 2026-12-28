@@ -21,6 +21,9 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.PartnerInfo;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
+import com.shatteredpixel.shatteredpixeldungeon.coop.net.Net;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
@@ -62,7 +65,14 @@ public class WndGameInProgress extends Window {
 		
 		IconTitle title = new IconTitle();
 		title.icon( HeroSprite.avatar(info.heroClass, info.armorTier) );
-		title.label((Messages.get(this, "title", info.level, className)).toUpperCase(Locale.ENGLISH));
+		String label = Messages.get(this, "title", info.level, className);
+		//coop: the partners are listed as well
+		for (PartnerInfo p : info.partners){
+			label += "\n+ " + Messages.get(this, "title", p.level, p.heroClass.title());
+		}
+		label = label.toUpperCase(Locale.ENGLISH);
+		if (!info.title.isEmpty()) label = info.title + "\n" + label;
+		title.label(label);
 		title.color(Window.TITLE_COLOR);
 		title.setRect( 0, 0, WIDTH, 0 );
 		add(title);
@@ -113,14 +123,26 @@ public class WndGameInProgress extends Window {
 		
 		pos += GAP;
 		
-		RedButton cont = new RedButton(Messages.get(this, "continue")){
+		//SHD: long words get smaller letters, so that they stay inside their buttons
+		int size = 9;
+		while (size > 6 && button("continue", Icons.ENTER, size).reqWidth() + button("erase", Icons.CLOSE, size).reqWidth() > WIDTH - 8) size--;
+
+		RedButton cont = new RedButton(Messages.get(this, "continue"), size){
 			@Override
 			protected void onClick() {
 				super.onClick();
+
+				//coop runs are continued by the host of an online game
+				if (info.isCoop() && !Net.isHost()){
+					ShatteredPixelDungeon.scene().addToFront(new WndMessage(
+							Messages.get(WndGameInProgress.class, "online_only")));
+					return;
+				}
 				
 				GamesInProgress.curSlot = slot;
+				GamesInProgress.partners.clear();
 				
-				Dungeon.hero = null;
+				Party.reset();
 				Dungeon.daily = Dungeon.dailyReplay = false;
 				ActionIndicator.clearAction();
 				InterlevelScene.mode = InterlevelScene.Mode.CONTINUE;
@@ -128,7 +150,7 @@ public class WndGameInProgress extends Window {
 			}
 		};
 		
-		RedButton erase = new RedButton( Messages.get(this, "erase")){
+		RedButton erase = new RedButton( Messages.get(this, "erase"), size){
 			@Override
 			protected void onClick() {
 				super.onClick();
@@ -150,16 +172,24 @@ public class WndGameInProgress extends Window {
 		};
 
 		cont.icon(Icons.get(Icons.ENTER));
-		cont.setRect(0, pos, WIDTH/2 -1, 20);
+		//SHD: a long word gets more of the row, so that the icon stays inside its button
+		erase.icon(Icons.get(Icons.CLOSE));
+		float contW = Math.max(WIDTH/2 - 1, Math.min(cont.reqWidth() + 2, WIDTH - 2 - erase.reqWidth()));
+		cont.setRect(0, pos, contW, 20);
 		add(cont);
 
-		erase.icon(Icons.get(Icons.CLOSE));
-		erase.setRect(WIDTH/2 + 1, pos, WIDTH/2 - 1, 20);
+		erase.setRect(contW + 2, pos, WIDTH - 2 - contW, 20);
 		add(erase);
 		
 		resize(WIDTH, (int)cont.bottom()+1);
 	}
 	
+	private RedButton button( String key, Icons icon, int size ){
+		RedButton b = new RedButton( Messages.get(this, key), size );
+		b.icon( Icons.get(icon) );
+		return b;
+	}
+
 	private void statSlot( String label, String value ) {
 
 		int size = 8;

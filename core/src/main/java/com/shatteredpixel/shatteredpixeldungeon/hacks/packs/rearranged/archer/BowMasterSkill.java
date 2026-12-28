@@ -10,6 +10,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.archer;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -40,7 +41,7 @@ public class BowMasterSkill extends Buff implements ActionIndicator.Action {
 	private final int MAX_CHARGE = 4;
 
 	private int maxCharge() {
-		return MAX_CHARGE + Dungeon.hero.pointsInTalent(Talent.EXPANDED_POWER);
+		return MAX_CHARGE + Party.of(this).pointsInTalent(Talent.EXPANDED_POWER);
 	}
 
 	@Override
@@ -241,17 +242,17 @@ public class BowMasterSkill extends Buff implements ActionIndicator.Action {
 
 	@Override
 	public void doAction() {
-		ScrollOfRecharging.charge(Dungeon.hero);
+		ScrollOfRecharging.charge(Party.of(this));
 		powerShot = true;
 		BuffIndicator.refreshHero();
-		Dungeon.hero.sprite.operate(Dungeon.hero.pos);
+		Party.of(this).sprite.operate(Party.of(this).pos);
 		Sample.INSTANCE.play(Assets.Sounds.CHARGEUP);
 		ActionIndicator.clearAction(this);
 	}
 
 	//the hero took a step
 	public static void move() {
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		if (hero.hasTalent(Talent.MOVING_FOCUS) && hero.buff(BowMasterSkill.class) != null && !hero.buff(BowMasterSkill.class).isMoved()) {
 			hero.buff(BowMasterSkill.class).moveCharge(Math.max(-1, hero.pointsInTalent(Talent.MOVING_FOCUS) - 2));
 		}

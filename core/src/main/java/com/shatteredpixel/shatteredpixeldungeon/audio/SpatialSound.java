@@ -144,7 +144,7 @@ public final class SpatialSound {
         if (a < 0) return b;
         if (b < 0) return a;
         Level l = Dungeon.level;
-        Hero hero = Dungeon.hero;
+        Hero hero = Dungeon.hero();
         if (l == null || hero == null) return a;
         return l.trueDistance( b, hero.pos ) < l.trueDistance( a, hero.pos ) ? b : a;
     }
@@ -182,7 +182,7 @@ public final class SpatialSound {
 
     public static void playDelayed( Object id, float delay, int cell, float volume, float pitch ){
         Level l = Dungeon.level;
-        Hero hero = Dungeon.hero;
+        Hero hero = Dungeon.hero();
         boolean placed = l != null && hero != null && cell >= 0 && cell < l.length()
                 && hero.pos >= 0 && hero.pos < l.length();
         float dx = 0f, dy = 0f;
@@ -223,7 +223,7 @@ public final class SpatialSound {
         //Shattered Lab: with both switches off, sounds out of sight stay silent, as in the original game
         if (!on && !RoomAcoustics.on) return;
         Level l = Dungeon.level;
-        Hero hero = Dungeon.hero;
+        Hero hero = Dungeon.hero();
         if (l == null || hero == null || cell < 0 || cell >= l.length() || hero.pos < 0 || hero.pos >= l.length()) return;
         int w = l.width();
         float dx = cell % w - hero.pos % w, dy = cell / w - hero.pos / w;

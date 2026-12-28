@@ -1,5 +1,6 @@
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.arcana;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -89,7 +90,7 @@ public class Rituals extends ModRule {
 	}
 
 	public static class Site extends Blob {
-		private int blood, last=-1;
+		private int blood, last=-1, lastHero=-1;
 		private boolean hinted;
 		{ actPriority=MOB_PRIO-1; }
 		@Override protected void evolve(){
@@ -113,8 +114,9 @@ public class Rituals extends ModRule {
 		private int price(){ return 100*(Dungeon.depth/5+1); }
 
 		private boolean activate(int at,int k){
-			Hero h=Dungeon.hero;
+			Hero h=Party.nearestOrFirst(at);
 			if (h==null || !h.isAlive()) return false;
+			if (h.id()!=lastHero){ lastHero=h.id(); last=-1; }
 			if (k==OBELISK){
 				if (!night() || !Dungeon.level.adjacent(at,h.pos)){ last=-1; return false; }
 				if (last>h.HP) blood+=last-h.HP;
@@ -201,13 +203,13 @@ public class Rituals extends ModRule {
 	}
 
 	public static void killed(Mob mob){
-		if (Dungeon.hero==null || !ModRules.on(ID)) return;
-		Favour f=Dungeon.hero.buff(Favour.class);
-		if (f!=null && mob.EXP>0 && Dungeon.hero.lvl<=mob.maxLvl+2){
+		if (Dungeon.hero()==null || !ModRules.on(ID)) return;
+		Favour f=Char.partyBuff(Favour.class);
+		if (f!=null && mob.EXP>0 && Dungeon.hero().lvl<=mob.maxLvl+2){
 			Dungeon.level.drop(Generator.random(),mob.pos);
 			if (--f.kills<=0) f.detach();
 		}
-		if (mob.buff(Hunter.class)!=null && Dungeon.hero.buff(Moon.class)!=null){
+		if (mob.buff(Hunter.class)!=null && Char.partyBuff(Moon.class)!=null){
 			Dungeon.level.drop(claimed?Generator.random(Generator.Category.RING):new CrimsonPhase(),mob.pos);
 			claimed=true;
 		}
@@ -241,7 +243,7 @@ public class Rituals extends ModRule {
 	public static class Hunter extends ChampionEnemy {
 		{ color=0xD81818; rays=6; }
 		@Override public boolean act(){
-			if (Dungeon.hero.buff(Moon.class)==null){ detach(); return true; }
+			if (Char.partyBuff(Moon.class)==null){ detach(); return true; }
 			spend(TICK);
 			return true;
 		}

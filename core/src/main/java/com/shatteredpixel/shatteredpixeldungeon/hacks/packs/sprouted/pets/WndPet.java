@@ -138,7 +138,7 @@ public class WndPet extends Window {
 	//fork WndHero.feed: next to the hero, its own food; full health and the special ready next turn
 	public static boolean feed(PET pet, Item item){
 		if (pet == null || !pet.isAlive() || !Dungeon.level.mobs.contains(pet)) return false;
-		if (!Dungeon.level.adjacent(pet.pos, Dungeon.hero.pos)){
+		if (!Dungeon.level.adjacent(pet.pos, Dungeon.hero().pos)){
 			GLog.n(Messages.get(WndPet.class, "too_far"));
 			return false;
 		}
@@ -156,7 +156,7 @@ public class WndPet extends Window {
 		}
 		pet.cooldown = 1;
 		String name = item.name();
-		item.detach(Dungeon.hero.belongings.backpack);
+		item.detach(Dungeon.hero().belongings.backpack);
 		GLog.n(Messages.get(WndPet.class, "eats", name));
 		pet.remember();
 		return true;

@@ -99,7 +99,7 @@ public class KeyHooks {
 	public static void postCreate( Level level ) {
 		if (!ModRules.on( KeyCarriers.ID )) return;
 		if (Dungeon.branch != 0 || level instanceof LibraryLevel || Dungeon.bossLevel() || BossRush.rushFloor()) return;
-		if (Dungeon.hero == null) return;
+		if (Dungeon.hero() == null) return;
 		Mob carrier;
 		String flag;
 		switch (Dungeon.depth) {
@@ -148,7 +148,7 @@ public class KeyHooks {
 		@Override
 		protected boolean act() {
 			Actor.remove( this );
-			Hero hero = Dungeon.hero;
+			Hero hero = Dungeon.hero();
 			SproutedState s = SproutedState.peek();
 			if (hero == null || !hero.isAlive() || s == null || Dungeon.branch == SproutedBranch.ID) return true;
 			ArrayList<Item> items = new ArrayList<>( s.keyRewards );

@@ -211,23 +211,23 @@ public class ArrowBag extends Item {
 					&& (item instanceof PotionOfStrength || item instanceof PotionOfMastery || injectable((Potion) item))
 					&& !((item instanceof ExoticPotion || item instanceof Brew)
 						&& !(item instanceof PotionOfMastery)
-						&& Dungeon.hero.subClass != HeroSubClass.BOWMASTER);
+						&& Dungeon.hero().subClass != HeroSubClass.BOWMASTER);
 		}
 
 		@Override
 		public void onSelect(Item item) {
 			if (item == null) return;
 
-			item.detach(Dungeon.hero.belongings.backpack);
+			item.detach(Dungeon.hero().belongings.backpack);
 			if (item instanceof PotionOfStrength || item instanceof PotionOfMastery) {
 				upgrade();
 			} else {
 				potion = (Potion) item;
 				uses = Math.max(1, Math.round(factor((Potion) item)
-						* (15 + 3 * (level() + Dungeon.hero.pointsInTalent(Talent.BOTTLE_EXPANSION)))));
+						* (15 + 3 * (level() + Dungeon.hero().pointsInTalent(Talent.BOTTLE_EXPANSION)))));
 			}
 
-			Dungeon.hero.sprite.operate(Dungeon.hero.pos);
+			Dungeon.hero().sprite.operate(Dungeon.hero().pos);
 			Sample.INSTANCE.play(Assets.Sounds.DRINK);
 
 			updateQuickslot();

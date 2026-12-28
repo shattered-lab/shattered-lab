@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.plants;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -68,19 +69,32 @@ public abstract class Plant implements Bundlable {
 			}
 		}
 
-		if (Dungeon.level.heroFOV[pos] && Dungeon.hero.hasTalent(Talent.NATURES_AID)){
-			// 3/5 turns based on talent points spent
-			Barkskin.conditionallyAppend(Dungeon.hero, 2, 1 + 2*(Dungeon.hero.pointsInTalent(Talent.NATURES_AID)));
+		for (Hero hero : Party.heroes) {
+			if (hero.fieldOfView != null && hero.fieldOfView[pos] && hero.hasTalent(Talent.NATURES_AID)) {
+				// 3/5 turns based on talent points spent
+				Barkskin.conditionallyAppend(hero, 2, 1 + 2 * (hero.pointsInTalent(Talent.NATURES_AID)));
+			}
 		}
 
 		wither();
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.AdventurerHooks.activatePlant(this, ch); //SHD: was activate( ch ); the Adventurer's weakening poison, and the Researcher counts as a Warden
+		//coop: a helpful plant also reaches the partner right next to the hero who stepped on it
+		if (ch instanceof Hero && sharedWithPartner()){
+			for (Hero partner : Party.standing()) if (partner != ch && Dungeon.level.adjacent( pos, partner.pos )){
+				com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.AdventurerHooks.activatePlant(this, partner); //SHD
+			}
+		}
 		Bestiary.setSeen(getClass());
 		Bestiary.countEncounter(getClass());
 	}
 	
 	public abstract void activate( Char ch );
 	
+	private boolean sharedWithPartner(){
+		return this instanceof Sungrass || this instanceof Earthroot
+				|| this instanceof Starflower || this instanceof Mageroyal;
+	}
+
 	public void wither() {
 		Dungeon.level.uproot( pos );
 
@@ -124,7 +138,7 @@ public abstract class Plant implements Bundlable {
 
 	public String desc() {
 		String desc = Messages.get(this, "desc");
-		if (Dungeon.hero != null && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isSub(Dungeon.hero.subClass, HeroSubClass.WARDEN) || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.AdventurerHooks.wardenLike()){ //SHD: the Rat King is all eight first subclasses; the Adventurer's Researcher reads as a Warden
+		if (Party.inRun() && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isSub(Party.local().subClass, HeroSubClass.WARDEN) || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.AdventurerHooks.wardenLike()){ //SHD: the Rat King is all eight first subclasses; the Adventurer's Researcher reads as a Warden
 			desc += "\n\n" + Messages.get(this, "warden_desc");
 		}
 		return desc;
@@ -160,7 +174,7 @@ public abstract class Plant implements Bundlable {
 			} else {
 				Catalog.countUse(getClass());
 				Dungeon.level.plant( this, cell );
-				if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isSub(Dungeon.hero.subClass, HeroSubClass.WARDEN)) { //SHD: the Rat King is all eight first subclasses
+				if (curUser != null && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isSub(curUser.subClass, HeroSubClass.WARDEN)) { //SHD: the Rat King is all eight first subclasses
 					for (int i : PathFinder.NEIGHBOURS8) {
 						int c = Dungeon.level.map[cell + i];
 						if ( c == Terrain.EMPTY || c == Terrain.EMPTY_DECO
@@ -222,7 +236,7 @@ public abstract class Plant implements Bundlable {
 		@Override
 		public String desc() {
 			String desc = Messages.get(plantClass, "desc");
-			if (Dungeon.hero != null && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isSub(Dungeon.hero.subClass, HeroSubClass.WARDEN) || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.AdventurerHooks.wardenLike()){ //SHD: the Rat King is all eight first subclasses; the Adventurer's Researcher reads as a Warden
+			if (Party.inRun() && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isSub(Party.local().subClass, HeroSubClass.WARDEN) || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.AdventurerHooks.wardenLike()){ //SHD: the Rat King is all eight first subclasses; the Adventurer's Researcher reads as a Warden
 				desc += "\n\n" + Messages.get(plantClass, "warden_desc");
 			}
 			return desc;

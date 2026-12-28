@@ -22,7 +22,7 @@ public class SuperBrewer extends AlchemistsToolkit {
     @Override public boolean doEquip(Hero h){return false;}
     @Override public boolean doUnequip(Hero h,boolean collect,boolean single){return false;}
     @Override public boolean isEquipped(Hero h){return MageSlots.brewer(h,this)&&MageSlots.usable(h,this);}
-    @Override public String desc(){Hero h=com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero;return super.desc()+(MageCrown.chosen(h)?"\n\n"+Messages.get(this,"crown_charge",h.armorAbility.name(),MageCrown.amount(h)):"");}
+    @Override public String desc(){Hero h=com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero();return super.desc()+(MageCrown.chosen(h)?"\n\n"+Messages.get(this,"crown_charge",h.armorAbility.name(),MageCrown.amount(h)):"");}
     @Override public String actionName(String action,Hero h){return AC_CROWN.equals(action)&&MageCrown.chosen(h)?h.armorAbility.name()+" ("+MageCrown.amount(h)+"%)":super.actionName(action,h);}
     @Override public void execute(Hero h,String action){
         if(!isEquipped(h))return;

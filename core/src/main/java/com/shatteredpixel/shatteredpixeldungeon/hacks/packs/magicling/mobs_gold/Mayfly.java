@@ -88,7 +88,7 @@ public class Mayfly extends Mob {
 		if (alone()){
 			if (HP < HT) GoldUtil.heal(this, Random.NormalIntRange(0, 1));
 		} else if (buff(Corruption.class) != null || buff(ScrollOfSirensSong.Enthralled.class) != null){
-			if (seen(Dungeon.hero)) GoldUtil.heal(Dungeon.hero, healRoll());
+			if (seen(Dungeon.hero())) GoldUtil.heal(Dungeon.hero(), healRoll());
 		} else if (state == HUNTING){
 			for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])){
 				if (mob != this && mob.alignment == Alignment.ENEMY && mob.HP < mob.HT && seen(mob)){

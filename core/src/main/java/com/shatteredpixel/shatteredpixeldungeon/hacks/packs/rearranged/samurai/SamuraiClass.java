@@ -14,6 +14,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.samurai;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Adrenaline;
@@ -96,8 +97,8 @@ public class SamuraiClass extends PackClass {
 		ThrowingKnife knives = new ThrowingKnife();
 		knives.identify().collect();
 
-		Dungeon.quickslot.setSlot(0, sheath);
-		Dungeon.quickslot.setSlot(1, knives);
+		Dungeon.hero().quickslot.setSlot(0, sheath);
+		Dungeon.hero().quickslot.setSlot(1, knives);
 
 		new ScrollOfRetribution().identify();
 		new PotionOfStrength().identify();
@@ -510,7 +511,7 @@ public class SamuraiClass extends PackClass {
 
 	@Override
 	public String damageText(Char defender, Object src, String text){
-		if (src != null && src == Dungeon.hero && Dungeon.hero.buff(Sheath.CriticalAttack.class) != null){
+		if (src != null && Party.isHero(src) && Dungeon.hero().buff(Sheath.CriticalAttack.class) != null){
 			return text + "!";
 		}
 		return text;

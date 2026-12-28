@@ -50,9 +50,9 @@ public class RingOfAccEvasion extends Ring {
 	public String statsInfo() {
 		if (isIdentified()){
 			String info = Messages.get(this, "stats", acc(soloBuffedBonus()), eva(soloBuffedBonus()));
-			if (isEquipped(Dungeon.hero) && soloBuffedBonus() != combinedBuffedBonus(Dungeon.hero)){
+			if (isEquipped(Dungeon.hero()) && soloBuffedBonus() != combinedBuffedBonus(Dungeon.hero())){
 				info += "\n\n" + Messages.get(this, "combined_stats",
-						acc(combinedBuffedBonus(Dungeon.hero)), eva(combinedBuffedBonus(Dungeon.hero)));
+						acc(combinedBuffedBonus(Dungeon.hero())), eva(combinedBuffedBonus(Dungeon.hero())));
 			}
 			return info;
 		} else {

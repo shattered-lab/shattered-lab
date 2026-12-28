@@ -10,6 +10,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
@@ -93,12 +94,12 @@ public class SproutedState extends Buff {
 
 	//the buff, added on first use
 	public static SproutedState get(){
-		return Buff.affect(Dungeon.hero, SproutedState.class);
+		return Buff.affect(Party.keeper(), SproutedState.class);
 	}
 
 	//the buff if the hero has one, else null (read it as zero)
 	public static SproutedState peek(){
-		return Dungeon.hero == null ? null : Dungeon.hero.buff(SproutedState.class);
+		return Party.keeper() == null ? null : Party.keeper().buff(SproutedState.class);
 	}
 
 	public boolean drop(String what){

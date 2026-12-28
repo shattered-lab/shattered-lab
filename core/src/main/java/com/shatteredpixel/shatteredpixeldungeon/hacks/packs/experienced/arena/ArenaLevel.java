@@ -13,6 +13,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.experienced.arena;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -290,7 +291,7 @@ public class ArenaLevel extends Level {
 
 	@Override
 	public Actor addRespawner() {
-		if (Dungeon.hero != null && Dungeon.hero.isAlive()) Buff.affect(Dungeon.hero, ArenaCounter.class);
+		if (Party.keeper() != null && Party.anyone().isAlive()) Buff.affect(Party.keeper(), ArenaCounter.class);
 		if (spawnWait < 0) spawnWait = respawnCooldown();
 		Waves w = new Waves();
 		Actor.addDelayed(w, 1f);
@@ -298,8 +299,7 @@ public class ArenaLevel extends Level {
 	}
 
 	void tick(){
-		Hero hero = Dungeon.hero;
-		if (hero == null || !hero.isAlive()) return;
+		if (Party.heroes.isEmpty() || Party.standing().isEmpty()) return;
 
 		restockShop();
 
@@ -315,7 +315,7 @@ public class ArenaLevel extends Level {
 
 	//the fork's ArenaRespawner.act: one monster, and the turns to the next one
 	private float spawnWave(){
-		Hero hero = Dungeon.hero;
+		Hero hero = Party.anyone();
 		float count = 0;
 		for (Mob mob : mobs.toArray(new Mob[0])){
 			if (mob.alignment == Char.Alignment.ENEMY && !mob.properties().contains(Char.Property.MINIBOSS)){
@@ -323,7 +323,7 @@ public class ArenaLevel extends Level {
 			}
 		}
 
-		ArenaCounter counter = hero.buff(ArenaCounter.class);
+		ArenaCounter counter = Party.keeper().buff(ArenaCounter.class);
 		float timerBasis = 6.5f;
 
 		if (count < 100){
@@ -360,7 +360,7 @@ public class ArenaLevel extends Level {
 	//an enemy died here (ArenaBranch.onEnemyDeath, from Mob.die after its own loot)
 	void onEnemyDeath(Mob mob){
 		if (mob.buff(ArenaBuff.class) != null){
-			Hero hero = Dungeon.hero;
+			Hero hero = Dungeon.hero();
 			Gold gold = (Gold) new Gold().random();
 			int amount = Math.round(gold.quantity() * 0.65f);
 			if (amount > 0){

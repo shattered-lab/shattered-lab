@@ -40,7 +40,7 @@ public class TaintedRogueClass extends TaintedClass {
 		var cloth=h.belongings.armor;bareKit(h);h.belongings.armor=cloth;
 		(h.belongings.weapon=new Dagger()).identify();
 		PoundOfFlesh flesh=new PoundOfFlesh();flesh.identify();h.belongings.artifact=flesh;
-		flesh.activate(h); Dungeon.quickslot.setSlot(0,flesh);RogueForm.enter(h,0,true);
+		flesh.activate(h); Dungeon.hero().quickslot.setSlot(0,flesh);RogueForm.enter(h,0,true);
 	}
 	@Override public ArmorAbility[] armorAbilities(){return new ArmorAbility[]{new RogueCrown.BloodInVeins(),new RogueCrown.MeatSleep(),new RogueCrown.IcyWind()};}
 	@Override public ClassArmor classArmor(){return new RogueArmor();}

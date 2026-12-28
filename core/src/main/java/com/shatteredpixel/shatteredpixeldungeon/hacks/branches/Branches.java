@@ -182,7 +182,7 @@ public class Branches {
 	private static int loadingBranch(){
 		switch (InterlevelScene.mode){
 			case DESCEND: case ASCEND:
-				if (Dungeon.hero == null) return 0; //a new run
+				if (Dungeon.hero() == null) return 0; //a new run
 				return InterlevelScene.curTransition != null ? InterlevelScene.curTransition.destBranch : Dungeon.branch;
 			case RETURN:
 				return InterlevelScene.returnBranch;
@@ -216,7 +216,7 @@ public class Branches {
 		}
 		Branch b = current();
 		return b != null && b.labTravel() && !Dungeon.level.locked
-				&& (Dungeon.hero == null || Dungeon.hero.belongings.getItem(Amulet.class) == null);
+				&& (Dungeon.hero() == null || Dungeon.hero().belongings.getItem(Amulet.class) == null);
 	}
 
 	// ===== Library gates =====
@@ -235,7 +235,7 @@ public class Branches {
 
 	//through a gate (a LevelTransition to the branch), as Level.activateTransition does for stairs
 	public static void enter(Branch b, LevelTransition gate){
-		if (Dungeon.hero == null || !Dungeon.hero.isAlive()) return;
+		if (Dungeon.hero() == null || !Dungeon.hero().isAlive()) return;
 		Level.beforeTransition();
 		InterlevelScene.curTransition = gate;
 		InterlevelScene.mode = InterlevelScene.Mode.DESCEND;

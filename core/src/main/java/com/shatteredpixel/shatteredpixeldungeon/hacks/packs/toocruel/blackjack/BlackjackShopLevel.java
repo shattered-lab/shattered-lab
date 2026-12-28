@@ -154,7 +154,7 @@ public class BlackjackShopLevel extends Level {
 		chosenLayout = layoutFor(items.size());
 		pendingFromDepth = Dungeon.depth;
 		pendingFromBranch = Dungeon.branch;
-		pendingFromPos = Dungeon.hero.pos;
+		pendingFromPos = Dungeon.hero().pos;
 		Dungeon.generatedLevels.remove(Integer.valueOf(Dungeon.depth + 1000 * BlackjackBranch.ID));
 
 		Level.beforeTransition();

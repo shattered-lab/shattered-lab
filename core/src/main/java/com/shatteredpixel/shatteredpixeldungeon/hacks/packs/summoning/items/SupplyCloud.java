@@ -6,6 +6,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.items;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -26,12 +28,13 @@ public class SupplyCloud extends Blob {
 			for (int j = area.top; j < area.bottom; j++) {
 				int cell = i + j * w;
 				if (cur[cell] > 0) {
-					if (Dungeon.hero != null && Dungeon.hero.isAlive() && Dungeon.hero.pos == cell) {
-						if (Dungeon.hero.HP < Dungeon.hero.HT) {
-							Dungeon.hero.HP++;
+					Hero hero = Party.heroAt(cell);
+					if (hero != null && hero.isAlive()) {
+						if (hero.HP < hero.HT) {
+							hero.HP++;
 							CellEmitter.get(cell).burst(Speck.factory(Speck.HEALING), 1);
 						}
-						Hunger hunger = Dungeon.hero.buff(Hunger.class);
+						Hunger hunger = hero.buff(Hunger.class);
 						if (hunger != null) hunger.satisfy(4f);
 					}
 					off[cell] = cur[cell] - 1;

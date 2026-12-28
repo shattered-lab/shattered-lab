@@ -63,7 +63,7 @@ public final class ForgeMobs {
 		}
 
 		protected boolean seesHero(){
-			return Dungeon.hero != null && Dungeon.hero.isAlive() && inRange( Dungeon.hero.pos, 8 );
+			return Dungeon.hero() != null && Dungeon.hero().isAlive() && inRange( Dungeon.hero().pos, 8 );
 		}
 
 		protected boolean inRange( int p, int d ){
@@ -84,7 +84,7 @@ public final class ForgeMobs {
 		protected void lookForHero(){
 			if (fieldOfView == null || fieldOfView.length != Dungeon.level.length()) fieldOfView = new boolean[Dungeon.level.length()];
 			Dungeon.level.updateFieldOfView( this, fieldOfView );
-			enemySeen = Dungeon.hero != null && Dungeon.hero.isAlive() && Dungeon.hero.invisible <= 0 && fieldOfView[Dungeon.hero.pos];
+			enemySeen = Dungeon.hero() != null && Dungeon.hero().isAlive() && Dungeon.hero().invisible <= 0 && fieldOfView[Dungeon.hero().pos];
 		}
 
 		public int[] warning(){
@@ -188,7 +188,7 @@ public final class ForgeMobs {
 				return true;
 			}
 			if (seesHero() && ++turns % 3 == 0){
-				warning = IndorAttacks.line( pos, Dungeon.hero.pos );
+				warning = IndorAttacks.line( pos, Dungeon.hero().pos );
 				delay = 2;
 				IndorAttacks.warn( warning, 2 );
 				spend( TICK );

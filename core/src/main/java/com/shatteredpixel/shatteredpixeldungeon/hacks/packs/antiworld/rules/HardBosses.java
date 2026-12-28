@@ -1,6 +1,7 @@
 /* Adapted from Antiworld Pixel Dungeon by artstrnv-code (GPL-3.0-or-later). */
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -39,13 +40,13 @@ public final class HardBosses {
 
 	public static boolean dm(DM300 boss){
 		if (boss.getClass() != DM300.class || !(Dungeon.level instanceof CavesBossLevel)
-				|| Dungeon.hero == null || !Dungeon.hero.isAlive() || !step(boss, 5)) return false;
+				|| Dungeon.hero() == null || !Dungeon.hero().isAlive() || !step(boss, 5)) return false;
 		if (Random.Int(2) == 0){
-			if (Dungeon.hero.sprite != null) Dungeon.hero.sprite.burst(0xB8E8FF, 12);
-			Dungeon.hero.damage(Random.NormalIntRange(12, 20), boss);
-			if (!Dungeon.hero.isAlive()) Dungeon.fail(boss);
-		} else if (boss.pos != Dungeon.hero.pos) {
-			Ballistica ray = new Ballistica(boss.pos, Dungeon.hero.pos, Ballistica.STOP_TARGET);
+			if (Dungeon.hero().sprite != null) Dungeon.hero().sprite.burst(0xB8E8FF, 12);
+			Dungeon.hero().damage(Random.NormalIntRange(12, 20), boss);
+			if (!Dungeon.hero().isAlive()) Dungeon.fail(boss);
+		} else if (boss.pos != Dungeon.hero().pos) {
+			Ballistica ray = new Ballistica(boss.pos, Dungeon.hero().pos, Ballistica.STOP_TARGET);
 			Level level = Dungeon.level;
 			int destination = boss.pos;
 			for (int cell : ray.subPath(1, Math.min(ray.dist, 5))){
@@ -59,7 +60,7 @@ public final class HardBosses {
 				if (level.solid[cell] || level.pit[cell]) break;
 				Char character = Actor.findChar(cell);
 				if (character != null) {
-					if (character == Dungeon.hero){
+					if (Party.isHero(character)){
 						character.damage(Random.NormalIntRange(15, 24), boss);
 						if (!character.isAlive()) Dungeon.fail(boss);
 					}

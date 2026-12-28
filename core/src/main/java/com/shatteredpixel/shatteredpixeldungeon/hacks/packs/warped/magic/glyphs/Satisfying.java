@@ -6,6 +6,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.magic.glyphs;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
@@ -24,9 +25,9 @@ public class Satisfying extends Armor.Glyph {
 		int level = Math.max( 0, armor.buffedLvl() );
 		float procChance = 0.25f * procChanceMultiplier( defender );
 		float powerMulti = Math.max( 1f, procChance );
-		if (Random.Float() < procChance && defender == Dungeon.hero) {
-			Buff.affect( Dungeon.hero, Hunger.class ).affectHunger( Math.max( 1, Math.round( damage * 0.1 * level ) * powerMulti ) );
-			SpellSprite.show( Dungeon.hero, SpellSprite.FOOD );
+		if (Random.Float() < procChance && Party.isHero(defender)) {
+			Buff.affect( defender, Hunger.class ).affectHunger( Math.max( 1, Math.round( damage * 0.1 * level ) * powerMulti ) );
+			SpellSprite.show( defender, SpellSprite.FOOD );
 		}
 		return damage;
 	}

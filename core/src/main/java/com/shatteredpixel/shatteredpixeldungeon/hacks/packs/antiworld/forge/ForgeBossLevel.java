@@ -19,6 +19,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.forge;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -203,9 +204,10 @@ public class ForgeBossLevel extends ForgeLevel {
 
 	//whether ring `band` can flood now: the hero flies, is out of it, or can still step out of it in two turns
 	public boolean canFlood( int band ){
-		int h = Dungeon.hero.pos;
-		if (Dungeon.hero.flying || !inFurnace( h ) || ring( h ) > band) return true;
-		return IndorAttacks.canDodge( furnace( band ), 2 );
+		for (Hero h : Party.standing()){
+			if (!h.flying && inFurnace( h.pos ) && ring( h.pos ) <= band && !IndorAttacks.canDodge( h, furnace( band ), 2 )) return false;
+		}
+		return true;
 	}
 
 	//marks the cells of the furnace up to ring r that are not metal yet, two turns ahead
@@ -235,7 +237,7 @@ public class ForgeBossLevel extends ForgeLevel {
 	}
 
 	public void metalDeath( Char c ){
-		if (c == Dungeon.hero){
+		if (Party.isHero(c)){
 			Hero h = (Hero) c;
 			h.HP = 0;
 			h.die( new IndorMetalDeath() );
@@ -261,12 +263,12 @@ public class ForgeBossLevel extends ForgeLevel {
 	}
 
 	//Chasm.heroFall (an //SHD line): the hero steps or falls into the metal and dies there, not falls
-	public static boolean heroFall( int pos ){
-		if (!(Dungeon.level instanceof ForgeBossLevel) || Dungeon.hero == null) return false;
+	public static boolean heroFall( Hero hero, int pos ){
+		if (!(Dungeon.level instanceof ForgeBossLevel)) return false;
 		ForgeBossLevel l = (ForgeBossLevel) Dungeon.level;
 		if (!l.metal( pos )) return false;
 		Chasm.jumpConfirmed = false;
-		l.metalDeath( Dungeon.hero );
+		l.metalDeath( hero );
 		return true;
 	}
 

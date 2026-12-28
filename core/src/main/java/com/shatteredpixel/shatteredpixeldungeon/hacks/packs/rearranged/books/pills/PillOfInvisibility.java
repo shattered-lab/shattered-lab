@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.books.pills;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.books.BooksSheet;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -22,7 +23,7 @@ public class PillOfInvisibility extends Pill {
 	@Override
 	public void useEffect( Char appliedCh ) {
 		super.useEffect(appliedCh);
-		if (appliedCh == Dungeon.hero) {
+		if (Party.isHero(appliedCh)) {
 			Buff.affect(appliedCh, Invisibility.class, 5f);
 		} else {
 			Buff.affect(appliedCh, Vulnerable.class, 5f);

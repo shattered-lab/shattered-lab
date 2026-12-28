@@ -7,6 +7,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.weapons_a;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -56,7 +57,7 @@ public class VoidSword extends MLWeapon {
 
 	@Override
 	public int proc( Char attacker, Char defender, int damage ) {
-		if (attacker == Dungeon.hero){
+		if (Party.isHero(attacker)){
 			pull( attacker, defender );
 		}
 		return super.proc( attacker, defender, damage );

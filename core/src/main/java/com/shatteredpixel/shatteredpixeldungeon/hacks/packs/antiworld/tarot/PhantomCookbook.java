@@ -9,6 +9,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tarot;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -75,7 +76,7 @@ public class PhantomCookbook extends Item {
 	}
 
 	private boolean valid( Hero h ){
-		return h == Dungeon.hero && h.isAlive() && h.ready && h.belongings.contains( this ) && uses.available();
+		return Party.isHero(h) && h.isAlive() && h.ready && h.belongings.contains( this ) && uses.available();
 	}
 
 	@Override

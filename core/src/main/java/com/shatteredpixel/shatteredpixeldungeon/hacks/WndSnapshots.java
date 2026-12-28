@@ -170,7 +170,7 @@ public class WndSnapshots extends Window {
 
 			Bundle info = new Bundle();
 			info.put("depth", Dungeon.depth);
-			info.put("level", Dungeon.hero.lvl);
+			info.put("level", Dungeon.hero().lvl);
 			info.put("turns", (int) Statistics.duration);
 			info.put("time", new SimpleDateFormat("dd.MM HH:mm", Locale.ROOT).format(new Date()));
 			FileUtils.bundleToFile(snapFolder(snap) + "/" + INFO, info);

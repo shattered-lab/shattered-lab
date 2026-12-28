@@ -72,8 +72,8 @@ public class SproutedDew extends ContentPack {
 
 	//the Library's x10 and x100 of a dewdrop (WndLibraryItem.take): into the dew vial while it has room
 	public static boolean takeMany( Dewdrop dew, int n ) {
-		if (!on() || Dungeon.hero == null) return false;
-		DewVial vial = Dungeon.hero.belongings.getItem( DewVial.class );
+		if (!on() || Dungeon.hero() == null) return false;
+		DewVial vial = Dungeon.hero().belongings.getItem( DewVial.class );
 		if (vial == null || vial.isFull()) return false;
 		vial.collectDew( units( dew ) * n );
 		return true;

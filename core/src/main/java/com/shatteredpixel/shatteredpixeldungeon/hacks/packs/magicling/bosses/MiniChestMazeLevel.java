@@ -1,6 +1,7 @@
 // From Magic Ling Pixel Dungeon by LingASDJ (GPLv3), based on Shattered Pixel Dungeon.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -55,7 +56,7 @@ public class MiniChestMazeLevel extends RegularLevel {
 	boolean dust;
 	private int kills;
 	private void defeated(Mob dead) {
-		Buff.affect(Dungeon.hero, MazeTreasure.Score.class).kills++;
+		Buff.affect(Party.keeper(), MazeTreasure.Score.class).kills++;
 		if (++kills != 5)
 			return;
 		for (Mob m : mobs.toArray(new Mob[0]))
@@ -69,7 +70,7 @@ public class MiniChestMazeLevel extends RegularLevel {
 		if (com.shatteredpixel.shatteredpixeldungeon.actors.Actor.findChar(door.pos) != null)
 			door.pos = randomRespawnCell(door);
 		GameScene.add(door);
-		Buff.affect(Dungeon.hero, MindVision.class, 4f);
+		for (com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero h : Party.heroes) Buff.affect(h, MindVision.class, 4f);
 		com.shatteredpixel.shatteredpixeldungeon.utils.GLog.n(Messages.get(door, "display"));
 	}
 	public boolean activateTransition(com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero h,

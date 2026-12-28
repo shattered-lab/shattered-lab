@@ -1,6 +1,7 @@
 // From Magic Ling Pixel Dungeon by LingASDJ (GPLv3), based on Shattered Pixel Dungeon.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.watabou.noosa.particles.PixelParticle;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.MobSprite;
 import com.watabou.noosa.TextureFilm;
@@ -134,8 +135,8 @@ public class RushMerchant extends NPC {
 
 	@Override
 	protected boolean act() {
-		if (sprite != null && Dungeon.hero != null) {
-			sprite.turnTo(pos, Dungeon.hero.pos);
+		if (sprite != null && Dungeon.hero() != null) {
+			sprite.turnTo(pos, Dungeon.hero().pos);
 		}
 		spend(TICK);
 		return true;
@@ -166,8 +167,8 @@ public class RushMerchant extends NPC {
 
 	@Override
 	public boolean interact(Char c) {
-		if (c != Dungeon.hero) return true;
-		if (sprite != null) sprite.turnTo(pos, Dungeon.hero.pos);
+		if (!Party.isHero(c)) return true;
+		if (sprite != null) sprite.turnTo(pos, Dungeon.hero().pos);
 		ensureStock();
 		Game.runOnRenderThread(() -> GameScene.show(new WndRushShop(RushMerchant.this)));
 		return true;

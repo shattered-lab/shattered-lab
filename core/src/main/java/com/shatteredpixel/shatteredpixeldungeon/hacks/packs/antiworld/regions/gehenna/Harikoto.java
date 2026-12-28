@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.gehenna;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -44,7 +45,7 @@ public class Harikoto extends Tengu {
 		Level l=Dungeon.level;
 		ArrayList<Integer> cells=new ArrayList<>();
 		for(int o:PathFinder.NEIGHBOURS8) {
-			int p=Dungeon.hero.pos+o;
+			int p=Dungeon.hero().pos+o;
 			if(l.insideMap(p) && l.map[p]==Terrain.EMPTY && Actor.findChar(p)==null && l.heaps.get(p)==null && l.traps.get(p)==null) cells.add(p);
 		}
 		Random.shuffle(cells);
@@ -70,7 +71,7 @@ public class Harikoto extends Tengu {
 				Char who=Actor.findChar(p);
 				if(who!=null && who!=this) {
 					who.damage(Random.NormalIntRange(9,15),this);
-					if(who==Dungeon.hero&&!who.isAlive()) Dungeon.fail(this);
+					if(Party.isHero(who)&&!who.isAlive()) Dungeon.fail(this);
 				}
 				if(Actor.findChar(p)==null && Dungeon.level.passable[p]) dest=p;
 			}
@@ -83,15 +84,15 @@ public class Harikoto extends Tengu {
 			spend(TICK);
 			return true;
 		}
-		if(state==HUNTING && --dashCooldown<=0 && Dungeon.hero.invisible==0) {
-			int target=Dungeon.hero.pos;
+		if(state==HUNTING && --dashCooldown<=0 && Dungeon.hero().invisible==0) {
+			int target=Dungeon.hero().pos;
 			Ballistica ray=new Ballistica(pos,target,Ballistica.STOP_SOLID|Ballistica.STOP_TARGET);
 			if(ray.dist>=2 && ray.collisionPos==target) {
 				List<Integer> cells=ray.subPath(1,Math.min(GehennaBalance.DASH_RANGE,ray.dist));
 				dash=cells.stream().mapToInt(i->i).toArray();
-				float delay=Math.max(1f,Dungeon.hero.cooldown())+.01f;
+				float delay=Math.max(1f,Party.cooldown())+.01f;
 				for(int p:dash) GameScene.targetedCell(p,delay);
-				Dungeon.hero.interrupt();
+				Party.interruptAll();
 				if(sprite instanceof HarikotoSprite)((HarikotoSprite)sprite).prepare();
 				dashCooldown=GehennaBalance.DASH_INTERVAL;
 				spendConstant(delay);

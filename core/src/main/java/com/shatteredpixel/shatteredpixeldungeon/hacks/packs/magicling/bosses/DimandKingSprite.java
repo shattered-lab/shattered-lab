@@ -136,7 +136,7 @@ public class DimandKingSprite extends MobSprite {
 		public PrismaticSprite() {
 			super();
 
-			texture(Dungeon.hero.heroClass.spritesheet());
+			texture(Dungeon.hero().heroClass.spritesheet());
 			updateArmor(7);
 			idle();
 		}

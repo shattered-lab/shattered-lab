@@ -117,8 +117,9 @@ public class Necklace extends Trinket {
 	@Override
 	public boolean collect(Bag container) {
 		if (super.collect(container)) {
-			if (ring != null && Dungeon.hero != null && Dungeon.hero.belongings != null && container == Dungeon.hero.belongings.backpack) {
-				Buff.affect(Dungeon.hero, Link.class).relink();
+			Hero owner = container.owner instanceof Hero ? (Hero) container.owner : null;
+			if (ring != null && owner != null && owner.belongings != null && container == owner.belongings.backpack) {
+				Buff.affect(owner, Link.class).relink();
 			}
 			return true;
 		}
@@ -128,7 +129,7 @@ public class Necklace extends Trinket {
 	@Override
 	protected void onDetach() {
 		super.onDetach();
-		Link link = Dungeon.hero == null ? null : Dungeon.hero.buff(Link.class);
+		Link link = Dungeon.hero() == null ? null : Dungeon.hero().buff(Link.class);
 		if (link != null) link.unlink();
 	}
 
@@ -146,7 +147,7 @@ public class Necklace extends Trinket {
 
 		@Override
 		public boolean itemSelectable(Item item) {
-			return item instanceof Ring && item.isIdentified() && !item.cursed && !item.isEquipped(Dungeon.hero);
+			return item instanceof Ring && item.isIdentified() && !item.cursed && !item.isEquipped(Dungeon.hero());
 		}
 
 		@Override
@@ -175,7 +176,7 @@ public class Necklace extends Trinket {
 		@Override
 		protected void onSelect(int index) {
 			if (index == 0 && necklace.ring == null) {
-				Hero hero = Dungeon.hero;
+				Hero hero = Dungeon.hero();
 				ring.detach(hero.belongings.backpack);
 				necklace.ring = ring;
 				necklace.buffedRing();

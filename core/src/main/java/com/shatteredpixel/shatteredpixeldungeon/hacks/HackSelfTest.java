@@ -43,7 +43,7 @@ public class HackSelfTest {
 
 	//called every frame from the grimoire button; fires once
 	public static void maybeRun(){
-		if (checked || Dungeon.hero == null || !Dungeon.hero.ready) return;
+		if (checked || Dungeon.hero() == null || !Dungeon.hero().ready) return;
 		checked = true;
 		if (!FileUtils.fileExists(FLAG)) return;
 		FileUtils.deleteFile(FLAG);
@@ -103,7 +103,7 @@ public class HackSelfTest {
 
 	public static void run(){
 		pass = fail = 0;
-		final Hero hero = Dungeon.hero;
+		final Hero hero = Dungeon.hero();
 		log("START depth=" + Dungeon.depth + " class=" + hero.heroClass);
 
 		t("catalog", new Test(){ public String run() throws Exception {

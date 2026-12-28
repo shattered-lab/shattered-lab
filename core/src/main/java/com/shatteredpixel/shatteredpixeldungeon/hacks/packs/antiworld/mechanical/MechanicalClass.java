@@ -1,5 +1,6 @@
 /* Adapted from Antiworld Pixel Dungeon by artstrnv-code, GPL-3.0-or-later. */
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -123,12 +124,12 @@ public final class MechanicalClass extends TaintedClass {
     private void giveParts(Hero h,int n){for(int i=0;i<n;i++)give(h,RobotPart.make(Random.Int(4),1));}
     private void give(Hero h,Item i){if(i!=null&&!i.collect(h.belongings.backpack)&&Dungeon.level!=null)Dungeon.level.drop(i,h.pos).sprite.drop();}
     public static boolean slowFuse(){
-        Hero h=Dungeon.hero;return tank(h)&&h.hasTalent(Talent.SLOW_TICKING);
+        return Party.anyHero(h->tank(h)&&h.hasTalent(Talent.SLOW_TICKING));
     }
-    public static float fuseRate(int cell){return Math.min(2f,.5f+.25f*Dungeon.level.distance(Dungeon.hero.pos,cell));}
+    public static float fuseRate(int cell){return Math.min(2f,.5f+.25f*Dungeon.level.distance(Party.nearestOrFirst(cell).pos,cell));}
     public static void blastTerrain(int center,int radius){
-        Hero h=Dungeon.hero;
-        if(!tank(h)||!h.hasTalent(Talent.DESTRUCTION))return;
+        Hero h=Party.one(o->tank(o)&&o.hasTalent(Talent.DESTRUCTION));
+        if(h==null||!tank(h)||!h.hasTalent(Talent.DESTRUCTION))return;
         com.shatteredpixel.shatteredpixeldungeon.levels.Level level=Dungeon.level;
         for(int c=0;c<level.length();c++){
             if(!level.insideMap(c)||level.distance(c,center)>radius||level.getTransition(c)!=null)continue;

@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.mobs_rare;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -169,7 +170,7 @@ public class DeadEye extends Mob {
 				dmg = Math.round( dmg * AscensionChallenge.statModifier( this ) );
 				ch.damage( dmg, new Eye.DeathGaze() );
 
-				if (ch == Dungeon.hero) {
+				if (Party.isHero(ch)) {
 					disintegrate();
 				}
 
@@ -178,7 +179,7 @@ public class DeadEye extends Mob {
 					CellEmitter.center( pos ).burst( PurpleParticle.BURST, Random.IntRange( 1, 2 ) );
 				}
 
-				if (!ch.isAlive() && ch == Dungeon.hero) {
+				if (!ch.isAlive() && Party.isHero(ch)) {
 					Badges.validateDeathFromEnemyMagic();
 					Dungeon.fail( this );
 					GLog.n( Messages.get( this, "deathgaze_kill" ) );
@@ -199,14 +200,14 @@ public class DeadEye extends Mob {
 	//destroys 2 or 3 random items of the hero's backpack, bags included (one of a stack at a time)
 	private void disintegrate() {
 		ArrayList<Item> pool = new ArrayList<>();
-		collect( Dungeon.hero.belongings.backpack, pool );
+		collect( Dungeon.hero().belongings.backpack, pool );
 
 		ArrayList<String> lost = new ArrayList<>();
 		int n = Random.IntRange( 2, 3 );
 		for (int i = 0; i < n && !pool.isEmpty(); i++) {
 			Item item = Random.element( pool );
 			pool.remove( item );
-			Item gone = item.detach( Dungeon.hero.belongings.backpack );
+			Item gone = item.detach( Dungeon.hero().belongings.backpack );
 			if (gone != null) lost.add( gone.name() );
 		}
 
@@ -227,7 +228,7 @@ public class DeadEye extends Mob {
 			for (Item i : ((Bag) item).items) {
 				collect( i, out );
 			}
-		} else if (item != null && !item.unique && !item.isEquipped( Dungeon.hero ) && !(item instanceof Dewdrop)) {
+		} else if (item != null && !item.unique && !item.isEquipped( Dungeon.hero() ) && !(item instanceof Dewdrop)) {
 			out.add( item );
 		}
 	}

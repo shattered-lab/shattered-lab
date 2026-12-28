@@ -108,7 +108,7 @@ public class WndFloor extends Window {
 		for (Mob m : Dungeon.level.mobs.toArray(new Mob[0])){
 			if (isTarget(m, allies) && m.isAlive()){
 				//ghouls revive each other while any one is alive: finish them off with no revive
-				m.die(m instanceof Ghoul ? Ghoul.GhoulLifeLink.class : Dungeon.hero);
+				m.die(m instanceof Ghoul ? Ghoul.GhoulLifeLink.class : Dungeon.hero());
 				n++;
 			}
 		}
@@ -138,8 +138,8 @@ public class WndFloor extends Window {
 	public static void xray(){
 		HackCheats.reveal(Dungeon.level);
 		for (Heap h : Dungeon.level.heaps.valueList()) h.seen = true;
-		Buff.affect(Dungeon.hero, MindVision.class, 50f);
-		Buff.affect(Dungeon.hero, Awareness.class, 50f);
+		Buff.affect(Dungeon.hero(), MindVision.class, 50f);
+		Buff.affect(Dungeon.hero(), Awareness.class, 50f);
 		Dungeon.observe();
 		GameScene.updateFog();
 		GLog.p(Messages.get(WndFloor.class, "xray_on"));
@@ -158,6 +158,6 @@ public class WndFloor extends Window {
 
 	public static void skip(int turns){
 		GLog.i(Messages.get(WndFloor.class, "skipped", turns));
-		Dungeon.hero.spendAndNext(turns);
+		Dungeon.hero().spendAndNext(turns);
 	}
 }

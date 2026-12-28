@@ -7,6 +7,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.weapons_a;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -108,7 +109,7 @@ public class WashCrime extends MLWeapon {
 			}
 		} );
 
-		if (attacker == Dungeon.hero && kills >= 2 && Random.Float() < spawnChance()){
+		if (Party.isHero(attacker) && kills >= 2 && Random.Float() < spawnChance()){
 			int ghosts = 0;
 			for (Mob m : Dungeon.level.mobs){
 				if (m instanceof DiedGhost) ghosts++;

@@ -53,7 +53,7 @@ public class JasgBranch extends Branch {
 
 	//Call after the Ice Golem's successful Hard-mode defeat (not when it is simply generated).
 	public static boolean offerAfterIceGolem(boolean hard){
-		Hero h = Dungeon.hero;
+		Hero h = Dungeon.hero();
 		Level l = Dungeon.level;
 		Branch b = Branches.byId(ID);
 		if(!hard || h==null || !h.isAlive() || l==null || Dungeon.depth!=5 || Dungeon.branch!=0

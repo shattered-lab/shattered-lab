@@ -6,6 +6,7 @@
 // branch at the same depth (the fork looked at the depth only).
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
@@ -153,7 +154,7 @@ public class RacingTheDeath extends Buff implements Hero.Doom {
 			segment.alpha(i == 4 ? 0.9f : 0.3f);
 			if (Actor.findChar(pos) != null) segment.alpha(segment.alpha() / 2);
 
-			segment.visible = pos != Dungeon.hero.pos && pos >= 0 && pos < Dungeon.level.length() && Dungeon.level.visited[pos];
+			segment.visible = pos != Party.of(this).pos && pos >= 0 && pos < Dungeon.level.length() && Dungeon.level.visited[pos];
 		}
 	}
 
@@ -161,7 +162,7 @@ public class RacingTheDeath extends Buff implements Hero.Doom {
 		if (!fx) return;
 		if (trail != null) eraseTrail();
 		//not in the Library
-		if (TooCruel.paused() || Dungeon.hero == null || Dungeon.level == null) return;
+		if (TooCruel.paused() || Party.of(this) == null || Dungeon.level == null) return;
 
 		if (otherFloor()){
 			rememberFloor();
@@ -179,7 +180,7 @@ public class RacingTheDeath extends Buff implements Hero.Doom {
 	}
 
 	private Image avatar(){
-		return HeroSprite.avatar(Dungeon.hero.heroClass, Dungeon.hero.tier());
+		return HeroSprite.avatar(Party.of(this).heroClass, Party.of(this).tier());
 	}
 
 	private void addTrailSegment(int pos){

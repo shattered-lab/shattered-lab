@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -76,13 +77,13 @@ public class PowerOfMany extends ArmorAbility {
 
 		boolean allyExists = ally != null;
 
-		if (Dungeon.hero.buff(PrismaticGuard.class) != null
-				&& Dungeon.hero.buff(PrismaticGuard.class).isEmpowered()){
+		if (Party.local().buff(PrismaticGuard.class) != null
+				&& Party.local().buff(PrismaticGuard.class).isEmpowered()){
 			allyExists = true;
 		}
 
-		if (Dungeon.hero.buff(WandOfLivingEarth.RockArmor.class) != null
-				&& Dungeon.hero.buff(WandOfLivingEarth.RockArmor.class).isEmpowered()){
+		if (Party.local().buff(WandOfLivingEarth.RockArmor.class) != null
+				&& Party.local().buff(WandOfLivingEarth.RockArmor.class).isEmpowered()){
 			allyExists = true;
 		}
 
@@ -107,7 +108,7 @@ public class PowerOfMany extends ArmorAbility {
 	public void use(ClassArmor armor, Hero hero) {
 		Char ally = getPoweredAlly();
 		//pan to ally if it isn't on screen
-		if (ally != null && !ally.sprite.isVisible()){
+		if (ally != null && hero == Party.viewer() && !ally.sprite.isVisible()){
 			Camera.main.panFollow(ally.sprite, 5f);
 		}
 		super.use(armor, hero);
@@ -141,8 +142,8 @@ public class PowerOfMany extends ArmorAbility {
 				((LightAlly) ally).directTocell(target);
 			}
 			//pan back to the hero if we panned to the ally
-			if (Camera.main.followTarget() == ally.sprite) {
-				Camera.main.panFollow(Dungeon.hero.sprite, 5f);
+			if (hero == Party.viewer() && Camera.main.followTarget() == ally.sprite) {
+				Camera.main.panFollow(hero.sprite, 5f);
 			}
 		} else if (allyExists) {
 			GLog.w( Messages.get(this, "ally_exists"));
@@ -161,7 +162,7 @@ public class PowerOfMany extends ArmorAbility {
 
 			Char ch = Actor.findChar(target);
 			if (ch != null){
-				if (ch.alignment != Char.Alignment.ALLY || ch == Dungeon.hero){
+				if (ch.alignment != Char.Alignment.ALLY || ch instanceof Hero){
 					GLog.w(Messages.get(this, "only_allies"));
 					return;
 				}
@@ -335,7 +336,7 @@ public class PowerOfMany extends ArmorAbility {
 			//moves 2 tiles at a time when returning to the hero
 			if (state == WANDERING
 					&& defendingPos == -1
-					&& Dungeon.level.distance(pos, Dungeon.hero.pos) > 1){
+					&& Dungeon.level.distance(pos, summoner().pos) > 1){
 				speed *= 2;
 			}
 

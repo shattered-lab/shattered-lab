@@ -22,6 +22,8 @@
 package com.shatteredpixel.shatteredpixeldungeon;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.shatteredpixel.shatteredpixeldungeon.coop.PartnerInfo;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.watabou.utils.Bundle;
@@ -36,12 +38,89 @@ import java.util.HashMap;
 public class GamesInProgress {
 	
 	public static final int MAX_SLOTS = 6; //SHD: was HeroClass.values().length, kept at the game's 6 classes so pack classes don't add save slots
+
+	//Solo runs live in the slots 1..MAX_SLOTS as always. Coop runs have their own slots, so neither ever
+	//touches the other: every coop run has an autosave slot (from AUTO_SLOT on) that every automatic save goes to,
+	//and the numbered coop slots (from COOP_SLOT on) only change when the player saves into one of them
+	//(WndSaveSlot). Loading one of them copies it into the autosave slot of its run first, so a defeat or an
+	//autosave never touches it.
+	public static final int COOP_SLOT = 51;
+	public static final int MAX_COOP_SLOTS = 20;
+	public static final int AUTO_SLOT = 100;
+	private static final int MAX_AUTO_SLOTS = 100;
+	//the numbered slot the running coop game was loaded from or last saved into, -1 if none
+	public static int loadedSlot = -1;
+
+	public static boolean isAutoSlot( int slot ){
+		return slot >= AUTO_SLOT;
+	}
+
+	//the number shown to the player for a slot
+	public static int slotNumber( int slot ){
+		return slot >= COOP_SLOT ? slot - COOP_SLOT + 1 : slot;
+	}
+
+	public static boolean sameRun( Info a, Info b ){
+		if (a == null || b == null) return false;
+		//(games from before the runs had a number are told apart by their dungeon)
+		return a.run != 0 && b.run != 0 ? a.run == b.run : a.seed == b.seed && a.customSeed.equals( b.customSeed );
+	}
+
+	//a slot no run uses, or the one which wasn't played for the longest time if there is none left
+	private static int freeAutoSlot(){
+		Info oldest = null;
+		for (int i = AUTO_SLOT; i < AUTO_SLOT + MAX_AUTO_SLOTS; i++){
+			Info info = check( i );
+			if (info == null && !gameExists( i )) return i;
+			if (info != null && (oldest == null || info.lastPlayed < oldest.lastPlayed)) oldest = info;
+		}
+		return oldest == null ? AUTO_SLOT : oldest.slot;
+	}
+
+	private static int autoSlotOf( Info game ){
+		for (int i = AUTO_SLOT; i < AUTO_SLOT + MAX_AUTO_SLOTS; i++){
+			if (sameRun( game, check( i ) )) return i;
+		}
+		return freeAutoSlot();
+	}
+
+	//off for the test stand, which loads its games from the slots it has chosen
+	public static boolean autoSlots = true;
+
+	//called when a run starts or is continued: a coop game is saved in its autosave slot only from now on,
+	//a solo game stays in the slot it is in
+	public static void useAutoSlot( boolean continuing ){
+		if (!autoSlots) return;
+		if (continuing){
+			Info game = check( curSlot );
+			if (game == null || !game.isCoop() || isAutoSlot( curSlot )){
+				loadedSlot = -1;
+				return;
+			}
+			int auto = autoSlotOf( game );
+			if (!com.shatteredpixel.shatteredpixeldungeon.coop.CoopSaves.copySlot( curSlot, auto )){
+				//could not copy: keep playing in the loaded slot rather than losing the game
+				return;
+			}
+			loadedSlot = curSlot;
+			curSlot = auto;
+		} else if (!partners.isEmpty()){
+			//a new run: what a former run may have left in this slot is removed
+			curSlot = freeAutoSlot();
+			if (FileUtils.dirExists( gameFolder( curSlot ) )) Dungeon.deleteGame( curSlot, true );
+			loadedSlot = -1;
+		} else {
+			loadedSlot = -1;
+		}
+	}
 	
 	//null means we have loaded info and it is empty, no entry means unknown.
 	private static HashMap<Integer, Info> slotStates = new HashMap<>();
 	public static int curSlot;
 	
 	public static HeroClass selectedClass;
+	//classes of the other players when starting a coop run, empty for solo runs
+	public static final ArrayList<HeroClass> partners = new ArrayList<>();
 	public static boolean randomizedClass = false;
 	
 	private static final String GAME_FOLDER = "game%d";
@@ -77,22 +156,38 @@ public class GamesInProgress {
 		return -1;
 	}
 	
+	//the solo games
 	public static ArrayList<Info> checkAll(){
+		return sorted( gamesIn( 1, MAX_SLOTS ) );
+	}
+
+	//the coop games: the autosaves are always listed first, the one played last at the top
+	public static ArrayList<Info> checkCoop(){
+		ArrayList<Info> result = gamesIn( AUTO_SLOT, MAX_AUTO_SLOTS );
+		Collections.sort( result, lastPlayedComparator );
+		result.addAll( sorted( gamesIn( COOP_SLOT, MAX_COOP_SLOTS ) ) );
+		return result;
+	}
+
+	private static ArrayList<Info> gamesIn( int first, int count ){
 		ArrayList<Info> result = new ArrayList<>();
-		for (int i = 1; i <= MAX_SLOTS; i++){
+		for (int i = first; i < first + count; i++){
 			Info curr = check(i);
 			if (curr != null) result.add(curr);
 		}
+		return result;
+	}
+
+	private static ArrayList<Info> sorted( ArrayList<Info> games ){
 		switch (SPDSettings.gamesInProgressSort()){
 			case "level": default:
-				Collections.sort(result, levelComparator);
+				Collections.sort(games, levelComparator);
 				break;
 			case "last_played":
-				Collections.sort(result, lastPlayedComparator);
+				Collections.sort(games, lastPlayedComparator);
 				break;
 		}
-
-		return result;
+		return games;
 	}
 	
 	public static Info check( int slot ) {
@@ -140,6 +235,8 @@ public class GamesInProgress {
 		info.slot = slot;
 
 		info.lastPlayed = Dungeon.lastPlayed;
+		info.run = Dungeon.run;
+		info.title = Dungeon.title;
 		
 		info.depth = Dungeon.depth;
 		info.challenges = Dungeon.challenges;
@@ -149,16 +246,18 @@ public class GamesInProgress {
 		info.daily = Dungeon.daily;
 		info.dailyReplay = Dungeon.dailyReplay;
 		
-		info.level = Dungeon.hero.lvl;
-		info.str = Dungeon.hero.STR;
-		info.strBonus = Dungeon.hero.STR() - Dungeon.hero.STR;
-		info.exp = Dungeon.hero.exp;
-		info.hp = Dungeon.hero.HP;
-		info.ht = Dungeon.hero.HT;
-		info.shld = Dungeon.hero.shielding();
-		info.heroClass = Dungeon.hero.heroClass;
-		info.subClass = Dungeon.hero.subClass;
-		info.armorTier = Dungeon.hero.tier();
+		info.level = Party.first().lvl;
+		info.str = Party.first().STR;
+		info.strBonus = Party.first().STR() - Party.first().STR;
+		info.exp = Party.first().exp;
+		info.hp = Party.first().HP;
+		info.ht = Party.first().HT;
+		info.shld = Party.first().shielding();
+		info.heroClass = Party.first().heroClass;
+		info.subClass = Party.first().subClass;
+		info.armorTier = Party.first().tier();
+
+		info.partners = PartnerInfo.ofParty();
 		
 		info.goldCollected = Statistics.goldCollected;
 		info.maxDepth = Statistics.deepestFloor;
@@ -170,12 +269,20 @@ public class GamesInProgress {
 		slotStates.remove( slot );
 	}
 	
+	public static void setAllUnknown() {
+		slotStates.clear();
+	}
+	
 	public static void delete( int slot ) {
 		slotStates.put( slot, null );
 	}
 	
 	public static class Info {
 		public int slot;
+
+		//the number of the run, and the title the player gave this game (may be empty)
+		public long run;
+		public String title = "";
 
 		public int depth;
 		public int version;
@@ -197,6 +304,13 @@ public class GamesInProgress {
 		public HeroClass heroClass;
 		public HeroSubClass subClass;
 		public int armorTier;
+
+		//the partners in a coop run, empty for solo runs
+		public ArrayList<PartnerInfo> partners = new ArrayList<>();
+
+		public boolean isCoop(){
+			return !partners.isEmpty();
+		}
 		
 		public int goldCollected;
 		public int maxDepth;

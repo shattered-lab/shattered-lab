@@ -20,6 +20,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
@@ -921,7 +922,7 @@ public class LibraryLevel extends Level {
 	}
 
 	private boolean heroAt(int cell){
-		return Dungeon.hero != null && Dungeon.hero.pos == cell
+		return Party.heroAt(cell) != null
 				&& (Dungeon.level == this || InterlevelScene.mode == InterlevelScene.Mode.CONTINUE);
 	}
 
@@ -1009,7 +1010,7 @@ public class LibraryLevel extends Level {
 		ArrayList<Integer> order = new ArrayList<>();
 		for (int i=0; i<rooms.size(); i++) order.add(i);
 		//Largest first in the fallback limits fragmentation. The painter still uses pack order.
-		if (compact) order.sort((a,b) -> Integer.compare(roomHeight(rooms.get(b),true),roomHeight(rooms.get(a),true)));
+		if (compact) java.util.Collections.sort(order, (a,b) -> Integer.compare(roomHeight(rooms.get(b),true),roomHeight(rooms.get(a),true)));
 		for (int r : order){
 			int height = roomHeight(rooms.get(r),compact), lane = -1;
 			for (int i=0; i<used.length; i++){
@@ -1178,8 +1179,8 @@ public class LibraryLevel extends Level {
 				}
 			}
 		}
-		if (Dungeon.hero!=null && InterlevelScene.mode==InterlevelScene.Mode.CONTINUE){
-			Dungeon.hero.pos = widenCell(Dungeon.hero.pos);
+		if (Dungeon.hero()!=null && InterlevelScene.mode==InterlevelScene.Mode.CONTINUE){
+			for (Hero h : Party.heroes) h.pos = widenCell(h.pos);
 		}
 	}
 

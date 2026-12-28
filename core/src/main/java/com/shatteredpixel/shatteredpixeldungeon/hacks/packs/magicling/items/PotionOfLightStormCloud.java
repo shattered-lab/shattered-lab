@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.items;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -74,7 +75,7 @@ public class PotionOfLightStormCloud extends Potion {
 		}
 
 		private int damage(){
-			return 3 + Dungeon.hero.lvl / 5 + Dungeon.depth / 5;
+			return 3 + Party.of(this).lvl / 5 + Dungeon.depth / 5;
 		}
 
 		@Override

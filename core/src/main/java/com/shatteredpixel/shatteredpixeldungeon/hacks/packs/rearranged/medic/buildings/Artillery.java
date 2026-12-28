@@ -10,6 +10,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.medic.buildings;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -63,13 +64,13 @@ public abstract class Artillery extends Building {
 
 	@Override
 	public boolean interact( Char c ) {
-		if (c != Dungeon.hero){
+		if (!Party.isHero(c)){
 			return true;
 		}
 		Game.runOnRenderThread(new Callback() {
 			@Override
 			public void call() {
-				if (BulletItem.count(Dungeon.hero) < bulletsNeeded()) {
+				if (BulletItem.count(Dungeon.hero()) < bulletsNeeded()) {
 					GLog.w(Messages.get(Artillery.this, "no_bullet"));
 					return;
 				}
@@ -86,12 +87,12 @@ public abstract class Artillery extends Building {
 		if (target == pos) return;
 		cell = landing(target);
 		sprite.zap(target);
-		Dungeon.hero.sprite.zap(pos);
+		summoner().sprite.zap(pos);
 		CellEmitter.get(pos).burst(SmokeParticle.FACTORY, 4);
 		CellEmitter.center(pos).burst(BlastParticle.FACTORY, 4);
 		Sample.INSTANCE.play(Assets.Sounds.HIT_CRUSH, 0.7f, 0.3f);
 		Sample.INSTANCE.play(Assets.Sounds.HIT_CRUSH, 0.7f, 0.2f);
-		BulletItem.spend(Dungeon.hero, bulletsUsed());
+		BulletItem.spend(summoner(), bulletsUsed());
 		Item.updateQuickslot();
 	}
 
@@ -151,7 +152,7 @@ public abstract class Artillery extends Building {
 				ch.damage(dmg, this);
 			}
 
-			if (ch == Dungeon.hero && !ch.isAlive()) {
+			if (Party.isHero(ch) && !ch.isAlive()) {
 				Badges.validateDeathFromFriendlyMagic();
 				GLog.n(Messages.get(Artillery.class, "ondeath"));
 				Dungeon.fail(this);
@@ -165,7 +166,7 @@ public abstract class Artillery extends Building {
 		cell = -1;
 
 		next();
-		Dungeon.hero.spendAndNext(Actor.TICK*3);
+		summoner().spendAndNext(Actor.TICK*3);
 	}
 
 	private final CellSelector.Listener shooter = new CellSelector.Listener() {

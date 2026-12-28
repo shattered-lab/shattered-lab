@@ -1,6 +1,7 @@
 // From Re-ARranged Pixel Dungeon by Hoto-Mocha (GPLv3), based on ARranged and Shattered Pixel Dungeon.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.labs;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.*;
 import com.shatteredpixel.shatteredpixeldungeon.hacks.LibraryCatalog;
 import com.shatteredpixel.shatteredpixeldungeon.hacks.branches.Branch;
@@ -55,7 +56,7 @@ public class RearrangedLabs extends ContentPack {
 		return out;
 	}
 
-	static Drops drops(){ return Buff.affect(Dungeon.hero,Drops.class); }
+	static Drops drops(){ return Buff.affect(Party.keeper(),Drops.class); }
 
 	public static class Drops extends Buff {
 		int weapons, potions;

@@ -3,6 +3,7 @@
  */
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -61,7 +62,7 @@ public class ZotPhase extends Mob {
 				enemy.sprite.centerEmitter().burst(SparkParticle.FACTORY, 3);
 				enemy.sprite.flash();
 			}
-			if (enemy == Dungeon.hero) {
+			if (Party.isHero(enemy)) {
 				PixelScene.shake(2, .3f);
 				if (!enemy.isAlive()) {
 					Dungeon.fail(this);

@@ -20,6 +20,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
@@ -248,7 +249,7 @@ public class InfestBossLevel extends Level {
 	//the fork's respawner: a new monster wanders in out of sight, and comes for the hero who has the Amulet
 	@Override
 	public boolean spawnMob( int disLimit ) {
-		Hero hero = Dungeon.hero;
+		Hero hero = Party.anyone();
 		if (hero == null || !hero.isAlive()) return false;
 		Mob mob = createMob();
 		if (mob.state != mob.PASSIVE) mob.state = mob.WANDERING;
@@ -286,7 +287,7 @@ public class InfestBossLevel extends Level {
 	@Override
 	public void occupyCell( Char ch ) {
 		super.occupyCell( ch );
-		if (!enteredArena && ch == Dungeon.hero && outsideEntranceRoom( ch.pos )) {
+		if (!enteredArena && Party.isHero(ch) && outsideEntranceRoom( ch.pos )) {
 			wake();
 		}
 	}

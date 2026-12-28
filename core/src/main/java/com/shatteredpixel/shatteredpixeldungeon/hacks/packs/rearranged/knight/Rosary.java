@@ -8,6 +8,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.knight;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bless;
@@ -37,7 +38,7 @@ public class Rosary extends Item {
 
 	@Override
 	public int level(){
-		return Dungeon.hero == null ? 0 : Dungeon.hero.lvl / 5;
+		return Party.holder(this) == null ? 0 : Party.holder(this).lvl / 5;
 	}
 
 	@Override

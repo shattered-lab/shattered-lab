@@ -6,6 +6,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.ratcity;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
@@ -68,7 +69,7 @@ public class RatMage extends Rat {
 		spend( attackDelay() );
 		if (enemy.isAlive() && hit( this, enemy, true )){
 			enemy.damage( Random.NormalIntRange( 2, 5 ), new MagicBolt() );
-			if (enemy == Dungeon.hero && !enemy.isAlive()) Dungeon.fail( this );
+			if (Party.isHero(enemy) && !enemy.isAlive()) Dungeon.fail( this );
 		}
 	}
 }

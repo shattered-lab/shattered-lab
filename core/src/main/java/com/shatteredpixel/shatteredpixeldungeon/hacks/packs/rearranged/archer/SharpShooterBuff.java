@@ -13,6 +13,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.archer;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -96,7 +97,7 @@ public class SharpShooterBuff extends Buff implements ActionIndicator.Action {
 
 	@Override
 	public void doAction() {
-		if (Dungeon.hero.belongings.weapon() == null) {
+		if (Party.of(this).belongings.weapon() == null) {
 			GLog.w(Messages.get(SharpShooterBuff.class, "no_weapon"));
 			return;
 		}
@@ -112,7 +113,7 @@ public class SharpShooterBuff extends Buff implements ActionIndicator.Action {
 			if (!Dungeon.level.heroFOV[ch.pos]) continue;
 
 			int cell = ch.pos;
-			Ballistica aim = new Ballistica(Dungeon.hero.pos, cell, Ballistica.MAGIC_BOLT);
+			Ballistica aim = new Ballistica(Dungeon.hero().pos, cell, Ballistica.MAGIC_BOLT);
 			if (cell == aim.collisionPos) {
 				candidates.add(cell);
 			}
@@ -132,12 +133,12 @@ public class SharpShooterBuff extends Buff implements ActionIndicator.Action {
 	private static void shotDone(float[] burst, KindOfWeapon weapon) {
 		if (--burst[0] > 0) return;
 		if (burst[1] < 0) {
-			Dungeon.hero.next();
+			Dungeon.hero().next();
 			return;
 		}
-		Dungeon.hero.spendAndNext(burst[1]);
-		if (weapon instanceof Gun && Dungeon.hero.hasTalent(Talent.PERFECT_SHOT)) {
-			((Gun) weapon).manualReload(Dungeon.hero.pointsInTalent(Talent.PERFECT_SHOT), false);
+		Dungeon.hero().spendAndNext(burst[1]);
+		if (weapon instanceof Gun && Dungeon.hero().hasTalent(Talent.PERFECT_SHOT)) {
+			((Gun) weapon).manualReload(Dungeon.hero().pointsInTalent(Talent.PERFECT_SHOT), false);
 		}
 	}
 
@@ -151,10 +152,10 @@ public class SharpShooterBuff extends Buff implements ActionIndicator.Action {
 		}
 		final int dest = dir;
 
-		Dungeon.hero.sprite.parent.add(new Tweener(Dungeon.hero.sprite.parent, delay) {
+		Party.of(this).sprite.parent.add(new Tweener(Party.of(this).sprite.parent, delay) {
 			@Override
 			protected void updateValues(float progress) {
-				Dungeon.hero.busy();
+				Dungeon.hero().busy();
 			}
 
 			@Override
@@ -163,10 +164,10 @@ public class SharpShooterBuff extends Buff implements ActionIndicator.Action {
 				if (weapon instanceof BowWeapon) {
 					final BowWeapon.Arrow arrow = ((BowWeapon) weapon).knockArrow();
 					arrow.isBurst = true;
-					arrow.cast(Dungeon.hero, dest, true, 0, new Callback() {
+					arrow.cast(Dungeon.hero(), dest, true, 0, new Callback() {
 						@Override
 						public void call() {
-							burst[1] = arrow.castDelay(Dungeon.hero, dest);
+							burst[1] = arrow.castDelay(Dungeon.hero(), dest);
 							shotDone(burst, weapon);
 						}
 					});
@@ -175,24 +176,24 @@ public class SharpShooterBuff extends Buff implements ActionIndicator.Action {
 					final Gun gun = (Gun) weapon;
 					final Gun.Bullet bullet = gun.knockBullet();
 					BURST.add(bullet);
-					ArcherMissile.launch(bullet, Dungeon.hero, dest, false, 0, new Callback() {
+					ArcherMissile.launch(bullet, Dungeon.hero(), dest, false, 0, new Callback() {
 						@Override
 						public void call() {
 							BURST.remove(bullet);
-							burst[1] = bullet.castDelay(Dungeon.hero, dest);
+							burst[1] = bullet.castDelay(Dungeon.hero(), dest);
 							shotDone(burst, weapon);
 						}
 					});
 					bullet.throwSound();
 				}
-				Dungeon.hero.sprite.zap(dest);
+				Dungeon.hero().sprite.zap(dest);
 			}
 		});
 	}
 
 	private static boolean hasAmmo(KindOfWeapon weapon) {
 		if (weapon instanceof Gun) return ((Gun) weapon).round() > 0;
-		return ArrowItem.count(Dungeon.hero) > 0;
+		return ArrowItem.count(Dungeon.hero()) > 0;
 	}
 
 	CellSelector.Listener listener = new CellSelector.Listener() {
@@ -200,7 +201,7 @@ public class SharpShooterBuff extends Buff implements ActionIndicator.Action {
 		public void onSelect(Integer cell) {
 			if (cell == null) return;
 
-			KindOfWeapon weapon = Dungeon.hero.belongings.weapon();
+			KindOfWeapon weapon = Dungeon.hero().belongings.weapon();
 			if (weapon == null) {
 				return;
 			}
@@ -215,7 +216,7 @@ public class SharpShooterBuff extends Buff implements ActionIndicator.Action {
 					return;
 				}
 			} else if (weapon instanceof BowWeapon) {
-				shots = Math.min(shots, ArrowItem.count(Dungeon.hero));
+				shots = Math.min(shots, ArrowItem.count(Dungeon.hero()));
 				if (shots <= 0) {
 					GLog.w(Messages.get(SharpShooterBuff.class, "no_arrow"));
 					return;
@@ -227,7 +228,7 @@ public class SharpShooterBuff extends Buff implements ActionIndicator.Action {
 
 			float[] burst = {shots, -1f};
 			for (int i = 0; i < shots; i++) {
-				shoot(weapon, i * delay, cell == Dungeon.hero.pos ? -2 : cell, burst);
+				shoot(weapon, i * delay, cell == Dungeon.hero().pos ? -2 : cell, burst);
 			}
 
 			Buff.affect(target, SharpShootingCoolDown.class);
@@ -242,14 +243,14 @@ public class SharpShooterBuff extends Buff implements ActionIndicator.Action {
 
 	//a kill brings the button back at once
 	public static void kill() {
-		if (Dungeon.hero != null && Dungeon.hero.buff(SharpShooterBuff.SharpShootingCoolDown.class) != null) {
-			Dungeon.hero.buff(SharpShooterBuff.SharpShootingCoolDown.class).kill();
+		if (Dungeon.hero() != null && Dungeon.hero().buff(SharpShooterBuff.SharpShootingCoolDown.class) != null) {
+			Dungeon.hero().buff(SharpShooterBuff.SharpShootingCoolDown.class).kill();
 		}
 	}
 
 	//ranged lethality: an enemy a burst shot leaves with few hit points dies
 	public static void rangedLethal(Char enemy, boolean isBurst, Weapon wep) {
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		if (enemy != null && isBurst && hero.hasTalent(Talent.RANGED_LETHALITY)
 				&& enemy.isAlive()
 				&& enemy.alignment == Char.Alignment.ENEMY
@@ -321,7 +322,7 @@ public class SharpShooterBuff extends Buff implements ActionIndicator.Action {
 		private static final String SHOOT = "shoot";
 
 		private int maxShoot() {
-			return 9 - 2 * Dungeon.hero.pointsInTalent(Talent.FOCUS_SHOT);
+			return 9 - 2 * Party.of(this).pointsInTalent(Talent.FOCUS_SHOT);
 		}
 
 		@Override
@@ -350,7 +351,7 @@ public class SharpShooterBuff extends Buff implements ActionIndicator.Action {
 
 		@Override
 		public float iconFadePercent() {
-			if (!Dungeon.hero.hasTalent(Talent.FOCUS_SHOT)) return super.iconFadePercent();
+			if (!Party.of(this).hasTalent(Talent.FOCUS_SHOT)) return super.iconFadePercent();
 
 			int max = maxShoot();
 			return Math.max(0, (max - shoot) / (float) max);
@@ -358,14 +359,14 @@ public class SharpShooterBuff extends Buff implements ActionIndicator.Action {
 
 		@Override
 		public String iconTextDisplay() {
-			if (!Dungeon.hero.hasTalent(Talent.FOCUS_SHOT)) return super.iconTextDisplay();
+			if (!Party.of(this).hasTalent(Talent.FOCUS_SHOT)) return super.iconTextDisplay();
 
 			return Integer.toString(maxShoot() - shoot);
 		}
 
 		@Override
 		public String desc() {
-			if (!Dungeon.hero.hasTalent(Talent.FOCUS_SHOT)) return super.desc();
+			if (!Party.of(this).hasTalent(Talent.FOCUS_SHOT)) return super.desc();
 
 			return Messages.get(this, "alt_desc", maxShoot() - shoot);
 		}
@@ -376,17 +377,17 @@ public class SharpShooterBuff extends Buff implements ActionIndicator.Action {
 		}
 
 		public void hit() {
-			if (!Dungeon.hero.hasTalent(Talent.FOCUS_SHOT)) return;
+			if (!Party.of(this).hasTalent(Talent.FOCUS_SHOT)) return;
 
 			shoot++;
-			if (shoot >= 9 - 2 * Dungeon.hero.pointsInTalent(Talent.FOCUS_SHOT)) {
+			if (shoot >= 9 - 2 * Party.of(this).pointsInTalent(Talent.FOCUS_SHOT)) {
 				kill();
 			}
 		}
 
 		//a missile of the hero hit
 		public static void missileHit(Char attacker) {
-			if (attacker == Dungeon.hero
+			if (Party.isHero(attacker)
 					&& attacker.buff(SharpShooterBuff.SharpShootingCoolDown.class) != null
 					&& ((Hero) attacker).hasTalent(Talent.FOCUS_SHOT)) {
 				attacker.buff(SharpShooterBuff.SharpShootingCoolDown.class).hit();

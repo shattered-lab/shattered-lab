@@ -87,7 +87,7 @@ public class SteelHoneypot extends Item {
 			Egg.place(new SteelBee(), pos, newPos);
 			Sample.INSTANCE.play(Assets.Sounds.BEE);
 			GLog.w(Messages.get(this, "strength"));
-			Egg.giveWhistle(Dungeon.hero);
+			Egg.giveWhistle(Dungeon.hero());
 			return new PotionOfStrength();
 		}
 		//a new pot of one: the one detached for SHATTER may be the rest of a stack still in the pack

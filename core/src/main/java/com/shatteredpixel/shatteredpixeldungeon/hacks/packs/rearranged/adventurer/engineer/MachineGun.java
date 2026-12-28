@@ -41,9 +41,9 @@ public class MachineGun extends Structure {
 
 	@Override
 	public int attackSkill( Char target ) {
-		if (Dungeon.hero != null) {
+		if (summoner() != null) {
 			//same base attack skill as hero, benefits from accuracy ring
-			return (int)((9 + Dungeon.hero.lvl) * RingOfAccuracy.accuracyMultiplier(Dungeon.hero));
+			return (int)((9 + summoner().lvl) * RingOfAccuracy.accuracyMultiplier(summoner()));
 		} else {
 			return 0;
 		}

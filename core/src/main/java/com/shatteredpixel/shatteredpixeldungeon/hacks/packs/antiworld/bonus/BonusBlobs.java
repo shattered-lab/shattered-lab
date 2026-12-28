@@ -15,6 +15,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.bonus;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -51,9 +52,8 @@ public final class BonusBlobs {
 			for (int p = 0; p < cur.length; p++){
 				off[p] = Math.max( 0, cur[p] - 1 );
 				volume += off[p];
-				if (cur[p] > 0 && Dungeon.hero.isAlive() && Dungeon.hero.pos == p){
-					Buff.affect( Dungeon.hero, BonusBuffs.CausticSlime.class ).refresh();
-				}
+				Hero h = cur[p] > 0 ? Party.heroAt( p ) : null;
+				if (h != null && h.isAlive()) Buff.affect( h, BonusBuffs.CausticSlime.class ).refresh();
 			}
 		}
 
@@ -82,9 +82,10 @@ public final class BonusBlobs {
 			for (int p = 0; p < cur.length; p++){
 				off[p] = Math.max( 0, cur[p] - 1 );
 				volume += off[p];
-				if (cur[p] > 0 && Dungeon.hero.isAlive() && Dungeon.hero.pos == p){
-					Dungeon.hero.damage( BonusRules.TRAIL_DAMAGE, this );
-					if (!Dungeon.hero.isAlive()) Dungeon.fail( this );
+				Hero h = cur[p] > 0 ? Party.heroAt( p ) : null;
+				if (h != null && h.isAlive()){
+					h.damage( BonusRules.TRAIL_DAMAGE, this );
+					if (!h.isAlive()) Dungeon.fail( this );
 				}
 			}
 		}
@@ -139,9 +140,10 @@ public final class BonusBlobs {
 		protected void evolve(){
 			System.arraycopy( cur, 0, off, 0, cur.length );
 			for (int n : off) volume += n;
-			Char h = Dungeon.hero;
-			if (h.isAlive() && !h.flying && Dungeon.level.map[h.pos] == Terrain.CUSTOM_DECO_EMPTY){
-				Buff.affect( h, BonusBuffs.CausticSlime.class ).refresh();
+			for (Hero h : Party.heroes){
+				if (h.isAlive() && !h.flying && Dungeon.level.map[h.pos] == Terrain.CUSTOM_DECO_EMPTY){
+					Buff.affect( h, BonusBuffs.CausticSlime.class ).refresh();
+				}
 			}
 		}
 	}
@@ -162,7 +164,8 @@ public final class BonusBlobs {
 				}
 				center = -1;
 			}
-			if (Dungeon.hero.isAlive() && ++turn % BonusRules.PULSE_INTERVAL == 0){
+			Hero hero = Party.anyone();
+			if (hero.isAlive() && ++turn % BonusRules.PULSE_INTERVAL == 0){
 				if (Random.Int( 2 ) == 0){
 					GLog.w( Messages.get( this, "global" ) );
 					Game.runOnRenderThread( () -> PixelScene.shake( 2f, .3f ) );
@@ -170,9 +173,9 @@ public final class BonusBlobs {
 						if (ch.isAlive()) ch.damage( BonusRules.GLOBAL_DAMAGE, this );
 					}
 				} else if (center < 0){
-					center = Dungeon.hero.pos;
-					warningLeft = BonusRules.LOCAL_RADIUS + 2 + (int)Math.ceil( Math.max( 0, Dungeon.hero.cooldown() ) );
-					Dungeon.hero.interrupt();
+					center = hero.pos;
+					warningLeft = BonusRules.LOCAL_RADIUS + 2 + (int)Math.ceil( Math.max( 0, hero.cooldown() ) );
+					hero.interrupt();
 					GLog.w( Messages.get( this, "warning" ) );
 					for (int p = 0; p < l.length(); p++){
 						if (l.insideMap( p ) && l.passable[p] && l.distance( center, p ) <= BonusRules.LOCAL_RADIUS){

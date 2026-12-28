@@ -8,6 +8,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.knight;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -28,7 +29,7 @@ public class Saddle extends Item {
 
 	@Override
 	public int level(){
-		return Dungeon.hero == null ? 0 : Dungeon.hero.lvl / 5;
+		return Party.holder(this) == null ? 0 : Party.holder(this).lvl / 5;
 	}
 
 	@Override
@@ -39,7 +40,7 @@ public class Saddle extends Item {
 
 	//the hero killed enemy
 	public static void kill(Mob enemy){
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		Saddle saddle = hero.belongings.getItem(Saddle.class);
 		if (saddle == null) return;
 		HorseRiding.HorseAlly horse = null;

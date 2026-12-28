@@ -94,7 +94,7 @@ public class GoldIronHammer extends Artifact {
 	@Override
 	public String desc() {
 		String desc = Messages.get(this, "desc");
-		if (isEquipped(Dungeon.hero) && cursed) desc += "\n\n" + Messages.get(this, "desc_cursed");
+		if (isEquipped(Dungeon.hero()) && cursed) desc += "\n\n" + Messages.get(this, "desc_cursed");
 		return desc;
 	}
 
@@ -144,7 +144,7 @@ public class GoldIronHammer extends Artifact {
 		@Override
 		public void onSelect(Integer target) {
 			if (target == null) return;
-			Hero hero = Dungeon.hero;
+			Hero hero = Dungeon.hero();
 			Char enemy = Actor.findChar(target);
 			int reach = 4 + (level() >= 4 ? 2 : 0);
 			if (Dungeon.level.distance(hero.pos, target) > reach){

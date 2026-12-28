@@ -215,7 +215,7 @@ class SceneFx {
 		float t = Game.timeTotal;
 
 		//the hero's own light
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		if (hero != null && hero.sprite != null) {
 			float hx = (hero.sprite.x + hero.sprite.width / 2f) / DungeonTilemap.SIZE;
 			float hy = (hero.sprite.y + hero.sprite.height / 2f) / DungeonTilemap.SIZE;
@@ -368,7 +368,7 @@ class SceneFx {
 
 	void updateScreen( float delta ){
 		PostFx.updateFlashes( delta );
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		if (hero == null || !hero.isAlive() || hero.HT <= 0) return;
 
 		float lerp = Math.min( 1f, delta * 3.5f );

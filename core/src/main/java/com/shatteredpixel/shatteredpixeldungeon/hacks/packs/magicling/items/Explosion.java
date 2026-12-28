@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.items;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -61,7 +62,7 @@ public class Explosion extends Armor.Glyph {
 				int maxDamage = 10 + Dungeon.depth * 2;
 				int dmg = Random.NormalIntRange(minDamage, maxDamage) - ch.drRoll();
 				if (dmg > 0) ch.damage(dmg, this);
-				if (ch == Dungeon.hero && !ch.isAlive()) Dungeon.fail(Bomb.class);
+				if (Party.isHero(ch) && !ch.isAlive()) Dungeon.fail(Bomb.class);
 			}
 		}
 		if (terrainAffected) Dungeon.observe();

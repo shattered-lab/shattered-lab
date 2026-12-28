@@ -3,6 +3,7 @@
 // deepest floor reached, and nothing else gives experience.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -28,7 +29,7 @@ public class SimplifiedProgressionBuff extends Buff implements TcBuffs.XpMultipl
 
 	@Override
 	public void onSwitchLevel(){
-		Hero h = Dungeon.hero;
+		Hero h = Party.of(this);
 		if (h == null) return;
 		int newLvl = targetLevel();
 		while (h.lvl < newLvl){

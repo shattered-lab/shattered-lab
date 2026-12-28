@@ -22,6 +22,8 @@
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.server;
 
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
@@ -446,7 +448,7 @@ public class DwarvenServer extends Mob {
 			return;
 		}
 		//hero counts as unarmed if they aren't attacking with a weapon and aren't benefiting from force
-		if (src == Dungeon.hero && (!RingOfForce.fightingUnarmed(Dungeon.hero) || Dungeon.hero.buff(RingOfForce.Force.class) != null)){
+		if (Party.isHero(src) && (!RingOfForce.fightingUnarmed((Hero) src) || ((Hero) src).buff(RingOfForce.Force.class) != null)){
 			if (!practice()) Statistics.qualifiedForBossChallengeBadge = false;
 		//Corrosion, corruption, and regrowth do no direct damage and so have their own custom logic
 		//Transfusion damages DK and so doesn't need custom logic
@@ -473,10 +475,10 @@ public class DwarvenServer extends Mob {
 		int preHP = HP;
 		super.damage(dmg, src);
 
-		LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);
+		LockedFloor lock = Dungeon.hero().buff(LockedFloor.class);
 		if (lock != null && !isImmune(src.getClass()) && !isInvulnerable(src.getClass())){
-			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES))   lock.addTime(dmg/5f);
-			else                                                    lock.addTime(dmg/3f);
+			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES))   LockedFloor.addTimeToAll(dmg/5f);
+			else                                                    LockedFloor.addTimeToAll(dmg/3f);
 		}
 
 		if (phase == 1) {
@@ -508,7 +510,7 @@ public class DwarvenServer extends Mob {
 			summonsMade = 1; //monk/warlock on 3rd summon
 			sprite.centerEmitter().start( Speck.factory( Speck.SCREAM ), 0.4f, 2 );
 			Sample.INSTANCE.play( Assets.Sounds.CHALLENGE );
-			yell(  Messages.get(this, "enraged", Dungeon.hero.name()) );
+			yell(  Messages.get(this, "enraged", Dungeon.hero().name()) );
 			BossHealthBar.bleed(true);
 			Game.runOnRenderThread(new Callback() {
 				@Override
@@ -555,14 +557,18 @@ public class DwarvenServer extends Mob {
 	}
 
 	static void rewardVictory(Mob lead) {
-		Heap heap = Dungeon.level.drop(new DwarvenHardReset(), lead.pos);
-		if (heap.sprite != null) heap.sprite.drop();
+		for (int i = Party.copies(h -> true); i > 0; i--) {
+			Heap heap = Dungeon.level.drop(new DwarvenHardReset(), lead.pos);
+			if (heap.sprite != null) heap.sprite.drop();
+		}
 		Badges.validateBossSlain();
 		if (Statistics.qualifiedForBossChallengeBadge) Badges.validateBossChallengeCompleted();
 		Statistics.bossScores[3] += 4000;
-		LloydsBeacon beacon = Dungeon.hero.belongings.getItem(LloydsBeacon.class);
-		if (beacon != null) beacon.upgrade();
-		Buff.detach(Dungeon.hero, Degrade.class);
+		for (Hero h : Party.heroes){
+			LloydsBeacon beacon = h.belongings.getItem(LloydsBeacon.class);
+			if (beacon != null) beacon.upgrade();
+			Buff.detach(h, Degrade.class);
+		}
 	}
 
 	@Override protected boolean getCloser(int target) { return false; }
@@ -592,7 +598,7 @@ public class DwarvenServer extends Mob {
 		ServerMobs.spark(this, target);
 		if (hit(this, target, true)) {
 			target.damage(Math.round(damageRoll() * AscensionChallenge.statModifier(this)), new Shocking());
-			if (target == Dungeon.hero && !target.isAlive()) Dungeon.fail(this);
+			if (Party.isHero(target) && !target.isAlive()) Dungeon.fail(this);
 		} else if (target.sprite != null) target.sprite.showStatus(CharSprite.NEUTRAL, target.defenseVerb());
 	}
 
@@ -672,7 +678,7 @@ public class DwarvenServer extends Mob {
 							target.damage(target.HT/12, new KingDamager());
 						}
 					}
-					if (!ch.isAlive() && ch == Dungeon.hero) {
+					if (!ch.isAlive() && Party.isHero(ch)) {
 						Dungeon.fail(DwarvenServer.class);
 						GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", Messages.get(DwarvenServer.class, "name"))));
 					}

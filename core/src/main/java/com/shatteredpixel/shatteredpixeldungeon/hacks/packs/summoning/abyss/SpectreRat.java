@@ -6,6 +6,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.abyss;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -97,7 +98,7 @@ public class SpectreRat extends AbyssalMob implements Callback {
 		if (enemy == null) return;
 
 		if (hit(this, enemy, true)) {
-			if (enemy == Dungeon.hero && Random.Int(2) == 0) {
+			if (Party.isHero(enemy) && Random.Int(2) == 0) {
 				Buff.prolong(enemy, Random.element(ZAP_DEBUFFS), Degrade.DURATION);
 				Sample.INSTANCE.play(Assets.Sounds.DEBUFF);
 			}
@@ -108,7 +109,7 @@ public class SpectreRat extends AbyssalMob implements Callback {
 			}
 			enemy.damage(dmg, new DarkBolt());
 
-			if (enemy == Dungeon.hero && !enemy.isAlive()) {
+			if (Party.isHero(enemy) && !enemy.isAlive()) {
 				Badges.validateDeathFromEnemyMagic();
 				Dungeon.fail(this);
 				GLog.n(Messages.get(this, "bolt_kill"));

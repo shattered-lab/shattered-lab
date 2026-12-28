@@ -13,6 +13,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.bonus;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -133,8 +134,8 @@ public final class BonusMobs {
 				Level l = Dungeon.level;
 				for (int off : PathFinder.NEIGHBOURS8){
 					int c = pos + off;
-					if (l.insideMap( c ) && l.passable[c] && l.distance( c, Dungeon.hero.pos ) > d){
-						d = l.distance( c, Dungeon.hero.pos );
+					if (l.insideMap( c ) && l.passable[c] && l.distance( c, Dungeon.hero().pos ) > d){
+						d = l.distance( c, Dungeon.hero().pos );
 						best = c;
 					}
 				}
@@ -153,7 +154,7 @@ public final class BonusMobs {
 
 		@Override
 		public int attackProc( Char ch, int damage ){
-			if (ch == Dungeon.hero && Random.Int( BonusRules.MORAL_HIT_DENOMINATOR ) == 0){
+			if (Party.isHero(ch) && Random.Int( BonusRules.MORAL_HIT_DENOMINATOR ) == 0){
 				Buff.affect( ch, BonusBuffs.EmotionalDamage.class ).addStack();
 			}
 			return super.attackProc( ch, damage );
@@ -171,7 +172,7 @@ public final class BonusMobs {
 		@Override
 		protected boolean act(){
 			if (paralysed == 0 && ++turns % 4 == 0 && seesHero()){
-				GameScene.add( Blob.seed( Dungeon.hero.pos, 20, BonusBlobs.WhiteCloud.class ) );
+				GameScene.add( Blob.seed( Dungeon.hero().pos, 20, BonusBlobs.WhiteCloud.class ) );
 			}
 			return super.act();
 		}
@@ -187,7 +188,7 @@ public final class BonusMobs {
 		}
 
 		private static boolean marked(){
-			return Dungeon.hero != null && Dungeon.hero.buff( BonusBuffs.Marked.class ) != null;
+			return Dungeon.hero() != null && Dungeon.hero().buff( BonusBuffs.Marked.class ) != null;
 		}
 
 		@Override
@@ -205,7 +206,7 @@ public final class BonusMobs {
 
 		@Override
 		protected Char chooseEnemy(){
-			return marked() ? Dungeon.hero : null;
+			return marked() ? Dungeon.hero() : null;
 		}
 
 		@Override

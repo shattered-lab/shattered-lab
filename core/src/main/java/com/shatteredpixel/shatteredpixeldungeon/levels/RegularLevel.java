@@ -21,6 +21,9 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.CoopBalance;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Bones;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -222,13 +225,13 @@ public abstract class RegularLevel extends Level {
 		}
 		mobs = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.FloorFeelings.mobs(feeling, mobs); //SHD
 		mobs = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.mobCount(mobs); //SHD
-		return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.AntiworldRules.generationCount(mobs); //SHD
+		return CoopBalance.scaleCount(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.AntiworldRules.generationCount(mobs)); //SHD
 	}
 	
 	@Override
 	protected void createMobs() {
 		//on floor 1, 8 pre-set mobs are created so the player can get level 2.
-		int mobsToSpawn = Dungeon.depth == 1 ? com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.mobCount(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.AntiworldRules.generationCount(8)) : mobLimit(); //SHD
+		int mobsToSpawn = Dungeon.depth == 1 ? CoopBalance.scaleCount(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.mobCount(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.AntiworldRules.generationCount(8))) : mobLimit(); //SHD
 
 		ArrayList<Room> stdRooms = new ArrayList<>();
 		for (Room room : rooms) {
@@ -395,6 +398,9 @@ public abstract class RegularLevel extends Level {
 		if (feeling == Feeling.LARGE){
 			nItems += 2;
 		}
+
+		//coop: more items, as two heroes share them (E12)
+		nItems = CoopBalance.scaleItems( nItems );
 		
 		for (int i=0; i < nItems; i++) {
 
@@ -517,7 +523,10 @@ public abstract class RegularLevel extends Level {
 		Random.popGenerator();
 
 		Random.pushGenerator( Random.Long() );
-			DriedRose rose = Dungeon.hero.belongings.getItem( DriedRose.class );
+			DriedRose rose = null;
+			for (Hero h : Party.heroes) {
+				if (rose == null) rose = h.belongings.getItem( DriedRose.class );
+			}
 			if (rose != null && rose.isIdentified() && !rose.cursed && Ghost.Quest.completed()){
 				//aim to drop 1 petal every 2 floors
 				int petalsNeeded = (int) Math.ceil((float)((Dungeon.depth / 2) - rose.droppedPetals) / 3);
@@ -541,11 +550,16 @@ public abstract class RegularLevel extends Level {
 		//cached rations try to drop in a special room on floors 2/4/7, to a max of 2/3
 		//we increment dropped by 2 for compatibility with old saves, when the talent dropped 4/6 items
 		Random.pushGenerator( Random.Long() );
-			if (Dungeon.hero.hasTalent(Talent.CACHED_RATIONS)){
-				Talent.CachedRationsDropped dropped = Buff.affect(Dungeon.hero, Talent.CachedRationsDropped.class);
+			//coop: uses the hero with the most points in cached rations
+			Hero rationsHero = Party.first();
+			for (Hero h : Party.heroes) {
+				if (h.pointsInTalent(Talent.CACHED_RATIONS) > rationsHero.pointsInTalent(Talent.CACHED_RATIONS)) rationsHero = h;
+			}
+			if (rationsHero.hasTalent(Talent.CACHED_RATIONS)){
+				Talent.CachedRationsDropped dropped = Buff.affect(rationsHero, Talent.CachedRationsDropped.class);
 				int targetFloor = (int)(2 + dropped.count());
 				if (dropped.count() > 4) targetFloor++;
-				if (Dungeon.depth >= targetFloor && dropped.count() < 2 + 2*Dungeon.hero.pointsInTalent(Talent.CACHED_RATIONS)){
+				if (Dungeon.depth >= targetFloor && dropped.count() < 2 + 2*rationsHero.pointsInTalent(Talent.CACHED_RATIONS)){
 					int cell;
 					int tries = 100;
 					boolean valid;

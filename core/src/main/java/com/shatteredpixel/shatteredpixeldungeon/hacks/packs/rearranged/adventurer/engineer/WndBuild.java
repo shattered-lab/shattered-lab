@@ -27,7 +27,7 @@ public class WndBuild extends Window {
 	public WndBuild(final Build build) {
 		super();
 
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		int width = PixelScene.landscape() ? WIDTH_L : WIDTH_P;
 
 		float pos = MARGIN;

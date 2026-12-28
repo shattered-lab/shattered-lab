@@ -12,6 +12,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.archer;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -90,7 +91,7 @@ public class BowWeapon extends MeleeWeapon {
 	}
 
 	private static int sharpshooting() {
-		return Dungeon.hero != null ? RingOfSharpshooting.levelDamageBonus(Dungeon.hero) : 0;
+		return Dungeon.hero() != null ? RingOfSharpshooting.levelDamageBonus(Dungeon.hero()) : 0;
 	}
 
 	public int arrowDamage() {
@@ -117,8 +118,8 @@ public class BowWeapon extends MeleeWeapon {
 			info += "\n\n" + Messages.get(BowWeapon.class, "bow_typical_desc",
 					augment.damageFactor(arrowMin(0)), augment.damageFactor(arrowMax(0)));
 		}
-		if (Dungeon.hero != null) {
-			info += " " + Messages.get(BowWeapon.class, "spare", ArrowItem.count(Dungeon.hero));
+		if (Dungeon.hero() != null) {
+			info += " " + Messages.get(BowWeapon.class, "spare", ArrowItem.count(Dungeon.hero()));
 		}
 		return info;
 	}
@@ -258,8 +259,8 @@ public class BowWeapon extends MeleeWeapon {
 
 		@Override
 		public int proc(Char attacker, Char defender, int damage) {
-			if (attacker == Dungeon.hero) {
-				ArrowBag arrowBag = Dungeon.hero.belongings.getItem(ArrowBag.class);
+			if (Party.isHero(attacker)) {
+				ArrowBag arrowBag = Dungeon.hero().belongings.getItem(ArrowBag.class);
 				if (arrowBag != null) {
 					damage = arrowBag.proc((Hero) attacker, defender, damage);
 				}
@@ -315,7 +316,7 @@ public class BowWeapon extends MeleeWeapon {
 
 		@Override
 		public float delayFactor(Char owner) {
-			if (owner == Dungeon.hero && BowMasterSkill.isFastShot((Hero) owner)) {
+			if (Party.isHero(owner) && BowMasterSkill.isFastShot((Hero) owner)) {
 				return 0;
 			}
 			return arrowFrom.delayFactor(owner);
@@ -329,7 +330,7 @@ public class BowWeapon extends MeleeWeapon {
 		@Override
 		public float accuracyFactor(Char owner, Char target) {
 			float ACC = arrowFrom.accuracyFactor(owner, target);
-			if (owner == Dungeon.hero && owner.buff(BowMasterSkill.class) != null && owner.buff(BowMasterSkill.class).isPowerShot()) {
+			if (Party.isHero(owner) && owner.buff(BowMasterSkill.class) != null && owner.buff(BowMasterSkill.class).isPowerShot()) {
 				return Hero.INFINITE_ACCURACY;
 			}
 			//a penetration shot at range never misses
@@ -365,9 +366,9 @@ public class BowWeapon extends MeleeWeapon {
 		}
 
 		private float arrowPinChance() {
-			float chance = 0.25f + 0.125f * Dungeon.hero.pointsInTalent(Talent.DEXTERITY);
-			if (Dungeon.hero.hasTalent(Talent.PERFECT_SHOT) && isBurst) {
-				chance = Math.max(chance, Dungeon.hero.pointsInTalent(Talent.PERFECT_SHOT) / 3f);
+			float chance = 0.25f + 0.125f * Dungeon.hero().pointsInTalent(Talent.DEXTERITY);
+			if (Dungeon.hero().hasTalent(Talent.PERFECT_SHOT) && isBurst) {
+				chance = Math.max(chance, Dungeon.hero().pointsInTalent(Talent.PERFECT_SHOT) / 3f);
 			}
 			return chance;
 		}
@@ -384,8 +385,8 @@ public class BowWeapon extends MeleeWeapon {
 							dropArrow(cell);
 						}
 					}
-					if (!enemy.isAlive() && isBurst && Dungeon.hero.hasTalent(Talent.HURRICANE)) {
-						Buff.affect(Dungeon.hero, GreaterHaste.class).set(1 + Dungeon.hero.pointsInTalent(Talent.HURRICANE));
+					if (!enemy.isAlive() && isBurst && Dungeon.hero().hasTalent(Talent.HURRICANE)) {
+						Buff.affect(Dungeon.hero(), GreaterHaste.class).set(1 + Dungeon.hero().pointsInTalent(Talent.HURRICANE));
 					}
 				} else {
 					if (Random.Float() < arrowPinChance()) {
@@ -410,20 +411,20 @@ public class BowWeapon extends MeleeWeapon {
 		}
 
 		public void onShoot() {
-			if (useArrow) ArrowItem.spend(Dungeon.hero, 1);
+			if (useArrow) ArrowItem.spend(Dungeon.hero(), 1);
 
-			if (Dungeon.hero.buff(PenetrationShotBuff.class) != null) {
-				Dungeon.hero.buff(PenetrationShotBuff.class).detach();
+			if (Dungeon.hero().buff(PenetrationShotBuff.class) != null) {
+				Dungeon.hero().buff(PenetrationShotBuff.class).detach();
 			}
-			if (Dungeon.hero.subClass != HeroSubClass.BOWMASTER) {
-				Buff.affect(Dungeon.hero, BowFatigue.class).countUp(1);
+			if (Dungeon.hero().subClass != HeroSubClass.BOWMASTER) {
+				Buff.affect(Dungeon.hero(), BowFatigue.class).countUp(1);
 			}
-			if (Dungeon.hero.subClass == HeroSubClass.BOWMASTER) {
-				Buff.affect(Dungeon.hero, BowMasterSkill.class).shoot();
+			if (Dungeon.hero().subClass == HeroSubClass.BOWMASTER) {
+				Buff.affect(Dungeon.hero(), BowMasterSkill.class).shoot();
 			}
-			if (Dungeon.hero.hasTalent(Talent.SPECTRE_ARROW)) {
-				if (Random.Float() < Dungeon.hero.pointsInTalent(Talent.SPECTRE_ARROW) / 6f && useArrow) {
-					ArrowItem.give(Dungeon.hero, 1);
+			if (Dungeon.hero().hasTalent(Talent.SPECTRE_ARROW)) {
+				if (Random.Float() < Dungeon.hero().pointsInTalent(Talent.SPECTRE_ARROW) / 6f && useArrow) {
+					ArrowItem.give(Dungeon.hero(), 1);
 				}
 			}
 
@@ -441,10 +442,10 @@ public class BowWeapon extends MeleeWeapon {
 		public void onSelect(Integer target) {
 			if (target != null) {
 				if (target == curUser.pos) {
-					if (Dungeon.hero.heroClass == HeroClass.DUELIST && Dungeon.hero.buff(Charger.class) != null) {
-						Charger charger = Dungeon.hero.buff(Charger.class);
+					if (Dungeon.hero().heroClass == HeroClass.DUELIST && Dungeon.hero().buff(Charger.class) != null) {
+						Charger charger = Dungeon.hero().buff(Charger.class);
 						if (charger.charges >= 1) {
-							duelistAbility(Dungeon.hero, target);
+							duelistAbility(Dungeon.hero(), target);
 						} else {
 							GLog.w(Messages.get(MeleeWeapon.class, "ability_no_charge"));
 						}

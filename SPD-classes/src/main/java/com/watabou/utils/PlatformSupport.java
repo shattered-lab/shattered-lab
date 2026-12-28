@@ -31,6 +31,7 @@ import com.badlogic.gdx.graphics.g2d.PixmapPacker;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.watabou.input.ControllerHandler;
 import com.watabou.noosa.Game;
+import com.watabou.noosa.TextInput;
 
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -76,12 +77,86 @@ public abstract class PlatformSupport {
 		}
 	}
 
+	//keeps the display on, e.g. during online games where the other player may take a while
+	public void setKeepScreenOn( boolean value ){
+		//does nothing by default
+	}
+
+	/**
+	 * Called when an online game starts or ends. A platform can keep the game alive in the background
+	 * meanwhile (Android: foreground service with a notification showing title and text).
+	 */
+	//Android 17+ only lets an app reach devices in the own network (WLAN) with the user's permission
+	public void requestLocalNetworkAccess(){
+		//does nothing by default
+	}
+
+	public void setOnlineSession( boolean active, String title, String text ){
+		//does nothing by default
+	}
+
+	/**
+	 * Tells the player about something important while the game is in the background, e.g. that the
+	 * partner joined while the host is still in the messenger (Android: a notification).
+	 */
+	public void notifyEvent( String title, String text ){
+		//does nothing by default
+	}
+
 	public void setHonorSilentSwitch( boolean value ){
 		//does nothing by default
 	}
 
 	public boolean openURI( String uri ){
 		return Gdx.net.openURI( uri );
+	}
+
+	/**
+	 * Hands a small file and a matching text to another app (e.g. a messenger), used for online coop invites.
+	 * Returns null if the system's share dialog was opened. Otherwise the text is copied to the clipboard
+	 * and the result describes where the file was saved, or is empty if it wasn't saved.
+	 */
+	public String shareFile( String fileName, String mimeType, byte[] data, String text ){
+		Gdx.app.getClipboard().setContents( text );
+		return "";
+	}
+
+	public interface TextFileListener {
+		//called on any thread with the content of the chosen file, or null if nothing was chosen
+		void onText( String text );
+	}
+
+	/**
+	 * Lets the player choose a small text file (e.g. a coop invite or answer saved from a messenger).
+	 * Returns false if this platform has no file dialog.
+	 */
+	public boolean pickTextFile( String title, TextFileListener listener ){
+		return false;
+	}
+
+	//text from the clipboard, e.g. an invite copied from a messenger
+	public String clipboardText(){
+		String s = Gdx.app.getClipboard().getContents();
+		return s == null ? "" : s;
+	}
+
+	//SHD: the text field which is being typed into. A platform with a text field of its own for the keyboard
+	// (suggestions, swiping, the player's language) keeps both the same
+	protected volatile TextInput typing;
+
+	public void typingInto(TextInput input){
+		typing = input;
+	}
+
+	public boolean stopTyping(TextInput input){
+		if (typing != input) return false;
+		typing = null;
+		return true;
+	}
+
+	//SHD: the game changed the text or the cursor by itself, after it got the change 'seen' of the platform
+	public void typedTextChanged(TextInput input, String text, int from, int to, int maxLength, int seen){
+		//by default the keys arrive in the field of the game itself
 	}
 
 	public void setOnscreenKeyboardVisible(boolean value, boolean multiline){

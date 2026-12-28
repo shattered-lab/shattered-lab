@@ -80,7 +80,7 @@ public final class AlchemistEffects {
         @Override public void use(BlobEmitter e){super.use(e);e.pour(Speck.factory(Speck.INFERNO),.4f);}
     }
     public static class HeroPoisonGas extends Blob {
-        @Override protected void evolve(){super.evolve();Hero h=Dungeon.hero;if(h!=null&&off[h.pos]>0)h.damage(2+Dungeon.scalingDepth()/5,this);}
+        @Override protected void evolve(){super.evolve();for(Hero h:com.shatteredpixel.shatteredpixeldungeon.coop.Party.heroes)if(h.isAlive()&&off[h.pos]>0)h.damage(2+Dungeon.scalingDepth()/5,this);}
         @Override public void use(BlobEmitter e){super.use(e);e.pour(Speck.factory(Speck.TOXIC),.4f);}
     }
     public static class BlackDeathGas extends Blob {

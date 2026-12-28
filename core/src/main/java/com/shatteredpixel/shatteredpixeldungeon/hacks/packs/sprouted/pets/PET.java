@@ -16,6 +16,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.pets;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -171,7 +172,7 @@ public abstract class PET extends DirectableAlly {
 		}
 
 		if (callback){
-			if (Dungeon.level.adjacent(pos, Dungeon.hero.pos)) callback = false;
+			if (Dungeon.level.adjacent(pos, summoner().pos)) callback = false;
 			else return null;
 		}
 
@@ -201,7 +202,7 @@ public abstract class PET extends DirectableAlly {
 	public float speed() {
 		float speed = super.speed();
 		//the fork's WndPetHaste: the hero's ring of haste speeds the pet up too
-		int haste = Math.min(Ring.getBuffedBonus(Dungeon.hero, RingOfHaste.Haste.class), 10);
+		int haste = Math.min(Ring.getBuffedBonus(summoner(), RingOfHaste.Haste.class), 10);
 		if (haste != 0) speed *= (float) Math.pow(1.2, haste);
 		return speed;
 	}
@@ -246,7 +247,7 @@ public abstract class PET extends DirectableAlly {
 
 	@Override
 	public boolean interact(Char c) {
-		if (c == Dungeon.hero){
+		if (Party.isHero(c)){
 			Buff.detach(this, MagicalSleep.class);
 			if (state == SLEEPING) state = WANDERING;
 			if (buff(Paralysis.class) != null){

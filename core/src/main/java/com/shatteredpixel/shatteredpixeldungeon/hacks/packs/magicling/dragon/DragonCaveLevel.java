@@ -42,11 +42,11 @@ public class DragonCaveLevel extends RegularLevel {
 
 	@Override
 	protected void createItems() {
-		drop(Generator.random(Generator.Category.FOOD),  randomDestination(Dungeon.hero));
-		drop(Generator.random(Generator.Category.STONE), randomDestination(Dungeon.hero));
-		drop(Generator.random(Generator.Category.SCROLL),randomDestination(Dungeon.hero));
-		drop(Generator.random(Generator.Category.SCROLL),randomDestination(Dungeon.hero));
-		drop(Generator.random(Generator.Category.POTION),randomDestination(Dungeon.hero));
+		drop(Generator.random(Generator.Category.FOOD),  randomDestination(Dungeon.hero()));
+		drop(Generator.random(Generator.Category.STONE), randomDestination(Dungeon.hero()));
+		drop(Generator.random(Generator.Category.SCROLL),randomDestination(Dungeon.hero()));
+		drop(Generator.random(Generator.Category.SCROLL),randomDestination(Dungeon.hero()));
+		drop(Generator.random(Generator.Category.POTION),randomDestination(Dungeon.hero()));
 	}
 
 	@Override

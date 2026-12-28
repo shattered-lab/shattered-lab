@@ -98,7 +98,7 @@ public class WraithAmulet extends Artifact {
 	@Override
 	public String desc() {
 		String desc = Messages.get(this, "desc");
-		if (isEquipped(Dungeon.hero) && cursed) desc += "\n\n" + Messages.get(this, "cursed_desc");
+		if (isEquipped(Dungeon.hero()) && cursed) desc += "\n\n" + Messages.get(this, "cursed_desc");
 		return desc;
 	}
 
@@ -142,7 +142,7 @@ public class WraithAmulet extends Artifact {
 		@Override
 		public void onSelect(Integer target) {
 			if (target == null) return;
-			Hero hero = Dungeon.hero;
+			Hero hero = Dungeon.hero();
 			Char enemy = Actor.findChar(target);
 			if (enemy == null || enemy == hero){
 				GLog.w(Messages.get(WraithAmulet.this, "notthere"));

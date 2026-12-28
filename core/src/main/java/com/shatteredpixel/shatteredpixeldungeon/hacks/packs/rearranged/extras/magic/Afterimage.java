@@ -7,6 +7,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.extras.magic;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
@@ -31,7 +32,7 @@ public class Afterimage extends Armor.Glyph {
 
 	//how much lower the armor's tier counts in its damage reduction (hook in Armor.DRMax)
 	public static int tierPenalty( Armor armor ){
-		Char hero = com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero;
+		Char hero = Party.holder( armor );
 		return hero != null && armor.hasGlyph(Afterimage.class, hero) ? 1 : 0;
 	}
 

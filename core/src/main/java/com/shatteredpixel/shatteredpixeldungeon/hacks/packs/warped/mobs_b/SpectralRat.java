@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.mobs_b;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -79,11 +80,11 @@ public class SpectralRat extends Mob {
 		if (hit( this, enemy, true )) {
 			enemy.damage( Random.NormalIntRange( 20, 45 ), this );
 
-			if (enemy == Dungeon.hero && Random.Int( 5 ) == 0) {
+			if (Party.isHero(enemy) && Random.Int( 5 ) == 0) {
 				Buff.prolong( enemy, Weakness.class, Weakness.DURATION );
 			}
 
-			if (!enemy.isAlive() && enemy == Dungeon.hero) {
+			if (!enemy.isAlive() && Party.isHero(enemy)) {
 				Dungeon.fail( this );
 				GLog.n( Messages.get( this, "bolt_kill" ) );
 			}

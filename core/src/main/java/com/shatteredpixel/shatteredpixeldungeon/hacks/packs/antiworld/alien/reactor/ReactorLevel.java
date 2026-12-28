@@ -2,6 +2,7 @@
 // Adapted from Antiworld Pixel Dungeon by artstrnv-code.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.reactor;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.*;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -95,7 +96,7 @@ public class ReactorLevel extends Level {
     void markMoved(int id){moved.add(id);}
     public int interval(){
         int nearby=0;
-        if(Dungeon.hero!=null)for(Mob m:mobs)if(m instanceof ReactorMobs.Temporal&&m.isAlive()&&distance(m.pos,Dungeon.hero.pos)<=3)nearby++;
+        for(Mob m:mobs)if(m instanceof ReactorMobs.Temporal&&m.isAlive()&&Party.anyHero(h->distance(m.pos,h.pos)<=3))nearby++;
         return Math.max(2,seconds-2*nearby);
     }
     public float remaining(){return remaining;}
@@ -141,7 +142,7 @@ public class ReactorLevel extends Level {
                 ArrayList<Integer> choices=new ArrayList<>();
                 for(int p=0;p<length();p++){
                     int[] occupied=AlienGeometry.square(p,1,width(),height());boolean safe=occupied.length==9;
-                    for(int q:occupied)if(!HardMob.free(this,q,true)||q==Dungeon.hero.pos){safe=false;break;}
+                    for(int q:occupied)if(!HardMob.free(this,q,true)||Party.heroAt(q)!=null){safe=false;break;}
                     if(safe)choices.add(p);
                 }
                 ArrayList<Integer> sites=new ArrayList<>();

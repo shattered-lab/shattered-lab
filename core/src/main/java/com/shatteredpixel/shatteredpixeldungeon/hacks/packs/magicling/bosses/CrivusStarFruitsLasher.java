@@ -1,6 +1,7 @@
 // From Magic Ling Pixel Dungeon by LingASDJ (GPLv3), based on Shattered Pixel Dungeon.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -36,7 +37,6 @@ import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
 import com.watabou.utils.Random;
-import static com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero;
 
 public class CrivusStarFruitsLasher extends Mob {
 	private static boolean second() { return Dungeon.level instanceof ForestHardBossLevel && forest().stage2; }
@@ -84,12 +84,12 @@ public class CrivusStarFruitsLasher extends Mob {
 		}
 
 		if (second() && !third()) {
-			Buff.affect(hero, MindVision.class, 1f);
+			Buff.affect(Dungeon.hero(), MindVision.class, 1f);
 			dmg = 0;
 		} else {
-			LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);
+			LockedFloor lock = Dungeon.hero().buff(LockedFloor.class);
 			if (lock != null)
-				lock.addTime(dmg * 2 + 4);
+				LockedFloor.addTimeToAll(dmg * 2 + 4);
 			if (AntiMagic.RESISTS.contains(src.getClass()) && second()) {
 				dmg = 0;
 			} else if (src instanceof Burning && !second()) {
@@ -183,8 +183,8 @@ public class CrivusStarFruitsLasher extends Mob {
 		enemy.sprite.place(pullPos);
 		Dungeon.level.occupyCell(enemy);
 		Cripple.prolong(enemy, Cripple.class, 4f);
-		if (enemy == Dungeon.hero) {
-			Dungeon.hero.interrupt();
+		if (Party.isHero(enemy)) {
+			Party.interruptAll();
 			Dungeon.observe();
 			GameScene.updateFog();
 		}
@@ -213,7 +213,7 @@ public class CrivusStarFruitsLasher extends Mob {
 			spend(12f);
 		}
 
-		if (hero.buff(CrivusStarFruits.DiedDamager.class) == null) {
+		if (Dungeon.hero().buff(CrivusStarFruits.DiedDamager.class) == null) {
 			Buff.affect(this, CrivusStarFruits.DiedDamager.class);
 		}
 

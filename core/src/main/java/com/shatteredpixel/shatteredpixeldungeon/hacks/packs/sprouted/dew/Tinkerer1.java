@@ -32,7 +32,7 @@ public class Tinkerer1 extends Tinkerer {
 			s.dewDraw = true;
 			finish( Messages.get( this, "farewell_draw", heroName() ) );
 			s.drawSpare = DewDraw.HEAD_START;
-			Buff.prolong( Dungeon.hero, Dewcharge.class, Dewcharge.DURATION + 50 );
+			Buff.prolong( Dungeon.hero(), Dewcharge.class, Dewcharge.DURATION + 50 );
 			GLog.p( Messages.get( DewDraw.class, "charged" ) );
 		} else {
 			s.dewWater = true;

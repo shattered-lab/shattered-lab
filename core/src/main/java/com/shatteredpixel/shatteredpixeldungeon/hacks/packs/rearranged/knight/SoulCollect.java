@@ -9,6 +9,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.knight;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -50,15 +51,15 @@ public class SoulCollect extends Buff {
 
 	public void killMob(Mob enemy){
 		int maxSouls = maxSouls();
-		if (Dungeon.hero.lvl <= enemy.maxLvl + 2 || Dungeon.hero.buff(AscensionChallenge.class) != null){
+		if (Party.of(this).lvl <= enemy.maxLvl + 2 || Party.of(this).buff(AscensionChallenge.class) != null){
 			souls = Math.min(++souls, maxSouls);
 
-			MagicMissile.boltFromChar(Dungeon.hero.sprite.parent, MagicMissile.LIGHT_MISSILE, enemy.sprite, Dungeon.hero.pos, null);
+			MagicMissile.boltFromChar(Party.of(this).sprite.parent, MagicMissile.LIGHT_MISSILE, enemy.sprite, Party.of(this).pos, null);
 		}
 	}
 
 	public int maxSouls(){
-		if (Dungeon.hero != null){
+		if (Party.of(this) != null){
 			return 1 + (int) (((Hero) target).lvl / 10f);
 		} else {
 			return 0;

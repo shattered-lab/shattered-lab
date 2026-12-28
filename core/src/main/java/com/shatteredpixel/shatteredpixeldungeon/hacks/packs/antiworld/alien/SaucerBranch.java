@@ -2,6 +2,7 @@
 // Adapted from Antiworld Pixel Dungeon by artstrnv-code, based on Shattered Pixel Dungeon.
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -15,11 +16,11 @@ public class SaucerBranch extends Branch {
 	public static final int ID=22, FIRST=21, LAST=25;
 	public static class GuardianDefeated extends Buff {{revivePersists=true;}}
 	public static class CommanderDefeated extends Buff {{revivePersists=true;}}
-	public static void markGuardianDefeated(Hero h){if(h!=null)Buff.affect(h,GuardianDefeated.class);}
-	public static void markCommanderDefeated(Hero h){if(h!=null)Buff.affect(h,CommanderDefeated.class);}
-	public static boolean commanderDefeated(){return Dungeon.hero!=null&&Dungeon.hero.buff(CommanderDefeated.class)!=null;}
+	public static void markGuardianDefeated(Hero h){if(h!=null)Buff.affect(Party.keeper(),GuardianDefeated.class);}
+	public static void markCommanderDefeated(Hero h){if(h!=null)Buff.affect(Party.keeper(),CommanderDefeated.class);}
+	public static boolean commanderDefeated(){return Party.keeper()!=null&&Party.keeper().buff(CommanderDefeated.class)!=null;}
 	@Override public boolean open(){
-		return super.open()&&Dungeon.hero!=null&&Dungeon.hero.buff(GuardianDefeated.class)!=null;
+		return super.open()&&Party.keeper()!=null&&Party.keeper().buff(GuardianDefeated.class)!=null;
 	}
 	@Override public int id(){return ID;}
 	@Override public int entryDepth(){return FIRST;}

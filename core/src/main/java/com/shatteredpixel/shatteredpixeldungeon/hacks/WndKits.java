@@ -126,7 +126,7 @@ public class WndKits extends WndPick {
 	}
 
 	private static void give(ArrayList<Item> items){
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.hero();
 		HackCheats.markUsed();
 		for (Item i : items){
 			if (i instanceof Gold){

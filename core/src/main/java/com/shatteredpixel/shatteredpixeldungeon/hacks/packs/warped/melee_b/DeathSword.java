@@ -6,6 +6,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.melee_b;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -78,15 +79,15 @@ public class DeathSword extends WeaponB {
 
 	@Override
 	public int level() {
-		int level = Dungeon.hero == null ? 0 : Dungeon.hero.lvl/5;
+		int level = Party.holder(this) == null ? 0 : Party.holder(this).lvl/5;
 		if (curseInfusionBonus) level += 1 + level/6;
 		return level;
 	}
 
 	@Override
 	public String desc() {
-		if (Dungeon.hero != null && Dungeon.hero.buff(MaxHPBoost.class) != null) {
-			return Messages.get(this, "desc_hero", Dungeon.hero.buff(MaxHPBoost.class).HTBonus(), 15+Dungeon.hero.lvl*5);
+		if (Dungeon.hero() != null && Dungeon.hero().buff(MaxHPBoost.class) != null) {
+			return Messages.get(this, "desc_hero", Dungeon.hero().buff(MaxHPBoost.class).HTBonus(), 15+Dungeon.hero().lvl*5);
 		} else {
 			return Messages.get(this, "desc");
 		}
@@ -111,7 +112,7 @@ public class DeathSword extends WeaponB {
 		private int stack = 0;
 
 		public void kill() {
-			Hero hero = Dungeon.hero;
+			Hero hero = Party.of(this);
 			if (stack >= 15 + hero.lvl*5) return;
 			stack++;
 			hero.HTBoost++;

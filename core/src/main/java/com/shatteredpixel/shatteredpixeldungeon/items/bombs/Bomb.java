@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.bombs;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -204,7 +205,7 @@ public class Bomb extends Item {
 					ch.damage(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.Cannon.boost(this,dmg), this); //SHD: Tank cannon payload
 				}
 				
-				if (ch == Dungeon.hero && !ch.isAlive()) {
+				if (ch instanceof Hero && !ch.isAlive()) {
 					if (this instanceof ConjuredBomb){
 						Badges.validateDeathFromFriendlyMagic();
 					}
@@ -251,7 +252,7 @@ public class Bomb extends Item {
 	
 	@Override
 	public String desc() {
-		int depth = Dungeon.hero == null ? 1 : Dungeon.scalingDepth();
+		int depth = !Party.inRun() ? 1 : Dungeon.scalingDepth();
 		String desc = Messages.get(this, "desc", 4+depth, 12+3*depth);
 		if (fuse == null) {
 			return desc + "\n\n" + Messages.get(this, "desc_fuse");

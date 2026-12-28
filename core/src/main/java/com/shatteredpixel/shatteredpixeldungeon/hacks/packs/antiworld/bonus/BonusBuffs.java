@@ -137,7 +137,7 @@ public final class BonusBuffs {
 
 		//on a descent: one HP per stack, never the last one (the god cheat stands in for the fork's dev god mode)
 		public void onDescent(){
-			if (target != null && target.isAlive() && !HackCheats.god() && target.HP > 1){
+			if (target != null && target.isAlive() && !HackCheats.god( target ) && target.HP > 1){
 				int n = BonusRules.moralDamage( target.HP, stacks );
 				target.HP -= n;
 				if (n > 0) GLog.w( Messages.get( this, "descent", n ) );

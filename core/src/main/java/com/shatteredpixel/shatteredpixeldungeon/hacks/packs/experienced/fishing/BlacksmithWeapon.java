@@ -56,12 +56,12 @@ public abstract class BlacksmithWeapon extends MeleeWeapon {
 
 	//a short marker on a cell, for areas of effect
 	protected static void mark(int cell, int color){
-		if (Dungeon.hero == null || Dungeon.hero.sprite == null || Dungeon.hero.sprite.parent == null) return;
+		if (Dungeon.hero() == null || Dungeon.hero().sprite == null || Dungeon.hero().sprite.parent == null) return;
 		if (cell < 0 || cell >= Dungeon.level.length()) return;
 		TargetedCell tc = new TargetedCell();
 		tc.reset(cell, 0);
 		tc.hardlight(color);
-		Dungeon.hero.sprite.parent.add(tc);
+		Dungeon.hero().sprite.parent.add(tc);
 	}
 
 	protected String prompt(){

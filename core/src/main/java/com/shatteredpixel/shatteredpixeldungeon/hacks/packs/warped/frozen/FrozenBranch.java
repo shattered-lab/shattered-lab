@@ -11,6 +11,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.frozen;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -126,15 +127,15 @@ public class FrozenBranch extends Branch {
 	//called by the branch levels when the hero arrives (Dungeon.switchLevel): coming down onto the first
 	//floor from outside, the way in is the Library if its gate marked it, the Halls otherwise
 	static void arrived(){
-		if (Dungeon.hero == null || Dungeon.depth != FIRST || InterlevelScene.mode != InterlevelScene.Mode.DESCEND) return;
-		WayIn w = Dungeon.hero.buff(WayIn.class);
+		if (Party.keeper() == null || Dungeon.depth != FIRST || InterlevelScene.mode != InterlevelScene.Mode.DESCEND) return;
+		WayIn w = Party.keeper().buff(WayIn.class);
 		if (w != null && w.pending) w.pending = false;
 		else WayIn.set(false, false);
 	}
 
 	//true: the hero leaves for the Library (also when the way in is unknown)
 	static boolean backToLibrary(){
-		WayIn w = Dungeon.hero == null ? null : Dungeon.hero.buff(WayIn.class);
+		WayIn w = Party.keeper() == null ? null : Party.keeper().buff(WayIn.class);
 		return w == null || w.library;
 	}
 
@@ -143,7 +144,7 @@ public class FrozenBranch extends Branch {
 	static boolean leave(Level level){
 		if (level.locked) return false;
 		boolean library = backToLibrary();
-		WayIn w = Dungeon.hero.buff(WayIn.class);
+		WayIn w = Party.keeper().buff(WayIn.class);
 		if (w != null) w.detach();
 		if (library){
 			Branches.toLibrary(Branches.byId(ID));
@@ -164,8 +165,8 @@ public class FrozenBranch extends Branch {
 		public boolean pending;
 
 		static void set(boolean library, boolean pending){
-			if (Dungeon.hero == null) return;
-			WayIn w = Buff.affect(Dungeon.hero, WayIn.class);
+			if (Party.keeper() == null) return;
+			WayIn w = Buff.affect(Party.keeper(), WayIn.class);
 			w.library = library;
 			w.pending = pending;
 		}

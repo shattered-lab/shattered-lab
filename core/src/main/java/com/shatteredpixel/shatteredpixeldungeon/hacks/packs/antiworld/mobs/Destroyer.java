@@ -8,6 +8,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -56,14 +57,17 @@ public class Destroyer extends Piranha {
 		} else {
 			gasped = false;
 		}
-		Hero h = Dungeon.hero;
-		int invisible = h == null ? 0 : h.invisible;
-		if (invisible <= 0) return super.act();
-		h.invisible = 0;
+		java.util.ArrayList<Hero> hidden = new java.util.ArrayList<>();
+		for (Hero h : Party.heroes) if (h.invisible > 0) hidden.add( h );
+		int[] invisible = new int[hidden.size()];
+		for (int i = 0; i < invisible.length; i++){
+			invisible[i] = hidden.get( i ).invisible;
+			hidden.get( i ).invisible = 0;
+		}
 		try {
 			return super.act();
 		} finally {
-			h.invisible += invisible;
+			for (int i = 0; i < invisible.length; i++) hidden.get( i ).invisible += invisible[i];
 		}
 	}
 

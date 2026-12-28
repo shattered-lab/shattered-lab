@@ -4,6 +4,7 @@
  */
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Bones;
@@ -120,7 +121,7 @@ public class SproutedDM300Level extends CavesLevel {
 		//A legacy fixed layout has no RegularLevel rooms to ask for a wander target.
 		for (int attempt = 0; attempt < 120; attempt++){
 			int cell = Random.Int(length());
-			if (insideMap(cell) && passable[cell] && (!locked || ch == Dungeon.hero || outside(cell))
+			if (insideMap(cell) && passable[cell] && (!locked || Party.isHero(ch) || outside(cell))
 					&& (!Char.hasProp(ch, Char.Property.LARGE) || openSpace[cell])){
 				return cell;
 			}
@@ -151,7 +152,7 @@ public class SproutedDM300Level extends CavesLevel {
 	@Override
 	public void occupyCell(Char ch){
 		super.occupyCell(ch);
-		if (entered || ch != Dungeon.hero || !outside(ch.pos)) return;
+		if (entered || !Party.isHero(ch) || !Party.allStanding(h -> outside(h.pos))) return;
 		entered = true;
 		seal();
 		spawn(new SproutedDM300());

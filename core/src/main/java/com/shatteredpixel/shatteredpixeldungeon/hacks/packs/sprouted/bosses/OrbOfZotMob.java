@@ -11,6 +11,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -64,7 +65,7 @@ public class OrbOfZotMob extends Mob {
 
 	@Override
 	protected boolean act() {
-		Char hero = Dungeon.hero;
+		Char hero = Dungeon.hero();
 		if (hero != null && hero.isAlive() && enemy == null && Dungeon.level.distance( pos, hero.pos ) <= 2) {
 			yell( Messages.get( this, "scanning" ) );
 		}
@@ -167,7 +168,7 @@ public class OrbOfZotMob extends Mob {
 					CellEmitter.center( c ).burst( PurpleParticle.BURST, Random.IntRange( 1, 2 ) );
 				}
 
-				if (ch == Dungeon.hero && !ch.isAlive()) {
+				if (Party.isHero(ch) && !ch.isAlive()) {
 					Dungeon.fail( this );
 					GLog.n( Messages.get( this, "ray_kill" ) );
 				}

@@ -9,6 +9,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.summoning.staffs.minions;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
@@ -54,7 +55,7 @@ public class FrostBurn extends Buff implements Hero.Doom {
 			if (target.sprite != null && target.sprite.visible){
 				target.sprite.emitter().burst(SnowParticle.FACTORY, 3);
 			}
-			if (target == Dungeon.hero && !target.isAlive()){
+			if (Party.isHero(target) && !target.isAlive()){
 				onDeath();
 			}
 		} else {

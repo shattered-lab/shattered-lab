@@ -57,7 +57,7 @@ public class HolySword extends WeaponB {
 	}
 
 	private boolean worthy(){
-		return Dungeon.hero != null && Dungeon.hero.STR() >= STRReq();
+		return Dungeon.hero() != null && Dungeon.hero().STR() >= STRReq();
 	}
 
 	@Override

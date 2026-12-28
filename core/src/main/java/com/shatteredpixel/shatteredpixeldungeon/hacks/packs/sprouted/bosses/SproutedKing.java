@@ -133,8 +133,8 @@ public class SproutedKing extends Mob {
 
 	@Override
 	public void die(Object cause){
-		yell(Messages.get(this, "defeated", Dungeon.hero.name()));
-		int tomb = Dungeon.hero.pos;
+		yell(Messages.get(this, "defeated", Dungeon.hero().name()));
+		int tomb = Dungeon.hero().pos;
 		for (Mob mob : Dungeon.level.mobs) if (mob instanceof DwarfKingTomb) tomb = mob.pos;
 		for (int offset : PathFinder.NEIGHBOURS4){
 			int cell = tomb + offset;

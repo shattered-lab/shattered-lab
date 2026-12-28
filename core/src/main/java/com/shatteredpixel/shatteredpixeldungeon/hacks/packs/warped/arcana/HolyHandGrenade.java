@@ -5,6 +5,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.arcana;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -60,9 +61,9 @@ public class HolyHandGrenade extends Bomb {
 					}
 
 					Char ch = Actor.findChar(c);
-					if (ch != null && ch != Dungeon.hero && ch.isAlive()
+					if (ch != null && !Party.isHero(ch) && ch.isAlive()
 							&& ch.properties().contains(Char.Property.UNDEAD)) {
-						Buff.affect(ch, Terror.class, Terror.DURATION).object = Dungeon.hero.id();
+						Buff.affect(ch, Terror.class, Terror.DURATION).object = Dungeon.hero().id();
 						ch.damage(Random.NormalIntRange(75, 155), this);
 					}
 				}

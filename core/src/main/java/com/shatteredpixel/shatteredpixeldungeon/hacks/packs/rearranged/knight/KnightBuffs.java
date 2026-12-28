@@ -8,6 +8,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.knight;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
@@ -42,8 +43,8 @@ public class KnightBuffs {
 
 		@Override
 		public float iconFadePercent(){
-			float max = 1 + (com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero == null ? 0
-					: com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero.pointsInTalent(Talent.TOUGH_MEAL));
+			float max = 1 + (Party.of(this) == null ? 0
+					: Party.of(this).pointsInTalent(Talent.TOUGH_MEAL));
 			return Math.max(0, (max - left) / max);
 		}
 
@@ -112,7 +113,7 @@ public class KnightBuffs {
 
 		public void set(){
 			dmgBoost = Math.min(5, ++dmgBoost);
-			maxDuration = 1 + 2 * com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero.pointsInTalent(Talent.KINETIC_BATTLE);
+			maxDuration = 1 + 2 * Party.of(this).pointsInTalent(Talent.KINETIC_BATTLE);
 			duration = maxDuration;
 		}
 

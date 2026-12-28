@@ -1,6 +1,7 @@
 /* Ported from Antiworld Pixel Dungeon by artstrnv-code, GPL-3.0-or-later. */
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.thuntress;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -50,7 +51,7 @@ public class SporeBag extends Item {
 			@Override public String prompt() { return Messages.get(SporeBag.class, "prompt"); }
 
 			@Override public void onSelect(Integer cell) {
-				if (cell == null || Dungeon.hero != hero || !hero.ready || !hero.belongings.contains(SporeBag.this)) return;
+				if (cell == null || !Party.isHero(hero) || !hero.ready || !hero.belongings.contains(SporeBag.this)) return;
 				if (!Dungeon.level.insideMap(cell) || Dungeon.level.solid[cell] || Dungeon.level.distance(hero.pos, cell) > 6
 						|| !clear(hero.pos, cell)) {
 					GLog.w(Messages.get(SporeBag.class, "invalid"));

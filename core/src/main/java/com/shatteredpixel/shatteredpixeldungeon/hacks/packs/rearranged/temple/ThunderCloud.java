@@ -55,7 +55,7 @@ public class ThunderCloud extends Blob {
 
 							ArrayList<Lightning.Arc> arcs = new ArrayList<>();
 							arcs.add(new Lightning.Arc(from, to));
-							Dungeon.hero.sprite.parent.add(new Lightning(arcs, null));
+							Dungeon.hero().sprite.parent.add(new Lightning(arcs, null));
 							Sample.INSTANCE.play(Assets.Sounds.LIGHTNING, 0.7f, 1f);
 						}
 

@@ -6,6 +6,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.extras;
 
+import com.shatteredpixel.shatteredpixeldungeon.coop.Party;
 import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.extras.trinkets.CrystalBall;
 import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.extras.trinkets.MagicalCompass;
 
@@ -13,7 +14,9 @@ public class ExtrasHooks {
 
 	//the hero has arrived on a floor (GameScene)
 	public static void onSwitchLevel(){
-		MagicalCompass.onSwitchLevel();
-		CrystalBall.onSwitchLevel();
+		Party.forEach(h -> {
+			MagicalCompass.onSwitchLevel();
+			CrystalBall.onSwitchLevel();
+		});
 	}
 }

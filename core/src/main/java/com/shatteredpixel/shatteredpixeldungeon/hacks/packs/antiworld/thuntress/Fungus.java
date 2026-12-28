@@ -50,7 +50,7 @@ public class Fungus extends Mob {
 			HP = Math.min(HP, 1);
 			return;
 		}
-		Hero h = Dungeon.hero;
+		Hero h = Dungeon.hero();
 		int lvl = Colony.huntress(h) ? h.lvl : 1;
 		int kind = kind();
 		int ht = kind == 0 ? 22 + 2 * (lvl - 1) : kind == 1 ? 16
@@ -120,10 +120,10 @@ public class Fungus extends Mob {
 		{ spriteClass = FungalSprite.Gnoll.class; intelligentAlly = true; }
 		@Override public int kind() { return 2; }
 		@Override public int damageRoll() {
-			int bonus = Math.max(0, (Dungeon.hero.lvl - 10) / 2);
+			int bonus = Math.max(0, (Dungeon.hero().lvl - 10) / 2);
 			return Random.IntRange(1 + bonus, 2 + bonus);
 		}
-		@Override public int attackSkill(Char target) { return 10 + Math.max(0, Dungeon.hero.lvl - 10); }
+		@Override public int attackSkill(Char target) { return 10 + Math.max(0, Dungeon.hero().lvl - 10); }
 	}
 
 	public static class Large extends Fungus {
