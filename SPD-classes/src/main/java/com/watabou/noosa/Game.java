@@ -205,7 +205,7 @@ public class Game implements ApplicationListener {
 			scene = null;
 		}
 		
-		sceneClass = null;
+		if (instance == this) sceneClass = null; //SHD: not the one of a game that was opened since
 		Music.INSTANCE.reset();
 		Sample.INSTANCE.reset();
 	}
@@ -224,6 +224,7 @@ public class Game implements ApplicationListener {
 	}
 	
 	public static void switchScene(Class<? extends Scene> c, SceneChangeCallback callback) {
+		if (c == null) c = instance.scene != null ? instance.scene.getClass() : com.watabou.utils.Reflection.forName("com.shatteredpixel.shatteredpixeldungeon.scenes.WelcomeScene"); //SHD: Android closed the last window of the game just now
 		com.watabou.utils.CrashReports.breadcrumb("scene " + c.getSimpleName()); //SHD
 		instance.sceneClass = c;
 		instance.requestedReset = true;
