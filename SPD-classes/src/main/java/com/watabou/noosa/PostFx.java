@@ -16,6 +16,7 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.FrameBuffer;
+import com.badlogic.gdx.graphics.glutils.GLVersion;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.watabou.glscripts.Script;
 import com.watabou.glwrap.Blending;
@@ -131,6 +132,8 @@ public class PostFx {
 	private static SpriteBatch batch;
 	private static int builtW = -1, builtH = -1;
 	private static String builtFor = "";
+	//the GL context the framebuffers were made in: Android may take it away in the background
+	private static GLVersion context;
 
 	//the reflection texture for the water shader, null while reflections are off
 	public static Texture reflectionTexture(){
@@ -141,8 +144,10 @@ public class PostFx {
 	public static synchronized void release(){
 		boolean had = batch != null || world != null || lightmapShader != null;
 		FrameBuffer[] all = { world, base, lightMap, reflection, bloomMask, ping, pong };
+		//in another context their numbers belong to pictures of the game by now, deleting them would delete those
+		boolean lost = context != Gdx.graphics.getGLVersion();
 		for (FrameBuffer f : all) {
-			if (f != null) try { f.dispose(); } catch (Exception ignored) {}
+			if (f != null && !lost) try { f.dispose(); } catch (Exception ignored) {}
 		}
 		world = base = lightMap = reflection = bloomMask = ping = pong = null;
 		ShaderProgram[] progs = { lightmapShader, thresholdShader, blurShader, finalShader };
@@ -163,6 +168,8 @@ public class PostFx {
 
 	private static FrameBuffer fbo( int w, int h ){
 		FrameBuffer f = new FrameBuffer( Pixmap.Format.RGBA8888, Math.max( 1, w ), Math.max( 1, h ), false );
+		//libGDX would make them again in a new context, but keeps the old texture numbers as well (1.14)
+		FrameBuffer.clearAllFrameBuffers( Gdx.app );
 		f.getColorBufferTexture().setFilter( Texture.TextureFilter.Linear, Texture.TextureFilter.Linear );
 		f.getColorBufferTexture().setWrap( Texture.TextureWrap.ClampToEdge, Texture.TextureWrap.ClampToEdge );
 		return f;
@@ -184,6 +191,7 @@ public class PostFx {
 		String want = (lit ? "L" : "") + (glow ? "G" : "") + (reflections ? "R" : "") + (fin ? "F" : "");
 		if (w != builtW || h != builtH || !want.equals( builtFor )) {
 			release();
+			context = Gdx.graphics.getGLVersion();
 			ShaderProgram.pedantic = false;
 			batch = new SpriteBatch( 4 );
 			batch.disableBlending();

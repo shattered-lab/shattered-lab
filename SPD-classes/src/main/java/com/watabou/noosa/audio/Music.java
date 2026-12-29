@@ -61,11 +61,7 @@ public enum Music {
 		}
 
 		if (player != null && lastPlayed != null && lastPlayed.equals( assetName )) {
-			player.setVolume(volumeWithFade());
-			if (!isPlaying()){
-				player.play();
-			}
-			return;
+			if (goesOn()) return; //SHD
 		}
 
 		reset();
@@ -115,11 +111,7 @@ public enum Music {
 			}
 
 			if (sameList) {
-				player.setVolume(volumeWithFade());
-				if (!isPlaying()){
-					player.play();
-				}
-				return;
+				if (goesOn()) return; //SHD
 			}
 		}
 
@@ -171,7 +163,7 @@ public enum Music {
 			fadeTime += Game.elapsed;
 
 			if (player != null) {
-				player.setVolume(volumeWithFade());
+				setVolume(); //SHD
 			}
 
 			if (fadeTime >= fadeTotal) {
@@ -235,6 +227,37 @@ public enum Music {
 		}
 	}
 
+	//SHD: Android may end a player on its own (another app takes the sound, the media service restarts), and then every
+	//call to it throws. Such a player is thrown away, and the music starts again with the next track or scene
+	private void broken(RuntimeException e){
+		Game.reportException(e);
+		com.badlogic.gdx.audio.Music old = player;
+		player = null;
+		trackPlayers.values().remove(old);
+		try { old.dispose(); } catch (RuntimeException ignored) {}
+	}
+
+	private void setVolume(){
+		try {
+			player.setVolume(volumeWithFade());
+		} catch (IllegalStateException e){
+			broken(e);
+		}
+	}
+
+	private boolean goesOn(){
+		try {
+			player.setVolume(volumeWithFade());
+			if (!isPlaying()){
+				player.play();
+			}
+			return true;
+		} catch (IllegalStateException e){
+			broken(e);
+			return false;
+		}
+	}
+
 	public synchronized void end() {
 		lastPlayed = null;
 		trackList = null;
@@ -250,28 +273,27 @@ public enum Music {
 	public synchronized void pause() {
 		paused = true;
 		if (player != null) {
-			player.pause();
+			try { player.pause(); } catch (IllegalStateException e) { broken(e); } //SHD
 		}
 	}
 
 	public synchronized void resume() {
 		paused = false;
 		if (player != null) {
-			player.play();
-			player.setLooping(looping);
+			try { player.play(); player.setLooping(looping); } catch (IllegalStateException e) { broken(e); } //SHD
 		}
 	}
 
 	public synchronized void stop() {
 		if (player != null) {
-			player.stop();
+			try { player.stop(); } catch (IllegalStateException e) { broken(e); } //SHD
 			player = null;
 		}
 	}
 
 	public synchronized void reset() {
 		if (player != null) {
-			player.stop();
+			try { player.stop(); } catch (IllegalStateException e) { broken(e); } //SHD
 			player = null;
 		}
 		for (com.badlogic.gdx.audio.Music cached : trackPlayers.values()){
@@ -293,7 +315,7 @@ public enum Music {
 	public synchronized void volume( float value ) {
 		volume = value;
 		if (player != null) {
-			player.setVolume( volumeWithFade() );
+			setVolume(); //SHD
 		}
 	}
 

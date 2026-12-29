@@ -101,13 +101,11 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Plant;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Swiftthistle;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
-import com.shatteredpixel.shatteredpixeldungeon.coop.WndChooseFloor;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.CustomTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.Game;
-import com.watabou.utils.Callback;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.BArray;
@@ -638,17 +636,6 @@ public abstract class Level implements Bundlable {
 	public boolean activateTransition(Hero hero, LevelTransition transition){
 		if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.transitionAllowed(this, hero, transition)) return false; //SHD
 		if (locked){
-			return false;
-		}
-
-		//stairs up lead to any floor above, chosen in a window (E77)
-		if (WndChooseFloor.offered(transition)){
-			Game.runOnRenderThread(new Callback() {
-				@Override
-				public void call() {
-					GameScene.show( new WndChooseFloor( hero, transition ) );
-				}
-			});
 			return false;
 		}
 
