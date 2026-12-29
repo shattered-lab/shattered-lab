@@ -1952,6 +1952,12 @@ public class Hero extends Char {
 		restTurns = turns > 1 ? turns : 0;
 	}
 
+	//a rest and a wait for a chosen number of turns end
+	public void stopResting(){
+		resting = false;
+		restTurns = 0;
+	}
+
 	//there is nothing left to heal: ends a rest, but not a wait for a chosen number of turns
 	public void rested(){
 		if (restTurns == 0) resting = false;

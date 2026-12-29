@@ -576,6 +576,7 @@ public class Dungeon {
 			h.viewDistance = light == null && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.lit(h) ? level.viewDistance : Math.max(Light.DISTANCE, level.viewDistance);
 
 			h.curAction = h.lastAction = null;
+			h.stopResting(); //SHD: coop: a partner who rested on the old floor is asked again on the new one
 		}
 
 		observe();

@@ -1033,6 +1033,8 @@ public class GameScene extends PixelScene {
 			Party.local().refreshVisibleEnemies();
 			AttackIndicator.updateState();
 			if (Party.local().ready) clientReady();
+			//the map takes taps right away: a hero who rests or walks is never asked, only a tap stops them
+			else if (cellSelector.listener == null) selectCellLocal( defaultCellListener );
 			NetClient.requestResync();
 		}
 
