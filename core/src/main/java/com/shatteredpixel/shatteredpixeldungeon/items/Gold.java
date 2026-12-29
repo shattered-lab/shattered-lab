@@ -53,7 +53,7 @@ public class Gold extends Item {
 	
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
-		return new ArrayList<>();
+		return hero.belongings.backpack.contains(this) ? super.actions(hero) : new ArrayList<>(); //SHD: gold stuck in a bag by 3.1 and older can be dropped and picked up
 	}
 	
 	@Override

@@ -77,7 +77,7 @@ public class TengusMask extends Item {
 	
 	@Override
 	public boolean doPickUp(Hero hero, int pos) {
-		Badges.validateMastery(curUser);
+		Badges.validateMastery(hero); //SHD: the one picking up; curUser is empty until an item is used
 		return super.doPickUp( hero, pos );
 	}
 	

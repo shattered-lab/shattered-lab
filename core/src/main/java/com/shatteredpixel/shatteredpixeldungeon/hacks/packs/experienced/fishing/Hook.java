@@ -115,6 +115,7 @@ public class Hook extends NPC {
 	//the hero pulls the line: the catch, if there is one, comes to the hero
 	public void reel(Hero hero){
 		for (Item item : items){
+			if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.experienced.loot.TreasureBag.gold(item, hero)) continue;
 			if (item.collect(hero.belongings.backpack)){
 				GameScene.pickUp(item, hero.pos);
 				GLog.i(Messages.get(Hero.class, "you_now_have", item.name()));

@@ -417,7 +417,7 @@ public abstract class Mob extends Char {
 			}
 
 			int range = swarmAlertRange();
-			for (Mob mob : Dungeon.level.mobs) {
+			for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])) { //SHD: beckoning may add monsters
 				if (mob.alignment == Alignment.ENEMY
 						&& mob.paralysed <= 0
 						&& Dungeon.level.distance(pos, mob.pos) <= range
