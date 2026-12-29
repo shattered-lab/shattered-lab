@@ -46,6 +46,7 @@ public class MobSprite extends CharSprite {
 		super.onComplete( anim );
 		
 		if (anim == die && parent != null) {
+			crumble = com.shatteredpixel.shatteredpixeldungeon.hacks.light.Crumble.of( this ); //SHD: falls apart with the dungeon light
 			parent.add( new AlphaTweener( this, 0, FADE_TIME ) {
 				@Override
 				protected void onComplete() {

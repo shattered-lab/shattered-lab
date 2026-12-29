@@ -47,6 +47,7 @@ public class WndPacksSimple extends Window {
 			{"toocruel", "Too Cruel Pixel Dungeon", "juh9870"},
 			{"antiworld", "Antiworld Pixel Dungeon", "artstrnv-code"},
 			{"sprouted", "Sprouted Pixel Dungeon", "dachhack"},
+			{"cram", "Cram Dungeon", "Svyyyaaat"},
 			{"lab", "Shattered Lab", "Shattered Lab"},
 	};
 
@@ -62,11 +63,20 @@ public class WndPacksSimple extends Window {
 
 	//the folder under hacks/packs/ a pack lives in names the mod it comes from
 	public static String mod(ContentPack p){
-		String n = p.getClass().getName();
-		if (!n.startsWith(PREFIX)) return "lab";
+		String m = mod(p.getClass());
+		return m == null ? "lab" : m;
+	}
+
+	//the same for anything a pack brings, or null for what is not from a pack folder
+	public static String mod(Class<?> c){
+		String n = c.getName();
+		if (!n.startsWith(PREFIX)) return null;
 		n = n.substring(PREFIX.length());
 		int dot = n.indexOf('.');
-		return dot < 0 ? "lab" : n.substring(0, dot);
+		if (dot < 0) return null;
+		n = n.substring(0, dot);
+		for (String[] m : MODS) if (m[0].equals(n)) return n;
+		return null;
 	}
 
 	//every pack, grouped by its mod, in the order of MODS (a mod missing there comes last)

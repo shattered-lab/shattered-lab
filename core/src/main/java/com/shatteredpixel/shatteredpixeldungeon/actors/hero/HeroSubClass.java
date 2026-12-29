@@ -71,7 +71,9 @@ public enum HeroSubClass {
 	BLOODIED(10000), POSSIBLE(10001), //SHD
 	MYCELIUM_MOTHER(HeroIcon.WARDEN), BLIGHTED_QUEEN(HeroIcon.SNIPER), //SHD
 	JEWELER(9000), ALCHEMIST(9001), //SHD
-	TANK(HeroIcon.CHAMPION), VIAL_MASTER(HeroIcon.MONK); //SHD: Mechanical Hunter
+	TANK(HeroIcon.CHAMPION), VIAL_MASTER(HeroIcon.MONK), //SHD: Mechanical Hunter
+	//SHD: Cram Dungeon (pack cram_yokai): Oni, Kitsune
+	KEEPER(14000), SPREADER(14001), CHIMERA(15002), TRUE_FOX(15003); //SHD
 
 	int icon;
 

@@ -906,8 +906,14 @@ public abstract class Mob extends Char {
 	public float attackDelay() {
 		float delay = 1f;
 		if ( buff(Adrenaline.class) != null) delay /= 1.5f;
-		return delay;
+		return delay * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.attackDelay(this); //SHD: was return delay;
 	}
+
+	//SHD: how the tricks of an Oni move a mob and use up its turn (pack cram_yokai). It's awake and can still dodge
+	public void lookAround() { if (fieldOfView == null || fieldOfView.length != Dungeon.level.length()) fieldOfView = new boolean[Dungeon.level.length()]; Dungeon.level.updateFieldOfView( this, fieldOfView ); } //SHD
+	public void useTurn() { enemySeen = true; spend( TICK ); } //SHD
+	public boolean canStand( int cell ) { return cellIsPathable( cell ); } //SHD
+	public void walk( int cell, boolean closer ) { int oldPos = pos; AiState oldState = state; state = WANDERING; boolean walked = closer ? getCloser( cell ) : getFurther( cell ); if (state == WANDERING) state = oldState; if (walked) moveSprite( oldPos, pos ); } //SHD
 	
 	protected boolean doAttack( Char enemy ) {
 		
@@ -1233,6 +1239,7 @@ public abstract class Mob extends Char {
 		Hero marker = soulMarked ? soulMarker() : null;
 
 		super.die( cause );
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.died(this, cause); //SHD
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.Mutation.onDeath(this); //SHD
 
 		if (!(this instanceof Wraith)
@@ -1301,7 +1308,7 @@ public abstract class Mob extends Char {
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.FloorFeelings.drop(this); //SHD
 
 		//ring of wealth logic
-		if (Ring.getBuffedBonus(hero, RingOfWealth.Wealth.class) > 0) {
+		if (Ring.getBuffedBonus(hero, RingOfWealth.Wealth.class) + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.wealth(hero) > 0) { //SHD
 			int rolls = 1;
 			if (properties.contains(Property.BOSS)) rolls = 15;
 			else if (properties.contains(Property.MINIBOSS)) rolls = 5;
@@ -1444,6 +1451,7 @@ public abstract class Mob extends Char {
 								bestChance = Float.POSITIVE_INFINITY;
 							}
 						}
+						if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.silent(ch)) bestChance = Float.POSITIVE_INFINITY; //SHD
 						//flying characters are naturally stealthy
 						if (ch.flying && distance(ch) >= 2){
 							bestChance = Float.POSITIVE_INFINITY;

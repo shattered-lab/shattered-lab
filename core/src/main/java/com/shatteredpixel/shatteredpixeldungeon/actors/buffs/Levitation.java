@@ -52,6 +52,7 @@ public class Levitation extends FlavourBuff {
 	
 	@Override
 	public void detach() {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.flies(target)){ super.detach(); return; } //SHD: a Kitsune with wings
 		target.flying = false;
 		super.detach();
 		//only press tiles if we're current in the game screen

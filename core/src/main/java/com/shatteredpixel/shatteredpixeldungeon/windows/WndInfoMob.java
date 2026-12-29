@@ -35,7 +35,7 @@ public class WndInfoMob extends WndTitledMessage {
 	
 	public WndInfoMob( Mob mob ) {
 
-		super( new MobTitle( mob ), mob.info() );
+		super( new MobTitle( mob ), com.shatteredpixel.shatteredpixeldungeon.hacks.packs.Origin.add(mob, mob.info()) ); //SHD
 		
 	}
 	

@@ -68,9 +68,18 @@ public class ShieldHalo extends Halo {
 	
 	@Override
 	public void draw() {
+		//SHD: with the dungeon light a shield is no lamp, and what is behind it is lit already, it would only turn white
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.light.DungeonLight.gathers()) return;
+		float full = am, more = aa;
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.light.DungeonLight.isOn()) {
+			am *= 0.6f;
+			aa *= 0.6f;
+		}
 		Blending.setLightMode();
 		super.draw();
 		Blending.setNormalMode();
+		am = full; //SHD
+		aa = more; //SHD
 	}
 	
 	public void putOut() {

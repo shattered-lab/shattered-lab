@@ -93,6 +93,10 @@ public abstract class DungeonTilemap extends Tilemap {
 
 	protected abstract int getTileVisual(int pos, int tile, boolean flat);
 
+	public int visual( int cell ) { //SHD: which picture of the sheet a cell shows, for the dungeon light
+		return data[cell];
+	}
+
 	public int screenToTile(int x, int y ){
 		return screenToTile(x, y, false);
 	}

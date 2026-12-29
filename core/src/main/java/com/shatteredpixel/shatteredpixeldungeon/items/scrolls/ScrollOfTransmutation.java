@@ -316,6 +316,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 
 			n.cursedKnown = a.cursedKnown;
 			n.cursed = a.cursed;
+			n.keptCurse = a.keptCurse; //SHD
 			n.levelKnown = a.levelKnown;
 			n.transferUpgrade(a.visiblyUpgraded());
 			return n;

@@ -89,6 +89,9 @@ public class HeroSprite extends CharSprite {
 		if (((Hero) ch).tier() != shownTier || ch.flying != shownFlying) updateArmor();
 	}
 
+	@Override protected com.watabou.noosa.Image behind(){ return ch instanceof Hero ? com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.BackLayer.of( this, (Hero) ch, flipHorizontal ) : null; } //SHD
+	@Override protected void drawBehind(){ if (ch instanceof Hero) com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.BackLayer.draw( this, (Hero) ch, vertices[2] > vertices[6] ); } //SHD
+
 	public void updateArmor() {
 
 		Hero hero = (Hero) ch;

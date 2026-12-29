@@ -284,6 +284,7 @@ abstract public class ClassArmor extends Armor {
 									cursedKnown = true;
 								}
 
+								if (isEquipped(hero)) com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.oni.OniHooks.equipped(hero, ClassArmor.this); //SHD
 								GLog.p( Messages.get(ClassArmor.class, "transfer_complete") );
 								hero.sprite.operate(hero.pos);
 								hero.sprite.emitter().burst( Speck.factory( Speck.CROWN), 12 );

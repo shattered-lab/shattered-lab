@@ -520,6 +520,7 @@ public class Dungeon {
 		
 		PathFinder.setMapSize(level.width(), level.height());
 		if (level instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.ForestHardBossLevel) pos = ((com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.ForestHardBossLevel) level).recoverPosition(pos); //SHD
+		if (level instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.ForestPoisonBossLevel) pos = ((com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.ForestPoisonBossLevel) level).recoverPosition(pos); //SHD
 
 		Dungeon.level = level;
 		com.shatteredpixel.shatteredpixeldungeon.hacks.HackCheats.onLevelSwitch(level); //SHD
@@ -572,7 +573,7 @@ public class Dungeon {
 
 		for (Hero h : Party.heroes) {
 			Light light = h.buff(Light.class);
-			h.viewDistance = light == null ? level.viewDistance : Math.max(Light.DISTANCE, level.viewDistance);
+			h.viewDistance = light == null && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.lit(h) ? level.viewDistance : Math.max(Light.DISTANCE, level.viewDistance);
 
 			h.curAction = h.lastAction = null;
 		}
@@ -805,7 +806,7 @@ public class Dungeon {
 		Actor.init();
 		for (Hero h : Party.heroes) {
 			Light light = h.buff(Light.class);
-			h.viewDistance = light == null ? level.viewDistance : Math.max(Light.DISTANCE, level.viewDistance);
+			h.viewDistance = light == null && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.lit(h) ? level.viewDistance : Math.max(Light.DISTANCE, level.viewDistance);
 		}
 		updateHeroFOV();
 	}

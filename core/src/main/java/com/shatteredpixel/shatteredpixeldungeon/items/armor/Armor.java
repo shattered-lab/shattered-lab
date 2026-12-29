@@ -256,7 +256,7 @@ public class Armor extends EquipableItem {
 			cursedKnown = true;
 			if (cursed) {
 				equipCursed( hero );
-				GLog.n( Messages.get(Armor.class, "equip_cursed") );
+				GLog.n( com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.oni.OniHooks.equipCursed( hero, Messages.get(Armor.class, "equip_cursed") ) ); //SHD
 			}
 			
 			((HeroSprite)hero.sprite).updateArmor();
@@ -456,7 +456,7 @@ public class Armor extends EquipableItem {
 		int level = super.level();
 		//TODO warrior's seal upgrade should probably be considered here too
 		// instead of being part of true level
-		if (curseInfusionBonus) level += 1 + level/6;
+		if (curseInfusionBonus && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.oni.OniHooks.noInfusionLevels(this)) level += 1 + level/6; //SHD
 		return level;
 	}
 	
@@ -532,7 +532,7 @@ public class Armor extends EquipableItem {
 				damage -= Math.round(blocking * Glyph.genericProcChanceMultiplier(defender));
 
 			} else {
-				if (glyph != null) {
+				if (glyph != null && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.keepsCurse(glyph.curse(), defender)) { //SHD
 					damage = glyph.proc(this, attacker, defender, damage);
 				}
 				if (trinityGlyph != null){
@@ -631,7 +631,7 @@ public class Armor extends EquipableItem {
 		}
 		
 		if (cursed && isEquipped( holder() )) {
-			info += "\n\n" + Messages.get(Armor.class, "cursed_worn");
+			info += "\n\n" + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.oni.OniHooks.cursedWorn(this, Armor.class); //SHD
 		} else if (cursedKnown && cursed) {
 			info += "\n\n" + Messages.get(Armor.class, "cursed");
 		} else if (!isIdentified() && cursedKnown){
@@ -778,6 +778,8 @@ public class Armor extends EquipableItem {
 				&& owner.buff(BodyForm.BodyFormBuff.class).glyph() != null
 				&& owner.buff(BodyForm.BodyFormBuff.class).glyph().getClass().equals(type)){
 			return true;
+		} else if (glyph != null && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.keepsCurse(glyph.curse(), owner)) { //SHD
+			return false; //SHD
 		} else if (glyph != null) {
 			return glyph.getClass() == type;
 		} else {

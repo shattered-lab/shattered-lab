@@ -35,6 +35,7 @@ public class LabCredits extends Component {
 			{"Too Cruel Pixel Dungeon", "juh9870", "https://github.com/juh9870/TooCruelPixelDungeonTrials"},
 			{"Antiworld Pixel Dungeon", "artstrnv-code", "https://github.com/artstrnv-code/antiworld-pixel-dungeon"},
 			{"Sprouted Pixel Dungeon", "dachhack", "https://github.com/dachhack/SproutedPixelDungeon"},
+			{"Cram Dungeon", "Svyyyaaat", "https://github.com/Svyyyaaat/CramDungeon"},
 	};
 
 	//mods whose work reached us through the ones above

@@ -356,7 +356,7 @@ public class MeleeWeapon extends Weapon {
 		}
 
 		if (cursed && isEquipped( holder() )) {
-			info += "\n\n" + Messages.get(Weapon.class, "cursed_worn");
+			info += "\n\n" + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.oni.OniHooks.cursedWorn(this, Weapon.class); //SHD
 		} else if (cursedKnown && cursed) {
 			info += "\n\n" + Messages.get(Weapon.class, "cursed");
 		} else if (!isIdentified() && cursedKnown){

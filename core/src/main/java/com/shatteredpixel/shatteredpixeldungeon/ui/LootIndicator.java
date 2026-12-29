@@ -101,9 +101,11 @@ public class LootIndicator extends Tag {
 		
 		if (Party.canAct()) {
 			Heap heap = Dungeon.level.heaps.get( Party.local().pos );
-			if (heap != null) {
+			Item cramBall = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.oni.OniHooks.ballAt( Party.local(), Party.local().pos ); //SHD
+			if (heap != null || cramBall != null) { //SHD
 				
 				Item item =
+					cramBall != null ? cramBall : //SHD
 					heap.type == Heap.Type.CHEST ? ItemSlot.CHEST :
 					heap.type == Heap.Type.LOCKED_CHEST ? ItemSlot.LOCKED_CHEST :
 					heap.type == Heap.Type.CRYSTAL_CHEST ? ItemSlot.CRYSTAL_CHEST :

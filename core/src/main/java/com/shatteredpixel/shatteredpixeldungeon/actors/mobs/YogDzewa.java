@@ -519,7 +519,7 @@ public class YogDzewa extends Mob {
 		level.viewDistance = viewDistance;
 		if (Party.inRun()) {
 			for (Hero h : Party.heroes) {
-				if (h.buff(Light.class) == null) {
+				if (h.buff(Light.class) == null && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.lit(h)) { //SHD
 					h.viewDistance = level.viewDistance;
 				}
 			}

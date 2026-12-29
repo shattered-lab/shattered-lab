@@ -93,6 +93,7 @@ public class CurseInfusion extends InventorySpell {
 		} else if (item instanceof RingOfMight){
 			curUser.updateHT(false);
 		}
+		if (item.isEquipped(curUser)) com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.oni.OniHooks.equipped(curUser, item); //SHD
 		Badges.validateItemLevelAquired(item);
 		updateQuickslot();
 	}

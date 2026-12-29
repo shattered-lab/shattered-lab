@@ -95,6 +95,7 @@ public class VaultMirror extends NPC {
 					((HolyTome) reward).directCharge(8);
 					break;
 			}
+			reward = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.mirror(cls, reward); //SHD
 		Random.popGenerator();
 	}
 
@@ -127,6 +128,7 @@ public class VaultMirror extends NPC {
 								sceneText += Messages.get(VaultMirror.class, "scene_cleric");
 								break;
 						}
+						sceneText += com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.mirrorScene(((Hero) c).heroClass); //SHD
 						sceneText += "\n\n" + Messages.get(VaultMirror.class, "scene_final");
 
 						GameScene.show(new WndOptions(sprite(),

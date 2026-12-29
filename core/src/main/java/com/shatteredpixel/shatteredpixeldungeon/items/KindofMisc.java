@@ -161,7 +161,7 @@ public abstract class KindofMisc extends EquipableItem {
 			cursedKnown = true;
 			if (cursed) {
 				equipCursed( hero );
-				GLog.n( Messages.get(this, "equip_cursed", this) );
+				GLog.n( com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.oni.OniHooks.equipCursed( hero, Messages.get(this, "equip_cursed", this) ) ); //SHD
 			}
 
 			hero.spendAndNext( timeToEquip(hero) );

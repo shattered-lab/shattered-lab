@@ -1261,6 +1261,7 @@ public abstract class Level implements Bundlable {
 	}
 	
 	public void occupyCell( Char ch ){
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.moved(this, ch); //SHD
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.Flood.occupy(this, ch); //SHD
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.reactor.ReactorLiquids.entered(this,ch); //SHD
 		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.ghost(ch)) { if (map[ch.pos] == Terrain.DOOR) Door.enter(ch.pos); return; } //SHD: Antiworld ghosts only open doors
@@ -1562,7 +1563,8 @@ public abstract class Level implements Bundlable {
 				mindVisRange = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.mindVisionRange((Hero) c, mindVisRange); //SHD: pack class talents
 			}
 
-			if (mindVisRange >= 1) {
+			boolean cramSmells = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.canSmell((Hero) c); //SHD: the nose of a Kitsune
+			if (mindVisRange >= 1 || cramSmells) { //SHD
 
 				//power of many's life link spell allows allies to get divine sense
 				Char ally = PowerOfMany.getPoweredAlly();
@@ -1576,7 +1578,7 @@ public abstract class Level implements Bundlable {
 						continue;
 					}
 					int p = mob.pos;
-					if (!fieldOfView[p] && (distance(c.pos, p) <= mindVisRange || (ally != null && distance(ally.pos, p) <= mindVisRange))) {
+					if (!fieldOfView[p] && (distance(c.pos, p) <= (cramSmells ? Math.max(mindVisRange, com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.smells((Hero) c, mob)) : mindVisRange) || (ally != null && distance(ally.pos, p) <= mindVisRange))) {
 						for (int i : PathFinder.NEIGHBOURS9) {
 							heroMindFov[mob.pos + i] = true;
 						}

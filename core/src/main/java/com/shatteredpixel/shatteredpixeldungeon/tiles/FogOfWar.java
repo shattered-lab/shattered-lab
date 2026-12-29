@@ -125,6 +125,32 @@ public class FogOfWar extends Image {
 		toUpdate.add(new Rect(0, 0, mapWidth, mapHeight));
 	}
 
+	//SHD: lets the fog come and go slowly with the dungeon light (hacks/light), null if it changes at once
+	private com.shatteredpixel.shatteredpixeldungeon.hacks.light.SoftFog soft;
+
+	public void soften( com.shatteredpixel.shatteredpixeldungeon.hacks.light.DungeonLight light ) {
+		soft = light.softFog( texture, PIX_PER_TILE );
+	}
+
+	//SHD: back to the fog of the game
+	public void harden() {
+		if (soft != null) soft.destroy();
+		soft = null;
+		updateFog();
+	}
+
+	//SHD: how dark it is where the hero has been, 0 to 1
+	public float remembered() {
+		return (VISITED >>> 24) / 255f;
+	}
+
+	//SHD: if the fog is soft, this has to be called for each frame before it's drawn
+	public void follow() {
+		if (soft == null) return;
+		if (!toUpdate.isEmpty()) updateTexture(Dungeon.level.heroFOV, Dungeon.level.visited, Dungeon.level.mapped);
+		soft.follow();
+	}
+
 	public synchronized void updateFog(){
 		toUpdate.clear();
 		toUpdate.add(new Rect(0, 0, mapWidth, mapHeight));
@@ -193,7 +219,7 @@ public class FogOfWar extends Image {
 			}
 		}
 
-		Pixmap fog = texture.bitmap;
+		Pixmap fog = soft != null ? soft.aim : texture.bitmap; //SHD
 		fog.setBlending(Pixmap.Blending.None);
 
 		int cell;
@@ -285,6 +311,7 @@ public class FogOfWar extends Image {
 			
 		}
 		
+		if (soft != null) for (Rect update : updating) soft.changed( update.left, update.top, update.right, update.bottom ); else //SHD
 		texture.bitmap(fog);
 
 	}
@@ -335,7 +362,7 @@ public class FogOfWar extends Image {
 	@Override
 	public void draw() {
 
-		if (!toUpdate.isEmpty()){
+		if (soft == null && !toUpdate.isEmpty()){ //SHD
 			updateTexture(Dungeon.level.heroFOV, Dungeon.level.visited, Dungeon.level.mapped);
 		}
 
@@ -345,6 +372,7 @@ public class FogOfWar extends Image {
 	@Override
 	public void destroy() {
 		super.destroy();
+		if (soft != null) soft.destroy(); //SHD
 		if (texture != null){
 			TextureCache.remove(FogOfWar.class);
 		}

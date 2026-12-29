@@ -391,6 +391,7 @@ public abstract class Char extends Actor {
 	public boolean attack( Char enemy, float dmgMulti, float dmgBonus, float accMulti ) {
 
 		if (enemy == null) return false;
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.Exchange.starts(this, enemy)) return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.Exchange.attack(this, enemy, dmgMulti, dmgBonus, accMulti); //SHD: Oni and Kitsune
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.AdventurerHooks.ropeAttack(this, enemy); //SHD: the Adventurer's Explorer uses up vine ropes to reach farther
 		
 		boolean visibleFight = Dungeon.level.heroFOV[pos] || Dungeon.level.heroFOV[enemy.pos];
@@ -413,7 +414,7 @@ public abstract class Char extends Actor {
 			Hero shdRedirect = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.redirect(enemy); if (shdRedirect != null) enemy = shdRedirect; //SHD: pack class talents (the knight takes hits for allies)
 			BalanceLog.attack( this, enemy, true );
 			
-			int dr = Math.round(enemy.drRoll() * AscensionChallenge.statModifier(enemy)) - com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.extras.trinkets.GrindStone.drRoll(); //SHD: grindstone trinket
+			int dr = Math.round(enemy.drRoll() * AscensionChallenge.statModifier(enemy) * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.armor(enemy)) - com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.extras.trinkets.GrindStone.drRoll(); //SHD: grindstone trinket
 			dr = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.arms.AntiworldArms.defenderDr(enemy, dr); //SHD: Antiworld emperor's cloak
 			
 			if (this instanceof Hero){
@@ -485,6 +486,7 @@ public abstract class Char extends Actor {
 			dmg *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.attackFactor(this); //SHD: Antiworld wedding blessing and VLCFA
 
 			dmg *= AscensionChallenge.statModifier(this);
+			dmg *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.strength(this, enemy); //SHD
 
 			//friendly endure
 			Endure.EndureTracker endure = buff(Endure.EndureTracker.class);
@@ -533,7 +535,7 @@ public abstract class Char extends Actor {
 					effectiveDamage *= 1.33f;
 				}
 
-				effectiveDamage = attackProc(enemy, effectiveDamage);
+				effectiveDamage = attackProc(enemy, com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.streak(this, effectiveDamage)); //SHD: was attackProc(enemy, effectiveDamage)
 			}
 			if (visibleFight) {
 				if (effectiveDamage > 0 || !enemy.blockSound(Random.Float(0.96f, 1.05f))) {
@@ -664,6 +666,7 @@ public abstract class Char extends Actor {
 	}
 
 	public static boolean hit( Char attacker, Char defender, float accMulti, boolean magic ) {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.watches(attacker, defender)) return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.hit(attacker, defender, accMulti, magic); //SHD
 		float acuStat = attacker.attackSkill( defender ) * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.AntiworldRules.enemyFactor(attacker); //SHD
 		float defStat = defender.defenseSkill( attacker );
 
@@ -680,6 +683,8 @@ public abstract class Char extends Actor {
 		if (defender.buff(MonkEnergy.MonkAbility.Focus.FocusBuff.class) != null){
 			defStat = INFINITE_EVASION;
 		}
+
+		if (defStat < INFINITE_EVASION && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.avoids(defender, magic)) defStat = INFINITE_EVASION; //SHD
 
 		//if accuracy or evasion are large enough, treat them as infinite.
 		//note that infinite evasion beats infinite accuracy
@@ -706,6 +711,7 @@ public abstract class Char extends Actor {
 			acuRoll *= 1.01f + 0.02f*blessTalentPoints();
 		}
 		acuRoll *= accMulti;
+		acuRoll *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.accuracy(attacker); //SHD
 
 		float defRoll = Random.Float( defStat );
 		if (defender.buff(Bless.class) != null) defRoll *= 1.25f;
@@ -722,6 +728,7 @@ public abstract class Char extends Actor {
 			defRoll *= 1.01f + 0.02f*blessTalentPoints();
 		}
 		defRoll *= FerretTuft.evasionMultiplier();
+		defRoll *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.evasion(defender); //SHD
 		defRoll = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.defRoll(attacker, defender, defRoll); //SHD
 
 		if (acuRoll >= defRoll){
@@ -863,6 +870,7 @@ public abstract class Char extends Actor {
 		speed *= Swiftness.speedBoost(this, glyphLevel(Swiftness.class));
 		speed *= Flow.speedBoost(this, glyphLevel(Flow.class));
 		speed *= Bulk.speedBoost(this, glyphLevel(Bulk.class));
+		speed *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.speed(this); //SHD
 		speed *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.Mutation.speedFactor(this); //SHD
 		speed *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.adventurer.AdventurerHooks.stickyOoze(this); //SHD: the Adventurer's sticky ooze talent
 		speed = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.speed(this, speed); //SHD
@@ -1004,6 +1012,7 @@ public abstract class Char extends Actor {
 		if (alignment != Alignment.ALLY && this.buff(DeathMark.DeathMarkTracker.class) != null){
 			damage *= 1.25f;
 		}
+		damage *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.damageTaken(this, src); //SHD
 
 		//two separate things can convert dmg to bleed, we handle that here
 		//we do this before modifiers are applied back to dmg as we don't want to stack them twice (from this and bleed)
@@ -1181,6 +1190,7 @@ public abstract class Char extends Actor {
 	private static HashSet<Class> NO_ARMOR_PHYSICAL_SOURCES = new HashSet<>();
 	{
 		NO_ARMOR_PHYSICAL_SOURCES.add(CrystalSpire.SpireSpike.class);
+		NO_ARMOR_PHYSICAL_SOURCES.add(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.oni.BallCurse.Harm.class); NO_ARMOR_PHYSICAL_SOURCES.add(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.Harm.class); //SHD
 		NO_ARMOR_PHYSICAL_SOURCES.add(GnollGeomancer.Boulder.class);
 		NO_ARMOR_PHYSICAL_SOURCES.add(GnollGeomancer.GnollRockFall.class);
 		NO_ARMOR_PHYSICAL_SOURCES.add(GnollRockfallTrap.class);

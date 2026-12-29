@@ -94,7 +94,7 @@ class SceneFx {
 	private final ArrayList<Gizmo> bloom = new ArrayList<>();
 
 	void addBloom( Gizmo g ){
-		if (g == null || !PostFx.glow) return;
+		if (g == null || !PostFx.glows()) return;
 		synchronized (bloom) {
 			if (!bloom.contains( g )) bloom.add( g );
 		}

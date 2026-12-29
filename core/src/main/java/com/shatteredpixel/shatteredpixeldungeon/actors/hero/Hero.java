@@ -713,6 +713,7 @@ public class Hero extends Char {
 
 	@Override
 	public String defenseVerb() {
+		String cramBlock = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.defenseVerb(this); if (cramBlock != null) return cramBlock; //SHD: a Kitsune who can block
 		Combo.ParryTracker parry = buff(Combo.ParryTracker.class);
 		if (parry != null){
 			parry.parried = true;
@@ -878,6 +879,8 @@ public class Hero extends Char {
 		if (enemy == null || pos == enemy.pos || !Actor.chars().contains(enemy)) {
 			return false;
 		}
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.tooClose(this, enemy)) return false; //SHD
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.canReach(this, enemy)) return true; //SHD
 
 		//can always attack adjacent enemies
 		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.jasg.JasgMobs.adjacentToFootprint(this,enemy)) return true; //SHD
@@ -915,7 +918,7 @@ public class Hero extends Char {
 
 		if (!RingOfForce.fightingUnarmed(this)) {
 			
-			return delay * belongings.attackingWeapon().delayFactor( this ) / com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.attackSpeed(this); //SHD: / pack class buffs
+			return delay * belongings.attackingWeapon().delayFactor( this ) / com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.attackSpeed(this) / com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.attackSpeed(this); //SHD: / pack class buffs
 			
 		} else {
 			//Normally putting furor speed on unarmed attacks would be unnecessary
@@ -934,7 +937,7 @@ public class Hero extends Char {
 			}
 			speed *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.attackSpeed(this); //SHD: pack class buffs
 
-			return delay/speed;
+			return delay/speed/com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.attackSpeed(this); //SHD: was delay/speed
 		}
 	}
 
@@ -1345,6 +1348,7 @@ public class Hero extends Char {
 		if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.canInteract(this)) { com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.refused(this); ready(); return false; } //SHD: Antiworld tainted rogue
 		int dst = action.dst;
 		if (pos == dst) {
+			if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.oni.OniHooks.ballAt(this, pos) != null){ curAction = null; if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.oni.OniHooks.pickedUpBall(this)) return false; } //SHD: the Oni's ball
 			
 			Heap heap = Dungeon.level.heaps.get( pos );
 			//SHD: library shelves
@@ -1882,6 +1886,8 @@ public class Hero extends Char {
 			return false;
 		}
 
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.refuses(this, attackTarget)){ ready(); attackTarget = null; return false; } //SHD
+
 		if (attackTarget.isAlive() && canAttack(attackTarget) && attackTarget.invisible == 0) {
 
 			if (heroClass != HeroClass.DUELIST
@@ -2011,6 +2017,7 @@ public class Hero extends Char {
 			break;
 		default:
 		}
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.hit(this, enemy, damage); //SHD
 		
 		return damage;
 	}
@@ -2114,6 +2121,7 @@ public class Hero extends Char {
 		}
 
 		dmg = Math.round(damage);
+		dmg = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.protect(this, dmg, src); //SHD
 		dmg = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.damageTaken(this, dmg, src); //SHD: pack class talents
 		dmg = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.alchemy.AlchemyHooks.damageTaken(this, dmg, src); //SHD
 
@@ -2123,7 +2131,9 @@ public class Hero extends Char {
 
 		int preHP = HP + shielding();
 		if (src instanceof Hunger) preHP -= shielding();
+		int cramHP = HP; //SHD
 		super.damage( dmg, src );
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.hurt(this, cramHP - Math.max(HP, 0), src); //SHD
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.afterDamage(this, dmg, src); //SHD: Antiworld tainted rogue
 		int postHP = HP + shielding();
 		if (src instanceof Hunger) postHP -= shielding();
@@ -2415,7 +2425,7 @@ public class Hero extends Char {
 			}
 
 			if (Actor.findChar( target ) == null) {
-				if (Dungeon.level.passable[target] || Dungeon.level.avoid[target]) {
+				if (Dungeon.level.passable[target] || Dungeon.level.avoid[target] || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.fliesInto(this, target)) { //SHD
 					step = target;
 				}
 				if (walkingToVisibleTrapInFog
@@ -2437,7 +2447,7 @@ public class Hero extends Char {
 			else if (path.getLast() != target)
 				newPath = true;
 			else {
-				if (!Dungeon.level.passable[path.get(0)] || Actor.findChar(path.get(0)) != null) {
+				if (!Dungeon.level.passable[path.get(0)] && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.fliesInto(this, path.get(0)) || Actor.findChar(path.get(0)) != null) {
 					newPath = true;
 				}
 			}
@@ -2514,13 +2524,14 @@ public class Hero extends Char {
 			}
 
 			if (Dungeon.level.pit[step] && !Dungeon.level.solid[step]
-					&& (!flying || buff(Levitation.class) != null && buff(Levitation.class).detachesWithinDelay(delay / speed()))){
+					&& (!flying || buff(Levitation.class) != null && buff(Levitation.class).detachesWithinDelay(delay / speed()) && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.flies(this) || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.landsWithin(this, delay / speed()))){ //SHD
 				if (!Chasm.jumpConfirmed){
 					Chasm.heroJump(this);
 					interrupt();
 				} else {
 					flying = false;
 					remove(buff(Levitation.class)); //directly remove to prevent cell pressing
+					com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.jumpsDown(this); //SHD
 					Chasm.heroFall(this, target);
 				}
 				canSelfTrample = false;
@@ -2620,7 +2631,7 @@ public class Hero extends Char {
 
 		//TODO perhaps only trigger this if hero is already adjacent? reducing mistaps
 		} else if ((Dungeon.level instanceof MiningLevel || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.gnomes.GnomeRooms.mineable(cell)) && //SHD: was Dungeon.level instanceof MiningLevel &&; Antiworld gnome mine rooms
-					belongings.getItem(Pickaxe.class) != null &&
+					belongings.getItem(Pickaxe.class) != null && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.fliesInto(this, cell) && //SHD
 				(Dungeon.level.map[cell] == Terrain.WALL
 						|| Dungeon.level.map[cell] == Terrain.WALL_DECO
 						|| Dungeon.level.map[cell] == Terrain.MINE_CRYSTAL
@@ -2628,6 +2639,8 @@ public class Hero extends Char {
 
 			curAction = new HeroAction.Mine( cell );
 
+		} else if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.oni.OniHooks.ballAt(this, cell) != null && (visibleEnemies.size() == 0 || cell == pos)) { //SHD: the Oni's ball
+			curAction = new HeroAction.PickUp( cell ); //SHD
 		} else if (heap != null
 				//moving to an item doesn't auto-pickup when enemies are near...
 				&& (visibleEnemies.size() == 0 || cell == pos ||
@@ -3081,6 +3094,7 @@ public class Hero extends Char {
 	
 	@Override
 	public void onAttackComplete() {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.swing(this, attackTarget)) return; //SHD: a hit from afar has to get there first
 
 		if (attackTarget == null){
 			curAction = null;

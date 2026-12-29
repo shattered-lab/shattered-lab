@@ -138,7 +138,7 @@ abstract public class KindOfWeapon extends EquipableItem {
 			cursedKnown = true;
 			if (cursed) {
 				equipCursed( hero );
-				GLog.n( Messages.get(KindOfWeapon.class, "equip_cursed") );
+				GLog.n( com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.oni.OniHooks.equipCursed( hero, Messages.get(KindOfWeapon.class, "equip_cursed") ) ); //SHD
 			}
 
 			hero.spendAndNext( timeToEquip(hero) );
@@ -185,7 +185,7 @@ abstract public class KindOfWeapon extends EquipableItem {
 			cursedKnown = true;
 			if (cursed) {
 				equipCursed( hero );
-				GLog.n( Messages.get(KindOfWeapon.class, "equip_cursed") );
+				GLog.n( com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.oni.OniHooks.equipCursed( hero, Messages.get(KindOfWeapon.class, "equip_cursed") ) ); //SHD
 			}
 
 			hero.spendAndNext( timeToEquip(hero) );

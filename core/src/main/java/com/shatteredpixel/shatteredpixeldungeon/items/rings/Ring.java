@@ -195,7 +195,7 @@ public class Ring extends KindofMisc {
 		}
 
 		if (cursed && isEquipped( holder() )) {
-			desc += "\n\n" + Messages.get(Ring.class, "cursed_worn");
+			desc += "\n\n" + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.oni.OniHooks.cursedWorn(this, Ring.class); //SHD
 			
 		} else if (cursed && cursedKnown) {
 			desc += "\n\n" + Messages.get(Ring.class, "curse_known");
@@ -205,7 +205,7 @@ public class Ring extends KindofMisc {
 			
 		}
 		
-		if (isKnown()) {
+		if (isKnown() && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.keepsCurse(this)) { //SHD
 			desc += "\n\n" + statsInfo();
 		}
 		
@@ -394,6 +394,7 @@ public class Ring extends KindofMisc {
 
 	//just used for ring descriptions
 	public int soloBonus(){
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.keepsCurse(this)) return 0; //SHD
 		if (cursed && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.cursedGearWorks(Dungeon.hero())){ //SHD: was if (cursed){; cursed rings work for the Antiworld heretic
 			return Math.min( 0, Ring.this.level()-2 );
 		} else {
@@ -403,6 +404,7 @@ public class Ring extends KindofMisc {
 
 	//just used for ring descriptions
 	public int soloBuffedBonus(){
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.keepsCurse(this)) return 0; //SHD
 		if (cursed && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.cursedGearWorks(Dungeon.hero())){ //SHD: was if (cursed){; cursed rings work for the Antiworld heretic
 			return Math.min( 0, Ring.this.buffedLvl()-2 );
 		} else {

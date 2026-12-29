@@ -112,6 +112,7 @@ public abstract class Shaman extends Mob {
 	public static class EarthenBolt{}
 	
 	private void zap() {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.Exchange.ranged(this, enemy, this::zap)) return; //SHD
 		spend( 1f );
 
 		Invisibility.dispel(this);

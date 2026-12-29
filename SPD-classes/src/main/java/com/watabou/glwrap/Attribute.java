@@ -38,18 +38,18 @@ public class Attribute {
 	}
 	
 	public void enable() {
-		Gdx.gl.glEnableVertexAttribArray( location );
+		if (location >= 0) Gdx.gl.glEnableVertexAttribArray( location ); //SHD: some phones leave out what a script never reads
 	}
 	
 	public void disable() {
-		Gdx.gl.glDisableVertexAttribArray( location );
+		if (location >= 0) Gdx.gl.glDisableVertexAttribArray( location ); //SHD: some phones leave out what a script never reads
 	}
 	
 	public void vertexPointer( int size, int stride, FloatBuffer ptr ) {
-		Gdx.gl.glVertexAttribPointer( location, size, Gdx.gl.GL_FLOAT, false, stride * 4, ptr );
+		if (location >= 0) Gdx.gl.glVertexAttribPointer( location, size, Gdx.gl.GL_FLOAT, false, stride * 4, ptr ); //SHD: some phones leave out what a script never reads
 	}
 
 	public void vertexBuffer( int size, int stride, int offset) {
-		Gdx.gl.glVertexAttribPointer(location, size, Gdx.gl.GL_FLOAT, false, stride * 4, offset * 4);
+		if (location >= 0) Gdx.gl.glVertexAttribPointer(location, size, Gdx.gl.GL_FLOAT, false, stride * 4, offset * 4); //SHD: some phones leave out what a script never reads
 	}
 }

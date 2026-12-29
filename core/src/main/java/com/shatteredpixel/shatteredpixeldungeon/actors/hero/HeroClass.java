@@ -110,7 +110,10 @@ public enum HeroClass {
 	TAINTED_ROGUE( HeroSubClass.BLOODIED, HeroSubClass.POSSIBLE ), //SHD
 	TAINTED_HUNTRESS( HeroSubClass.MYCELIUM_MOTHER, HeroSubClass.BLIGHTED_QUEEN ), //SHD
 	TAINTED_MAGE( HeroSubClass.JEWELER, HeroSubClass.ALCHEMIST ), //SHD
-	TAINTED_DUELIST( HeroSubClass.TANK, HeroSubClass.VIAL_MASTER ); //SHD: Mechanical Hunter
+	TAINTED_DUELIST( HeroSubClass.TANK, HeroSubClass.VIAL_MASTER ), //SHD: Mechanical Hunter
+	//SHD: Cram Dungeon (pack cram_yokai)
+	ONI( HeroSubClass.KEEPER, HeroSubClass.SPREADER ), //SHD
+	KITSUNE( HeroSubClass.CHIMERA, HeroSubClass.TRUE_FOX ); //SHD
 
 	private HeroSubClass[] subClasses;
 

@@ -109,6 +109,7 @@ public class TengusMask extends Item {
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.AlchemistGunAPI.onSubclass(curUser); //SHD
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.subclassPicked(curUser); //SHD
 		Talent.initSubclassTalents(curUser);
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.choseSubclass(curUser); //SHD
 
 		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isSub(way, HeroSubClass.ASSASSIN) && curUser.invisible > 0){ //SHD: the Rat King is all eight first subclasses
 			Buff.affect(curUser, Preparation.class);

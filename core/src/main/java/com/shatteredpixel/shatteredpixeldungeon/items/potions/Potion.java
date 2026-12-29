@@ -398,8 +398,10 @@ public class Potion extends Item {
 
 	@Override
 	public String desc() {
-		return isKnown() ? super.desc() : Messages.get(this, "unknown_desc");
+		return isKnown() ? super.desc() : Messages.get(this, "unknown_desc") + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.Nose.text(this); //SHD
 	}
+
+	public boolean isHarmful() { return mustThrowPots.contains(getClass()); } //SHD
 	
 	@Override
 	public boolean isIdentified() {

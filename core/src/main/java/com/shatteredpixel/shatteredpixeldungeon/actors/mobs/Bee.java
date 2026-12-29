@@ -143,7 +143,9 @@ public class Bee extends Mob {
 	}
 
 	@Override
-	protected Char chooseEnemy() {
+	protected Char chooseEnemy() { Char chosen = shdChooseEnemy(); return alignment != Alignment.ALLY && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.sameHive(chosen) ? null : chosen; } //SHD
+
+	private Char shdChooseEnemy() { //SHD
 		//if the pot is no longer present, default to regular AI behaviour
 		if (alignment == Alignment.ALLY || (potHolder == -1 && potPos == -1)){
 			return super.chooseEnemy();

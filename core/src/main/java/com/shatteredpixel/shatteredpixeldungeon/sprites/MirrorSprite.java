@@ -58,6 +58,9 @@ public class MirrorSprite extends MobSprite {
 		//do nothing
 	}
 
+	@Override protected com.watabou.noosa.Image behind(){ return ch instanceof Mob ? com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.BackLayer.of( this, ((Mob) ch).summoner(), flipHorizontal ) : null; } //SHD
+	@Override protected void drawBehind(){ if (ch instanceof Mob) com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.BackLayer.draw( this, ((Mob) ch).summoner(), vertices[2] > vertices[6] ); } //SHD
+
 	public void updateArmor(){
 		updateArmor( ((MirrorImage)ch).armTier );
 	}

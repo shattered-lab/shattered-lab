@@ -226,7 +226,7 @@ public class WndSettings extends WndTabbed {
 		CheckBox chkFullscreen;
 		CheckBox chkLandscape;
 		ColorBlock sepFx; //SHD: optional effects
-		OptionSlider optLighting; //SHD
+		RedButton btnLighting; //SHD
 		CheckBox chkGlow; //SHD
 		CheckBox chkReflections; //SHD
 		CheckBox chkScreenFx; //SHD
@@ -283,15 +283,19 @@ public class WndSettings extends WndTabbed {
 			sepFx = new ColorBlock(1, 1, 0xFF000000);
 			add(sepFx);
 
-			optLighting = new OptionSlider(Messages.get(com.shatteredpixel.shatteredpixeldungeon.hacks.HackFx.class, "lighting"),
-					Messages.get(com.shatteredpixel.shatteredpixeldungeon.hacks.HackFx.class, "lighting_off"), Messages.get(com.shatteredpixel.shatteredpixeldungeon.hacks.HackFx.class, "lighting_full"), 0, 2) {
+			btnLighting = new RedButton("", 9) { //SHD
 				@Override
-				protected void onChange() {
-					com.shatteredpixel.shatteredpixeldungeon.hacks.HackFx.lighting(getSelectedValue());
+				protected void onClick() {
+					ShatteredPixelDungeon.scene().addToFront(new com.shatteredpixel.shatteredpixeldungeon.hacks.light.WndLight() {
+						@Override
+						protected void chosen() {
+							showLighting();
+						}
+					});
 				}
 			};
-			optLighting.setSelectedValue(com.shatteredpixel.shatteredpixeldungeon.hacks.HackFx.lighting());
-			add(optLighting);
+			showLighting();
+			add(btnLighting);
 
 			chkGlow = new CheckBox(Messages.get(com.shatteredpixel.shatteredpixeldungeon.hacks.HackFx.class, "glow")) {
 				@Override
@@ -381,6 +385,10 @@ public class WndSettings extends WndTabbed {
 
 		}
 
+		private void showLighting() { //SHD
+			btnLighting.text(Messages.get(com.shatteredpixel.shatteredpixeldungeon.hacks.HackFx.class, "lighting") + ": " + com.shatteredpixel.shatteredpixeldungeon.hacks.HackFx.lightingNames()[com.shatteredpixel.shatteredpixeldungeon.hacks.HackFx.lighting()]);
+		}
+
 		@Override
 		protected void layout() {
 
@@ -405,14 +413,14 @@ public class WndSettings extends WndTabbed {
 			sepFx.y = bottom + GAP;
 			bottom = sepFx.y + 1;
 			if (width > 200) {
-				optLighting.setRect(0, bottom + GAP, width/2-GAP/2, SLIDER_HEIGHT);
-				optColour.setRect(optLighting.right() + GAP, optLighting.top(), width/2-GAP/2, SLIDER_HEIGHT);
-				chkGlow.setRect(0, optLighting.bottom() + GAP, width/2-GAP/2, BTN_HEIGHT);
-				chkReflections.setRect(chkGlow.right() + GAP, chkGlow.top(), width/2-GAP/2, BTN_HEIGHT);
-				chkScreenFx.setRect(0, chkGlow.bottom() + GAP, width/2-GAP/2, BTN_HEIGHT);
+				btnLighting.setRect(0, bottom + GAP, width, BTN_HEIGHT);
+				optColour.setRect(0, btnLighting.bottom() + GAP, width/2-GAP/2, SLIDER_HEIGHT);
+				chkGlow.setRect(optColour.right() + GAP, optColour.top() + (SLIDER_HEIGHT - BTN_HEIGHT)/2f, width/2-GAP/2, BTN_HEIGHT);
+				chkReflections.setRect(0, optColour.bottom() + GAP, width/2-GAP/2, BTN_HEIGHT);
+				chkScreenFx.setRect(chkReflections.right() + GAP, chkReflections.top(), width/2-GAP/2, BTN_HEIGHT);
 			} else {
-				optLighting.setRect(0, bottom + GAP, width, SLIDER_HEIGHT);
-				chkGlow.setRect(0, optLighting.bottom() + GAP, width, BTN_HEIGHT);
+				btnLighting.setRect(0, bottom + GAP, width, BTN_HEIGHT);
+				chkGlow.setRect(0, btnLighting.bottom() + GAP, width, BTN_HEIGHT);
 				chkReflections.setRect(0, chkGlow.bottom() + GAP, width, BTN_HEIGHT);
 				chkScreenFx.setRect(0, chkReflections.bottom() + GAP, width, BTN_HEIGHT);
 				optColour.setRect(0, chkScreenFx.bottom() + GAP, width, SLIDER_HEIGHT);

@@ -368,6 +368,16 @@ public class ForestPoisonBossLevel extends Level {
 		return forestSpawn(this, ch, 148);
 	}
 
+	//a hero who got past the boss (the Chariot card and a jump into the chasm) comes back to the corner outside
+	//of the walls, with no way in; the PathFinder has the size of this level already
+	public int recoverPosition(int pos) {
+		if (status > 1) return pos;
+		PathFinder.buildDistanceMap(148, passable);
+		if (PathFinder.distance[pos] != Integer.MAX_VALUE) return pos;
+		int cell = randomRespawnCell(null);
+		return cell == -1 ? entrance() : cell;
+	}
+
 	static int forestSpawn(Level level, Char ch, int center) {
 		boolean large = ch != null && Char.hasProp(ch, Char.Property.LARGE);
 		int[] candidates = new int[8];

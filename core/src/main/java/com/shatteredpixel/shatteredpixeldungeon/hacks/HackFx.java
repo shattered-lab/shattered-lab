@@ -1,10 +1,11 @@
 /*
  * Shattered Lab
  * Switches for the optional effects, all off by default:
- * 3D sound and echo (Audio Settings); dynamic light (off, partial, full), glow, water reflections,
+ * 3D sound and echo (Audio Settings); light (off, partial, full, or that of Cram Dungeon), glow, water reflections,
  * screen effects and colour saturation (Display Settings).
  * Sound: audio/SpatialSound and audio/RoomAcoustics from Warped Pixel Dungeon by GabriWar.
  * Light and shaders: com.watabou.noosa.PostFx and scenes/SceneFx, after Forged Pixel Dungeon by DenySilver.
+ * Dungeon light: hacks/light, from Cram Dungeon by Svyyyaaat.
  */
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks;
@@ -12,6 +13,8 @@ package com.shatteredpixel.shatteredpixeldungeon.hacks;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.audio.RoomAcoustics;
 import com.shatteredpixel.shatteredpixeldungeon.audio.SpatialSound;
+import com.shatteredpixel.shatteredpixeldungeon.hacks.light.DungeonLight;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.watabou.noosa.PostFx;
 
 public class HackFx {
@@ -32,6 +35,9 @@ public class HackFx {
 	public static final float[] COLOURS = { 0.6f, 0.8f, 1f, 1.1f, 1.25f, 1.5f };
 	public static final int COLOUR_NORMAL = 2;
 
+	//the choices for the light: off, partial and full are the light map of PostFx, the last one is hacks/light
+	public static final int OWN_LIGHT = 3;
+
 	private static boolean oldShaders(){
 		return SPDSettings.getBoolean( OLD_SHADERS, false );
 	}
@@ -41,7 +47,7 @@ public class HackFx {
 	}
 
 	public static int lighting(){
-		return SPDSettings.getInt( KEY_LIGHTING, SPDSettings.getBoolean( OLD_LIGHT, false ) ? 2 : 0, 0, 2 );
+		return SPDSettings.getInt( KEY_LIGHTING, SPDSettings.getBoolean( OLD_LIGHT, false ) ? 2 : 0, 0, OWN_LIGHT );
 	}
 
 	public static boolean glow(){
@@ -61,7 +67,7 @@ public class HackFx {
 	}
 
 	private static void applyPicture(){
-		PostFx.configure( lighting(), glow(), reflections(), screen(), COLOURS[colour()] );
+		PostFx.configure( lighting() == OWN_LIGHT ? 0 : lighting(), glow(), reflections(), screen(), COLOURS[colour()] );
 	}
 
 	//at boot: only what is switched on gets loaded or created
@@ -81,8 +87,18 @@ public class HackFx {
 	}
 
 	public static void lighting( int value ){
-		SPDSettings.put( KEY_LIGHTING, Math.max( 0, Math.min( 2, value ) ) );
+		SPDSettings.put( KEY_LIGHTING, Math.max( 0, Math.min( OWN_LIGHT, value ) ) );
+		if (value == OWN_LIGHT) DungeonLight.again();
+		else DungeonLight.forget();
 		applyPicture();
+	}
+
+	//how the choices are called in the settings
+	public static String[] lightingNames(){
+		String[] keys = { "lighting_off", "lighting_partial", "lighting_full", "lighting_dungeon" };
+		String[] names = new String[keys.length];
+		for (int i = 0; i < keys.length; i++) names[i] = Messages.get( HackFx.class, keys[i] );
+		return names;
 	}
 
 	public static void glow( boolean value ){

@@ -71,6 +71,7 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 		}
 
 		if (!flat) {
+			tile = com.shatteredpixel.shatteredpixeldungeon.hacks.light.Doors.shown( pos, tile ); //SHD: a door that is just closing
 			if ((DungeonTileSheet.doorTile(tile))) {
 				return DungeonTileSheet.getRaisedDoorTile(tile, map[pos - mapWidth]);
 			} else if (DungeonTileSheet.wallStitcheable(tile)){

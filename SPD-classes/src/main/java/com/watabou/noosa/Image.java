@@ -89,6 +89,10 @@ public class Image extends Visual {
 		return new RectF( frame );
 	}
 
+	public RectF sharedFrame() { //SHD: the same without a copy, only to look at
+		return frame;
+	}
+
 	public void copy( Image other ) {
 		texture = other.texture;
 		frame = new RectF( other.frame );
@@ -181,6 +185,7 @@ public class Image extends Visual {
 		script.lighting(
 			rm, gm, bm, am,
 			ra, ga, ba, aa );
+		if (NoosaScript.lit != null) script.picture( texture, frame, vertices[2] > vertices[6] ); //SHD
 
 		script.drawQuad( buffer );
 		

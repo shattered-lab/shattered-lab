@@ -63,6 +63,7 @@ public class VaultShaman extends Shaman {
 	}
 
 	int type = Random.Int(5);
+	public Class<? extends Shaman> cursesLike(){ return type < 2 ? RedShaman.class : type < 4 ? BlueShaman.class : PurpleShaman.class; } //SHD
 
 	@Override
 	protected void debuff( Char enemy ) {

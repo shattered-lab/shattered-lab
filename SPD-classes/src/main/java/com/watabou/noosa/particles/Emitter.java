@@ -185,6 +185,7 @@ public class Emitter extends Group {
 	
 	@Override
 	public void draw() {
+		if (Blending.skips( lightMode, length == 0 )) return; //SHD
 		if (lightMode) {
 			Blending.setLightMode();
 			super.draw();

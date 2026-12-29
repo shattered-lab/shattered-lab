@@ -126,6 +126,7 @@ public class KingsCrown extends Item {
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageCrown.installed(hero); //SHD
 		if (ability instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.RobotCrown) com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.MechanicalHunterAPI.state(hero).crownCharge=50f; //SHD: armorless robot crown charge
 		Talent.initArmorTalents(hero);
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.countTails(hero); //SHD
 
 		hero.sprite.operate( hero.pos );
 		Sample.INSTANCE.play( Assets.Sounds.MASTERY );

@@ -51,7 +51,7 @@ public class GridTileMap extends DungeonTilemap {
 		} else if (DungeonTileSheet.doorTile(tile)){
 			if (DungeonTileSheet.wallStitcheable(map[pos - mapWidth])){
 				return 12 + gridSetting;
-			} else if ( tile == Terrain.OPEN_DOOR){
+			} else if ( com.shatteredpixel.shatteredpixeldungeon.hacks.light.Doors.shown( pos, tile ) == Terrain.OPEN_DOOR){ //SHD
 				return 8 + gridSetting;
 			} else {
 				return 4 + gridSetting;

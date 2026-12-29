@@ -64,6 +64,10 @@ public class Scene extends Group {
 		return false;
 	}
 
+	//before anything else is drawn to the screen or into a buffer
+	public void prepareWorld() {
+	}
+
 	public void drawWorld() {
 		draw();
 	}

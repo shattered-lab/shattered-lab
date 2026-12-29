@@ -30,6 +30,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.math.Affine2;
 import com.badlogic.gdx.math.Matrix4;
+import com.watabou.glwrap.Blending;
 import com.watabou.glwrap.Matrix;
 import com.watabou.glwrap.Quad;
 
@@ -168,7 +169,7 @@ public class RenderedText extends Image {
 	
 	@Override
 	public synchronized void draw() {
-		if (font != null) {
+		if (font != null && Blending.text( true )) { //SHD
 			updateMatrix();
 			TextRenderBatch.textBeingRendered = this;
 			if (overlayFont != null){
@@ -185,6 +186,7 @@ public class RenderedText extends Image {
 			} else {
 				font.draw(textRenderer, text, 0, 0);
 			}
+			Blending.text( false ); //SHD
 		}
 	}
 

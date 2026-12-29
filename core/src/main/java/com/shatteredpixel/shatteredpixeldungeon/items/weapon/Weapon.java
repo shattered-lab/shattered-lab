@@ -167,7 +167,7 @@ abstract public class Weapon extends KindOfWeapon {
 				}
 
 			} else {
-				if (enchantment != null) {
+				if (enchantment != null && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.keepsCurse(enchantment.curse(), attacker)) { //SHD
 					damage = enchantment.proc(this, attacker, defender, damage);
 				}
 
@@ -380,7 +380,7 @@ abstract public class Weapon extends KindOfWeapon {
 	@Override
 	public int level() {
 		int level = super.level();
-		if (curseInfusionBonus) level += 1 + level/6;
+		if (curseInfusionBonus && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.oni.OniHooks.noInfusionLevels(this)) level += 1 + level/6; //SHD
 		return level;
 	}
 	
@@ -500,6 +500,8 @@ abstract public class Weapon extends KindOfWeapon {
 				&& owner.buff(BodyForm.BodyFormBuff.class).enchant() != null
 				&& owner.buff(BodyForm.BodyFormBuff.class).enchant().getClass().equals(type)){
 			return true;
+		} else if (enchantment != null && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.keepsCurse(enchantment.curse(), owner)) { //SHD
+			return false; //SHD
 		} else if (enchantment != null) {
 			return enchantment.getClass() == type;
 		} else {

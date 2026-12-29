@@ -55,6 +55,10 @@ public class Tilemap extends Visual {
 	private int topLeftUpdating;
 	private int bottomRightUpdating;
 
+	public SmartTexture texture() { //SHD
+		return texture;
+	}
+
 	public Tilemap( Object tx, TextureFilm tileset ) {
 
 		super( 0, 0, 0, 0 );

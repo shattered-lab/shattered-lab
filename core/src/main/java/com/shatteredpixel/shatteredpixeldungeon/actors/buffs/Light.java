@@ -50,6 +50,7 @@ public class Light extends FlavourBuff {
 	
 	@Override
 	public void detach() {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.lit(target)){ super.detach(); return; } //SHD: a lit Kitsune
 		target.viewDistance = Dungeon.level.viewDistance;
 		Dungeon.observe();
 		super.detach();
@@ -72,6 +73,6 @@ public class Light extends FlavourBuff {
 	@Override
 	public void fx(boolean on) {
 		if (on) target.sprite.add(CharSprite.State.ILLUMINATED);
-		else target.sprite.remove(CharSprite.State.ILLUMINATED);
+		else if (!com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.lit(target)) target.sprite.remove(CharSprite.State.ILLUMINATED);
 	}
 }

@@ -333,7 +333,7 @@ public class CoopInput {
 				break;
 			case T_WAIT_PICK:
 				hero.waitOrPickup = true;
-				if ((Dungeon.level.heaps.get(hero.pos) != null || hero.canSelfTrample())
+				if ((Dungeon.level.heaps.get(hero.pos) != null || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.oni.OniHooks.ballAt(hero, hero.pos) != null || hero.canSelfTrample())
 						&& hero.handle(hero.pos)){
 					//trigger hold fast and patient strike here, even if the hero didn't specifically wait
 					if (hero.hasTalent(Talent.HOLD_FAST)){

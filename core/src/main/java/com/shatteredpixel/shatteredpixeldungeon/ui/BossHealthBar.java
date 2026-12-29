@@ -242,6 +242,7 @@ public class BossHealthBar extends Component {
 				ShatteredPixelDungeon.runOnRenderThread(new Callback() {
 					@Override
 					public void call() {
+						if (instance == null) return; //SHD: the scene closed in the meantime
 						instance.remove(instance.skull);
 						instance.skull.destroy();
 						instance.skull = boss.sprite();
@@ -258,6 +259,7 @@ public class BossHealthBar extends Component {
 			ShatteredPixelDungeon.runOnRenderThread(new Callback() {
 				@Override
 				public void call() {
+					if (instance == null) return; //SHD: the scene closed in the meantime, the next one shows the boss itself
 					instance.visible = instance.active = true;
 					if (boss != null){
 						if (instance.large){
@@ -282,6 +284,10 @@ public class BossHealthBar extends Component {
 		}
 	}
 	
+	public static Mob boss(){ //SHD: the dungeon light shines in its color
+		return boss;
+	}
+
 	public static boolean isAssigned(){
 		return boss != null && boss.isAlive() && Dungeon.level.mobs.contains(boss);
 	}

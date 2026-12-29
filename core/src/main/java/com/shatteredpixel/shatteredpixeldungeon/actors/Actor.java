@@ -369,7 +369,9 @@ public abstract class Actor implements Bundlable {
 				} else {
 					Actor.acting = acting;
 					try {
-						doNext = acting.act();
+						boolean cramStopped = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.stopped(acting); //SHD
+						doNext = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.tookTurn(acting) || acting.act(); //SHD: was doNext = acting.act();
+						if (cramStopped) com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.skippedTurn(acting); //SHD
 						BalanceLog.watchHealing();
 					} finally {
 						Actor.acting = null;

@@ -92,7 +92,7 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 		} else if (item instanceof Armor){
 			return ((Armor)item).hasCurseGlyph();
 		} else {
-			return false;
+			return item instanceof com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact && ((com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact) item).keptCurse; //SHD: was return false;
 		}
 	}
 
@@ -125,6 +125,7 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 					item.cursed = false;
 				}
 			}
+			if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.oni.OniHooks.cleansed(item)) procced = true; //SHD
 			if (item instanceof Weapon){
 				Weapon w = (Weapon) item;
 				if (w.hasCurseEnchant()){

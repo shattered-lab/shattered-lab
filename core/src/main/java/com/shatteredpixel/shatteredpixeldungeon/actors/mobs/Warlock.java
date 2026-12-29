@@ -104,6 +104,7 @@ public class Warlock extends Mob {
 	public static class DarkBolt{}
 	
 	protected void zap() {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.Exchange.ranged(this, enemy, this::zap)) return; //SHD
 		spend( TIME_TO_ZAP );
 
 		Invisibility.dispel(this);

@@ -50,6 +50,9 @@ import com.shatteredpixel.shatteredpixeldungeon.coop.TurnTimer;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TurnBanner;
 import com.shatteredpixel.shatteredpixeldungeon.ui.PartnerPane;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.hacks.light.DungeonLight; //SHD
+import com.shatteredpixel.shatteredpixeldungeon.hacks.light.LitGroup; //SHD
+import com.shatteredpixel.shatteredpixeldungeon.hacks.light.LitLayer; //SHD
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
@@ -198,6 +201,7 @@ public class GameScene extends PixelScene {
 	private DungeonTerrainTilemap tiles;
 	private GridTileMap visualGrid;
 	private WallOcclusionTilemap occlusion;
+	private DungeonLight light; //SHD: the light of Cram Dungeon (Settings, Display), null unless it is chosen
 	private TerrainFeaturesTilemap terrainFeatures;
 	private RaisedTerrainTilemap raisedTerrain;
 	private DungeonWallsTilemap walls;
@@ -244,6 +248,7 @@ public class GameScene extends PixelScene {
 	private Group customTerrain;
 	private Group levelWallVisuals;
 	private Group customWalls;
+	private LitLayer litRaised; //SHD: what is above the characters, only with the dungeon light
 	private Group ripples;
 	private Group plants;
 	private Group traps;
@@ -310,7 +315,13 @@ public class GameScene extends PixelScene {
 
 		scene = this;
 
-		terrain = new World();
+		//SHD: tiles, characters and items get their light in groups of their own, without it all is as before
+		if (DungeonLight.enabled()) { //SHD
+			DungeonTileSheet.setupVariance(Dungeon.level.map.length, Dungeon.seedCurDepth());
+			tiles = new DungeonTerrainTilemap();
+			light = DungeonLight.of( Dungeon.level, tiles );
+		}
+		terrain = light != null ? new LitLayer( light, false ) : new World(); //SHD
 		add( terrain );
 
 		water = new SkinnedBlock(
@@ -320,6 +331,7 @@ public class GameScene extends PixelScene {
 
 			@Override
 			protected NoosaScript script() {
+				if (NoosaScript.lit != null) return NoosaScript.get(); //SHD: into the picture that gets the light
 				//SHD: water with reflections while they are on (Settings, Display)
 				if (com.watabou.noosa.PostFx.reflectionsReady()) {
 					com.watabou.noosa.WaterScript ws = com.watabou.noosa.WaterScript.get();
@@ -340,39 +352,52 @@ public class GameScene extends PixelScene {
 		water.autoAdjust = true;
 		terrain.add( water );
 
-		ripples = new World();
+		ripples = light != null ? new LitGroup( null ) : new World(); //SHD
 		terrain.add( ripples );
+		if (light != null) terrain.add( light.shore( ripples ) ); //SHD
 
 		DungeonTileSheet.setupVariance(Dungeon.level.map.length, Dungeon.seedCurDepth());
 		
 		Camera.longestStep = Net.isClient() ? 0.034f : 1f;
-		tiles = new DungeonTerrainTilemap();
+		if (light == null) tiles = new DungeonTerrainTilemap(); //SHD
 		terrain.add( tiles );
 		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.Flood.active(Dungeon.level)) { tiles.tint(0x398CBD, .3f); water.tint(0x398CBD, .3f); } //SHD
 
 		customTiles = new World();
 		terrain.add(customTiles);
+		if (light != null) terrain.add( light.onWalls() ); //SHD
 
 		visualGrid = new GridTileMap();
 		terrain.add( visualGrid );
 
 		occlusion = new WallOcclusionTilemap();
+		occlusion.visible = light == null; //SHD: the dungeon light has shadows of its own
 		terrain.add( occlusion );
 
 		terrainFeatures = new TerrainFeaturesTilemap(Dungeon.level.plants, Dungeon.level.traps);
+		if (light != null) terrain.add( light.sway( DungeonLight.FEATURES, terrainFeatures ) ); //SHD
 		terrain.add(terrainFeatures);
+		if (light != null) terrain.add( light.sway( DungeonLight.NONE, null ) ); //SHD
 
 		customTerrain = new World();
 		terrain.add(customTerrain);
 
 		levelVisuals = Dungeon.level.addVisuals();
 		levelVisualsKey = visualsKey();
+		if (light != null) { //SHD
+			terrain.add( levelVisuals );
+			terrain.add( light.doors().onGround() );
+			terrain.add( light.litter() );
+			terrain.add( light.grit().onGround() );
+			add( light.wakes() );
+			add( light.shining( levelVisuals ) );
+		} else
 		add(levelVisuals);
 
 		floorEmitters = new World();
 		add(floorEmitters);
 
-		heaps = new World();
+		heaps = light != null ? new LitGroup( light ) : new World(); //SHD
 		add( heaps );
 		
 		for ( Heap heap : Dungeon.level.heaps.valueList() ) {
@@ -385,12 +410,12 @@ public class GameScene extends PixelScene {
 		NetHost.onGameShown();
 
 		emitters = new World();
-		effects = new World();
+		effects = light != null ? new LitGroup( null ) : new World(); //SHD
 		healthIndicators = new Group();
 		emoicons = new World();
 		overFogEffects = new World();
 		
-		mobs = new World();
+		mobs = light != null ? new LitGroup( light ) : new World(); //SHD
 		add( mobs );
 
 		for (Hero h : Party.heroes) {
@@ -406,17 +431,32 @@ public class GameScene extends PixelScene {
 			addMobSprite( mob );
 		}
 		
+		Group raised = this; //SHD: what is drawn above the characters
+		if (light != null) { //SHD
+			raised = litRaised = new LitLayer( light, true );
+			add( raised );
+		}
+
 		raisedTerrain = new RaisedTerrainTilemap();
-		add( raisedTerrain );
+		if (light != null) raised.add( light.sway( DungeonLight.RAISED, raisedTerrain ) ); //SHD
+		raised.add( raisedTerrain ); //SHD
 
 		walls = new DungeonWallsTilemap();
-		add(walls);
+		if (light != null) raised.add( light.sway( DungeonLight.WALLS, walls ) ); //SHD
+		raised.add(walls); //SHD
+		if (light != null) raised.add( light.sway( DungeonLight.NONE, null ) ); //SHD
 
 		customWalls = new World();
-		add(customWalls);
+		raised.add(customWalls); //SHD
 
 		levelWallVisuals = Dungeon.level.addWallVisuals();
-		add( levelWallVisuals );
+		raised.add( levelWallVisuals ); //SHD
+		if (light != null) { //SHD
+			raised.add( light.doors().above() );
+			add( light.shining( levelWallVisuals ) );
+			add( light.torches() );
+			add( light.grit().inAir() );
+		}
 
 		wallBlocking = new WallBlockingTilemap();
 		add (wallBlocking);
@@ -435,6 +475,10 @@ public class GameScene extends PixelScene {
 
 		fog = new FogOfWar( Dungeon.level.width(), Dungeon.level.height() );
 		add( fog );
+		if (light != null) { //SHD
+			fog.soften( light );
+			add( light.air() );
+		}
 
 		spells = new World();
 		add( spells );
@@ -472,6 +516,7 @@ public class GameScene extends PixelScene {
 		add( new TargetHealthIndicator() );
 		
 		add( emoicons );
+		if (light != null) light.shines( levelVisuals, floorEmitters, levelWallVisuals, emitters, effects, gases, spells, overFogEffects, emoicons ); //SHD
 		
 		add( cellSelector = new CellSelector( tiles ) );
 
@@ -935,6 +980,7 @@ public class GameScene extends PixelScene {
 			} else {
 				DimensionalSundial.sundialWarned = false;
 			}
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.arrived(); //SHD
 
 			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.extras.ExtrasHooks.onSwitchLevel(); //SHD: magical compass and crystal ball trinkets
 
@@ -1017,6 +1063,24 @@ public class GameScene extends PixelScene {
 		return true;
 	}
 
+	//SHD: the dungeon light works out its pictures before anything is drawn. PostFx calls this too
+	private boolean prepared;
+
+	@Override
+	public void prepareWorld() {
+		if (light == null || !shows()) return;
+		light.prepare( fog, mobs, (LitLayer) terrain, litRaised );
+		if (!light.works()) lightGone();
+		prepared = true;
+	}
+
+	//it was too slow, or something went wrong: all of its groups are like any other from here on
+	private void lightGone() {
+		if (occlusion.visible) return;
+		occlusion.visible = true;
+		fog.harden();
+	}
+
 	@Override
 	public void drawWorld() {
 		SceneFx.drawPart( this, true );
@@ -1066,6 +1130,7 @@ public class GameScene extends PixelScene {
 		Journal.saveGlobal();
 		
 		super.destroy();
+		if (light != null) light.destroy(); //SHD
 	}
 	
 	public static void endActorThread(){
@@ -1320,9 +1385,15 @@ public class GameScene extends PixelScene {
 	private int levelLength;
 
 	//online client: the next floor may be here already while the scene of the old one is still to be replaced
+	private boolean shows() {
+		return !Net.isClient() || Dungeon.level == null || Dungeon.level.length() == levelLength;
+	}
+
 	@Override
 	public synchronized void draw() {
-		if (Net.isClient() && Dungeon.level != null && Dungeon.level.length() != levelLength) return;
+		if (!shows()) return;
+		if (!prepared) prepareWorld(); //SHD
+		prepared = false; //SHD
 		super.draw();
 	}
 
@@ -1576,6 +1647,8 @@ public class GameScene extends PixelScene {
 		customWalls.add( t );
 		customTilemaps.add( t );
 	}
+
+	public static void addToFloor( com.watabou.noosa.Visual sprite ) { if (scene != null && scene.heaps != null) scene.heaps.add( sprite ); } //SHD: something lying there that isn't an item
 
 	private void addHeapSprite( Heap heap ) {
 		ItemSprite sprite = heap.sprite = (ItemSprite)heaps.recycle( ItemSprite.class );
@@ -1887,6 +1960,7 @@ public class GameScene extends PixelScene {
 
 	public static void resetMap() {
 		if (scene != null) {
+			if (scene.light != null) scene.light.mapReplaced( Dungeon.level ); //SHD
 			scene.tiles.map(Dungeon.level.map, Dungeon.level.width() );
 			scene.occlusion.map(Dungeon.level.map, Dungeon.level.width() );
 			scene.visualGrid.map(Dungeon.level.map, Dungeon.level.width() );
@@ -1900,6 +1974,7 @@ public class GameScene extends PixelScene {
 	//updates the whole map
 	public static void updateMap() {
 		if (scene != null) {
+			if (scene.light != null) scene.light.mapChanged( Dungeon.level ); //SHD
 			scene.tiles.updateMap();
 			scene.occlusion.updateMap();
 			scene.visualGrid.updateMap();
@@ -1913,8 +1988,18 @@ public class GameScene extends PixelScene {
 		}
 	}
 	
+	//SHD: a door of the dungeon light isn't on its way any more
+	public static void updateDoor( int cell ) {
+		if (scene != null) {
+			scene.tiles.updateMapCell( cell );
+			scene.visualGrid.updateMapCell( cell );
+			scene.walls.updateMapCell( cell );
+		}
+	}
+
 	public static void updateMap( int cell ) {
 		if (scene != null) {
+			if (scene.light != null) scene.light.mapChanged( Dungeon.level, cell ); //SHD
 			scene.tiles.updateMapCell( cell );
 			scene.occlusion.updateMapCell( cell );
 			scene.visualGrid.updateMapCell( cell );
@@ -2351,6 +2436,7 @@ public class GameScene extends PixelScene {
 	}
 
 	private void rebindFloor( Level shown, boolean sameTerrain ){
+		if (light != null) light.follow( Dungeon.level ); //SHD: before the tiles are looked up again
 		if (!sameTerrain){
 			for (DungeonTilemap layer : new DungeonTilemap[]{tiles, occlusion, visualGrid, raisedTerrain, walls}) layer.refresh();
 		}
@@ -2363,7 +2449,8 @@ public class GameScene extends PixelScene {
 		if (key != levelVisualsKey){
 			levelVisualsKey = key;
 			Group fresh = Dungeon.level.addVisuals();
-			replace( levelVisuals, fresh );
+			levelVisuals.parent.replace( levelVisuals, fresh );
+			if (light != null) light.replaced( levelVisuals, fresh ); //SHD
 			levelVisuals.destroy();
 			levelVisuals = fresh;
 		}
@@ -2723,6 +2810,7 @@ public class GameScene extends PixelScene {
 			}
 		}
 
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.oni.OniHooks.ballAt(Party.local(), cell) != null) objects.add(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.oni.OniHooks.ballAt(Party.local(), cell)); //SHD
 		Heap heap = Dungeon.level.heaps.get(cell);
 		if (heap != null && heap.seen) objects.add(heap);
 

@@ -126,7 +126,7 @@ public abstract class EquipableItem extends Item {
 
 	public boolean doUnequip( Hero hero, boolean collect, boolean single ) {
 
-		if (cursed && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.cursedGearWorks(hero) //SHD: was if (cursed; the Antiworld heretic takes off cursed gear
+		if (cursed && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.cursedGearWorks(hero) && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.oni.OniHooks.is(hero) //SHD: was if (cursed; the Antiworld heretic takes off cursed gear
 				&& hero.buff(MagicImmune.class) == null
 				&& (!hero.belongings.lostInventory() || keptThroughLostInventory())) {
 			GLog.w(Messages.get(EquipableItem.class, "unequip_cursed"));

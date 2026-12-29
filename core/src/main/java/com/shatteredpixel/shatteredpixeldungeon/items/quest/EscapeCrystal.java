@@ -369,6 +369,7 @@ public class EscapeCrystal extends Item {
 
 			hero.quickslot.reset();
 			hero.belongings.clear();
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.packed(hero); //SHD
 		}
 
 		storedItems.put(GOLD, Dungeon.gold);
@@ -403,6 +404,7 @@ public class EscapeCrystal extends Item {
 			hero.quickslot.restorePlaceholders(storedItems.getBundle(heroKey(QUICKSLOTS, i)));
 
 			hero.belongings.restoreFromBundle(storedItems.getBundle(heroKey(BELONGINGS, i)));
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.packed(hero); //SHD
 		}
 		updateQuickslot();
 

@@ -127,6 +127,7 @@ public class RingOfWealth extends Ring {
 	
 	public static ArrayList<Item> tryForBonusDrop(Char target, int tries ){
 		int bonus = getBuffedBonus(target, Wealth.class);
+		int cramLuck = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.KitsuneHooks.wealth(target); bonus += cramLuck; //SHD: a Kitsune can be as lucky without a ring
 
 		if (bonus <= 0) return null;
 
@@ -160,6 +161,7 @@ public class RingOfWealth extends Ring {
 						equipBonus += Math.min(w.buffedLvl(), 2);
 					}
 				}
+				if (cramLuck > 0) equipBonus = Math.max(equipBonus, cramLuck) + Math.min(Math.min(equipBonus, cramLuck), 2); //SHD: counts like another ring
 
 				Item i;
 				do {

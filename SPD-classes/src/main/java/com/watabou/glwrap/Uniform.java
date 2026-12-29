@@ -55,6 +55,10 @@ public class Uniform {
 		Gdx.gl.glUniform2f(location, v1, v2);
 	}
 	
+	public void value3f(float v1, float v2, float v3) { //SHD: the scripts of the dungeon light
+		Gdx.gl.glUniform3f(location, v1, v2, v3);
+	}
+
 	public void value4f(float v1, float v2, float v3, float v4) {
 		Gdx.gl.glUniform4f(location, v1, v2, v3, v4);
 	}

@@ -87,7 +87,7 @@ public class InventorySlot extends ItemSlot {
 
 			bg.texture( TextureCache.createSolid( equipped ? EQUIPPED : NORMAL ) );
 			bg.resetColor();
-			if (item.cursed && item.cursedKnown) {
+			if ((item.cursed || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.oni.OniHooks.keptCurse(item)) && item.cursedKnown) { //SHD
 				bg.ra = +0.3f;
 				bg.ga = -0.15f;
 				bg.ba = -0.15f;

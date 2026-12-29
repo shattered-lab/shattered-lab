@@ -465,9 +465,9 @@ public class Item implements Bundlable {
 		//coop: only checks ownership when some hero is degraded, as this is called very often
 		Hero degraded = Party.inRun() ? Char.partyBuff(Degrade.class) != null ? Party.ownerOf(this) : null : null;
 		if (degraded != null && degraded.buff( Degrade.class ) != null) {
-			return Degrade.reduceLevel(level()) + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.SubclassBonuses.bonus(this) + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.extras.spells.UpgradeDust.boost(this); //SHD
+			return Degrade.reduceLevel(level()) + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.SubclassBonuses.bonus(this) + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.extraLevel(this) + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.extras.spells.UpgradeDust.boost(this); //SHD
 		} else {
-			return level() + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.SubclassBonuses.bonus(this) + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.extras.spells.UpgradeDust.boost(this); //SHD
+			return level() + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.SubclassBonuses.bonus(this) + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.extraLevel(this) + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.extras.spells.UpgradeDust.boost(this); //SHD
 		}
 	}
 
@@ -516,7 +516,7 @@ public class Item implements Bundlable {
 	}
 
 	public int buffedVisiblyUpgraded() {
-		return levelKnown ? buffedLvl() - com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.SubclassBonuses.bonus(this) : 0; //SHD
+		return levelKnown ? buffedLvl() - com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.SubclassBonuses.bonus(this) + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.extraLevel(this) : 0; //SHD
 	}
 	
 	public boolean visiblyCursed() {

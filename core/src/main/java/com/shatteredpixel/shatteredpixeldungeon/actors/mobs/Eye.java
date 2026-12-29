@@ -168,6 +168,7 @@ public class Eye extends Mob {
 	public void deathGaze(){
 		if (!beamCharged || beamCooldown > 0 || beam == null)
 			return;
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.Exchange.ranged(this, enemy, this::deathGaze)) return; //SHD
 
 		beamCharged = false;
 		beamCooldown = Random.IntRange(4, 6);

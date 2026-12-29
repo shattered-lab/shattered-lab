@@ -137,6 +137,11 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	//used to prevent the actor associated with this sprite from acting until movement completes
 	public volatile boolean isMoving = false;
 	
+	//SHD: with the dungeon light (hacks/light) steps and blows move the picture a little, never the character,
+	//and who is dead falls apart. Both are null without it
+	public com.shatteredpixel.shatteredpixeldungeon.hacks.light.Poise poise;
+	public com.shatteredpixel.shatteredpixeldungeon.hacks.light.Crumble crumble;
+
 	public CharSprite() {
 		super();
 		listener = this;
@@ -147,8 +152,18 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		//Shouldn't interrupt the dying animation
 		if (curAnim == null || curAnim != die) {
 			super.play(anim);
+			if (skin != null) skin.follow( this, anim ); //SHD
 		}
 	}
+
+	private Skin skin; //SHD: what it looks like while it's something else (pack cram_yokai), or null
+	public synchronized void skin( Skin skin ){ this.skin = skin; if (skin != null) skin.follow( this, curAnim ); } //SHD
+	public boolean wears( Skin skin ){ return this.skin == skin; } //SHD
+	protected float shadowCenter(){ return width / 2f; } //SHD
+	protected void drawBehind(){} //SHD: between the shadow and the sprite
+	protected com.watabou.noosa.Image behind(){ return null; } //SHD: the picture drawn there, in its place
+	private final com.watabou.noosa.Image[] outline = new com.watabou.noosa.Image[2]; //SHD
+	public com.watabou.noosa.Image[] outline(){ outline[0] = skin != null ? skin : this; outline[1] = skin != null ? null : behind(); return outline; } //SHD: what throws a shadow and is seen in the water
 	
 	//coop: the pose of a monster can announce its next attack (charging, pumping up ...), so an online client
 	//has to show the same one as the host. "" for the usual ones, which the client plays by itself.
@@ -195,6 +210,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	//intended to be used for placing a character in the game world
 	public void link( Char ch ) {
 		linkVisuals( ch );
+		crumble = null; //SHD
 		
 		this.ch = ch;
 		ch.sprite = this;
@@ -521,6 +537,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		animCallback = callback;
 		turnTo( ch.pos, cell );
 		play( attack );
+		com.shatteredpixel.shatteredpixeldungeon.hacks.light.Poise.strike( this, cell, attack ); //SHD
 	}
 	
 	public void operate( int cell ) {
@@ -574,6 +591,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 			}
 		};
 		play( anim );
+		if (anim == attack) com.shatteredpixel.shatteredpixeldungeon.hacks.light.Poise.strike( this, cell, anim ); //SHD
 	}
 
 	public void turnTo( int from, int to ) {
@@ -605,6 +623,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 
 	//used when a character gets back up after dying, e.g. a downed hero in coop
 	public void revive() {
+		crumble = null; //SHD
 		play( idle, true );
 	}
 
@@ -618,6 +637,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 			if (ch != null) place( ch.pos );
 		}
 		sleeping = false;
+		skin( null ); //SHD
 		processStateRemoval( State.PARALYSED );
 		play( die );
 
@@ -654,6 +674,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	
 	public void bloodBurstA( PointF from, int damage ) {
 		if (visible) {
+			com.shatteredpixel.shatteredpixeldungeon.hacks.light.Poise.struck( this, from, damage ); //SHD
 			PointF c = center();
 			int n = (int)Math.min( 9 * Math.sqrt( (double)damage / ch.HT ), 9 );
 			Splash.at( c, PointF.angle( from, c ), 3.1415926f / 2, blood(), n );
@@ -894,6 +915,8 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		
 		super.update();
 		updateGlide();
+		if (skin != null) skin.updateWith( this ); //SHD
+		if (ch != null) poise = com.shatteredpixel.shatteredpixeldungeon.hacks.light.Poise.follow( poise, this, ch, isMoving ); //SHD
 		
 		if (flashTime > 0 && (flashTime -= Game.elapsed) <= 0) {
 			resetColor();
@@ -1083,15 +1106,18 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	@Override
 	protected void updateMatrix() {
 		super.updateMatrix();
+		if (poise != null) poise.move( matrix ); //SHD
 		Matrix.copy(matrix, shadowMatrix);
 		Matrix.translate(shadowMatrix,
-				(width * (1f - shadowWidth)) / 2f,
+				shadowCenter() * (1f - shadowWidth), //SHD
 				(height * (1f - shadowHeight)) + shadowOffset);
 		Matrix.scale(shadowMatrix, shadowWidth, shadowHeight);
+		if (poise != null) poise.lift( matrix ); //SHD: the shadow stays on the ground
 	}
 
 	@Override
 	public void draw() {
+		if (skin != null){ skin.drawAs( this ); return; } //SHD
 		if (texture == null || (!dirty && buffer == null))
 			return;
 
@@ -1122,6 +1148,12 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 			script.drawQuad(buffer);
 		}
 
+		if (crumble != null) { //SHD
+			updateMatrix();
+			crumble.draw( this, matrix );
+			return;
+		}
+		drawBehind(); //SHD
 		super.draw();
 
 	}

@@ -850,7 +850,7 @@ public class WndJournal extends WndTabbed {
 			}
 
 			String finalTitle = title;
-			String finalDesc = desc;
+			String finalDesc = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.Origin.add(itemClass, desc); //SHD
 			ScrollingGridPane.GridItem gridItem = new ScrollingGridPane.GridItem(sprite) {
 				@Override
 				public boolean onClick(float x, float y) {
@@ -985,7 +985,7 @@ public class WndJournal extends WndTabbed {
 
 			Mob finalMob = mob;
 			String finalTitle = title;
-			String finalDesc = desc;
+			String finalDesc = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.Origin.add(entityCls, desc); //SHD
 			ScrollingGridPane.GridItem gridItem = new ScrollingGridPane.GridItem(icon) {
 				@Override
 				public boolean onClick(float x, float y) {

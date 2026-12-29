@@ -92,7 +92,8 @@ public class Packs {
 			new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.AntiworldRegions(), //SHD
 			new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.AntiworldMechanicalHunter(), //SHD
 			new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.jasg.AntiworldJasg(), //SHD
-			new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.AntiworldAlien() //SHD
+			new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.AntiworldAlien(), //SHD
+			new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramYokai() //SHD
 	);
 
 	//texts of the built-in mod rules (hacks/packs/rules/), keyed by class path like pack texts

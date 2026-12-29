@@ -49,13 +49,35 @@ public class PostFx {
 		if (!wanted()) release();
 	}
 
+	//the game scene has a light of its own (hacks/light), with its own glow and reflections:
+	//light, glow and reflections of this class wait as long as that one works
+	private static boolean ownLight = false;
+
+	public static synchronized void ownLight( boolean value ){
+		if (ownLight == value) return;
+		ownLight = value;
+		if (value && !wanted()) release();
+	}
+
+	private static boolean lights(){
+		return lighting > 0 && !ownLight;
+	}
+
+	public static boolean glows(){
+		return glow && !ownLight;
+	}
+
+	private static boolean reflects(){
+		return reflections && !ownLight;
+	}
+
 	private static boolean wanted(){
-		return lighting > 0 || glow || reflections || screenFx || Math.abs( colour - 1f ) > 0.001f;
+		return lights() || glows() || reflects() || screenFx || Math.abs( colour - 1f ) > 0.001f;
 	}
 
 	//the last screen pass (glow, screen effects, saturation) is needed
 	private static boolean finalPass(){
-		return glow || screenFx || Math.abs( colour - 1f ) > 0.001f;
+		return glows() || screenFx || Math.abs( colour - 1f ) > 0.001f;
 	}
 
 	public static boolean active(){
@@ -64,7 +86,7 @@ public class PostFx {
 
 	//water reflections are on and ready to draw (the water asks this every frame)
 	public static boolean reflectionsReady(){
-		return reflections && !failed && reflection != null;
+		return reflects() && !failed && reflection != null;
 	}
 
 	//screen effects, set by the game scene every frame while they are on
@@ -158,7 +180,7 @@ public class PostFx {
 
 	//creates only what the switches need
 	private static void build( int w, int h ){
-		boolean lit = lighting > 0, fin = finalPass();
+		boolean lit = lights(), glow = glows(), reflections = reflects(), fin = finalPass();
 		String want = (lit ? "L" : "") + (glow ? "G" : "") + (reflections ? "R" : "") + (fin ? "F" : "");
 		if (w != builtW || h != builtH || !want.equals( builtFor )) {
 			release();
@@ -255,6 +277,9 @@ public class PostFx {
 		if (w <= 0 || h <= 0) return false;
 
 		try {
+			scene.prepareWorld();
+			//the light of the scene may have just started or ended
+			if (!wanted()) return false;
 			for (int i = 0; i < 8; i++) {
 				int pending = Gdx.gl.glGetError();
 				if (pending == GL20.GL_NO_ERROR) break;
@@ -263,7 +288,7 @@ public class PostFx {
 			Gdx.gl.glActiveTexture(GL20.GL_TEXTURE0);
 			build( w, h );
 
-			boolean lit = lighting > 0, fin = finalPass();
+			boolean lit = lights(), glow = glows(), reflections = reflects(), fin = finalPass();
 
 			//reflections first: the water in the world pass samples them
 			if (reflections) {

@@ -77,6 +77,7 @@ public class Artifact extends KindofMisc {
 
 	//used by some artifacts to keep track of duration of effects or cooldowns to use.
 	protected int cooldown = 0;
+	public boolean keptCurse = false; //SHD: it is cursed, but an Oni wears it and it works for her anyway
 
 	@Override
 	public boolean doEquip( final Hero hero ) {
@@ -127,6 +128,7 @@ public class Artifact extends KindofMisc {
 				if (passiveBuff.target != null) passiveBuff.detach();
 				passiveBuff = null;
 			}
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.oni.OniHooks.unequipped(this); //SHD
 
 			return true;
 
@@ -202,6 +204,8 @@ public class Artifact extends KindofMisc {
 		} else if (!isIdentified() && cursedKnown && !isEquipped( holder())) {
 			return super.info() + "\n\n" + Messages.get(Artifact.class, "not_cursed");
 			
+		} else if (keptCurse) { //SHD
+			return super.info() + "\n\n" + Messages.get(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.oni.OniHooks.class, "kept_artifact"); //SHD
 		} else {
 			return super.info();
 			
@@ -327,6 +331,7 @@ public class Artifact extends KindofMisc {
 		bundle.put( EXP , exp );
 		bundle.put( CHARGE , charge );
 		bundle.put( PARTIALCHARGE , partialCharge );
+		if (keptCurse) bundle.put( "cram_kept_curse", true ); //SHD
 	}
 
 	@Override
@@ -336,5 +341,6 @@ public class Artifact extends KindofMisc {
 		if (chargeCap > 0)  charge = Math.min( chargeCap, bundle.getInt( CHARGE ));
 		else                charge = bundle.getInt( CHARGE );
 		partialCharge = bundle.getFloat( PARTIALCHARGE );
+		keptCurse = bundle.contains( "cram_kept_curse" ); //SHD
 	}
 }

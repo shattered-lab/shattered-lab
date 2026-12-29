@@ -109,7 +109,7 @@ public class WndInfoItem extends Window {
 		IconTitle titlebar = new IconTitle( item );
 		titlebar.color( color );
 		
-		RenderedTextBlock txtInfo = PixelScene.renderTextBlock( item.info(), 6 );
+		RenderedTextBlock txtInfo = PixelScene.renderTextBlock( com.shatteredpixel.shatteredpixeldungeon.hacks.packs.Origin.add(item, item.info()), 6 ); //SHD
 		
 		layoutFields(titlebar, txtInfo);
 	}

@@ -313,6 +313,7 @@ public class WindowCodec {
 		String s = (String) key;
 		if (s.startsWith("1x1:")) return s;
 		if (s.endsWith(".png")) return s;
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.FoxSkin.isDrawn(s)) return s; //drawn from the game's own pictures, on every device
 		return null;
 	}
 
@@ -413,6 +414,7 @@ public class WindowCodec {
 				return TextureCache.createSolid(0xFFFFFFFF);
 			}
 		}
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.kitsune.FoxSkin.draw(key);
 		return key;
 	}
 }

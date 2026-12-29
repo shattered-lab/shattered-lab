@@ -67,4 +67,13 @@ public class ShaftParticle extends PixelParticle {
 		scale.x = (1 - p) * 4;
 		scale.y = 16 + (1 - p) * 16;
 	}
+
+	//SHD: they shine, but they are no lamps for the dungeon light
+	@Override
+	public void draw() {
+		float alpha = am;
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.light.DungeonLight.gathers()) am *= 0.15f;
+		super.draw();
+		am = alpha;
+	}
 }
