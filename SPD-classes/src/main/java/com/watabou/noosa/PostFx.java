@@ -35,7 +35,10 @@ public class PostFx {
 
 	//set after an error: the effects stay off until a switch is changed again
 	private static boolean failed = false;
-	private static boolean retrying;
+	//frames in a row which failed. The first frames of a scene or after the background fail now and then on some
+	//phones and the next ones are fine, so the effects only go off for good after a few
+	private static int failures;
+	private static final int MAX_FAILURES = 5;
 
 	//frames drawn with the effects (the test stand checks it)
 	public static int frames = 0;
@@ -46,7 +49,8 @@ public class PostFx {
 		PostFx.reflections = reflections;
 		PostFx.screenFx = screenFx;
 		PostFx.colour = colour;
-		failed = retrying = false;
+		failed = false;
+		failures = 0;
 		if (!wanted()) release();
 	}
 
@@ -146,6 +150,11 @@ public class PostFx {
 		FrameBuffer[] all = { world, base, lightMap, reflection, bloomMask, ping, pong };
 		//in another context their numbers belong to pictures of the game by now, deleting them would delete those
 		boolean lost = context != Gdx.graphics.getGLVersion();
+		//a new context is a new chance
+		if (lost) {
+			failed = false;
+			failures = 0;
+		}
 		for (FrameBuffer f : all) {
 			if (f != null && !lost) try { f.dispose(); } catch (Exception ignored) {}
 		}
@@ -244,7 +253,7 @@ public class PostFx {
 	private static void begin( FrameBuffer f, float r, float g, float b, float a ){
 		f.begin();
 		if (Gdx.gl.glCheckFramebufferStatus(GL20.GL_FRAMEBUFFER) != GL20.GL_FRAMEBUFFER_COMPLETE)
-			throw new IllegalStateException("Incomplete post-processing framebuffer");
+			throw new RenderFailure(GL20.GL_INVALID_FRAMEBUFFER_OPERATION);
 		resetCameras();
 		Gdx.gl.glClearColor( r, g, b, a );
 		Gdx.gl.glClear( GL20.GL_COLOR_BUFFER_BIT );
@@ -405,7 +414,7 @@ public class PostFx {
 
 			int error = Gdx.gl.glGetError();
 			if (error != GL20.GL_NO_ERROR) throw new RenderFailure(error);
-			retrying = false;
+			failures = 0;
 			restoreNoosa();
 			scene.drawUI();
 			Gdx.gl.glDisable( GL20.GL_SCISSOR_TEST );
@@ -415,7 +424,8 @@ public class PostFx {
 		} catch (Throwable t) {
 			//never crash for an optional effect: turn the effects off and draw as usual
 			int code = t instanceof RenderFailure ? ((RenderFailure)t).code : 0;
-			boolean retry = !retrying && (code == GL20.GL_INVALID_OPERATION || code == GL20.GL_INVALID_VALUE);
+			boolean retry = ++failures < MAX_FAILURES && (code == GL20.GL_INVALID_OPERATION || code == GL20.GL_INVALID_VALUE
+					|| code == GL20.GL_INVALID_FRAMEBUFFER_OPERATION);
 			failed = true;
 			try { FrameBuffer.unbind(); } catch (Throwable ignored) {}
 			try { Gdx.gl.glViewport( 0, 0, Gdx.graphics.getBackBufferWidth(), Gdx.graphics.getBackBufferHeight() ); } catch (Throwable ignored) {}
@@ -430,7 +440,6 @@ public class PostFx {
 			Gdx.gl.glClear( GL20.GL_COLOR_BUFFER_BIT );
 			scene.draw();
 			if (retry) {
-				retrying = true;
 				failed = false;
 			}
 			return true;

@@ -1017,6 +1017,7 @@ public abstract class Level implements Bundlable {
 		if (terr == Terrain.EMPTY || terr == Terrain.EMPTY_DECO
 				|| (Terrain.flags[map[pos]] & Terrain.FLAMABLE) != 0) {
 			set(pos, Terrain.EMBERS);
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.books.RearrangedBooks.destroyed(this, terr, pos); //SHD: a prize from a bookshelf
 		}
 		Blob web = blobs.get(Web.class);
 		if (web != null){

@@ -550,7 +550,7 @@ public abstract class Gun extends MeleeWeapon {
 			return Gun.this;
 		}
 
-		//how much faster than a thrown item the shot flies (read by MissileSprite)
+		//how much faster than a thrown item the shot flies (as MissileFlight has it)
 		public float flightSpeed() {
 			return 3f;
 		}

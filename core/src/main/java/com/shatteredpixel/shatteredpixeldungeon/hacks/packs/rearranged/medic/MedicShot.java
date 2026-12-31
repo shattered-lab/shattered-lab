@@ -10,6 +10,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.medic;
 
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.watabou.utils.Bundle;
 
 public class MedicShot extends Item {
 
@@ -23,7 +24,22 @@ public class MedicShot extends Item {
 		this.speed = speed;
 	}
 
-	//how much faster than a thrown item the shot flies (read by MissileSprite)
+	//a guest in a co-op game gets the shot from a bundle
+	@Override
+	public void storeInBundle( Bundle bundle ){
+		super.storeInBundle( bundle );
+		bundle.put( "picture", image );
+		bundle.put( "speed", speed );
+	}
+
+	@Override
+	public void restoreFromBundle( Bundle bundle ){
+		super.restoreFromBundle( bundle );
+		image = bundle.getInt( "picture" );
+		speed = bundle.getFloat( "speed" );
+	}
+
+	//how much faster than a thrown item the shot flies (MissileFlight)
 	public float flightSpeed(){
 		return speed;
 	}

@@ -204,7 +204,7 @@ public class AttackIndicator extends Tag {
 	}
 
 	public static void target(Char target ) {
-		if (target == null) return;
+		if (!(target instanceof Mob)) return; //SHD: coop: a weapon ability can be aimed at a partner. Was target == null
 		synchronized (instance) {
 			instance.lastTarget = (Mob) target;
 			instance.updateImage();

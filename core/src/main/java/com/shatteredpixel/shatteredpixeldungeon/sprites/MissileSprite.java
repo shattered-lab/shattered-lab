@@ -118,6 +118,7 @@ public class MissileSprite extends ItemSprite implements Tweener.Listener {
 		
 		ANGULAR_SPEEDS.put(Shuriken.class,                  2160);
 		ANGULAR_SPEEDS.put(TenguSprite.TenguShuriken.class, 2160);
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.MissileFlight.straight( ANGULAR_SPEEDS ); //SHD: arrows and bullets of the packs
 	}
 
 	//TODO it might be nice to have a source and destination angle, to improve thrown weapon visuals
@@ -179,11 +180,8 @@ public class MissileSprite extends ItemSprite implements Tweener.Listener {
 				|| kind == TenguSprite.TenguShuriken.class){
 			speed *= 1.5f;
 		}
-		if (item instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.guns.Gun.Bullet){ //SHD: gun shots fly straight and fast
-			angularSpeed = 0; speed *= ((com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.guns.Gun.Bullet) item).flightSpeed(); //SHD
-		}
+		speed *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.MissileFlight.speed( item, kind ); //SHD: arrows and bullets of the packs
 
-		if (item instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.medic.MedicShot){ angularSpeed = 0; speed *= ((com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.medic.MedicShot) item).flightSpeed(); } //SHD: medic soldier and building shots
 		PosTweener tweener = new PosTweener( this, to, d.length() / speed );
 		tweener.listener = this;
 		parent.add( tweener );

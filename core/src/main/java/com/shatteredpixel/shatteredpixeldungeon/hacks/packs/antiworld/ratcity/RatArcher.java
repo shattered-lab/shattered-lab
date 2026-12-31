@@ -13,7 +13,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Rat;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.MissileSprite;
 import com.watabou.utils.Random;
 
@@ -52,8 +51,7 @@ public class RatArcher extends Rat {
 		if (sprite != null && sprite.parent != null && (sprite.visible || enemy.sprite.visible)){
 			sprite.attack( enemy.pos, () -> {
 				sprite.idle();
-				Item arrow = new Item();
-				arrow.image = ItemSpriteSheet.SPIRIT_ARROW;
+				Item arrow = new Multirat.Arrow();
 				((MissileSprite) sprite.parent.recycle( MissileSprite.class )).reset( sprite, enemy.pos, arrow, () -> {
 					shoot( enemy );
 					next();
