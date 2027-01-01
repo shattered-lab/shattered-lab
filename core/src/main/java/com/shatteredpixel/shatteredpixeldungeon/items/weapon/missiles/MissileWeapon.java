@@ -101,7 +101,7 @@ abstract public class MissileWeapon extends Weapon {
 	@Override
 	public int min() {
 		if (Party.inRun()){
-			return Math.max(0, min(buffedLvl() + RingOfSharpshooting.levelDamageBonus(holder())));
+			return Math.max(0, min(buffedLvl() + RingOfSharpshooting.levelDamageBonus(holder()))) + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.items.Gilding.damage(this); //SHD
 		} else {
 			return Math.max(0 , min( buffedLvl() ));
 		}
@@ -116,7 +116,7 @@ abstract public class MissileWeapon extends Weapon {
 	@Override
 	public int max() {
 		if (Party.inRun()){
-			return Math.max(0, max( buffedLvl() + RingOfSharpshooting.levelDamageBonus(holder()) ));
+			return Math.max(0, max( buffedLvl() + RingOfSharpshooting.levelDamageBonus(holder()) )) + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.items.Gilding.damage(this); //SHD
 		} else {
 			return Math.max(0 , max( buffedLvl() ));
 		}
@@ -301,6 +301,7 @@ abstract public class MissileWeapon extends Weapon {
 
 	@Override
 	public int proc(Char attacker, Char defender, int damage) {
+		damage = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.arcana.MagicQuiver.hit(attacker, defender, damage); //SHD
 		if (attacker instanceof Hero && Random.Int(3) < ((Hero) attacker).pointsInTalent(Talent.SHARED_ENCHANTMENT)){
 			SpiritBow bow = ((Hero) attacker).belongings.getItem(SpiritBow.class);
 			if (bow != null && bow.enchantment != null && attacker.buff(MagicImmune.class) == null) {

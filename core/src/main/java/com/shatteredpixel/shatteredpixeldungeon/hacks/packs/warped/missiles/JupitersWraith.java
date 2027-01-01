@@ -87,7 +87,7 @@ public class JupitersWraith extends MissileWeapon {
 
 	private void explode(Hero hero) {
 		charge = 0;
-		int distance = Math.round(buffedLvl() / 3f) + 1;
+		int distance = Math.max(2, Math.round(buffedLvl() / 3f) + 1);
 		int length = Dungeon.level.length();
 		int width = Dungeon.level.width();
 		for (int i = width; i < length - width; i++) {

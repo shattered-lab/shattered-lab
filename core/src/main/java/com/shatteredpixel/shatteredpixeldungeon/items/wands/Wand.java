@@ -140,6 +140,7 @@ public abstract class Wand extends Item {
 	}
 
 	public abstract void onZap(Ballistica attack);
+	public void replayPrepare( Ballistica bolt ){} //SHD: Antiworld magic replay: what fx() sets up for onZap() in cone wands
 	public final void magicBloodEffect(Hero h, int target, Callback done) { curUser=h; curItem=this; Ballistica ray=new Ballistica(h.pos,target,collisionProperties(target)); fx(ray,()->{onZap(ray); done.call();}); } //SHD
 
 	public abstract void onHit( MagesStaff staff, Char attacker, Char defender, int damage);
@@ -220,6 +221,7 @@ public abstract class Wand extends Item {
 
 	protected void wandProc(Char target, int chargesUsed){
 		wandProc(target, buffedLvl(), chargesUsed);
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.arcana.MagicQuiver.wandHit(this, target); //SHD
 	}
 
 	//TODO Consider externalizing char awareness buff
@@ -413,6 +415,7 @@ public abstract class Wand extends Item {
 					&& charger.target.buff( Degrade.class ) != null){
 				lvl = Degrade.reduceLevel(lvl);
 			}
+			lvl = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.court.PowerfulDegrade.staffWand(charger.target, this, lvl); //SHD: Warped Rat King
 
 			if (charger.target.buff(ScrollEmpower.class) != null){
 				lvl += 2;
@@ -556,6 +559,7 @@ public abstract class Wand extends Item {
 		}
 
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.wandUsed(curUser, this); //SHD
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.archaeologist.ArchaeologyWell.wandUsed(curUser, this); //SHD: the Archaeologist's well
 		Invisibility.dispel();
 		updateQuickslot();
 

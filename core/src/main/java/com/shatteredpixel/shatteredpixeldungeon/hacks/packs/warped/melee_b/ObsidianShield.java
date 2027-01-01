@@ -12,6 +12,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.*;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.items.KindOfWeapon;
+import com.watabou.utils.Random;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.audio.SpatialSound;
 import com.shatteredpixel.shatteredpixeldungeon.effects.*;
@@ -33,7 +35,6 @@ import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.melee.PackWea
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
 import com.watabou.utils.PathFinder;
-import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Door;
@@ -57,6 +58,16 @@ public class ObsidianShield extends WeaponB {
 	@Override
 	public int defenseFactor(Char owner) {
 		return 4 + 2 * buffedLvl(); //4 extra defence, plus 2 per level
+	}
+
+	//what the shields take off a magical blow: this one, and a lance and shield held to defend
+	public static int magicGuard(Char ch) {
+		if (!(ch instanceof Hero)) return 0;
+		KindOfWeapon held = ((Hero) ch).belongings.weapon();
+		if (held instanceof ObsidianShield || held instanceof LanceNShield && !((LanceNShield) held).stance) {
+			return Random.NormalIntRange(0, 4 + 2 * held.buffedLvl());
+		}
+		return 0;
 	}
 
 	@Override

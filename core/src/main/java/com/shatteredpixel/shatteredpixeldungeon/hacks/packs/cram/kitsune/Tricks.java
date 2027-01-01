@@ -15,14 +15,17 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.CorrosiveGas;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Freezing;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ToxicGas;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Web;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hex;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vulnerable;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Weakness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -127,6 +130,9 @@ final class Tricks {
             case BEAM:
                 beam(hero, form, cell);
                 return;
+            case BLINK:
+                blink(hero, form, cell);
+                return;
             case STEAL:
                 steal(hero, form, Actor.findChar(cell));
                 return;
@@ -158,20 +164,40 @@ final class Tricks {
                 teleport(hero, form, enemy);
                 break;
             case DARK_BOLT:
-                bolt(hero, form, enemy, MagicMissile.SHADOW, Assets.Sounds.ZAP, () ->
+                bolt(hero, form, trick, enemy, MagicMissile.SHADOW, Assets.Sounds.ZAP, () ->
                         strike(hero, enemy, 1f, new Warlock.DarkBolt(), false));
                 break;
             case WEAKEN:
-                curse(hero, form, enemy, MagicMissile.SHAMAN_RED, () ->
+                curse(hero, form, trick, enemy, MagicMissile.SHAMAN_RED, () ->
                         Buff.prolong(enemy, Weakness.class, Weakness.DURATION));
                 break;
             case EXPOSE:
-                curse(hero, form, enemy, MagicMissile.SHAMAN_BLUE, () ->
+                curse(hero, form, trick, enemy, MagicMissile.SHAMAN_BLUE, () ->
                         Buff.prolong(enemy, Vulnerable.class, Vulnerable.DURATION));
                 break;
             case HEX:
-                curse(hero, form, enemy, MagicMissile.SHAMAN_PURPLE, () ->
+                curse(hero, form, trick, enemy, MagicMissile.SHAMAN_PURPLE, () ->
                         Buff.prolong(enemy, Hex.class, Hex.DURATION));
+                break;
+            case FIRE_BOLT:
+                bolt(hero, form, trick, enemy, MagicMissile.FIRE, Assets.Sounds.ZAP, () -> {
+                    if (touch(hero, enemy) && !Dungeon.level.water[enemy.pos]) {
+                        Buff.affect(enemy, Burning.class).reignite(enemy, 4f);
+                    }
+                });
+                break;
+            case FROST_BOLT:
+                bolt(hero, form, trick, enemy, MagicMissile.FROST, Assets.Sounds.ZAP, () -> {
+                    if (touch(hero, enemy)) Freezing.freeze(enemy.pos);
+                });
+                break;
+            case SHOCK_BOLT:
+                blind(hero, form, enemy);
+                break;
+            case CHAOS_BOLT:
+                bolt(hero, form, trick, enemy, MagicMissile.RAINBOW, Assets.Sounds.ZAP, () -> {
+                    if (touch(hero, enemy)) KitsuneHooks.randomMagic(hero, enemy.pos);
+                });
                 break;
             default:
         }
@@ -183,9 +209,9 @@ final class Tricks {
         hero.spendAndNext(Actor.TICK);
     }
 
-    private static void start(Hero hero, Shifted form) {
+    private static void start(Hero hero, Shifted form, Power trick) {
         hero.busy();
-        form.payTrick();
+        form.payTrick(trick);
     }
 
     // --- hits
@@ -215,8 +241,22 @@ final class Tricks {
         return true;
     }
 
-    private static void bolt(Hero hero, Shifted form, Char enemy, int missile, String sound, Runnable land) {
-        start(hero, form);
+    /** The same, but it's the magic that counts and not the damage. */
+    private static boolean touch(Hero hero, Char enemy) {
+        if (!enemy.isAlive()) return false;
+        if (enemy.isInvulnerable(hero.getClass())) {
+            enemy.sprite.showStatus(CharSprite.POSITIVE, Messages.get(Char.class, "invulnerable"));
+            return false;
+        }
+        if (enemy instanceof Mob) ((Mob) enemy).aggro(hero);
+        if (Char.hit(hero, enemy, true)) return true;
+        enemy.sprite.showStatus(CharSprite.NEUTRAL, enemy.defenseVerb());
+        Sample.INSTANCE.play(Assets.Sounds.MISS);
+        return false;
+    }
+
+    private static void bolt(Hero hero, Shifted form, Power trick, Char enemy, int missile, String sound, Runnable land) {
+        start(hero, form, trick);
         hero.sprite.zap(enemy.pos);
         Sample.INSTANCE.play(sound);
         MagicMissile.boltFromChar(hero.sprite.parent, missile, hero.sprite, enemy.pos, () ->
@@ -226,9 +266,9 @@ final class Tricks {
                 }));
     }
 
-    private static void curse(Hero hero, Shifted form, Char enemy, int missile, Runnable effect) {
-        bolt(hero, form, enemy, missile, Assets.Sounds.ZAP, () -> {
-            if (strike(hero, enemy, 0.5f, new Shaman.EarthenBolt(), true) && enemy.isAlive()) {
+    private static void curse(Hero hero, Shifted form, Power trick, Char enemy, int missile, Runnable effect) {
+        bolt(hero, form, trick, enemy, missile, Assets.Sounds.ZAP, () -> {
+            if (strike(hero, enemy, 0.75f, new Shaman.EarthenBolt(), true) && enemy.isAlive()) {
                 Sample.INSTANCE.play(Assets.Sounds.DEBUFF);
                 effect.run();
             }
@@ -236,7 +276,7 @@ final class Tricks {
     }
 
     private static void lightning(Hero hero, Shifted form, Char enemy) {
-        start(hero, form);
+        start(hero, form, Power.LIGHTNING);
         hero.sprite.zap(enemy.pos);
         Sample.INSTANCE.play(Assets.Sounds.LIGHTNING);
         hero.sprite.parent.add(new Lightning(hero.sprite.center(), enemy.sprite.center(), () ->
@@ -247,7 +287,7 @@ final class Tricks {
     }
 
     private static void laser(Hero hero, Shifted form, Char enemy) {
-        start(hero, form);
+        start(hero, form, Power.LASER);
         hero.sprite.zap(enemy.pos);
         Sample.INSTANCE.play(Assets.Sounds.RAY);
         final Beam ray = new Beam.LightRay(hero.sprite.center(), enemy.sprite.center());
@@ -259,9 +299,21 @@ final class Tricks {
         });
     }
 
+    /** A flash that hurts nobody's skin, only their eyes. */
+    private static void blind(Hero hero, Shifted form, Char enemy) {
+        start(hero, form, Power.SHOCK_BOLT);
+        hero.sprite.zap(enemy.pos);
+        Sample.INSTANCE.play(Assets.Sounds.RAY);
+        hero.sprite.parent.add(new Beam.LightRay(hero.sprite.center(), enemy.sprite.center()));
+        Exchange.exchange(hero, enemy, () -> {
+            if (touch(hero, enemy)) Buff.prolong(enemy, Blindness.class, 5f);
+            done(hero);
+        });
+    }
+
     /** She opens her eye. The beam is ready next turn. */
     private static void charge(Hero hero, Shifted form) {
-        start(hero, form);
+        start(hero, form, Power.BEAM);
         form.charged = true;
         hero.sprite.centerEmitter().start(MagicMissile.MagicParticle.ATTRACTING, 0.05f, 20);
         Sample.INSTANCE.play(Assets.Sounds.CHARGEUP);
@@ -288,7 +340,7 @@ final class Tricks {
         Exchange.exchange(hero, hit.get(0), () -> {
             for (Char ch : hit) {
                 CellEmitter.center(ch.pos).burst(PurpleParticle.BURST, Random.IntRange(1, 2));
-                strike(hero, ch, 1.5f, new Eye.DeathGaze(), false);
+                strike(hero, ch, 2f, new Eye.DeathGaze(), false);
             }
             Invisibility.dispel();
             //charging it already took two turns
@@ -312,7 +364,7 @@ final class Tricks {
             }
         }
         final int to = free;
-        start(hero, form);
+        start(hero, form, Power.CHAIN);
         hero.sprite.zap(enemy.pos);
         new Item().throwSound();
         Sample.INSTANCE.play(Assets.Sounds.CHAINS);
@@ -356,7 +408,7 @@ final class Tricks {
                     return;
                 }
                 if (!KitsuneHooks.isTarget(enemy)) return;
-                start(hero, form);
+                start(hero, form, Power.TELEPORT);
                 hero.sprite.zap(enemy.pos);
                 Sample.INSTANCE.play(Assets.Sounds.ZAP);
                 MagicMissile.boltFromChar(hero.sprite.parent, MagicMissile.ELMO, hero.sprite, enemy.pos, () ->
@@ -385,7 +437,7 @@ final class Tricks {
             no("nothing_left");
             return;
         }
-        start(hero, form);
+        start(hero, form, Power.STEAL);
         hero.sprite.attack(mob.pos, () -> Exchange.exchange(hero, mob, () -> {
             final boolean right = Exchange.right(true);
             mob.aggro(hero);
@@ -407,7 +459,11 @@ final class Tricks {
                         Dungeon.level.drop(loot, hero.pos).sprite.drop();
                     }
                 }
-                if (form.has(Power.BLIND)) Buff.prolong(mob, Blindness.class, 5f);
+                if (form.has(Power.BLIND)) {
+                    Buff.prolong(mob, Blindness.class, 5f);
+                    Buff.affect(mob, Poison.class).set(Random.IntRange(6, 7));
+                    Buff.prolong(mob, Cripple.class, 5f);
+                }
             }
             done(hero);
         }));
@@ -442,7 +498,7 @@ final class Tricks {
             return;
         }
         final int to = best;
-        start(hero, form);
+        start(hero, form, Power.LEAP);
         final Runnable bite = () -> Exchange.exchange(hero, enemy, () -> {
             if (strike(hero, enemy, 0.5f, HIT, true) && enemy.isAlive()) {
                 Buff.affect(enemy, Bleeding.class).set(Math.max(2f, 0.4f * hero.damageRoll()));
@@ -463,6 +519,19 @@ final class Tricks {
         });
     }
 
+    /** Right to a spot she sees, unless there's no way to walk there. */
+    private static void blink(Hero hero, Shifted form, int cell) {
+        if (!Dungeon.level.heroFOV[cell] || Dungeon.level.solid[cell] || Actor.findChar(cell) != null
+                || !Dungeon.level.passable[cell] && !(hero.flying && Dungeon.level.avoid[cell])) {
+            no("no_space");
+            return;
+        }
+        //this says so if it doesn't work
+        if (!ScrollOfTeleportation.teleportToLocation(hero, cell)) return;
+        start(hero, form, Power.BLINK);
+        hero.spendAndNext(Actor.TICK);
+    }
+
     /** What that damage comes from. */
     static class Bite {
     }
@@ -479,7 +548,7 @@ final class Tricks {
             return;
         }
         final Char enemy = Actor.findChar(at);
-        start(hero, form);
+        start(hero, form, trick);
         hero.sprite.zap(at);
         Sample.INSTANCE.play(trick == Power.WEB ? Assets.Sounds.MISS : Assets.Sounds.GAS);
         final int missile = trick == Power.WEB ? MagicMissile.MAGIC_MISSILE
@@ -550,7 +619,7 @@ final class Tricks {
             no("no_space");
             return;
         }
-        start(hero, form);
+        start(hero, form, trick);
         Friend.call(hero, trick, Random.element(cells));
         hero.sprite.operate(hero.pos);
         hero.spendAndNext(Actor.TICK);

@@ -35,7 +35,7 @@ public class Hunting extends Weapon.Enchantment {
 		defender.damage( bonus, this );
 
 		//butchering a kill sometimes yields meat
-		if (damage + bonus >= defender.HP) {
+		if (damage >= defender.HP) { //the bonus is already dealt
 			float meatChance = (1f / (4f * (level + 5f))) * procChanceMultiplier( attacker );
 			if (Random.Float() < meatChance) {
 				Dungeon.level.drop( new MysteryMeat(), defender.pos ).sprite.drop();

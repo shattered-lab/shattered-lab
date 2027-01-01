@@ -52,6 +52,8 @@ public abstract class InventorySpell extends Spell {
 	}
 	
 	protected abstract void onItemSelected( Item item );
+	public boolean replayUsable( Item item ){ return usableOnItem( item ); } //SHD: Antiworld magic replay
+	public void replaySelect( Item item ){ onItemSelected( item ); } //SHD: Antiworld magic replay
 	
 	protected WndBag.ItemSelector itemSelector = new WndBag.ItemSelector() {
 
@@ -85,6 +87,7 @@ public abstract class InventorySpell extends Spell {
 				//so we don't do a lot of logic here
 				if (!(curItem instanceof MagicalInfusion)) {
 					curItem = consumeMageCast(curUser); //SHD
+					com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.archaeologist.ArchaeologyWell.spellCast(curUser, curItem); //SHD: the Archaeologist's well
 				}
 				
 				((InventorySpell)curItem).onItemSelected( item );

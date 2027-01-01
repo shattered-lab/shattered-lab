@@ -58,12 +58,21 @@ public class StolenSoul extends Buff {
 		return true;
 	}
 
+	//the soul calling crystal: one piece comes back, one that is gone for good if there is any
+	public static boolean call( Hero hero ){
+		StolenSoul b = hero.buff( StolenSoul.class );
+		if (b == null || b.thieves.isEmpty()) return false;
+		if (!b.thieves.remove( (Integer)GONE )) b.thieves.remove( b.thieves.size() - 1 );
+		if (b.thieves.isEmpty()) b.detach();
+		else b.refresh();
+		return true;
+	}
+
 	//the thief got away with it
 	public static void gone( Char hero, int thief ){
 		StolenSoul b = hero == null ? null : hero.buff( StolenSoul.class );
 		if (b == null) return;
-		int i = b.thieves.indexOf( thief );
-		if (i >= 0) b.thieves.set( i, GONE );
+		for (int i = 0; i < b.thieves.size(); i++) if (b.thieves.get( i ) == thief) b.thieves.set( i, GONE );
 	}
 
 	//recomputes the maximum: also after a level up, which resets it until this buff next acts

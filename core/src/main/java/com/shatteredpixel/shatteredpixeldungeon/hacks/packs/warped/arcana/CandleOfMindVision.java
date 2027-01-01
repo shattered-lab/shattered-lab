@@ -9,6 +9,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MindVision;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEnergy;
@@ -110,6 +111,18 @@ public class CandleOfMindVision extends Artifact {
 			desc += "\n\n" + Messages.get( this, lit ? "desc_lit" : "desc_unlit" );
 		}
 		return desc;
+	}
+
+	@Override
+	public void charge(Hero target, float amount) {
+		if (cursed || target.buff(MagicImmune.class) != null || charge >= chargeCap) return;
+		partialCharge += amount;
+		while (partialCharge >= 1f && charge < chargeCap) {
+			charge++;
+			partialCharge--;
+		}
+		if (charge >= chargeCap) partialCharge = 0;
+		updateQuickslot();
 	}
 
 	public class CandleBuff extends ArtifactBuff {

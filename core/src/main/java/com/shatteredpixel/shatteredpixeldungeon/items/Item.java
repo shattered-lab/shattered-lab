@@ -461,6 +461,7 @@ public class Item implements Bundlable {
 	//returns the level of the item, after it may have been modified by temporary boosts/reductions
 	//note that not all item properties should care about buffs/debuffs! (e.g. str requirement)
 	public int buffedLvl(){
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.court.PowerfulDegrade.holds(this)) return Math.min(0, level()); //SHD: Warped Rat King
 		//only the hero can be affected by Degradation
 		//coop: only checks ownership when some hero is degraded, as this is called very often
 		Hero degraded = Party.inRun() ? Char.partyBuff(Degrade.class) != null ? Party.ownerOf(this) : null : null;

@@ -118,7 +118,8 @@ public class LibraryLevel extends Level {
 			GATE_ROW+14, GATE_ROW+24, GATE_ROW+17, GATE_ROW+21,
 			GATE_ROW-3*W+14, GATE_ROW-3*W+24, GATE_ROW-3*W+17, GATE_ROW-3*W+21,
 			GATE_ROW-6*W+17,  //a third bank row above the stairs (the Abyss)
-			GATE_ROW-6*W+21   //the same row, right of the hall (the Antiworld door)
+			GATE_ROW-6*W+21,  //the same row, right of the hall (the Antiworld door)
+			GATE_ROW-6*W+24   //further right (Choco's clearing); left of the hall is the bestiary's lectern
 	};
 	public static final int GATE_TERRAIN = Terrain.PEDESTAL;
 

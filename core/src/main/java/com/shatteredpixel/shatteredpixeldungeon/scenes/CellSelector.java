@@ -160,6 +160,7 @@ public class CellSelector extends ScrollArea {
 	}
 
 	public void select( int cell, int button ) {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.robots.RobotTaps.tap(this, cell, button)) return; //SHD
 		if (cell != -1 && GameScene.isDefaultListener( listener )) followAgain();
 		//online client: a quick tap after a wand is the target, not a walk
 		if (button != PointerEvent.RIGHT && GameScene.isDefaultListener( listener )
@@ -370,6 +371,7 @@ public class CellSelector extends ScrollArea {
 	@Override
 	public void update() {
 		super.update();
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.robots.RobotTaps.poll(this); //SHD
 
 		GameAction newLeftStick = actionFromStick(ControllerHandler.leftStickPosition.x,
 				ControllerHandler.leftStickPosition.y);

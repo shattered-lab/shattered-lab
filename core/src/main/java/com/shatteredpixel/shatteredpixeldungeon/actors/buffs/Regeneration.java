@@ -85,6 +85,8 @@ public class Regeneration extends Buff {
 				delay /= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.medic.MedicHooks.regenFactor(target); //SHD: medic talent strong healpower
 				delay /= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.arcana.Rituals.CrimsonPhase.regen(); //SHD
 
+				delay /= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.regeneration(target); //SHD: pack class talents
+
 				//salt cube is turned off while regen is disabled.
 				if (target.buff(LockedFloor.class) == null) {
 					delay /= SaltCube.healthRegenMultiplier();

@@ -35,7 +35,8 @@ public class AntiworldDoor extends Branch {
 			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.jasg.JasgBranch.ID, //SHD
 			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.AlienBranch.ID,
 			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.SaucerBranch.ID, //SHD
-			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.reactor.ReactorBranch.ID }; //SHD
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.reactor.ReactorBranch.ID, //SHD
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.archaeologist.MemoryBranch.ID }; //SHD
 
 	@Override
 	public int id(){
@@ -132,6 +133,7 @@ public class AntiworldDoor extends Branch {
 			if (i < 0 || i >= places.size()) return;
 			Branch b = places.get( i );
 			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.jasg.JasgBranch.markLibraryEntry(b,Dungeon.hero()); //SHD
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.archaeologist.ArchaeologyQuest.markLibraryEntry(b,Dungeon.hero(),cell); //SHD
 			Branches.enter( b, new LevelTransition( Dungeon.level, cell, LevelTransition.Type.BRANCH_EXIT,
 					b.entryDepth(), b.id(), LevelTransition.Type.REGULAR_ENTRANCE ) );
 		}

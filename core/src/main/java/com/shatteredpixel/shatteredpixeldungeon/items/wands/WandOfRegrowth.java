@@ -71,6 +71,7 @@ public class WandOfRegrowth extends Wand {
 	private int chargesOverLimit = 0;
 
 	ConeAOE cone;
+	@Override public void replayPrepare( Ballistica bolt ){ target = bolt.collisionPos; cone = new ConeAOE( bolt, 2 + 2*chargesPerCast(), 20 + 10*chargesPerCast(), Ballistica.STOP_SOLID | Ballistica.STOP_TARGET ); } //SHD: Antiworld magic replay
 	int target;
 
 	@Override

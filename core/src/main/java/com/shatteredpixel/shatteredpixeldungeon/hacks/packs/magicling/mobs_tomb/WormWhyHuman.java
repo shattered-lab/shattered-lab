@@ -1,7 +1,7 @@
 /*
  * Shattered Lab, content pack "Magic Ling: tomb monsters".
  * WormWhyHuman: from Magic Ling Pixel Dungeon (LingASDJ, GPLv3), the rare kin of the tomb worm.
- * A dried tomb mummy: very heavy armor that water softens, 1-7 for each step it takes in water, and it
+ * A dried tomb mummy: very heavy armor that water softens, 0-7 for each step it takes in water, and it
  * shrugs off the magic the anti-magic glyph resists.
  */
 
@@ -38,7 +38,7 @@ public class WormWhyHuman extends TombMob {
 	public void move( int step, boolean travelling ) {
 		super.move( step, travelling );
 		if (Dungeon.level.water[pos] && !flying && armor > 0){
-			int s = Random.NormalIntRange( 1, 7 );
+			int s = Math.min( armor, Random.NormalIntRange( 0, 7 ) );
 			armor -= s;
 			lost += s;
 		}
@@ -51,7 +51,7 @@ public class WormWhyHuman extends TombMob {
 
 	@Override
 	public int attackSkill( Char target ) {
-		return 8;
+		return 25;
 	}
 
 	@Override

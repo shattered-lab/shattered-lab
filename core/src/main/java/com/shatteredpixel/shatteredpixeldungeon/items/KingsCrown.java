@@ -71,6 +71,7 @@ public class KingsCrown extends Item {
 			curUser = hero;
 			if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tmage.MageHooks.isMage(hero)) { GameScene.show(new WndChooseAbility(this,null,hero)); return; } //SHD
 			if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.MechanicalHunterAPI.robot(hero)) { GameScene.show(new WndChooseAbility(this, null, hero)); return; } //SHD: robot uses crown from soldering iron
+			if (hero.heroClass.armorAbilities().length == 0) { GLog.w( Messages.get(this, "no_abilities") ); return; } //SHD: a class without crown abilities (the Antiworld Archaeologist)
 			if (hero.belongings.armor() != null){
 				GameScene.show( new WndChooseAbility(this, hero.belongings.armor(), hero));
 			} else {

@@ -59,6 +59,8 @@ public class ScrollOfSirensSong extends ExoticScroll {
 		GameScene.selectCell(targeter);
 	}
 
+	public void replayAt( int cell ){ targeter.onSelect( cell ); } //SHD: Antiworld magic replay
+
 	private CellSelector.Listener targeter = new CellSelector.Listener() {
 
 		@Override

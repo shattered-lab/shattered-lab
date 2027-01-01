@@ -93,7 +93,15 @@ public class Packs {
 			new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.AntiworldMechanicalHunter(), //SHD
 			new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.jasg.AntiworldJasg(), //SHD
 			new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.AntiworldAlien(), //SHD
-			new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramYokai() //SHD
+			new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramYokai(), //SHD
+			new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.archaeologist.AntiworldArchaeologist(), //SHD
+			new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alchemy.AntiworldAlchemy(), //SHD
+			new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.robots.AntiworldRobots(), //SHD
+			new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.court.RatKingCourtPack(), //SHD
+			new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bzmdr.MagicLingBzmdr(), //SHD
+			new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.spellsword.MagicLingSpellsword(), //SHD
+			new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.thief.MagicLingThief(), //SHD
+			new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.christmas.MagicLingChristmas() //SHD
 	);
 
 	//texts of the built-in mod rules (hacks/packs/rules/), keyed by class path like pack texts
@@ -131,6 +139,11 @@ public class Packs {
 	//this device's own switch, whatever the current game uses
 	public static boolean chosen(ContentPack p){
 		return SPDSettings.getBoolean(key(p), defaultOn);
+	}
+
+	//the player has used the switch of this pack, whichever way it stands
+	public static boolean touched(ContentPack p){
+		return com.watabou.utils.GameSettings.contains(key(p));
 	}
 
 	public static void share(String[] ids){

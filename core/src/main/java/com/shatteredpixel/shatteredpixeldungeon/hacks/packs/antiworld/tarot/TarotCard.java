@@ -8,6 +8,9 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tarot;
 
+import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.archaeologist.ArchaeologyWell;
+import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.archaeologist.MagicReplay;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Goo;
 import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses.UpgradeLimit;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -138,7 +141,26 @@ public abstract class TarotCard extends Item {
 		return true;
 	}
 
+	//the effect without the card, for the archaeologist's well and the Sun (the fork's archaeologyReplay); true if
+	//it takes the hero off the floor. A card that can't work here, or needs a choice, does nothing
+	public boolean replay( Hero h, int cell ){
+		if (refusal( h ) != null) return false;
+		if (this instanceof Chariot){
+			Level l = Dungeon.level;
+			if (!l.passable[cell] || Actor.findChar( cell ) != null) return false;
+			ScrollOfTeleportation.appear( h, cell );
+			l.occupyCell( h );
+			Dungeon.observe();
+			GameScene.updateFog();
+			return false;
+		}
+		if (this instanceof Empress) return false;
+		apply( h );
+		return this instanceof Death || this instanceof ReversedHangedMan;
+	}
+
 	protected final void consume( Hero h ){
+		if (!(this instanceof Empress)) ArchaeologyWell.cardUsed( h, this );
 		detach( h.belongings.backpack );
 		Catalog.countUse( getClass() );
 		updateQuickslot();
@@ -944,6 +966,14 @@ public abstract class TarotCard extends Item {
 		}
 	}
 
+	//a blank robot of the pack "Antiworld: robots": its menu works even with that pack off
+	public static class ReversedEmperor extends TarotCard {
+		{ image = TarotSheet.EXTRA.base + 10; }
+		@Override protected void apply(Hero h){
+			ally(h,new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.robots.RobotMob());
+		}
+	}
+
 	public static class Strength extends TarotCard {
 		{ image = TarotSheet.EXTRA.base + 2; }
 		@Override protected void apply(Hero h){
@@ -1054,6 +1084,79 @@ public abstract class TarotCard extends Item {
 		@Override protected void apply(Hero h){
 			reveal();
 			Buff.affect(h,Repeat.class).left=1234;
+		}
+	}
+
+	//------------------------------------------------------------ the Sun (V8)
+
+	private static boolean magic(Item item){
+		return item instanceof TarotCard || MagicReplay.supported(item) || MagicReplay.spellSupported(item);
+	}
+
+	//three random magic items work at once, without being found
+	public static class Sun extends TarotCard {
+		{ image = TarotSheet.EXTRA.base; }
+		@Override protected void apply(Hero h){
+			int applied = 0;
+			for (int attempts=0; applied<3 && attempts<12 && h.isAlive(); attempts++){
+				Item spell = Generator.randomUsingDefaults(Random.oneOf(Generator.Category.POTION,Generator.Category.SCROLL,
+						Generator.Category.WAND,Generator.Category.STONE));
+				if (spell==null || !magic(spell)) continue;
+				applied++;
+				if (MagicReplay.replay(h,spell,MagicReplay.target(h))) break;
+			}
+		}
+	}
+
+	//up to four magic items of the hero are used up, and each works three times
+	public static class ReversedSun extends TarotCard {
+		{ image = TarotSheet.EXTRA.base + 9; }
+		@Override protected void apply(Hero h){
+			ArrayList<Item> found = new ArrayList<>();
+			for (Item item : h.belongings) if (magic(item)) found.add(item);
+			Random.shuffle(found);
+			for (int i=0; i<Math.min(4,found.size()); i++){
+				Item source = found.get(i).detach(h.belongings.backpack);
+				if (source==null) continue;
+				for (int n=0; n<3 && h.isAlive(); n++){
+					if (MagicReplay.replay(h,source,MagicReplay.target(h))) break;
+				}
+			}
+			updateQuickslot();
+			GameScene.updateItemDisplays = true;
+		}
+	}
+
+	//------------------------------------------------------------ the reversed World (V8)
+
+	//five bosses at once. The fork's Tengu, DM-300, Dwarf King and Yog-Dzewa only work in their own arenas here,
+	//and its Vanishing is not ported: Antiworld bosses that fight anywhere take their places
+	@SuppressWarnings("unchecked")
+	public static final Class<? extends Mob>[] BOSSES = new Class[]{ Goo.class,
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.IceGolem.class,
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.ratcity.Multirat.class,
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.gnomes.GnomeMobs.Wizard.class,
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.forge.IndorBoss.class,
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.barber.BarberBoss.class,
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.SaucerMobs.Commander.class };
+
+	public static class ReversedWorld extends TarotCard {
+		{ image = TarotSheet.EXTRA.base + 17; }
+		@Override protected String refusal(Hero h){
+			return AntiworldTarot.libraryRefusal(this);
+		}
+		@Override protected void apply(Hero h){
+			ArrayList<Class<? extends Mob>> bosses = new ArrayList<>(java.util.Arrays.asList(BOSSES));
+			Random.shuffle(bosses);
+			for (int i=0; i<5; i++){
+				ArrayList<Integer> cells = near(h,5);
+				Mob boss = com.watabou.utils.Reflection.newInstance(bosses.get(i));
+				if (boss!=null && !cells.isEmpty()) summon(boss,cells.get(0),false);
+			}
+			Buff.prolong(h,Invulnerability.class,10f);
+			for (Item item : h.belongings) if (item.isUpgradable()) item.upgrade(2);
+			updateQuickslot();
+			GameScene.updateItemDisplays = true;
 		}
 	}
 }

@@ -123,6 +123,7 @@ public class PotionOfDragonsBreath extends ExoticPotion {
 					curItem.detach(curUser.belongings.backpack);
 				}
 				potionAlreadyUsed = true;
+				com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.archaeologist.ArchaeologyWell.drunk(curUser, PotionOfDragonsBreath.this); //SHD: the Archaeologist's well
 				identifiedByUse = false;
 				curUser.busy();
 				Sample.INSTANCE.play( Assets.Sounds.DRINK );

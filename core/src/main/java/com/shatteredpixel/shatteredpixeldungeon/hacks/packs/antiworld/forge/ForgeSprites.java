@@ -112,6 +112,15 @@ public final class ForgeSprites {
 			play( idle );
 		}
 
+		//for the scene of the Amulet (ArchaeologyCutscene)
+		public void cinematicFly(){
+			play( run );
+		}
+
+		public void cinematicStrike(){
+			play( attack, true );
+		}
+
 		@Override
 		public void link( Char ch ){
 			super.link( ch );

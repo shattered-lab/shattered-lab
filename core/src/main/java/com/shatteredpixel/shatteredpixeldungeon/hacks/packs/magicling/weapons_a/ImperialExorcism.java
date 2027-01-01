@@ -34,6 +34,13 @@ public class ImperialExorcism extends MLWeapon {
 		unique = true;
 	}
 
+	//in the hands of the spell swordswoman it shows her subclass
+	@Override
+	public int image(){
+		return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.spellsword.SpellswordClass.sword(
+				com.shatteredpixel.shatteredpixeldungeon.coop.Party.ownerOf( this ), image );
+	}
+
 	public static final String DETACH = "DETACH_IMPERIAL";
 	private static final String TRANSFER = "TRANSFER";
 
@@ -41,6 +48,14 @@ public class ImperialExorcism extends MLWeapon {
 		if (!(host instanceof ImperialExorcism) && host.imperialBlade == null) return 0;
 		if (defender.buff(Chill.class) == null && defender.buff(Frost.class) == null) return 0;
 		return Random.Int(1, 3 + Math.max(0, host.buffedLvl()));
+	}
+
+	/** The lines a weapon shows that carries this blade. */
+	public static String hostInfo(Weapon host){
+		ImperialExorcism blade = host.imperialBlade;
+		String s = Messages.get(blade, "embedded", 2 + Math.max(0, host.buffedLvl()));
+		if (blade.enchantment != null) s += "\n" + Messages.get(blade, "adds", blade.enchantment.name());
+		return s;
 	}
 
 	public static void separate(Hero hero, Weapon host){

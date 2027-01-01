@@ -80,6 +80,7 @@ public class WandOfFireblast extends DamageWand {
 	}
 
 	ConeAOE cone;
+	@Override public void replayPrepare( Ballistica bolt ){ cone = new ConeAOE( bolt, 3 + 2*chargesPerCast(), this instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.dinosaur.FocusedFireWand ? ((com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.dinosaur.FocusedFireWand)this).coneAngle() : 30 + 20*chargesPerCast(), Ballistica.STOP_TARGET | Ballistica.STOP_SOLID | Ballistica.IGNORE_SOFT_SOLID ); } //SHD: Antiworld magic replay
 
 	@Override
 	public void onZap(Ballistica bolt) {

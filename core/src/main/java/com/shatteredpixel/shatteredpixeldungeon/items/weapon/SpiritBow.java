@@ -321,6 +321,7 @@ public class SpiritBow extends Weapon {
 
 		@Override
 		public Emitter emitter() {
+			Emitter shd = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.christmas.XmasLook.arrow(Party.acting()); if (shd != null) return shd; //SHD: a trail of snow
 			if (Party.acting().buff(NaturesPower.naturesPowerTracker.class) != null && !sniperSpecial){
 				Emitter e = new Emitter();
 				e.pos(5, 5);
@@ -344,7 +345,7 @@ public class SpiritBow extends Weapon {
 		
 		@Override
 		public int proc(Char attacker, Char defender, int damage) {
-			return SpiritBow.this.proc(attacker, defender, damage);
+			return SpiritBow.this.proc(attacker, defender, com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.arcana.MagicQuiver.hit(attacker, defender, damage)); //SHD: was damage; the magic quiver
 		}
 		
 		@Override

@@ -60,8 +60,8 @@ public class Shifted extends Buff implements ActionIndicator.Action {
     private final ArrayList<Shape> shapes = new ArrayList<>();
     /** Turns until it takes another charge. */
     private float left;
-    /** The first use of a trick is paid with the change. */
-    private boolean freeTrick = true;
+    /** How many tricks she already did for free. The first ones are paid with the change. */
+    private int freeUsed;
     /** For the talent: she hasn't hit anything since she changed. */
     boolean surprise = true;
     /** Turns until she can block again. */
@@ -261,7 +261,7 @@ public class Shifted extends Buff implements ActionIndicator.Action {
             GLog.w(Messages.get(this, Dungeon.level.pit[hero.pos] ? "soon_falling" : "soon"));
             hero.interrupt();
         }
-        if (freeTrick || charged || !tricks().isEmpty()) ActionIndicator.refresh();
+        if (!tricks().isEmpty()) ActionIndicator.refresh();
         spend(TICK);
         return true;
     }
@@ -333,15 +333,29 @@ public class Shifted extends Buff implements ActionIndicator.Action {
         return shapes.get(0);
     }
 
-    boolean canPay() {
+    boolean canPay(Power trick) {
         final Tail tail = Tail.of((Hero) target);
-        return freeTrick || tail != null && tail.charges() > 0;
+        return freeUsed < trick.free || trick == Power.BEAM && charged || tail != null && tail.charges() > 0;
+    }
+
+    private boolean canPay() {
+        for (Power trick : tricks()) {
+            if (canPay(trick)) return true;
+        }
+        return false;
+    }
+
+    /** How often she can still do something for free. With two monsters at once they share that. */
+    private int freeLeft() {
+        int left = 0;
+        for (Power trick : tricks()) left = Math.max(left, trick.free - freeUsed);
+        return left;
     }
 
     /** Pays for one use. It's all lost if she isn't a monster anymore by then. */
-    void payTrick() {
-        if (freeTrick) {
-            freeTrick = false;
+    void payTrick(Power trick) {
+        if (freeUsed < trick.free) {
+            freeUsed++;
         } else {
             final Tail tail = Tail.of((Hero) target);
             if (tail != null) tail.pay((Hero) target, 1);
@@ -365,7 +379,7 @@ public class Shifted extends Buff implements ActionIndicator.Action {
     @Override
     public Visual secondaryVisual() {
         final Tail tail = Tail.of((Hero) target);
-        if (freeTrick || charged || tail == null) return null;
+        if (freeLeft() > 0 || charged || tail == null) return null;
         BitmapText text = new BitmapText(PixelScene.pixelFont);
         text.text(Integer.toString(tail.charges()));
         text.hardlight(tail.charges() > 0 ? 0xFFFFFF : 0xFF4444);
@@ -375,21 +389,17 @@ public class Shifted extends Buff implements ActionIndicator.Action {
 
     @Override
     public int indicatorColor() {
-        return canPay() || charged ? 0x7A4E8C : 0x444444;
+        return canPay() ? 0x7A4E8C : 0x444444;
     }
 
     @Override
     public void doAction() {
         final Hero hero = (Hero) target;
         if (hero == null || !hero.ready) return;
-        if (!canPay() && !charged) {
-            GLog.w(Messages.get(this, "no_charge"));
-            return;
-        }
         final List<Power> tricks = tricks();
         if (tricks.isEmpty()) return;
         if (tricks.size() == 1) {
-            Tricks.use(hero, this, tricks.get(0));
+            use(hero, tricks.get(0));
             return;
         }
         final String[] names = new String[tricks.size()];
@@ -398,7 +408,7 @@ public class Shifted extends Buff implements ActionIndicator.Action {
                 Messages.get(this, "which"), names) {
             @Override
             protected void onSelect(int index) {
-                if (isOn()) Tricks.use(hero, Shifted.this, tricks.get(index));
+                if (isOn()) use(hero, tricks.get(index));
             }
 
             @Override
@@ -423,6 +433,14 @@ public class Shifted extends Buff implements ActionIndicator.Action {
                 return CramSheet.forTrick(tricks.get(index).ordinal() - Power.STEAL.ordinal());
             }
         });
+    }
+
+    private void use(Hero hero, Power trick) {
+        if (canPay(trick)) {
+            Tricks.use(hero, this, trick);
+        } else {
+            GLog.w(Messages.get(this, "no_charge"));
+        }
     }
 
     // --- as a buff
@@ -460,6 +478,7 @@ public class Shifted extends Buff implements ActionIndicator.Action {
             text.append("\n\n").append(blockIn > 0 ? Messages.get(this, "block_in", blockIn) : Messages.get(this, "can_block"));
         }
         if (charged) text.append("\n\n").append(Messages.get(this, "charged"));
+        if (freeLeft() > 0) text.append("\n\n").append(Messages.get(this, "free", freeLeft()));
         text.append("\n\n").append(Messages.get(this, "left", Math.max(1, Math.round(left))));
         return text.toString();
     }
@@ -468,6 +487,8 @@ public class Shifted extends Buff implements ActionIndicator.Action {
 
     private static final String SHAPES = "shapes";
     private static final String LEFT = "left";
+    private static final String FREE_USED = "free_used";
+    //only in saves from when there was never more than one
     private static final String FREE_TRICK = "free_trick";
     private static final String SURPRISE = "surprise";
     private static final String BLOCK_IN = "block_in";
@@ -479,7 +500,7 @@ public class Shifted extends Buff implements ActionIndicator.Action {
         super.storeInBundle(bundle);
         bundle.put(SHAPES, Shape.names(shapes));
         bundle.put(LEFT, left);
-        bundle.put(FREE_TRICK, freeTrick);
+        bundle.put(FREE_USED, freeUsed);
         bundle.put(SURPRISE, surprise);
         bundle.put(BLOCK_IN, blockIn);
         bundle.put(CHARGED, charged);
@@ -493,7 +514,7 @@ public class Shifted extends Buff implements ActionIndicator.Action {
         shapes.addAll(Shape.fromNames(bundle.getStringArray(SHAPES)));
         if (shapes.isEmpty()) shapes.add(Shape.RAT);
         left = bundle.getFloat(LEFT);
-        freeTrick = bundle.getBoolean(FREE_TRICK);
+        freeUsed = bundle.contains(FREE_TRICK) ? bundle.getBoolean(FREE_TRICK) ? 0 : 1 : bundle.getInt(FREE_USED);
         surprise = bundle.getBoolean(SURPRISE);
         blockIn = bundle.getInt(BLOCK_IN);
         charged = bundle.getBoolean(CHARGED);

@@ -7,9 +7,11 @@
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.magic.glyphs;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AllyBuff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LostInventory;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.PotionOfCleansing;
 import com.watabou.utils.Random;
@@ -28,10 +30,20 @@ public class Purity extends Armor.Glyph {
 		if (Random.Float() < procChance) {
 			float powerMulti = Math.max( 1f, procChance );
 			//cleanses all debuffs, plus a short period of debuff immunity
-			PotionOfCleansing.cleanse( defender, Math.round( powerMulti ) );
+			cleanseHarms( defender, Math.round( powerMulti ) );
 			defender.sprite.emitter().start( Speck.factory( Speck.LIGHT ), 0.2f, 3 );
 		}
 		return damage;
+	}
+
+	//PotionOfCleansing.cleanse, but it is no meal
+	private static void cleanseHarms( Char ch, float duration ) {
+		for (Buff b : ch.buffs()) {
+			if (b.type == Buff.buffType.NEGATIVE && !(b instanceof AllyBuff) && !(b instanceof LostInventory)) {
+				b.detach();
+			}
+		}
+		Buff.prolong( ch, PotionOfCleansing.Cleanse.class, duration );
 	}
 
 	@Override

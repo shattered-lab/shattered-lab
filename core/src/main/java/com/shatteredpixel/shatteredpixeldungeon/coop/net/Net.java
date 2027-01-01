@@ -87,6 +87,13 @@ public class Net {
 		return mode == Mode.HOST;
 	}
 
+	//for a guest: the host's state brought this buff again, as a new object
+	public static boolean renewed(java.util.List<com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff> now, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff old){
+		if (!isClient()) return false;
+		for (com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff b : now) if (b.getClass() == old.getClass()) return true;
+		return false;
+	}
+
 	public static boolean isClient(){
 		return mode == Mode.CLIENT;
 	}

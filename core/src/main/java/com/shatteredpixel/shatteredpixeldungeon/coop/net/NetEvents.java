@@ -267,6 +267,15 @@ public class NetEvents {
 		NetHost.sendEvent(b);
 	}
 
+	//pictures of packs, see PackFx
+	public static void packFx( int kind, float[] data ){
+		if (!sending()) return;
+		Bundle b = event("pfx");
+		b.put("k", kind);
+		b.put("a", data);
+		NetHost.sendEvent(b);
+	}
+
 	public static void jump( Char ch, int from, int to, float height, float duration ){
 		if (!sending() || ch == null) return;
 		Bundle b = event("jump");
@@ -507,6 +516,9 @@ public class NetEvents {
 				s.jump(m.getInt("f"), m.getInt("to"), jp[0], jp[1], () -> {});
 				break;
 			}
+			case "pfx":
+				com.shatteredpixel.shatteredpixeldungeon.hacks.packs.PackFx.received(m.getInt("k"), m.getFloatArray("a"));
+				break;
 			case "miss":
 				Group eg = GameScene.effectsGroup();
 				float[] mp = m.getFloatArray("p");

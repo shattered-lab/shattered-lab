@@ -1,9 +1,8 @@
 /*
  * Shattered Lab, content pack "Warped: SPS guns".
  * MiniGun: from Warped Pixel Dungeon (GabriWar, GPLv3), ported there from SPS-PD (hmdzl001).
- * A rotary gun: for every monster next to the target, a shot sprays one more bullet at the target, or at
- * that monster once the target is down. Differences from Warped: the extra bullets are shots of the gun
- * (in Warped they were blows of the gun, which deal no damage), and they cost no extra turn.
+ * A rotary gun: every enemy next to the target takes a bullet of its own (the January 2027 version of Warped;
+ * before it the extra bullets went for the target first). Difference from Warped: they cost no extra turn.
  */
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.guns;
@@ -53,19 +52,17 @@ public class MiniGun extends SpsGun {
 
 		@Override
 		protected void onThrow(int cell) {
-			Char main = Actor.findChar(cell);
 			ArrayList<Char> around = new ArrayList<>();
 			for (int n : PathFinder.NEIGHBOURS8) {
 				Char ch = Actor.findChar(cell + n);
-				if (ch instanceof Mob && ch.alignment != curUser.alignment) {
+				if (ch instanceof Mob && ch.alignment == Char.Alignment.ENEMY) {
 					around.add(ch);
 				}
 			}
 
 			super.onThrow(cell);
 
-			for (Char ch : around) {
-				Char target = main != null && main != curUser && main.isAlive() ? main : ch;
+			for (Char target : around) {
 				if (!target.isAlive()) continue;
 				if (curUser.sprite != null && curUser.sprite.parent != null) {
 					((MissileSprite) curUser.sprite.parent.recycle(MissileSprite.class)).reset(

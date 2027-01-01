@@ -39,4 +39,6 @@ public class ArcanaSheet {
 	public static final int DUMPLING_BOMB       = cell(15, 15, 12);
 	public static final int HOLY_HAND_GRENADE   = cell(16, 10, 13);
 	public static final int SMART_BOMB          = cell(17, 10, 13);
+	public static final int CRIMSON_PHASE       = cell(18, 13, 13);
+	public static final int MAGIC_QUIVER        = cell(19, 14, 15);
 }

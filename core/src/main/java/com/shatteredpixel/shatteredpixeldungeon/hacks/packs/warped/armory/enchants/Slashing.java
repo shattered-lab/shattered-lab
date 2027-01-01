@@ -6,6 +6,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.armory.enchants;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.magic.enchants.Luck;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 
@@ -18,7 +19,7 @@ public class Slashing extends Weapon.Enchantment {
 		int level = Math.max( 0, weapon.buffedLvl() );
 		int dmg = damage;
 		for (int i = 1; i <= level + 1; i++){
-			dmg = Math.max( dmg, attacker.damageRoll() - i );
+			dmg = Math.max( dmg, Luck.reroll( weapon, attacker ) - i );
 		}
 		return dmg;
 	}

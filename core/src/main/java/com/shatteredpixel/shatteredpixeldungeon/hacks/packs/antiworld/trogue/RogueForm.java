@@ -111,7 +111,11 @@ public final class RogueForm {
 		if (h.sprite instanceof HeroSprite && Party.isHero(h)) ((HeroSprite)h.sprite).setRogueFormTexture();
 		if (Party.isHero(h) && Dungeon.level != null && h.sprite != null) Dungeon.observe();
 	}
-	public static String texture(Hero h){return rogue(h) && ghost(h) ? RogueArt.GHOST : h.heroClass.spritesheet();}
+	public static String texture(Hero h){
+		String winter = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.christmas.XmasLook.texture(h);
+		if (winter != null) return winter;
+		return rogue(h) && ghost(h) ? RogueArt.GHOST : h.heroClass.spritesheet();
+	}
 	public static float spriteAlpha(Hero h){return ghost(h) ? (rogue(h)?1f:.4f) : (h.invisible>0?.4f:1f);}
 	public static void maintain(Hero h){
 		Ghost g = h.buff(Ghost.class);

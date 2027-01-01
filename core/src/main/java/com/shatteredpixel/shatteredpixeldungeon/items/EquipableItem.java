@@ -73,6 +73,7 @@ public abstract class EquipableItem extends Item {
 		if (AC_EQUIP.equals(action) && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.mechanical.MechanicalClass.blockUse(hero)) return; //SHD: robot item restrictions
 
 		super.execute( hero, action );
+		if (AC_EQUIP.equals(action) && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.refusesEquip(hero, this)) return; //SHD: pack class talents
 
 		if (action.equals( AC_EQUIP )) {
 			//In addition to equipping itself, item reassigns itself to the quickslot

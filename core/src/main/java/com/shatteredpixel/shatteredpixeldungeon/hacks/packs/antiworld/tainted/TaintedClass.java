@@ -3,7 +3,7 @@
  * Ported from Antiworld Pixel Dungeon by artstrnv-code, GPL-3.0-or-later, based on Shattered Pixel Dungeon.
  *
  * What the fork's six tainted heroes share, as a base for their PackClass:
- *  - each is the tainted form of a game class (base()): it shows that class's splash at hero select;
+ *  - each is the tainted form of a game class (base()): its splash at hero select is named after that class;
  *  - the fork starts them without the common kit (cloth armor, food, a known scroll of identify), while our
  *    PackClass.initHero runs after it: bareKit() takes it back; the velvet pouch and waterskin stay;
  *  - the warrior, mage and rogue need 15% more experience per level (expFactor);
@@ -23,6 +23,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfIdentify;
 
 import java.util.ArrayList;
+import java.util.Locale;
 
 public abstract class TaintedClass extends PackClass {
 
@@ -51,7 +52,7 @@ public abstract class TaintedClass extends PackClass {
 
 	@Override
 	public String splashArt(){
-		return base().splashArt();
+		return "splashes/packs/antiworld_tainted_" + base().name().toLowerCase(Locale.ENGLISH) + ".png";
 	}
 
 	@Override

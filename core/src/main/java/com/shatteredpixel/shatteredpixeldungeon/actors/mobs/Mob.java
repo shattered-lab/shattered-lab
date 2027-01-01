@@ -391,6 +391,7 @@ public abstract class Mob extends Char {
 
 		AiState curState = state;
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.mobAct(this, enemyInFOV, justAlerted); //SHD
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.robots.MachineDiagnostics.tick(this); //SHD
 		boolean result = state.act( enemyInFOV, justAlerted );
 
 		//if we just swapped into hunting, this gets processed again
@@ -1936,6 +1937,11 @@ public abstract class Mob extends Char {
 	
 	private static ArrayList<Mob> heldAllies = new ArrayList<>();
 
+	//SHD: Antiworld robots come along even where other allies stay behind
+	public static void holdRobots( Level level ){
+		for (Mob mob : level.mobs.toArray( new Mob[0] )) if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.robots.RobotMob.follows(mob) && level.mobs.remove(mob)) heldAllies.add(mob);
+	}
+
 	public static void holdAllies( Level level ){
 		holdAllies(level, Party.leader().pos);
 	}
@@ -1944,7 +1950,7 @@ public abstract class Mob extends Char {
 		heldAllies.clear();
 		for (Mob mob : level.mobs.toArray( new Mob[0] )) {
 			//preserve directable allies or empowered intelligent allies no matter where they are
-			if (mob instanceof DirectableAlly || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.thuntress.Colony.follow(mob) //SHD
+			if (mob instanceof DirectableAlly || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.thuntress.Colony.follow(mob) || com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.robots.RobotMob.follows(mob) //SHD
 				|| (mob.intelligentAlly && PowerOfMany.getPoweredAlly() == mob)) {
 				if (mob instanceof DirectableAlly) {
 					((DirectableAlly) mob).clearDefensingPos();

@@ -79,4 +79,6 @@ public class PantrySheet {
 	public static final int ELIXIR_VITALITY = cell(57, 16, 16);
 	public static final int SEED_APRICOBUSH = cell(58, 10, 10);
 	public static final int SEED_WATERWEED = cell(59, 10, 10);
+	public static final int FEATHER_FALL = cell(60, 12, 12);
+	public static final int POTION_MUSCLE = cell(61, 12, 14);
 }

@@ -131,6 +131,7 @@ abstract public class Weapon extends KindOfWeapon {
 	protected float availableUsesToID = usesToID()/2f;
 	
 	public com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.weapons_a.ImperialExorcism imperialBlade; //SHD
+	public com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.items.Gilding gilding; //SHD: what the gold-iron hammer forged into it
 	public Enchantment enchantment;
 	public boolean enchantHardened = false;
 	public boolean curseInfusionBonus = false;
@@ -157,6 +158,7 @@ abstract public class Weapon extends KindOfWeapon {
 				if (enchantment != null &&
 						(((Hero) attacker).subClass == HeroSubClass.PALADIN || hasCurseEnchant())){
 					damage = enchantment.proc(this, attacker, defender, damage);
+					com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.archaeologist.ArchaeologyWell.enchantProc(attacker, this, enchantment); //SHD: the Archaeologist's well
 				}
 				if (defender.isAlive() && trinityEnchant != null){
 					damage = trinityEnchant.proc(this, attacker, defender, damage);
@@ -169,6 +171,7 @@ abstract public class Weapon extends KindOfWeapon {
 			} else {
 				if (enchantment != null && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.keepsCurse(enchantment.curse(), attacker)) { //SHD
 					damage = enchantment.proc(this, attacker, defender, damage);
+					com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.archaeologist.ArchaeologyWell.enchantProc(attacker, this, enchantment); //SHD: the Archaeologist's well
 				}
 
 				if (defender.isAlive() && trinityEnchant != null){
@@ -183,6 +186,7 @@ abstract public class Weapon extends KindOfWeapon {
 		}
 
 		if (imperialBlade != null && imperialBlade.enchantment != null && defender.isAlive() && attacker.buff(MagicImmune.class) == null) damage = imperialBlade.enchantment.proc(this, attacker, defender, damage); //SHD
+		if (gilding != null) damage = gilding.proc(this, attacker, defender, damage); //SHD
 
 		//do not progress toward ID in the specific case of a missile weapon with no parent using
 		// up it's last shot, as in this case there's nothing left to ID anyway
@@ -234,6 +238,7 @@ abstract public class Weapon extends KindOfWeapon {
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		if (imperialBlade != null) bundle.put("shd_imperial", imperialBlade); //SHD
+		if (gilding != null) bundle.put("shd_gilding", gilding); //SHD
 		if (shdStrReq > 0) bundle.put( SHD_STR_REQ, shdStrReq ); //SHD
 		bundle.put( USES_LEFT_TO_ID, usesLeftToID );
 		bundle.put( AVAILABLE_USES, availableUsesToID );
@@ -248,6 +253,7 @@ abstract public class Weapon extends KindOfWeapon {
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		imperialBlade = (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.weapons_a.ImperialExorcism)bundle.get("shd_imperial"); //SHD
+		gilding = (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.items.Gilding)bundle.get("shd_gilding"); //SHD
 		shdStrReq = bundle.getInt( SHD_STR_REQ ); //SHD
 		usesLeftToID = bundle.getFloat( USES_LEFT_TO_ID );
 		availableUsesToID = bundle.getFloat( AVAILABLE_USES );
@@ -306,6 +312,7 @@ abstract public class Weapon extends KindOfWeapon {
 		}
 
 		float ACC = this.ACC;
+		if (gilding != null) ACC += gilding.accuracy; //SHD
 
 		if (owner.buff(Wayward.WaywardBuff.class) != null && enchantment instanceof Wayward){
 			ACC /= 5;
@@ -365,6 +372,7 @@ abstract public class Weapon extends KindOfWeapon {
 	private static final String SHD_STR_REQ = "shd_strreq";
 
 	public int STRReq(){
+		if (gilding != null) return Math.max(0, STRReq(level()) - gilding.strength); //SHD
 		return STRReq(level());
 	}
 
@@ -390,6 +398,7 @@ abstract public class Weapon extends KindOfWeapon {
 	}
 	
 	public Item upgrade(boolean enchant ) {
+		if (gilding != null) gilding.upgraded(); //SHD
 
 		if (enchant){
 			if (enchantment == null){
@@ -487,6 +496,8 @@ abstract public class Weapon extends KindOfWeapon {
 	}
 
 	public boolean hasEnchant(Class<?extends Enchantment> type, Char owner) {
+		if (gilding != null && gilding.has(type) && owner.buff(MagicImmune.class) == null) return true; //SHD
+		if (imperialBlade != null && imperialBlade.enchantment != null && imperialBlade.enchantment.getClass() == type && owner.buff(MagicImmune.class) == null) return true; //SHD
 		if (owner.buff(MagicImmune.class) != null) {
 			return false;
 		} else if (enchantment != null

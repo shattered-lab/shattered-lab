@@ -137,6 +137,8 @@ public class Branches {
 		Branch b = current();
 		if (b != null) b.onEnemyDeath(mob, cause);
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.SproutedHooks.onEnemyDeath(mob, cause);
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alchemy.EnemyAlchemy.dropFor(mob);
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.robots.MachineDiagnostics.dropFor(mob);
 	}
 
 	//ConnectionRoom.createRoom: null keeps the game's random corridor for the depth (always in the main

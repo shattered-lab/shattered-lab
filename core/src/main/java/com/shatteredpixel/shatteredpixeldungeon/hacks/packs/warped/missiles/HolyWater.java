@@ -69,6 +69,16 @@ public class HolyWater extends MissileWeapon {
 		return buffedLvl() >= 6;
 	}
 
+	//the magic quiver's coating: the hit mends the attacker a little and bursts like a thrown vial
+	public static void bless(Char attacker, Char defender, int damage){
+		int heal = Math.min(damage / 5, attacker.HT - attacker.HP);
+		if (heal > 0 && attacker.isAlive()){
+			attacker.HP += heal;
+			if (attacker.sprite != null) attacker.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(heal), FloatingText.HEALING);
+		}
+		new HolyWater().shatter(defender.pos, attacker, defender, damage);
+	}
+
 	private void returnToPack(){
 		if (spawnedForEffect) return;
 		parent = null;

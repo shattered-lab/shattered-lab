@@ -21,10 +21,13 @@ public class Wisp extends TombMob implements TombMob.Necro {
 		HP = HT = 25;
 		defenseSkill = 50;
 		EXP = 9;
-		maxLvl = 16;
+		maxLvl = 17;
 
 		loot = PotionOfLiquidFlame.class;
-		lootChance = 0.1428f;
+		lootChance = 1/7f;
+
+		properties.add( Property.UNDEAD );
+		properties.add( Property.INORGANIC );
 	}
 
 	@Override

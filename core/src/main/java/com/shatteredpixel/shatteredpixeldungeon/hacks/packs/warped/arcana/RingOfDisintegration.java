@@ -12,6 +12,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.audio.SpatialSound;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
@@ -189,6 +190,18 @@ public class RingOfDisintegration extends Artifact {
 				desc += Messages.get(this, "desc_ready");
 		}
 		return desc;
+	}
+
+	@Override
+	public void charge(Hero target, float amount) {
+		if (cursed || target.buff(MagicImmune.class) != null || charge >= chargeCap) return;
+		partialCharge += 2 * amount;
+		while (partialCharge >= 1f && charge < chargeCap) {
+			charge++;
+			partialCharge--;
+		}
+		if (charge >= chargeCap) partialCharge = 0;
+		updateQuickslot();
 	}
 
 	public class Recharge extends ArtifactBuff {

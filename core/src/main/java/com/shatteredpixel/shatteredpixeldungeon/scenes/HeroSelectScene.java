@@ -233,6 +233,7 @@ public class HeroSelectScene extends PixelScene {
 	public void create() {
 		super.create();
 
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.WndPacksNews.look(); //SHD: packs new in this version follow the mods which are on
 		Party.reset();
 
 		Badges.loadGlobal();
@@ -531,6 +532,7 @@ public class HeroSelectScene extends PixelScene {
 
 			seats = new PartySeats(!coopClient, !PixelScene.landscape());
 			placeSeats();
+			if (btnPacks != null) btnPacks.seats(seats); //SHD: the packs chest makes room for the seats
 			add(seats);
 		}
 		btnExit.visible = btnExit.active = !SPDSettings.intro();

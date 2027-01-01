@@ -18,7 +18,6 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.watabou.utils.Random;
 
-import java.util.ArrayList;
 
 public class GraveRat extends TombMob {
 
@@ -31,34 +30,33 @@ public class GraveRat extends TombMob {
 		maxLvl = 15;
 
 		loot = MysteryMeat.class;
-		lootChance = 0.16f;
+		lootChance = 1/6f;
 
 		immunities.add( CorrosiveGas.class );
 	}
 
 	public static final int FEAST = 8;
 
-	//the monsters of the level at its last turn (not saved: after a load it starts watching again)
-	private final ArrayList<Mob> lastMobs = new ArrayList<>();
-
-	@Override
-	protected boolean act() {
-		for (Mob m : lastMobs){
-			if (m == this || Dungeon.level.mobs.contains( m )) continue;
-			if (Dungeon.level.distance( pos, m.pos ) <= viewDistance){
-				feast();
-				break;
-			}
+	/** PackClasses.onMobDie: every grave rat that sees another monster die feeds on it. */
+	public static void onMobDie( Mob dead ){
+		if (Dungeon.level == null) return;
+		for (Mob m : Dungeon.level.mobs.toArray( new Mob[0] )){
+			if (m instanceof GraveRat && m != dead && m.isAlive() && ((GraveRat)m).sees( dead.pos )) ((GraveRat)m).feast();
 		}
-		lastMobs.clear();
-		lastMobs.addAll( Dungeon.level.mobs );
-		return super.act();
+	}
+
+	private boolean sees( int cell ){
+		if (fieldOfView == null || fieldOfView.length != Dungeon.level.length()) fieldOfView = new boolean[Dungeon.level.length()];
+		Dungeon.level.updateFieldOfView( this, fieldOfView );
+		return fieldOfView[cell];
 	}
 
 	public void feast(){
-		HP = Math.min( HP + FEAST, HT );
+		int healed = Math.min( FEAST, HT - HP );
+		if (healed <= 0) return;
+		HP += healed;
 		if (sprite != null && sprite.visible){
-			sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( FEAST ), FloatingText.HEALING );
+			sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( healed ), FloatingText.HEALING );
 		}
 	}
 

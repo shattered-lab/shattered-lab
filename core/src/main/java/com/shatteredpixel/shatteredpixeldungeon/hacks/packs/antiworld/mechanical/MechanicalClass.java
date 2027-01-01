@@ -44,6 +44,8 @@ public final class MechanicalClass extends TaintedClass {
     }
     @Override public int heroicEnergyIcon(){return iconBase()+12;}
     @Override public String spritesheet(){return MechanicalSheet.DIR+"hero.png";}
+    //rusty at first, cleaner with each of his first five levels; the class armor has its own row
+    @Override public int costume(Hero h){return h.belongings.armor() instanceof ClassArmor?-1:Math.max(0,Math.min(5,h.lvl-1));}
     @Override public String avatar(){return MechanicalSheet.DIR+"avatar.png";}
     @Override public String talentIcons(){return MechanicalSheet.DIR+"talents.png";}
     @Override public String heroIcons(){return MechanicalSheet.DIR+"icons.png";}

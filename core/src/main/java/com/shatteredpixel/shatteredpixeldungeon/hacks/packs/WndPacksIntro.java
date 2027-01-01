@@ -40,6 +40,7 @@ public class WndPacksIntro extends Window {
 	//hero select: the introduction once, later the question about drops (WndPacksDrops) once
 	public static void showOnce(Scene scene){
 		if (due()) scene.addToFront(new WndPacksIntro());
+		else if (WndPacksNews.due()) scene.addToFront(new WndPacksNews());
 		else if (WndPacksDrops.due()) scene.addToFront(new WndPacksDrops());
 	}
 

@@ -221,6 +221,7 @@ public class BuffIndicator extends Component {
 		//remove any icons no longer present
 		for (Buff buff : buffButtons.keySet().toArray(new Buff[0])){
 			if (!newBuffs.contains(buff)){
+				if (com.shatteredpixel.shatteredpixeldungeon.coop.net.Net.renewed(newBuffs, buff)) { buffButtons.get(buff).destroy(); remove(buffButtons.get(buff)); buffButtons.remove(buff); continue; } //SHD: a guest gets the same effects anew with every state from the host, that is no reason to fade them out
 				Image icon = buffButtons.get( buff ).icon;
 				icon.originToCenter();
 				icon.alpha(0.6f);

@@ -102,7 +102,7 @@ public final class CramHooks {
 	}
 
 	public static float evasion(Char defender) {
-		return on() ? OniHooks.evasion(defender) * KitsuneHooks.evasion(defender) : 1f;
+		return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.items.Expose.defense(defender) * (on() ? OniHooks.evasion(defender) * KitsuneHooks.evasion(defender) : 1f);
 	}
 
 	public static float strength(Char attacker, Char defender) {
@@ -116,7 +116,8 @@ public final class CramHooks {
 
 	/** Multiplier for the armor of {@code defender}. */
 	public static float armor(Char defender) {
-		return on() ? OniHooks.armor(defender) : 1f;
+		if (defender.buff(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.spellsword.ZeroDefense.class) != null) return 0f;
+		return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.items.Expose.defense(defender) * (on() ? OniHooks.armor(defender) : 1f);
 	}
 
 	public static float damageTaken(Char victim, Object source) {

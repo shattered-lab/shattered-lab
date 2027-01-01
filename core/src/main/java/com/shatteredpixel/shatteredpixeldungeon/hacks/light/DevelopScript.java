@@ -21,7 +21,8 @@ public class DevelopScript extends NoosaScript {
     final Uniform uLayers = uniform("uLayers"), uLight = uniform("uLight"), uKinds = uniform("uKinds"), uNoise = uniform("uNoise"),
             uView = uniform("uView"), uPixel = uniform("uPixel"), uSize = uniform("uSize"), uTime = uniform("uTime"),
             uShade = uniform("uShade"), uBright = uniform("uBright"), uWater = uniform("uWater"), uDeep = uniform("uDeep"),
-            uHaze = uniform("uHaze"), uAlgae = uniform("uAlgae"), uPast = uniform("uPast"), uReal = uniform("uReal"), uWhat = uniform("uWhat"), uGold = uniform("uGold");
+            uHaze = uniform("uHaze"), uAlgae = uniform("uAlgae"), uPast = uniform("uPast"), uReal = uniform("uReal"), uWhat = uniform("uWhat"), uGold = uniform("uGold"),
+            uBounce = uniform("uBounce"), uSmall = uniform("uSmall");
 
     /** Light at a point of the picture. */
     static final String LIGHT =
@@ -34,16 +35,16 @@ public class DevelopScript extends NoosaScript {
 
     /**
      * Bricks catch the light on the side that faces it, and what is lit gives some of its own color to what is next to it.
-     * That comes from less than a tile away, so never through a wall, and only from what is in sight.
+     * That comes from less than a tile away, so never through a wall, and only from what is in sight. It is taken
+     * from the small picture of {@link BounceScript}: single pixels of the ground would show up again next to it.
      */
     private static final String REAL =
             "uniform float uReal;\n" +
             "float gray(vec3 c) { return dot(c, vec3(.3, .55, .15)); }\n" +
             "vec3 ownAt(vec2 at) { vec4 g = texture2D(uLayers, at * uPixel.xy); return g.rgb * step(.5, g.a); }\n" +
-            "vec3 shine(vec2 at) {\n" +
-            "  vec4 light = texture2D(uLight, at * uPixel.zw);\n" +
-            "  return ownAt(at) * light.rgb * light.rgb * 4. * light.a;\n" +
-            "}\n" +
+            "uniform sampler2D uBounce;\n" +
+            "uniform vec2 uSmall;\n" + //1 / size of that picture, in pixels of this one
+            "vec3 shine(vec2 at) { vec3 c = texture2D(uBounce, at * uSmall).rgb; return c * c * 4.; }\n" +
             "vec3 real(vec3 own, vec2 at, vec3 light, float now) {\n" +
             "  vec3 c = own * light;\n" +
             "  if (now * uReal < .01) return c;\n" +
@@ -51,8 +52,9 @@ public class DevelopScript extends NoosaScript {
             "  vec2 to = vec2(gray(lightAt(at + vec2(3, 0))) - gray(lightAt(at - vec2(3, 0))), gray(lightAt(at + vec2(0, 3))) - gray(lightAt(at - vec2(0, 3))));\n" +
             "  vec2 up = vec2(gray(ownAt(at + vec2(1, 0))) - gray(ownAt(at - vec2(1, 0))), gray(ownAt(at + vec2(0, 1))) - gray(ownAt(at - vec2(0, 1))));\n" +
             "  float facing = clamp(-dot(up, to / (length(to) + .12)) * 2.2, -.45, .6);\n" +
-            "  vec3 near = shine(at + vec2(9, 4)) + shine(at + vec2(-9, -4)) + shine(at + vec2(4, -9)) + shine(at + vec2(-4, 9));\n" +
-            "  return c * (1. + facing * now * smoothstep(.3, 1.1, bright)) + (own * .8 + .06) * near * .21 * now * (1. - .85 * smoothstep(.9, 1.7, bright));\n" +
+            "  vec3 near = shine(at + vec2(9, 4)) + shine(at + vec2(-9, -4)) + shine(at + vec2(4, -9)) + shine(at + vec2(-4, 9))\n" +
+            "    + shine(at + vec2(9, -4)) + shine(at + vec2(-9, 4)) + shine(at + vec2(4, 9)) + shine(at + vec2(-4, -9));\n" +
+            "  return c * (1. + facing * now * smoothstep(.3, 1.1, bright)) + (own * .8 + .06) * near * .105 * now * (1. - .85 * smoothstep(.9, 1.7, bright));\n" +
             "}\n";
 
     /** What gold in a wall adds to its own light: it shimmers slowly. Nothing else on such a tile has no blue at all. */

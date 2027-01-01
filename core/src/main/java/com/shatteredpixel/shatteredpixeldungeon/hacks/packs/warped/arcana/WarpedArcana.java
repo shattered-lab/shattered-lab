@@ -47,7 +47,7 @@ public class WarpedArcana extends ContentPack {
 						WandOfTeleportation.class));
 		out.add(new LibraryCatalog.Section("sec_rings").rowOf(RingOfSating.class));
 		out.add(new LibraryCatalog.Section("sec_artifacts")
-				.rowOf(RingOfDisintegration.class, RingOfFrost.class, CandleOfMindVision.class));
+				.rowOf(RingOfDisintegration.class, RingOfFrost.class, CandleOfMindVision.class, MagicQuiver.class));
 		out.add(new LibraryCatalog.Section("sec_bombs")
 				.rowOf(ClusterBomb.class, DizzyBomb.class, SmartBomb.class, DumplingBomb.class,
 						HolyHandGrenade.class));
@@ -63,6 +63,7 @@ public class WarpedArcana extends ContentPack {
 		out.add(new Loot(Generator.Category.ARTIFACT, RingOfDisintegration.class));
 		out.add(new Loot(Generator.Category.ARTIFACT, RingOfFrost.class));
 		out.add(new Loot(Generator.Category.ARTIFACT, CandleOfMindVision.class));
+		out.add(new Loot(Generator.Category.ARTIFACT, MagicQuiver.class));
 		for (Class<? extends Item> c : new Class[]{ClusterBomb.class, DizzyBomb.class, SmartBomb.class,
 				DumplingBomb.class, HolyHandGrenade.class}){
 			out.add(Loot.anywhere(c, 0.3f));

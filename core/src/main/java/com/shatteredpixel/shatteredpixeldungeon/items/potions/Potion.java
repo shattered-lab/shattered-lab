@@ -439,6 +439,7 @@ public class Potion extends Item {
 		if (ch != null && ch.alignment == Char.Alignment.ALLY) {
 			Buff.detach(ch, Burning.class);
 			Buff.detach(ch, Ooze.class);
+			Buff.detach(ch, com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.court.FrostBurn.class); //SHD: Warped cold fire
 		}
 
 		if (Dungeon.level.heroFOV[cell]) {

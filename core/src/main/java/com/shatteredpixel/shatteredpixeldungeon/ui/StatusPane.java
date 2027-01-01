@@ -333,7 +333,7 @@ public class StatusPane extends Component {
 			if (buffBarRowAdjusts != null){
 				buffs.rowHeightAdjusts = buffBarRowAdjusts;
 			}
-			buffs.setRect( x + heroPaneWidth + 1, y + 8, 55, 16 );
+			buffs.setRect( x + heroPaneWidth + 1, y + 8 + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.spellsword.ManaPane.room(), 55, 16 ); //SHD: was y + 8; below the mana of the spell swordswoman
 
 			busy.x = x + 1;
 			busy.y = y + 37;

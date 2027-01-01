@@ -21,6 +21,15 @@ public class ShdChanges {
 	}
 
 	public static void addAllChanges(ArrayList<ChangeInfo> changeInfos){
+		ChangeInfo v32 = new ChangeInfo(m("title32"), true, m("intro32"));
+		v32.hardlight(0x66FF66);
+		changeInfos.add(v32);
+		v32.addButton(new ChangeButton(Icons.get(Icons.TALENT), m("heroes32"), m("heroes32_desc")));
+		v32.addButton(new ChangeButton(new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.court.RatKingCourtPack().icon(), m("bosses32"), m("bosses32_desc")));
+		v32.addButton(new ChangeButton(new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.robots.AntiworldRobots().icon(), m("robots32"), m("robots32_desc")));
+		v32.addButton(new ChangeButton(new com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.christmas.MagicLingChristmas().icon(), m("places32"), m("places32_desc")));
+		v32.addButton(new ChangeButton(new ItemSprite(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramSheet.CURSED_BALL), m("updates32"), m("updates32_desc")));
+
 		ChangeInfo v31 = new ChangeInfo(m("title31"), true, m("intro31"));
 		v31.hardlight(0x66FF66);
 		changeInfos.add(v31);

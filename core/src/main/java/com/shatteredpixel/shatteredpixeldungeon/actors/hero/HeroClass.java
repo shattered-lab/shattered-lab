@@ -113,7 +113,10 @@ public enum HeroClass {
 	TAINTED_DUELIST( HeroSubClass.TANK, HeroSubClass.VIAL_MASTER ), //SHD: Mechanical Hunter
 	//SHD: Cram Dungeon (pack cram_yokai)
 	ONI( HeroSubClass.KEEPER, HeroSubClass.SPREADER ), //SHD
-	KITSUNE( HeroSubClass.CHIMERA, HeroSubClass.TRUE_FOX ); //SHD
+	KITSUNE( HeroSubClass.CHIMERA, HeroSubClass.TRUE_FOX ), //SHD
+	ARCHAEOLOGIST( HeroSubClass.PETRIFIED, HeroSubClass.PERFECTED ), //SHD: Antiworld (pack antiworld_archaeologist)
+	//SHD: Magic Ling (pack magicling_spellsword)
+	SPELLSWORD( HeroSubClass.ARCANE_SWORD_SAINT, HeroSubClass.OVERLIMIT_MAGIC_WARRIOR ); //SHD
 
 	private HeroSubClass[] subClasses;
 

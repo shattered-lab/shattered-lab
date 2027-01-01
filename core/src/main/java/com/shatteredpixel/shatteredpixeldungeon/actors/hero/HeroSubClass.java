@@ -73,7 +73,10 @@ public enum HeroSubClass {
 	JEWELER(9000), ALCHEMIST(9001), //SHD
 	TANK(HeroIcon.CHAMPION), VIAL_MASTER(HeroIcon.MONK), //SHD: Mechanical Hunter
 	//SHD: Cram Dungeon (pack cram_yokai): Oni, Kitsune
-	KEEPER(14000), SPREADER(14001), CHIMERA(15002), TRUE_FOX(15003); //SHD
+	KEEPER(14000), SPREADER(14001), CHIMERA(15002), TRUE_FOX(15003), //SHD
+	PETRIFIED(16000), PERFECTED(16001), //SHD: Archaeologist (pack antiworld_archaeologist)
+	//SHD: Magic Ling (pack magicling_spellsword)
+	ARCANE_SWORD_SAINT(17001), OVERLIMIT_MAGIC_WARRIOR(17002); //SHD
 
 	int icon;
 

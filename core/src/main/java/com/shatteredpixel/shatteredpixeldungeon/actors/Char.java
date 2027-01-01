@@ -450,6 +450,7 @@ public abstract class Char extends Actor {
 
 			//flat damage bonus is affected by multipliers
 			dmg += dmgBonus;
+			dmg += com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alchemy.EnemyAlchemy.damage(this, enemy); //SHD: Antiworld extracts
 
 			if (enemy.buff(GuidingLight.Illuminated.class) != null){
 				//coop: the hero who illuminated the enemy benefits
@@ -667,6 +668,7 @@ public abstract class Char extends Actor {
 
 	public static boolean hit( Char attacker, Char defender, float accMulti, boolean magic ) {
 		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.watches(attacker, defender)) return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.hit(attacker, defender, accMulti, magic); //SHD
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.evades(attacker, defender, magic)){ hitMissIcon = -1; return false; } //SHD: pack class buffs (the spell swordswoman's parry)
 		float acuStat = attacker.attackSkill( defender ) * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.AntiworldRules.enemyFactor(attacker); //SHD
 		float defStat = defender.defenseSkill( attacker );
 
@@ -876,6 +878,7 @@ public abstract class Char extends Actor {
 		speed = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.toocruel.TooCruel.speed(this, speed); //SHD
 		speed *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.ColdTerrain.speed(this); //SHD
 		if (!flying && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.regions.dinosaur.DinosaurTerrain.resin(Dungeon.level, pos)) speed *= .7f; //SHD
+		speed *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.WarpedHooks.speed(this); //SHD
 		speed *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.arms.Twilight.speedFactor(this); //SHD: Antiworld Twilight
 
 		return speed;
@@ -1013,6 +1016,7 @@ public abstract class Char extends Actor {
 			damage *= 1.25f;
 		}
 		damage *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.damageTaken(this, src); //SHD
+		damage = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.damageDealt(this, src, damage); //SHD: pack class talents and buffs
 
 		//two separate things can convert dmg to bleed, we handle that here
 		//we do this before modifiers are applied back to dmg as we don't want to stack them twice (from this and bleed)
@@ -1052,6 +1056,7 @@ public abstract class Char extends Actor {
 		//TODO improve this when I have proper damage source logic
 		if (AntiMagic.RESISTS.contains(src.getClass())){
 			dmg -= AntiMagic.drRoll(this, glyphLevel(AntiMagic.class));
+			dmg -= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.melee_b.ObsidianShield.magicGuard(this); //SHD
 			if (buff(ArcaneArmor.class) != null) {
 				dmg -= Random.NormalIntRange(0, buff(ArcaneArmor.class).level());
 			}
@@ -1293,6 +1298,7 @@ public abstract class Char extends Actor {
 		if (buff( Speed.class ) != null) {
 			timeScale *= 2.0f;
 		}
+		timeScale *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.WarpedHooks.timeScale(this); //SHD: Warped frostburn
 		timeScale *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.enemyTimeScale(this); //SHD: Antiworld ring of slowing
 		
 		super.spend( time / (timeScale * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.AntiworldRules.enemyFactor(this)) ); //SHD

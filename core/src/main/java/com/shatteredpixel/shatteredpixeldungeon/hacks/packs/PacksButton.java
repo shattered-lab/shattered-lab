@@ -1,7 +1,7 @@
 /*
  * Shattered Lab
  * Content packs: the glowing chest button at hero select, centered above the hero name
- * (in landscape: next to the exit button). It opens the content packs
+ * (in landscape: next to the exit button, or left of the seats of a co-op party). It opens the content packs
  * window, pulses all the time and sparkles while no pack is on, so players notice the mods are there.
  */
 
@@ -29,6 +29,7 @@ public class PacksButton extends IconButton {
 
 	private final RectF insets;
 	private final Component start, title, options;
+	private Component seats;
 	private Emitter sparks;
 	private float time;
 	private float alpha = 1;
@@ -68,6 +69,10 @@ public class PacksButton extends IconButton {
 		return Messages.get(WndPacksIntro.class, "button", Packs.enabledCount(), Packs.all().size());
 	}
 
+	public void seats(Component seats){
+		this.seats = seats;
+	}
+
 	//hero select fades its buttons out when idle; this one follows
 	public void fade(float alpha){
 		this.alpha = alpha;
@@ -88,6 +93,8 @@ public class PacksButton extends IconButton {
 					&& ny < options.bottom() && ny + H > options.top()) show = false;
 		} else {
 			nx = Camera.main.width - insets.right - 44 - W;
+			//the seats of a co-op party are there: left of them
+			if (seats != null) nx = seats.left() - 4 - W;
 			ny = insets.top + 4;
 		}
 		visible = show;

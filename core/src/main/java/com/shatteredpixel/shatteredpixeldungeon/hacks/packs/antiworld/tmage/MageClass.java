@@ -30,6 +30,8 @@ public final class MageClass extends TaintedClass {
     @Override protected double expFactor(){return 1.15;}
     @Override public int heroicEnergyIcon(){return 9000;}
     @Override public String spritesheet(){return MageSheet.DIR+"tainted_mage.png";}
+    //he wears no armor: his crown ability shows as the class armor
+    @Override public int costume(Hero h){return h.armorAbility!=null?6:-1;}
     @Override public String avatar(){return MageSheet.DIR+"avatar.png";}
     @Override public String talentIcons(){return MageSheet.DIR+"talent_icons.png";}
     @Override public String heroIcons(){return MageSheet.DIR+"hero_icons.png";}

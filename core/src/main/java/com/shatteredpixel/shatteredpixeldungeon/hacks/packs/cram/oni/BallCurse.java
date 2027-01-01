@@ -20,7 +20,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Daze;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Ooze;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Slow;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
@@ -134,9 +133,6 @@ public enum BallCurse {
             for (Char ch : s.everyone()) {
                 ch.damage(Math.max(0, round(blast() * s.power) - ch.drRoll()), HARM);
             }
-            if (s.onHer()) {
-                s.hero.damage(Math.max(0, round(blastOnHer()) - s.hero.drRoll()), HARM);
-            }
         }
 
         @Override
@@ -154,11 +150,7 @@ public enum BallCurse {
                 if (!Dungeon.level.solid[s.pos + i]) Splash.at(s.pos + i, 0x000000, 5);
             }
             for (Char ch : s.everyone()) {
-                StrongAcid.on(ch, round(5 * s.power));
-            }
-            if (s.onHer() && s.hero.buff(Ooze.class) == null) {
-                Ooze ooze = Buff.affect(s.hero, Ooze.class);
-                if (ooze.target != null) ooze.set(2f);
+                StrongAcid.on(ch, Math.max(1, round(5 * s.power)));
             }
         }
 
@@ -174,15 +166,18 @@ public enum BallCurse {
             CellEmitter.get(s.pos).burst(Speck.factory(Speck.STENCH), 12);
             Sample.INSTANCE.play(Assets.Sounds.GAS);
             for (Char ch : s.everyone()) {
-                s.hurt(ch, 0.6f, HARM);
-                Stopped.stop(ch, Stopped.Gagging.class, s.stop(ch, 2));
+                s.hurt(ch, STENCH_HURTS, HARM);
+                if (ch == s.hero) {
+                    s.loseTurns(s.stop(ch, 2), "cough");
+                } else {
+                    Stopped.stop(ch, Stopped.Gagging.class, s.stop(ch, 2));
+                }
             }
-            if (s.onHer()) s.loseTurn("cough");
         }
 
         @Override
         Object[] numbers() {
-            return new Object[]{low(0.6f), high(0.6f)};
+            return new Object[]{low(STENCH_HURTS), high(STENCH_HURTS)};
         }
     },
 
@@ -218,7 +213,6 @@ public enum BallCurse {
             for (Char ch : s.neighbours()) {
                 Buff.prolong(ch, Frost.class, s.turns(ch, 3));
             }
-            if (s.onHer()) s.loseTurn("brr");
         }
 
         @Override
@@ -612,10 +606,8 @@ public enum BallCurse {
         return Random.NormalIntRange(2 + depth, 8 + 3 * depth);
     }
 
-    /** She only gets a part of it. */
-    static float blastOnHer() {
-        return 0.75f * blast();
-    }
+    /** What Stench does, in C. */
+    static final float STENCH_HURTS = 0.6f;
 
     /**
      * H: one normal hit at her level. Less than that in the beginning: a throw takes no turn, so
@@ -648,6 +640,11 @@ public enum BallCurse {
 
     private static int most(float damage) {
         return Math.round(1.25f * damage);
+    }
+
+    /** A roll of {@code times} C. */
+    static int roll(float times) {
+        return Random.NormalIntRange(low(times), high(times));
     }
 
     /** Rounds up or down at random, so that it's right on average. */
@@ -780,13 +777,17 @@ public enum BallCurse {
             return (int) Math.ceil(turns(ch, turns) - 0.01f);
         }
 
-        /** Living enemies next to where it went off that aren't immune, without the one that was hit. */
+        /**
+         * Living enemies next to where it went off that aren't immune, without the one that was hit.
+         * And herself if she's that close: it's just as bad for her.
+         */
         ArrayList<Char> neighbours() {
             ArrayList<Char> all = new ArrayList<>();
             for (int i : PathFinder.NEIGHBOURS9) {
                 Char ch = Actor.findChar(pos + i);
                 if (ch != null && ch != enemy && isEnemy(ch) && ch.isAlive() && !immune(ch)) all.add(ch);
             }
+            if (onHer()) all.add(hero);
             return all;
         }
 
@@ -802,9 +803,10 @@ public enum BallCurse {
             return !remote && hero.isAlive() && Dungeon.level.distance(hero.pos, pos) <= 1;
         }
 
-        void loseTurn(String why) {
+        void loseTurns(int turns, String why) {
+            if (!hero.isAlive()) return;
             hero.sprite.showStatus(CharSprite.WARNING, Messages.get(BallCurse.class, why));
-            hero.spend(Actor.TICK);
+            hero.spend(turns * Actor.TICK);
         }
     }
 }

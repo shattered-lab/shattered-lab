@@ -57,7 +57,10 @@ public abstract class TargetedSpell extends Spell {
 		Sample.INSTANCE.play( Assets.Sounds.ZAP );
 	}
 
+	public void replayAt( int cell, Hero hero ){ affectTarget( new Ballistica( hero.pos, cell, collisionProperties ), hero ); } //SHD: Antiworld magic replay
+
 	protected void onSpellused(){
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.archaeologist.ArchaeologyWell.spellCast(curUser, this)) return; //SHD: the Archaeologist's well; true while it replays a spell
 		consumeMageCast(curUser); //SHD
 		Invisibility.dispel();
 		updateQuickslot();

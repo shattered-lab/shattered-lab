@@ -112,6 +112,7 @@ public abstract class ShieldBuff extends Buff {
 			return damage;
 		}
 
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.Hits.passesShields(src)) return damage; //SHD: true damage of Magic Ling
 		ArrayList<ShieldBuff> buffs = new ArrayList<>(target.buffs(ShieldBuff.class));
 		if (!buffs.isEmpty()){
 			//sort in descending order based on shield use priority

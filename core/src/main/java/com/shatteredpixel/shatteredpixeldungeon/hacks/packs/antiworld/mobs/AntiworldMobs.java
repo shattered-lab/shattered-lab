@@ -171,6 +171,7 @@ public class AntiworldMobs extends ContentPack {
 	//draws no random number without the pack or the "pack monsters" rule.
 	public static void afterGeneration( Level l ){
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tarot.AntiworldTarot.afterGeneration( l ); //the tarot pack's cards
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.thief.MagicLingThief.afterGeneration( l );
 		if (!active()) return;
 		convicts( l );
 		destroyers( l );

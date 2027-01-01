@@ -1470,6 +1470,7 @@ public abstract class Level implements Bundlable {
 				viewDist *= EyeOfNewt.visionRangeMultiplier();
 			}
 			
+			if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.seesThroughWalls(c)) blocking = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.onlyEdges(this); //SHD: pack class talents
 			ShadowCaster.castShadow( cx, cy, width(), fieldOfView, blocking, Math.round(viewDist) );
 		} else {
 			BArray.setFalse(fieldOfView);

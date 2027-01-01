@@ -24,11 +24,21 @@ enum Power {
     FLIES,
     /** At everything: walking, attacking, dodging. */
     FAST,
+    /** Only at attacking. */
+    QUICK,
+    /** Only at walking, or flying. */
+    SWIFT,
     SHELL,
+    /** Takes a bit less damage. */
+    TOUGH,
+    /** Takes a lot less damage. */
+    STURDY,
     /** Hits get smaller, big ones the most. */
     SQUISH,
     /** Hits leave acid. */
     ACID,
+    /** Hits can poison. */
+    POISON,
     /** Hurting her up close hurts. */
     THORNS,
     DRAIN,
@@ -43,7 +53,7 @@ enum Power {
     CHARM,
     /** Hits from afar, but nothing next to her. */
     STING,
-    /** Steals more than just the loot: eyesight. */
+    /** Steals more than just the loot: eyesight, and she leaves some poison. */
     BLIND,
     /** Most hits go right through her, but the first that doesn't ends it. */
     GHOSTLY,
@@ -63,33 +73,41 @@ enum Power {
     CRYSTAL,
 
     //with a button
-    STEAL(true),
-    LIGHTNING(true),
-    CHAIN(true),
-    SKELETON(true),
-    WRAITH(true),
-    WEAKEN(true),
-    EXPOSE(true),
-    HEX(true),
-    WEB(true),
-    GAS(true),
-    ACID_GAS(true),
-    GHOUL(true),
-    DARK_BOLT(true),
-    TELEPORT(true),
-    BEAM(true),
-    LEAP(true),
-    BEE(true),
-    LASER(true);
+    STEAL(1),
+    LIGHTNING(3),
+    CHAIN(1),
+    SKELETON(1),
+    WRAITH(1),
+    WEAKEN(3),
+    EXPOSE(3),
+    HEX(3),
+    WEB(1),
+    GAS(1),
+    ACID_GAS(1),
+    GHOUL(1),
+    DARK_BOLT(3),
+    TELEPORT(1),
+    BEAM(1),
+    LEAP(1),
+    BEE(1),
+    LASER(3),
+    FIRE_BOLT(3),
+    FROST_BOLT(3),
+    SHOCK_BOLT(3),
+    CHAOS_BOLT(3),
+    BLINK(1);
 
     /** Needs a tap, see {@link Tricks}. */
     final boolean trick;
+    /** How often she can do it until it takes charges, each time she changes. */
+    final int free;
 
     Power() {
-        this(false);
+        this(0);
     }
 
-    Power(boolean trick) {
-        this.trick = trick;
+    Power(int free) {
+        this.free = free;
+        trick = free > 0;
     }
 }

@@ -262,6 +262,7 @@ public class HeroSprite extends CharSprite {
 	}
 
 	public static Image avatar( Hero hero ){
+		Image shd = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.christmas.XmasLook.still( hero ); if (shd != null) return shd; //SHD: the Huntress in winter clothes
 		if (hero.buff(HeroDisguise.class) != null){
 			return avatar(hero.buff(HeroDisguise.class).getDisguise(), hero.tier());
 		} else {

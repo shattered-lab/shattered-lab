@@ -104,6 +104,7 @@ public class PotionOfMastery extends ExoticPotion {
 					public void onBackPressed() {}
 				} );
 			} else if (item != null) {
+				com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.archaeologist.ArchaeologyWell.drunk(curUser, PotionOfMastery.this); //SHD: the Archaeologist's well
 
 				if (item instanceof Weapon) {
 					((Weapon) item).masteryPotionBonus = true;

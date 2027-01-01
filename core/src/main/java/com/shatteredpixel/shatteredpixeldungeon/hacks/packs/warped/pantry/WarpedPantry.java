@@ -44,7 +44,7 @@ public class WarpedPantry extends ContentPack {
 				.rowOf(BlueMilk.class, DeathCap.class, Earthstar.class, GoldenJelly.class, JackOLantern.class, PixieParasol.class));
 		out.add(new LibraryCatalog.Section("sec_potions")
 				.rowOf(PotionOfMight.class, PotionOfMending.class, PotionOfOverHealing.class, PotionOfBanana.class, PotionOfLantern.class, PotionOfTomatoSoup.class, PotionOfTime.class, PotionOfLightning.class)
-				.rowOf(PotionOfSun.class, PotionOfLove.class, PotionOfHypno.class, PotionOfKiwi.class, PotionOfBrain.class, PotionOfButterbread.class));
+				.rowOf(PotionOfSun.class, PotionOfLove.class, PotionOfHypno.class, PotionOfKiwi.class, PotionOfBrain.class, PotionOfButterbread.class, PotionOfMuscle.class));
 		out.add(new LibraryCatalog.Section("sec_mass")
 				.rowOf(PotionOfAbsoluteZero.class, PotionOfAsh.class, PotionOfBallLightning.class, PotionOfBleeding.class, PotionOfControl.class, PotionOfDeath.class, PotionOfGloop.class, PotionOfHail.class)
 				.rowOf(PotionOfSupernova.class, PotionOfPressure.class));
@@ -52,7 +52,7 @@ public class WarpedPantry extends ContentPack {
 				.rowOf(ElixirOfRestoration.class, ElixirOfVitality.class));
 		out.add(new LibraryCatalog.Section("sec_spells")
 				.rowOf(CrimsonEpithet.class, DoomCall.class, EnchantmentInfusion.class, Evolution.class, ForcePush.class, Forcefield.class, HolyBlast.class, SpontaneousCombustion.class)
-				.rowOf(SeasonChange.class));
+				.rowOf(SeasonChange.class, FeatherFall.class));
 		out.add(new LibraryCatalog.Section("sec_garden").rowOf(Apricobush.Seed.class, Waterweed.Seed.class));
 		return out;
 	}
@@ -60,6 +60,13 @@ public class WarpedPantry extends ContentPack {
 	@Override
 	public java.util.List<Class<? extends com.shatteredpixel.shatteredpixeldungeon.actors.blobs.WellWater>> libraryWells(){
 		return java.util.Collections.singletonList(WaterOfTransmutation.class);
+	}
+
+	@Override
+	public ArrayList<com.shatteredpixel.shatteredpixeldungeon.items.Recipe> recipes() {
+		ArrayList<com.shatteredpixel.shatteredpixeldungeon.items.Recipe> out = new ArrayList<>();
+		out.add(new FeatherFall.Recipe());
+		return out;
 	}
 
 	//rare finds: foods go under the food category, everything else lies among the regular items
@@ -122,6 +129,8 @@ public class WarpedPantry extends ContentPack {
 		out.add(Loot.anywhere(HolyBlast.class, 0.15f));
 		out.add(Loot.anywhere(SpontaneousCombustion.class, 0.1f));
 		out.add(Loot.anywhere(SeasonChange.class, 0.1f));
+		out.add(Loot.anywhere(PotionOfMuscle.class, 0.2f));
+		out.add(Loot.anywhere(FeatherFall.class, 0.15f));
 		return out;
 	}
 }

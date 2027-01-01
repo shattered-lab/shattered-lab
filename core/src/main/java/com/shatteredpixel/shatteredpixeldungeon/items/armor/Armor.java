@@ -534,6 +534,7 @@ public class Armor extends EquipableItem {
 			} else {
 				if (glyph != null && !com.shatteredpixel.shatteredpixeldungeon.hacks.packs.cram.CramHooks.keepsCurse(glyph.curse(), defender)) { //SHD
 					damage = glyph.proc(this, attacker, defender, damage);
+					com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.archaeologist.ArchaeologyWell.glyphProc(defender, this, glyph); //SHD: the Archaeologist's well
 				}
 				if (trinityGlyph != null){
 					damage = trinityGlyph.proc( this, attacker, defender, damage );

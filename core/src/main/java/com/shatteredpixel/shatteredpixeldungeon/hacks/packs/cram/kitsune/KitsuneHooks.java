@@ -381,11 +381,11 @@ public final class KitsuneHooks {
     // --- moving
 
     public static float speed(Char ch) {
-        return Shifted.can(ch, Power.FAST) ? 1.5f : 1f;
+        return (Shifted.can(ch, Power.FAST) ? 1.5f : 1f) * (Shifted.can(ch, Power.SWIFT) ? 1.5f : 1f);
     }
 
     public static float attackSpeed(Char ch) {
-        return Shifted.can(ch, Power.FAST) ? 1.2f : 1f;
+        return (Shifted.can(ch, Power.FAST) ? 1.2f : 1f) * (Shifted.can(ch, Power.QUICK) ? 1.5f : 1f);
     }
 
     /** Whether something other than levitation keeps her in the air. */
@@ -500,7 +500,7 @@ public final class KitsuneHooks {
 
     /** Whether an attack goes right through her. */
     public static boolean goesThrough(Char defender) {
-        return Shifted.can(defender, Power.GHOSTLY) && Random.Float() < 0.6f;
+        return Shifted.can(defender, Power.GHOSTLY) && Random.Float() < 0.7f;
     }
 
     /** What's shown when she wasn't hit, or null for the usual thing. */
@@ -551,7 +551,7 @@ public final class KitsuneHooks {
     }
 
     private static boolean raging(Hero hero) {
-        return hero.HP * 3 < hero.HT;
+        return hero.HP * 2 < hero.HT;
     }
 
     /** Extra damage for a hit of hers. */
@@ -572,6 +572,9 @@ public final class KitsuneHooks {
         if (form == null) return;
         if (form.has(Power.BLEED)) Buff.affect(enemy, Bleeding.class).set(1 + damage / 10f);
         if (form.has(Power.ACID)) acid(enemy);
+        if (form.has(Power.POISON) && Random.Int(2) == 0) {
+            Buff.affect(enemy, Poison.class).set(Random.IntRange(8, 9));
+        }
         drain(hero, form, damage);
         if (form.has(Power.CHARM) && Random.Int(3) == 0) {
             Charm charm = Buff.affect(enemy, Charm.class, Charm.DURATION / 2f);
@@ -591,13 +594,15 @@ public final class KitsuneHooks {
             if (enemy.sprite.visible) Splash.at(enemy.sprite.center(), 0xFF8EE3FF, 5);
         }
         if (form.has(Power.SHOCK) && Random.Int(2) == 0) shock(hero, enemy, damage);
-        if (form.has(Power.CHAOS) && Random.Int(2) == 0) {
-            final int cell = enemy.pos;
-            later(() -> {
-                Ballistica aim = new Ballistica(hero.pos, cell, Ballistica.STOP_TARGET);
-                CursedWand.randomValidEffect(null, hero, aim, false).effect(null, hero, aim, false);
-            });
-        }
+        if (form.has(Power.CHAOS) && Random.Int(2) == 0) randomMagic(hero, enemy.pos);
+    }
+
+    /** Whatever a cursed wand would do there. */
+    static void randomMagic(Hero hero, int cell) {
+        later(() -> {
+            Ballistica aim = new Ballistica(hero.pos, cell, Ballistica.STOP_TARGET);
+            CursedWand.randomValidEffect(null, hero, aim, false).effect(null, hero, aim, false);
+        });
     }
 
     private static void acid(Char enemy) {
@@ -656,6 +661,8 @@ public final class KitsuneHooks {
         final Shifted form = Shifted.of(hero);
         if (form == null) return damage;
         if (form.has(Power.TOUGH_RAGE) && raging(hero)) damage = Math.round(damage * 0.75f);
+        if (form.has(Power.TOUGH)) damage = Math.round(damage * 0.8f);
+        if (form.has(Power.STURDY)) damage = Math.round(damage * 0.5f);
         if (form.has(Power.SQUISH)) damage = squish(hero, damage, 5);
         return damage;
     }

@@ -238,6 +238,9 @@ public class DiamondKnight extends Boss implements Hero.Doom {
 		int hpBracket = HT / 6;
 
 		dmg = Math.min(hpBracket, dmg);
+		//no blow goes past the end of a phase
+		int stop = phase == 0 ? 360 : phase == 2 ? 200 : phase == 3 ? 100 : 0;
+		if (stop > 0) dmg = Math.max(0, Math.min(dmg, HP - stop));
 
 		super.damage(dmg, src);
 		LockedFloor lock = Dungeon.hero().buff(LockedFloor.class);

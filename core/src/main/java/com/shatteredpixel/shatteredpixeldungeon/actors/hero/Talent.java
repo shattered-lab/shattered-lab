@@ -372,7 +372,21 @@ public enum Talent {
 	SHOWING_OFF(15041, 3), DONT_TOUCH(15042, 3), MISSED_ME(15043, 3), //SHD
 	ENCORE(15044, 4), METHOD_ACTING(15045, 4), STAGE_FRIGHT(15046, 4), //SHD
 	GOOD_COSTUME(15047, 4), EVERYONES_FAVORITE(15048, 4), HAND_ME_DOWN(15049, 4), //SHD
-	STILL_A_GODDESS(15050, 4), FOX_BLESSING(15051, 4), FOXFIRE(15052, 4); //SHD
+	STILL_A_GODDESS(15050, 4), FOX_BLESSING(15051, 4), FOXFIRE(15052, 4), //SHD
+	//SHD: Archaeologist (pack antiworld_archaeologist)
+	SEALED_MAGIC(16000), BEWITCHMENT(16001, 4), DEMONISM(16002), //SHD
+	PUSH_MY_SCROLL(16003), INFERNAL_K(16004, 1), ARCHAEOLOGY_CURSE(16005), MAGIC_POOL(16006), //SHD
+	ROCK_STABILITY(16007, 3), LAZY_COMPUTATION(16008, 3), INFERNAL_SLEEP(16009, 3), //SHD
+	ART_OF_MAGIC(16010, 3), AUTOLAMP(16011, 3), CHIAROSCURO(16012, 3), //SHD
+	//SHD: Magic Ling, the spell swordswoman (pack magicling_spellsword)
+	MAGIC_COMPRESSION(17000), MAGICDAMAGE_MELEE(17001), ICE_LIBERATION(17002), COLD_HARDY_CONSTITUTION(17003), MALICIOUS_SPECULATION(17004), //SHD
+	MAGICPOWER_FOOD(17005), BONELESS_BARB(17006), HIGHMAGIC_ANKH(17007), BLOOD_RIVER(17008), SHIELD_POWER(17009), //SHD
+	MANA_NUTRITION(17010, 3), MANA_RECYCLE(17011, 3), //SHD
+	SWORD_MOMENTUM(17012, 3), SWORD_MIND(17013, 3), SWORD_WILL_ASCENSION(17014, 3), //SHD
+	ENCHANTED_BODY(17015, 3), MAGIC_POWER_BURST(17016, 3), SPIRIT_TOUCH(17017, 3), //SHD
+	WIDE_STORM(17018, 4), BONE_CHILL(17019, 4), MILLENNIUM_FROST(17020, 4), //SHD
+	SWIFT_RIFT(17021, 4), CURVED_RIFT(17022, 4), KINETIC_CHARGE(17023, 4), //SHD
+	DEMONIC_ENDLESS(17024, 4), DEMONIC_VITALITY(17025, 4), DEMONIC_WRATH(17026, 4); //SHD
 
 
 	public static class ImprovisedProjectileCooldown extends FlavourBuff{
@@ -874,6 +888,7 @@ public enum Talent {
 		if (item instanceof Ring){
 			factor *= 1f + hero.pointsInTalent(THIEFS_INTUITION);
 		}
+		factor *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.identifySpeed(hero, item); //SHD: pack class talents
 		return factor;
 	}
 
@@ -957,6 +972,7 @@ public enum Talent {
 	}
 
 	public static void onRunestoneUsed( Hero hero, int pos, Class<?extends Item> cls ){
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.archaeologist.ArchaeologyWell.stoneUsed(hero, cls); //SHD: the Archaeologist's well
 		if (hero.hasTalent(RECALL_INSCRIPTION) && Runestone.class.isAssignableFrom(cls)){
 			if (hero.heroClass == HeroClass.CLERIC){
 				Buff.prolong(hero, RecallInscription.UsedItemTracker.class, hero.pointsInTalent(RECALL_INSCRIPTION) == 2 ? 300 : 10).item = cls;

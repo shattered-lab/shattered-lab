@@ -101,6 +101,8 @@ public class Swiftthistle extends Plant {
 			reset(6);
 		}
 
+		public float left(){ return left; } //SHD: the spell swordswoman's rift keeps a longer bubble
+
 		public void reset(int turns){
 			left = turns + 1; //add 1 as we're spending it on our action
 		}

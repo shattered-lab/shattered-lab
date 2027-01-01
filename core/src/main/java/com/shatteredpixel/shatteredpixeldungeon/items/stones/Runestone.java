@@ -64,6 +64,7 @@ public abstract class Runestone extends Item {
 	}
 	
 	protected abstract void activate(int cell);
+	public void replayAt( int cell ){ activate( cell ); } //SHD: Antiworld magic replay
 	
 	@Override
 	public boolean isUpgradable() {

@@ -1,8 +1,8 @@
 /*
  * Shattered Lab, content pack "Magic Ling: tomb monsters".
  * NecroPioneer: from Magic Ling Pixel Dungeon (LingASDJ, GPLv3), the rare leader of the undead scouts.
- * Very fast. After each strike it leaps up to 2 cells back and throws a bone knife that makes the target
- * bleed hard and limp. The fork's bone knife item is not ported: it drops a throwing knife instead.
+ * Very fast. After each strike it leaps up to 2 cells back and throws a bone knife, which does half the damage of
+ * the strike and makes the target bleed. It leaves one such knife (BoneKnife) when it dies.
  */
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.mobs_tomb;
@@ -12,9 +12,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.ThrowingKnife;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.MissileSprite;
 import com.watabou.utils.Callback;
 import com.watabou.utils.Random;
@@ -29,13 +27,14 @@ public class NecroPioneer extends TombMob implements TombMob.Necro {
 		EXP = 12;
 		maxLvl = 25;
 
+		baseSpeed = 2f;
 		properties.add( Property.UNDEAD );
+		properties.add( Property.INORGANIC );
 	}
 
-	//as in the fork: always twice as fast, whatever slows or hastens it
 	@Override
-	public float speed() {
-		return 2f;
+	public int drRoll() {
+		return super.drRoll() + Random.NormalIntRange( 0, 5 );
 	}
 
 	@Override
@@ -70,30 +69,31 @@ public class NecroPioneer extends TombMob implements TombMob.Necro {
 
 		//and throw a bone knife
 		final Char target = enemy;
+		final int half = damage / 2;
 		if (sprite != null && sprite.parent != null && (sprite.visible || target.sprite.visible)){
 			sprite.zap( target.pos );
-			((MissileSprite)sprite.parent.recycle( MissileSprite.class )).reset( sprite, target.pos, new ThrowingKnife(), new Callback() {
+			((MissileSprite)sprite.parent.recycle( MissileSprite.class )).reset( sprite, target.pos, new BoneKnife(), new Callback() {
 				@Override
 				public void call() {
-					knife( target );
+					knife( target, half );
 				}
 			} );
 		} else {
-			knife( target );
+			knife( target, half );
 		}
 		return damage;
 	}
 
-	public static void knife( Char target ){
+	public void knife( Char target, int damage ){
 		if (target == null || !target.isAlive()) return;
-		Buff.affect( target, Bleeding.class ).set( Random.NormalIntRange( 8, 20 ) );
-		Buff.affect( target, Cripple.class, 4f );
+		target.damage( damage, this );
+		if (target.isAlive()) Buff.affect( target, Bleeding.class ).set( 7 );
 	}
 
-	//as in the fork, it always leaves its knife (the fork's bone knife; here a throwing knife)
+	//it always leaves its knife
 	@Override
 	public void die( Object cause ) {
 		super.die( cause );
-		Dungeon.level.drop( new ThrowingKnife().quantity( 1 ), pos ).sprite.drop();
+		Dungeon.level.drop( new BoneKnife(), pos ).sprite.drop();
 	}
 }

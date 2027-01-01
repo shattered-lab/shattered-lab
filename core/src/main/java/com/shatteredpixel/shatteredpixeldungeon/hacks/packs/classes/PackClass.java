@@ -94,6 +94,11 @@ public abstract class PackClass {
 		return null;
 	}
 
+	//Hero.tier: the row of the sprite sheet the hero wears now, or -1 for the one of the worn armor
+	public int costume(Hero hero){
+		return -1;
+	}
+
 	//hero select background, 800x450 like splashes/warrior.jpg
 	public abstract String splashArt();
 
@@ -414,5 +419,61 @@ public abstract class PackClass {
 
 	public Item afterUpgrade(Hero hero, Item item){
 		return item;
+	}
+
+	//---------------- added for the Antiworld Archaeologist (pack antiworld_archaeologist) ----------------
+
+	//Hero.act, after act(): true if the hero's turn can't go on, because what the class did left the floor or
+	//killed the hero
+	public boolean endsAct(Hero hero){
+		return false;
+	}
+
+	//Hero.damage: the hero really lost this much health or shielding (above 0)
+	public void onDamaged(Hero hero, int damage, Object src){}
+
+	//Hero.checkVisibleMobs: an enemy the hero did not see before came into sight
+	public void onMobSpotted(Hero hero){}
+
+	//---------------- added for the spell swordswoman (pack magicling_spellsword) ----------------
+
+	//Hero.defenseSkill: evasion added on top of the hero's own
+	public float evasionBonus(Hero hero){
+		return 0;
+	}
+
+	//Hero.drRoll: what the worn armor blocks this time
+	public int armorRoll(Hero hero, int dr){
+		return dr;
+	}
+
+	//Char.hit, before anything is rolled: true if the attack on the hero comes to nothing. magic: not a plain blow
+	public boolean evades(Hero hero, Char attacker, boolean magic){
+		return false;
+	}
+
+	//Char.damage: a factor on damage above 0 from this hero (see Party.causer) to any character, himself too
+	public float damageDealt(Hero hero, Char target, Object src){
+		return 1f;
+	}
+
+	//Regeneration.act: a factor on the speed of the hero's natural healing
+	public float regeneration(Hero hero){
+		return 1f;
+	}
+
+	//Level.updateFieldOfView: true if walls don't block the hero's sight
+	public boolean seesThroughWalls(Hero hero){
+		return false;
+	}
+
+	//Talent.itemIDSpeedFactor: a factor on how fast the hero identifies the item by using it
+	public float identifySpeed(Hero hero, Item item){
+		return 1f;
+	}
+
+	//EquipableItem.execute: true if the hero doesn't put the item on after all
+	public boolean refusesEquip(Hero hero, Item item){
+		return false;
 	}
 }

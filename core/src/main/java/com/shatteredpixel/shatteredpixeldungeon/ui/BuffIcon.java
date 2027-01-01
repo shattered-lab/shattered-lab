@@ -62,10 +62,12 @@ public class BuffIcon extends Image {
 
 	public void refresh(Buff buff){
 		refresh(buff.icon());
+		if (buff instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.OwnBuffIcon) texture(((com.shatteredpixel.shatteredpixeldungeon.hacks.packs.OwnBuffIcon) buff).buffIcon(large)); //SHD: a pack buff with a picture of its own
 		buff.tintIcon(this);
 	}
 
 	public void refresh(int icon){
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.PackBuffIcons.show(this, icon, large)) return; //SHD: buff icons of packs on sheets of their own
 		if (large){
 			if (icon < BuffIndicator.CUSTOM_THRESHOLD){
 				if (largeFilm == null) largeFilm = new TextureFilm(texture, LRG_SIZE, LRG_SIZE);

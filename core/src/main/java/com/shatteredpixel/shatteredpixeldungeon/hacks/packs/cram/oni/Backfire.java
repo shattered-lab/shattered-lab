@@ -18,7 +18,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Ooze;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Slow;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -89,20 +88,18 @@ final class Backfire {
                 for (Char ch : around(hero)) {
                     ch.damage(Math.max(0, BallCurse.round(BallCurse.blast()) - ch.drRoll()), BallCurse.HARM);
                 }
-                hero.damage(Math.max(0, BallCurse.round(BallCurse.blastOnHer()) - hero.drRoll()), BallCurse.HARM);
+                hero.damage(Math.max(0, BallCurse.round(BallCurse.blast()) - hero.drRoll()), BallCurse.HARM);
                 break;
             case CORROSION:
                 Sample.INSTANCE.play(Assets.Sounds.DEBUFF);
                 Splash.at(pos, 0x000000, 10);
-                if (hero.buff(Ooze.class) == null) {
-                    Ooze ooze = Buff.affect(hero, Ooze.class);
-                    if (ooze.target != null) ooze.set(5f);
-                }
+                StrongAcid.on(hero, 5);
                 break;
             case STENCH:
                 CellEmitter.get(pos).burst(Speck.factory(Speck.STENCH), 12);
                 Sample.INSTANCE.play(Assets.Sounds.GAS);
-                loseTurns(hero, 2, "cough");
+                hero.damage(BallCurse.roll(BallCurse.STENCH_HURTS), BallCurse.HARM);
+                if (hero.isAlive()) loseTurns(hero, 2, "cough");
                 break;
             case POLARIZED:
                 CellEmitter.center(pos).burst(SparkParticle.FACTORY, 12);

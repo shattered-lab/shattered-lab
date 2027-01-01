@@ -611,6 +611,7 @@ public class GameScene extends PixelScene {
 		status.setRect(insets.left, uiSize > 0 ? uiCamera.height-39-insets.bottom : screentop, uiCamera.width - insets.left - insets.right, 0 );
 		add(status);
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.rules.TemporalAnomaly.attach(this, uiCamera, insets.left + 5, screentop + 29); //SHD
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.spellsword.ManaPane.attach(this, uiCamera, status, uiSize > 0); //SHD: the mana of the spell swordswoman
 
 		if (Party.isCoop()){
 			//below the status pane on mobile UI, otherwise in the top left corner
@@ -2877,6 +2878,7 @@ public class GameScene extends PixelScene {
 
 		@Override
 		public void onRightClick(Integer cell) {
+			if (cell != null && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.robots.RobotTaps.rightClick(cell)) return; //SHD
 			if (cell == null
 					|| cell < 0
 					|| cell > Dungeon.level.length()

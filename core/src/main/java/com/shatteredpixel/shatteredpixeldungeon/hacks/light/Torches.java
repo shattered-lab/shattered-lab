@@ -214,6 +214,7 @@ class Torches extends Group {
     @Override
     public synchronized void update() {
         super.update();
+        if (DungeonLight.timeStands()) return;
         time += Game.elapsed;
         if (time > FRAMES / SPEED) time -= FRAMES / SPEED;
     }

@@ -21,6 +21,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.BeeSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.GhoulSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.SkeletonSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.SwarmSprite;
@@ -30,6 +31,7 @@ import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
+import java.util.Collections;
 
 /**
  * Someone a Kitsune called as a necromancer, a ghoul or a bee. It wanders around on its own and
@@ -47,6 +49,16 @@ public abstract class Friend extends NPC {
         properties.add(Property.UNDEAD);
 
         immunities.add(AllyBuff.class);
+    }
+
+    /** It has one tail, so that nobody mixes it up with the real ones. */
+    abstract Shape looksLike();
+
+    @Override
+    public CharSprite sprite() {
+        final CharSprite sprite = super.sprite();
+        sprite.skin(FoxSkin.of(Collections.singletonList(looksLike()), 1));
+        return sprite;
     }
 
     /** It's gone when she can't do this anymore. If it's null, it stays. */
@@ -106,9 +118,14 @@ public abstract class Friend extends NPC {
     public static class Bones extends Friend {
         {
             spriteClass = SkeletonSprite.class;
-            HP = HT = 12;
+            HP = HT = 20;
             defenseSkill = 9;
             properties.add(Property.INORGANIC);
+        }
+
+        @Override
+        Shape looksLike() {
+            return Shape.SKELETON;
         }
 
         @Override
@@ -141,6 +158,11 @@ public abstract class Friend extends NPC {
         }
 
         @Override
+        Shape looksLike() {
+            return Shape.WRAITH;
+        }
+
+        @Override
         public int damageRoll() {
             return Random.NormalIntRange(1 + level / 2, 2 + level);
         }
@@ -169,8 +191,13 @@ public abstract class Friend extends NPC {
     public static class Bro extends Friend {
         {
             spriteClass = GhoulSprite.class;
-            HP = HT = 22;
+            HP = HT = 45;
             defenseSkill = 20;
+        }
+
+        @Override
+        Shape looksLike() {
+            return Shape.GHOUL;
         }
 
         @Override
@@ -201,6 +228,11 @@ public abstract class Friend extends NPC {
         }
 
         @Override
+        Shape looksLike() {
+            return Shape.SWARM;
+        }
+
+        @Override
         public int damageRoll() {
             return Random.NormalIntRange(1, 4);
         }
@@ -223,6 +255,11 @@ public abstract class Friend extends NPC {
             flying = true;
             onlyWith = Power.BEE;
             properties.remove(Property.UNDEAD);
+        }
+
+        @Override
+        Shape looksLike() {
+            return Shape.BEE;
         }
 
         @Override

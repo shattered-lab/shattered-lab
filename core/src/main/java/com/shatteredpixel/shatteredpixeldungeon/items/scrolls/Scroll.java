@@ -199,6 +199,7 @@ public abstract class Scroll extends Item {
 	public abstract void doRead();
 
 	public void readAnimation() {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.archaeologist.ArchaeologyWell.scrollRead(curUser, this)) return; //SHD: the Archaeologist's well; true while it replays a scroll
 		Invisibility.dispel();
 		curUser.spend( TIME_TO_READ );
 		curUser.busy();

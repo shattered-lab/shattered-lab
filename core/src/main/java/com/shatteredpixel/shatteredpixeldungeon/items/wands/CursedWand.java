@@ -129,6 +129,7 @@ public class CursedWand {
 			@Override
 			public void call() {
 				effect.effect(origin, user, bolt, positiveOnly);
+				com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.archaeologist.ArchaeologyWell.cursedZapped(user, origin, effect); //SHD: the Archaeologist's well
 				afterZap.call();
 			}
 		});

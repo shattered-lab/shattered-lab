@@ -67,6 +67,7 @@ public abstract class InventoryStone extends Runestone {
 	}
 	
 	protected void useAnimation() {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.archaeologist.MagicReplay.running()) return; //SHD: Antiworld magic replay
 		curUser.spend( 1f );
 		curUser.busy();
 		curUser.sprite.operate(curUser.pos);
@@ -86,6 +87,8 @@ public abstract class InventoryStone extends Runestone {
 	}
 	
 	protected abstract void onItemSelected( Item item );
+	public boolean replayUsable( Item item ){ return usableOnItem( item ); } //SHD: Antiworld magic replay
+	public void replaySelect( Item item ){ onItemSelected( item ); } //SHD: Antiworld magic replay
 	
 	protected WndBag.ItemSelector itemSelector = new WndBag.ItemSelector() {
 

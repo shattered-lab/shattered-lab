@@ -96,7 +96,9 @@ public class BossArenas extends ContentPack {
 			new Room(20, "sprouted_bosses", ShadowYog.class, InfestBossLevel.class),
 			new Room(7, "antiworld_forge", com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.forge.IndorBoss.class, ForgeArena.class),
 			new Room(11, "sprouted_bosses", com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses.TenguDen.class, com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses.TenguDenLevel.class),
-			new Room(8, "antiworld_barber", com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.barber.BarberBoss.class, BarberArena.class)
+			new Room(35, "magicling_bzmdr", com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bzmdr.BZMDR.class, BzmdrArena.class),
+			new Room(8, "antiworld_barber", com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.barber.BarberBoss.class, BarberArena.class),
+			new Room(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.court.RatKingCourt.Arena.ROOM, "warped_rat_king", com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.court.RatKingBoss.class, com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.court.RatKingCourt.Arena.class)
 	};
 
 	// Sprouted: where a fall through the Thief King's floor lands. No menu row.
@@ -126,7 +128,7 @@ public class BossArenas extends ContentPack {
 	public static class Gate extends Branch {
 		public int id(){ return ID; }
 		public int entryDepth(){ return 5; }
-		public int lastDepth(){ return 31; }
+		public int lastDepth(){ return 35; }
 		public boolean noTeleport(){ return true; }
 
 		public Level newLevel(int depth){
@@ -285,6 +287,10 @@ public class BossArenas extends ContentPack {
 	}
 
 	public static class BarberArena extends com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.barber.BarberBossLevel {
+		public boolean activateTransition(Hero h, LevelTransition t){ return leave(this); }
+	}
+
+	public static class BzmdrArena extends com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bzmdr.BzmdrLevel {
 		public boolean activateTransition(Hero h, LevelTransition t){ return leave(this); }
 	}
 

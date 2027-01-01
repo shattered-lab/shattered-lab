@@ -91,6 +91,8 @@ public class CoopState {
 			return null;
 		} else if (src instanceof Hero){
 			return Party.heroes.contains(src) ? (Hero) src : null;
+		} else if (src instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.Hits){
+			return sourceHero( ((com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.Hits) src).by );
 		} else if (src instanceof Item){
 			Hero owner = Party.ownerOf((Item) src);
 			if (owner == null && Actor.currentActor() instanceof Hero){

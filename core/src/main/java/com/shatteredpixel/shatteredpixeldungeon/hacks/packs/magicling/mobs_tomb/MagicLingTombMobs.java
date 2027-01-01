@@ -4,7 +4,7 @@
  * ordinary monsters of the caves and the city. The fork's tomb mode (its quest book, tomb levels and rooms,
  * the death tower and the lich king) is left out. The fork's tomb floors 11-14 are our caves, its floors
  * 16-19 our city; the monsters it only used in the death tower or as summons spawn rarely in the city.
- * Sheet slot 30 is reserved for the pack: it has no items.
+ * Its items (soul essence, soul calling crystal, talisman, bone knife) are on sheet slot 30.
  */
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.mobs_tomb;
@@ -12,9 +12,12 @@ package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.mobs_tomb
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.hacks.LibraryCatalog;
 import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.ContentPack;
+import com.shatteredpixel.shatteredpixeldungeon.items.Recipe;
 import com.watabou.noosa.Image;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 public class MagicLingTombMobs extends ContentPack {
 
@@ -30,7 +33,14 @@ public class MagicLingTombMobs extends ContentPack {
 
 	@Override
 	public ArrayList<LibraryCatalog.Section> sections(){
-		return new ArrayList<>();
+		ArrayList<LibraryCatalog.Section> out = new ArrayList<>();
+		out.add( new LibraryCatalog.Section( "sec_souls" ).rowOf( SoulEssence.class, SoulCallingCrystal.class, LifeDeathTalisman.class, BoneKnife.class ) );
+		return out;
+	}
+
+	@Override
+	public List<Recipe> recipes(){
+		return Arrays.<Recipe>asList( new SoulCallingCrystal.Recipe() );
 	}
 
 	@Override

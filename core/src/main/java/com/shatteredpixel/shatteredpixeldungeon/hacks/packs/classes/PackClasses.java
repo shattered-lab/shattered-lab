@@ -84,6 +84,12 @@ public class PackClasses {
 		return byClass.get(cls);
 	}
 
+	//Hero.tier: a class can dress by something else than the armor; -1 if it doesn't
+	public static int costume(Hero hero){
+		PackClass c = of(hero.heroClass);
+		return c == null ? -1 : c.costume(hero);
+	}
+
 	public static boolean isVanilla(HeroClass cls){
 		return Arrays.asList(VANILLA).contains(cls);
 	}
@@ -218,7 +224,7 @@ public class PackClasses {
 				return c.heroAnimations(tier);
 			}
 		}
-		return null;
+		return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.christmas.XmasLook.animations(sheet);
 	}
 
 	//a still frame of a hero of the class in armor of the tier (HeroSprite.avatar, game slots)
@@ -379,6 +385,7 @@ public class PackClasses {
 
 	public static int attackerDr(Char attacker, Char enemy, int dr){
 		if (!(attacker instanceof Hero)) return dr;
+		if (((Hero) attacker).belongings.attackingWeapon() instanceof com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.weapons_b.ReedPipe) return 0;
 		for (PackClass c : all()) dr = c.attackerDr((Hero) attacker, enemy, dr);
 		return dr;
 	}
@@ -391,6 +398,7 @@ public class PackClasses {
 
 	public static boolean eyesClosed(Char c){
 		if (!(c instanceof Hero)) return false;
+		if (c.buff(com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bzmdr.DarkEyes.class) != null) return true;
 		for (PackClass p : all()) if (p.eyesClosed((Hero) c)) return true;
 		return false;
 	}
@@ -409,8 +417,8 @@ public class PackClasses {
 	//text to add to a weapon's info: "" when no class has any
 	public static String weaponInfo(Weapon wep){
 		Hero hero = Party.holder(wep);
-		if (hero == null) return "";
-		String out = "";
+		String out = wep.gilding == null ? "" : wep.gilding.info();
+		if (hero == null) return out;
 		for (PackClass c : all()){
 			String s = c.weaponInfo(hero, wep);
 			if (s != null) out += "\n\n" + s;
@@ -464,7 +472,7 @@ public class PackClasses {
 
 	public static int damageTaken(Hero hero, int dmg, Object src){
 		for (PackClass c : all()) dmg = c.damageTaken(hero, dmg, src);
-		return dmg;
+		return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bzmdr.DeathDamage.raise(hero, dmg);
 	}
 
 	//-1: no pack class gives the hero this glyph
@@ -576,6 +584,8 @@ public class PackClasses {
 
 	public static void onMobDie(Mob mob, Object cause){
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.bosses.BossRush.onMobDie(mob);
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.mobs_tomb.GraveRat.onMobDie(mob);
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.christmas.XmasLook.onMobDie(mob, cause);
 		Hero hero = Party.causer(cause);
 		if (hero == null) return;
 		for (PackClass c : all()) c.onMobDie(hero, mob, cause);
@@ -748,5 +758,83 @@ public class PackClasses {
 		if (hero == null || item == null) return item;
 		for (PackClass c : all()) item = c.afterUpgrade(hero, item);
 		return item;
+	}
+
+	//---------------- added for the Antiworld Archaeologist (pack antiworld_archaeologist) ----------------
+
+	//Hero.act: 0 go on; 1 the turn stops here (the scene changes, or the run is over); 2 the hero is down while a
+	//partner still stands, so the turn is over but the game goes on
+	public static int endsAct(Hero hero){
+		for (PackClass c : all()){
+			if (c.endsAct(hero)) return hero.isAlive() || Party.allDowned() ? 1 : 2;
+		}
+		return 0;
+	}
+
+	public static void onDamaged(Hero hero, int damage, Object src){
+		for (PackClass c : all()) c.onDamaged(hero, damage, src);
+	}
+
+	public static void onMobSpotted(Hero hero){
+		for (PackClass c : all()) c.onMobSpotted(hero);
+	}
+
+	//---------------- added for the spell swordswoman (pack magicling_spellsword) ----------------
+
+	public static float evasionBonus(Hero hero){
+		float bonus = 0;
+		for (PackClass c : all()) bonus += c.evasionBonus(hero);
+		return bonus;
+	}
+
+	public static int armorRoll(Hero hero, int dr){
+		for (PackClass c : all()) dr = c.armorRoll(hero, dr);
+		return dr;
+	}
+
+	public static boolean evades(Char attacker, Char defender, boolean magic){
+		if (!(defender instanceof Hero) || attacker == null || attacker == defender) return false;
+		for (PackClass c : all()) if (c.evades((Hero) defender, attacker, magic)) return true;
+		return false;
+	}
+
+	public static float damageDealt(Char target, Object src, float damage){
+		if (damage <= 0) return damage;
+		damage *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.spellsword.Blizzard.damaged(target);
+		damage *= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.items.Expose.damaged(target);
+		Hero hero = src instanceof Hero ? (Hero) src : Party.causer(src);
+		if (hero != null) for (PackClass c : all()) damage *= c.damageDealt(hero, target, src);
+		return damage;
+	}
+
+	public static float regeneration(Char ch){
+		float factor = 1f;
+		if (ch instanceof Hero) for (PackClass c : all()) factor *= c.regeneration((Hero) ch);
+		return factor;
+	}
+
+	public static boolean seesThroughWalls(Char ch){
+		if (ch instanceof Hero) for (PackClass c : all()) if (c.seesThroughWalls((Hero) ch)) return true;
+		return false;
+	}
+
+	//sight blocked by nothing but the edge of the map, which ShadowCaster must never look past
+	public static boolean[] onlyEdges(com.shatteredpixel.shatteredpixeldungeon.levels.Level level){
+		int w = level.width(), n = level.length();
+		boolean[] blocking = new boolean[n];
+		for (int x = 0; x < w; x++) blocking[x] = blocking[n-1-x] = true;
+		for (int i = 0; i < n; i += w) blocking[i] = blocking[i+w-1] = true;
+		return blocking;
+	}
+
+	public static float identifySpeed(Hero hero, Item item){
+		float factor = 1f;
+		for (PackClass c : all()) factor *= c.identifySpeed(hero, item);
+		return factor;
+	}
+
+	public static boolean refusesEquip(Hero hero, Item item){
+		for (PackClass c : all()) if (c.refusesEquip(hero, item)) return true;
+		return false;
 	}
 }

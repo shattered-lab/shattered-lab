@@ -123,6 +123,7 @@ public class RatKing extends NPC {
 		if (hero == null){
 			return super.interact(c);
 		}
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.court.CourtBranch.challenge(this, hero)) return true; //SHD: Warped, the king wants the amulet
 
 		KingsCrown crown = hero.belongings.getItem(KingsCrown.class);
 		if (state == SLEEPING) {

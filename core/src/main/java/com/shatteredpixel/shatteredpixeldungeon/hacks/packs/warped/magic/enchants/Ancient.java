@@ -8,6 +8,7 @@ package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.magic.enchan
 
 import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.sprouted.bosses.UpgradeLimit;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.guns.Gun;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
@@ -29,21 +30,21 @@ public class Ancient extends Weapon.Enchantment {
 	public int proc( Weapon weapon, Char attacker, Char defender, int damage ) {
 		int level = Math.max( 0, weapon.buffedLvl() );
 
-		int bonus = 0;
 		if (Random.Float() < ((level + 1f) / (level + 3f)) * procChanceMultiplier( attacker )) {
-			bonus = Random.NormalIntRange( 1, level + 2 );
-			defender.damage( bonus, this );
+			defender.damage( Random.NormalIntRange( 1, level + 2 ), this );
 		}
 
-		if (damage + bonus >= defender.HP && selfUpgrades < SELF_UPGRADE_CAP && UpgradeLimit.allows( weapon )) {
+		//a shot is gone once it lands: the gun that fired it is what grows
+		Weapon source = weapon instanceof Gun.Bullet ? ((Gun.Bullet) weapon).gun() : weapon;
+		if (damage >= defender.HP && selfUpgrades < SELF_UPGRADE_CAP && UpgradeLimit.allows( source )) { //the bonus is already dealt
 			numKills++;
 			if (numKills >= KILLS_NEEDED) {
 				numKills = 0;
 				//later attunements get progressively harder to earn
 				if (selfUpgrades == 0 || Random.Int( selfUpgrades + 1 ) == 0) {
 					selfUpgrades++;
-					weapon.upgrade();
-					GLog.p( Messages.get( this, "attune", weapon.name() ) );
+					source.upgrade();
+					GLog.p( Messages.get( this, "attune", source.name() ) );
 				}
 			}
 		}

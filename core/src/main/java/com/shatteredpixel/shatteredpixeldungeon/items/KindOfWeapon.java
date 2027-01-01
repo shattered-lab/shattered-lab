@@ -235,11 +235,11 @@ abstract public class KindOfWeapon extends EquipableItem {
 	}
 
 	public int min(){
-		return min(buffedLvl());
+		return min(buffedLvl()) + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.items.Gilding.damage(this); //SHD
 	}
 
 	public int max(){
-		return max(buffedLvl());
+		return max(buffedLvl()) + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.items.Gilding.damage(this); //SHD
 	}
 
 	abstract public int min(int lvl);

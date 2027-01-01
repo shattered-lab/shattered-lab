@@ -93,6 +93,8 @@ public abstract class InventoryScroll extends Scroll {
 	}
 	
 	protected abstract void onItemSelected( Item item );
+	public boolean replayUsable( Item item ){ return usableOnItem( item ); } //SHD: Antiworld magic replay
+	public void replaySelect( Item item ){ onItemSelected( item ); } //SHD: Antiworld magic replay
 	
 	protected WndBag.ItemSelector itemSelector = new WndBag.ItemSelector() {
 

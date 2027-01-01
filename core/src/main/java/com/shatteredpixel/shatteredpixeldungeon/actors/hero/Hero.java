@@ -333,6 +333,8 @@ public class Hero extends Char {
 		}
 		strBonus += com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.strBonus(this); //SHD: pack class strength (the Antiworld tainted warrior)
 
+		strBonus += com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.WarpedHooks.strength(this); //SHD: Warped muscle tonic
+
 		return STR + strBonus;
 	}
 
@@ -541,6 +543,7 @@ public class Hero extends Char {
 	}
 	
 	public int tier() {
+		if (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.costume(this) >= 0) return com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.costume(this); //SHD: pack classes with a costume of their own
 		Armor armor = belongings.armor();
 		if (armor instanceof ClassArmor){
 			return 6;
@@ -708,6 +711,7 @@ public class Hero extends Char {
 		evasion = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rearranged.medic.MedicHooks.evasion(this, evasion, defenseSkill); //SHD: medic talent breakthrough
 		evasion = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.ExpPerks.evasion(this, evasion); //SHD
 
+		evasion += com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.evasionBonus(this); //SHD: pack class talents
 		return Math.max(1, Math.round(evasion * com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.evasion(this))); //SHD: Antiworld tainted rogue
 	}
 
@@ -751,6 +755,7 @@ public class Hero extends Char {
 			if (STR() < belongings.armor().STRReq()){
 				armDr -= 2*(belongings.armor().STRReq() - STR());
 			}
+			armDr = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.armorRoll(this, armDr); //SHD: pack class talents
 			if (armDr > 0) dr += armDr;
 		}
 		if (belongings.weapon() != null && !RingOfForce.fightingUnarmed(this))  {
@@ -915,6 +920,7 @@ public class Hero extends Char {
 		}
 
 		float delay = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.tarot.AntiworldTarot.attackDelay(this); //SHD: was float delay = 1f; Antiworld reversed Chariot
+		delay /= com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alchemy.EnemyAlchemy.attackSpeed(this); //SHD: Antiworld quintessences
 
 		if (!RingOfForce.fightingUnarmed(this)) {
 			
@@ -955,6 +961,7 @@ public class Hero extends Char {
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.heroSpent(this, time); //SHD: Antiworld trinkets, criminal shadow and pedometer
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alien.reactor.ReactorClock.heroAction(this,time); //SHD
 		super.spendConstant(time);
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.warped.arcana.Rituals.heroTurn(this); //SHD: Warped night rituals: nightfall, the blood moon
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.trogue.RogueForm.spend(this, time); //SHD: Antiworld tainted rogue
 		endReviveShield();
 	}
@@ -1011,6 +1018,7 @@ public class Hero extends Char {
 
 		repairOverflowHP(); //SHD
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.act(this); //SHD: pack class buffs
+		switch (com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.endsAct(this)) { case 1: return false; case 2: spendConstant( TICK ); return true; } //SHD: a burst of the Archaeologist's magic that left the floor or killed him
 		
 		//calls to dungeon.observe will also update hero's local FOV.
 		if (fieldOfView == null || fieldOfView.length != Dungeon.level.length()){
@@ -2030,6 +2038,7 @@ public class Hero extends Char {
 	
 	@Override
 	public int defenseProc( Char enemy, int damage ) {
+		damage = com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.alchemy.EnemyAlchemy.taken(this, enemy, damage); //SHD: Antiworld extracts
 		
 		if (damage > 0 && com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rkpd2.ratking.RatKing.isSub(subClass, HeroSubClass.BERSERKER)){ //SHD: the Rat King is all eight first subclasses
 			Berserk berserk = Buff.affect(this, Berserk.class);
@@ -2149,6 +2158,7 @@ public class Hero extends Char {
 
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.rules.ExpPerks.ironWill(this, effectiveDamage, src); //SHD
 		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.antiworld.items.AntiworldItems.heroDamaged(this, effectiveDamage); //SHD: Antiworld stone skull
+		com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.onDamaged(this, effectiveDamage, src); //SHD: pack classes
 
 		if (buff(Challenge.DuelParticipant.class) != null){
 			buff(Challenge.DuelParticipant.class).addDamage(effectiveDamage);
@@ -2223,6 +2233,7 @@ public class Hero extends Char {
 		}
 		
 		if (newMob) {
+			com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.onMobSpotted(this); //SHD: pack classes
 			if (resting){
 				Dungeon.observe();
 			}

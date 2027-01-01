@@ -60,8 +60,9 @@ public class BallBuff extends Buff implements ActionIndicator.Action {
     public static final int WAIT = 50;
     public static final int WAIT_ABROAD = 100;
 
-    /** How far curses jump. */
+    /** How far curses jump, and how much of their strength is left after each jump. */
     private static final int JUMP = 4;
+    private static final float JUMPED = 0.6f;
     /** How far the tagged enemy can be for what she wears to reach it. */
     private static final int REACH = 8;
     /** Right answers until something she wears goes off, for the Keeper. */
@@ -104,6 +105,8 @@ public class BallBuff extends Buff implements ActionIndicator.Action {
     private int tagged;
     /** The curses of the last throw, they may jump when the tagged enemy dies. */
     private final ArrayList<BallCurse> last = new ArrayList<>();
+    /** How strong the curses were on the tagged enemy: less if they had to jump there. */
+    private float strength = 1f;
     /** The curse she picked for the last throw. It's the one that gets her if she picks the ball up badly. */
     private BallCurse thrownWith;
     /** Keeper: right answers since something went off, and what's next. */
@@ -173,7 +176,8 @@ public class BallBuff extends Buff implements ActionIndicator.Action {
         return tagged != 0 && ch.id() == tagged;
     }
 
-    private void tag(Char enemy) {
+    private void tag(Char enemy, float strength) {
+        this.strength = strength;
         Char before = tagged();
         if (before == enemy && enemy.buff(Tagged.class) != null) return;
         if (before != null) Buff.detach(before, Tagged.class);
@@ -242,7 +246,7 @@ public class BallBuff extends Buff implements ActionIndicator.Action {
                     if (extra != null) curses.add(extra);
                 }
 
-                tag(enemy);
+                tag(enemy, 1f);
                 if (curses.isEmpty() && BallCurse.there(enemy) && !BallCurse.immune(enemy)) {
                     enemy.sprite.showStatus(CharSprite.NEUTRAL, Messages.get(this, "again"));
                 }
@@ -369,7 +373,7 @@ public class BallBuff extends Buff implements ActionIndicator.Action {
             last.addAll(curses);
             cursed.clear();
             cursed.add(enemy.id());
-            tag(enemy);
+            tag(enemy, 1f);
             setOff(enemy, at, hero.pos, curses, right, true, 1f);
         } finally {
             busy = false;
@@ -384,7 +388,7 @@ public class BallBuff extends Buff implements ActionIndicator.Action {
         if (curse == null) return;
         busy = true;
         try {
-            tag(enemy);
+            tag(enemy, 1f);
             setOff(enemy, enemy.pos, hero().pos, Collections.singletonList(curse), true, true, 1f);
         } finally {
             busy = false;
@@ -399,7 +403,7 @@ public class BallBuff extends Buff implements ActionIndicator.Action {
         return new float[]{0.5f, 0.6f, 0.75f, 0.9f}[hero.pointsInTalent(Talent.HOT_POTATO)];
     }
 
-    /** Curses may jump from one enemy to the next, to those the last throw didn't curse yet. */
+    /** Curses may jump from one enemy to the next, to those the last throw didn't curse yet. They get weaker with each jump. */
     private void jump(int from, Collection<BallCurse> curses) {
         final Hero hero = hero();
         final float chance = jumpChance(hero);
@@ -413,9 +417,9 @@ public class BallBuff extends Buff implements ActionIndicator.Action {
                         .reset(from, next.sprite, new CursedBall.Thrown(), null);
             }
 
-            tag(next);
+            tag(next, strength * JUMPED);
             int at = next.pos;
-            setOff(next, at, from, curses, true, true, 1f);
+            setOff(next, at, from, curses, true, true, strength);
             from = at;
         }
     }
@@ -627,7 +631,7 @@ public class BallBuff extends Buff implements ActionIndicator.Action {
             cursed.add(ch.id());
             busy = true;
             try {
-                tag(ch);
+                tag(ch, 1f);
                 final int at = ch.pos;
                 setOff(ch, at, pos, curses, true, true, 1f);
                 jump(at, curses);
@@ -894,6 +898,7 @@ public class BallBuff extends Buff implements ActionIndicator.Action {
     private static final String KICK = "kick";
     private static final String TAGGED = "tagged";
     private static final String LAST = "last";
+    private static final String STRENGTH = "strength";
     private static final String THROWN_WITH = "thrown_with";
     private static final String ANSWERED = "answers";
     private static final String ARMOR = "armor_is_next";
@@ -921,6 +926,7 @@ public class BallBuff extends Buff implements ActionIndicator.Action {
         bundle.put(KICK, kick);
         bundle.put(TAGGED, tagged);
         bundle.put(LAST, BallCurse.names(last));
+        bundle.put(STRENGTH, strength);
         if (thrownWith != null) bundle.put(THROWN_WITH, thrownWith.name());
         bundle.put(ANSWERED, answers);
         bundle.put(ARMOR, armorIsNext);
@@ -950,6 +956,7 @@ public class BallBuff extends Buff implements ActionIndicator.Action {
         tagged = bundle.getInt(TAGGED);
         last.clear();
         last.addAll(BallCurse.fromNames(bundle.getStringArray(LAST)));
+        strength = bundle.contains(STRENGTH) ? bundle.getFloat(STRENGTH) : 1f;
         thrownWith = BallCurse.fromName(bundle.getString(THROWN_WITH));
         answers = bundle.getInt(ANSWERED);
         armorIsNext = bundle.getBoolean(ARMOR);

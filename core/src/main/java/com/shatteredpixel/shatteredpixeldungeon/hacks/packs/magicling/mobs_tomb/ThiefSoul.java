@@ -2,8 +2,8 @@
  * Shattered Lab, content pack "Magic Ling: tomb monsters".
  * ThiefSoul: from Magic Ling Pixel Dungeon (LingASDJ, GPLv3).
  * A dead thief that steals souls (StolenSoul: 10 maximum health each) and runs, like the game's thief.
- * Killing it gives the soul back. If it gets away, it is gone (it dies, as in the fork, and its experience
- * and loot fall to the hero) and the soul with it, for good.
+ * Killing it gives every soul it took back and leaves a soul essence. If it gets away, it is gone (it dies, as in
+ * the fork, without experience or loot) and the soul with it, until a soul calling crystal brings it back.
  */
 
 package com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.mobs_tomb;
@@ -16,6 +16,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.MasterThievesArmband;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.Bundle;
@@ -31,8 +32,8 @@ public class ThiefSoul extends TombMob {
 		EXP = 9;
 		maxLvl = 17;
 
-		loot = Gold.class;
-		lootChance = 0.5f;
+		properties.add( Property.UNDEAD );
+		properties.add( Property.INORGANIC );
 
 		WANDERING = new Wandering();
 		FLEEING = new Fleeing();
@@ -40,10 +41,10 @@ public class ThiefSoul extends TombMob {
 
 	public boolean hasStolenSoul = false;
 
+	//a stolen soul slows it down
 	@Override
-	protected boolean act() {
-		if (hasStolenSoul && defenseSkill == 17) defenseSkill = 13;
-		return super.act();
+	public float speed() {
+		return super.speed() * (hasStolenSoul ? 0.8f : 1f);
 	}
 
 	@Override
@@ -69,17 +70,24 @@ public class ThiefSoul extends TombMob {
 	@Override
 	public int attackProc( Char enemy, int damage ) {
 		damage = super.attackProc( enemy, damage );
-		if (alignment == Alignment.ENEMY && !hasStolenSoul && enemy instanceof Hero){
+		if (alignment == Alignment.ENEMY && enemy instanceof Hero){
 			stealSoul( (Hero)enemy );
 			state = FLEEING;
 		}
 		return damage;
 	}
 
+	private boolean escaped = false;
+
 	@Override
-	public int defenseProc( Char enemy, int damage ) {
-		if (state == FLEEING) Dungeon.level.drop( new Gold(), pos ).sprite.drop();
-		return super.defenseProc( enemy, damage );
+	public void rollToDropLoot() {
+		if (escaped) return;
+		super.rollToDropLoot();
+		if (heroesOutleveled()) return;
+		MasterThievesArmband.StolenTracker stolen = buff( MasterThievesArmband.StolenTracker.class );
+		if (stolen != null && stolen.itemWasStolen()) return;
+		Dungeon.level.drop( new SoulEssence(), pos ).sprite.drop();
+		if (Random.Float() < 0.6f) Dungeon.level.drop( new Gold( Random.IntRange( 220, 360 ) ), pos ).sprite.drop();
 	}
 
 	public void stealSoul( Hero hero ){
@@ -93,9 +101,11 @@ public class ThiefSoul extends TombMob {
 
 	@Override
 	public void die( Object cause ) {
-		if (hasStolenSoul && cause != Escaped.class && StolenSoul.recover( Dungeon.hero(), id() )){
+		if (hasStolenSoul && cause != Escaped.class){
+			boolean back = false;
+			for (Hero h : Party.heroes) while (StolenSoul.recover( h, id() )) back = true;
 			hasStolenSoul = false;
-			GLog.p( Messages.get( this, "soul_recovered" ) );
+			if (back) GLog.p( Messages.get( this, "soul_recovered" ) );
 		}
 		super.die( cause );
 	}
@@ -149,6 +159,8 @@ public class ThiefSoul extends TombMob {
 				}
 
 				for (Hero h : Party.heroes) StolenSoul.gone( h, id() );
+				escaped = true;
+				EXP = 0;
 				die( Escaped.class );
 				GLog.n( Messages.get( ThiefSoul.class, "escapes_with_soul" ) );
 				hasStolenSoul = false;

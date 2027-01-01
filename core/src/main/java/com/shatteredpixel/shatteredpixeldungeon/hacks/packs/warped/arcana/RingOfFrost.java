@@ -11,6 +11,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.audio.SpatialSound;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
@@ -87,12 +88,13 @@ public class RingOfFrost extends Artifact {
 	}
 
 	public void blast(int cell) {
+		int lvl = Math.max(1, level());
 		for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])) {
 			int dist = Dungeon.level.distance(cell, mob.pos);
 			if (dist <= distance() && mob.alignment != Char.Alignment.ALLY) {
-				mob.damage(Random.Int(level(), level() * level() + 1), this);
+				mob.damage(Random.Int(lvl, lvl * lvl + 1), this);
 				if (mob.isAlive()) {
-					Buff.affect(mob, Frost.class, Frost.DURATION * Random.Float(1f * level(), 1.5f * level()));
+					Buff.affect(mob, Frost.class, Frost.DURATION * Random.Float(1f * lvl, 1.5f * lvl));
 				}
 				CellEmitter.get(mob.pos).start(SnowParticle.FACTORY, 0.2f, 6);
 			}
@@ -115,6 +117,18 @@ public class RingOfFrost extends Artifact {
 				desc += Messages.get(this, "desc_ready");
 		}
 		return desc;
+	}
+
+	@Override
+	public void charge(Hero target, float amount) {
+		if (cursed || target.buff(MagicImmune.class) != null || charge >= chargeCap) return;
+		partialCharge += 2 * amount;
+		while (partialCharge >= 1f && charge < chargeCap) {
+			charge++;
+			partialCharge--;
+		}
+		if (charge >= chargeCap) partialCharge = 0;
+		updateQuickslot();
 	}
 
 	public class Recharge extends ArtifactBuff {

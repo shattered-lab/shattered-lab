@@ -373,7 +373,7 @@ public class MeleeWeapon extends Weapon {
 		}
 		info += com.shatteredpixel.shatteredpixeldungeon.hacks.packs.classes.PackClasses.weaponInfo(this); //SHD: pack classes (the samurai's critical hit chance)
 		
-		if (imperialBlade != null) info += "\n\n" + imperialBlade.name() + " " + Messages.get(imperialBlade,"cold",2+Math.max(0,buffedLvl())); //SHD
+		if (imperialBlade != null) info += "\n\n" + com.shatteredpixel.shatteredpixeldungeon.hacks.packs.magicling.weapons_a.ImperialExorcism.hostInfo(this); //SHD
 		return info;
 	}
 	

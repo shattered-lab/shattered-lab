@@ -26,7 +26,7 @@ public class Satisfying extends Armor.Glyph {
 		float procChance = 0.25f * procChanceMultiplier( defender );
 		float powerMulti = Math.max( 1f, procChance );
 		if (Random.Float() < procChance && Party.isHero(defender)) {
-			Buff.affect( defender, Hunger.class ).affectHunger( Math.max( 1, Math.round( damage * 0.1 * level ) * powerMulti ) );
+			Buff.affect( defender, Hunger.class ).affectHunger( Math.max( 1, Math.round( damage * 0.1 * (level + 1) ) * powerMulti ) );
 			SpellSprite.show( defender, SpellSprite.FOOD );
 		}
 		return damage;
